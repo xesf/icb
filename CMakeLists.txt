@@ -23,6 +23,7 @@ add_library(icbcore STATIC
     src/script/disasm.c
     src/script/opnames.c
     src/game/session.c
+    src/game/events.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)
@@ -37,3 +38,6 @@ add_test(NAME vm COMMAND test_vm)
 add_executable(test_globals tests/test_globals.c)
 target_link_libraries(test_globals PRIVATE icbcore)
 add_test(NAME globals COMMAND test_globals)
+add_executable(test_events tests/test_events.c)
+target_link_libraries(test_events PRIVATE icbcore)
+add_test(NAME events COMMAND test_events)

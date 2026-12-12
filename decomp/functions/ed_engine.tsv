@@ -285,30 +285,30 @@ addr	size	kind	status	name	match	src	hint
 0042ae70	1645	game	todo				
 0042b4e0	1538	game	todo				
 0042baf0	568	game	todo				
-0042bd30	92	game	todo				
-0042bd90	306	game	todo				
-0042bed0	157	game	todo				
-0042bf70	54	game	todo				
-0042bfb0	165	game	todo				
-0042c060	276	game	todo				
-0042c180	151	game	todo	_event_list_DidObjectSendLastEvent	~00421120		_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
-0042c220	138	game	todo	_event_list_GetIDOfLastObjectToPostEvent	~004211c0		_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
-0042c2b0	63	game	todo				
-0042c2f0	96	game	todo	_event_manager_HasEventPending	~00421290		Object ID %d out of range in _event_manager::HasEventPending()
-0042c350	92	game	named	_event_manager_CheckEventWaitingForObject	004212f0		Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
-0042c3b0	51	game	todo		~00421350		Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
-0042c3f0	74	game	todo	_event_manager_RegisterForEvent	~00421390		Object ID %d out of range in _event_manager::RegisterForEvent()
-0042c440	83	game	todo	_event_manager_UnregisterForEvent	~004213e0		Object ID %d out of range in _event_manager::UnregisterForEvent()
-0042c4a0	69	game	todo		~00421440		Object ID %d out of range in _event_manager::ClearAllEventsForObject()
-0042c4f0	54	game	todo		~00421490		Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
-0042c530	130	game	todo		~004214d0		Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
-0042c5c0	92	game	todo		~00421560		Caller ID %d out of range in _event_manager::GetIDOfLastObjectToPostEvent()
-0042c620	122	game	todo		~004215c0		Sender ID %d out of range in _event_manager::PostNamedEventToObject()
-0042c6a0	81	game	todo		~00421640		Sender ID %d out of range in _event_manager::IsObjectRegisteredForEvent()
-0042c700	198	game	todo				
-0042c7d0	85	game	todo				
-0042c830	102	game	todo				
-0042c8a0	185	game	todo	_event_timer_SetEventName	~00421840		Run out of event timer slots in _event_manager::PostRepeatingEvent()
+0042bd30	92	game	reversed	_event_list_IsEventInList	00420cd0	src/game/events.c:list_find	
+0042bd90	306	game	reversed	_event_list_AddEventToList	00420d30	src/game/events.c:list_add	
+0042bed0	157	game	reversed	_event_list_RemoveEventFromList	00420e70	src/game/events.c:list_remove	
+0042bf70	54	game	reversed	_event_list_ClearAllEvents	00420f10	src/game/events.c:list_clear	
+0042bfb0	165	game	reversed	_event_list_PostEvent	00420f50	src/game/events.c:list_post	
+0042c060	276	game	reversed	_event_list_CheckEventWaiting	00421000	src/game/events.c:list_check_waiting	
+0042c180	151	game	reversed	_event_list_DidObjectSendLastEvent	00421120	src/game/events.c:events_did_object_send_last	_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
+0042c220	138	game	reversed	_event_list_GetIDOfLastObjectToPostEvent	004211c0	src/game/events.c:events_last_sender	_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
+0042c2b0	63	game	reversed	_event_list_Initialise	00421250	src/game/events.c:list_init	
+0042c2f0	96	game	reversed	_event_manager_HasEventPending	00421290	src/game/events.c:events_has_pending	Object ID %d out of range in _event_manager::HasEventPending()
+0042c350	92	game	reversed	_event_manager_CheckEventWaitingForObject	004212f0	src/game/events.c:events_check_waiting	Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
+0042c3b0	51	game	reversed	_event_manager_ShutDownEventProcessingForObject	00421350	src/game/events.c:events_shut_down_object	Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
+0042c3f0	74	game	reversed	_event_manager_RegisterForEvent	00421390	src/game/events.c:events_register	Object ID %d out of range in _event_manager::RegisterForEvent()
+0042c440	83	game	reversed	_event_manager_UnregisterForEvent	004213e0	src/game/events.c:events_unregister	Object ID %d out of range in _event_manager::UnregisterForEvent()
+0042c4a0	69	game	reversed	_event_manager_ClearAllEventsForObject	00421440	src/game/events.c:events_clear_all	Object ID %d out of range in _event_manager::ClearAllEventsForObject()
+0042c4f0	54	game	reversed	_event_manager_SetSuspendFlagForObject	00421490	src/game/events.c:events_set_suspended	Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
+0042c530	130	game	reversed	_event_manager_DidObjectSendLastNamedEvent	004214d0	src/game/events.c:events_did_object_send_last	Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
+0042c5c0	92	game	reversed	_event_manager_GetIDOfLastObjectToPostEvent	00421560	src/game/events.c:events_last_sender	Caller ID %d out of range in _event_manager::GetIDOfLastObjectToPostEvent()
+0042c620	122	game	reversed	_event_manager_PostNamedEventToObject	004215c0	src/game/events.c:events_post_to_object	Sender ID %d out of range in _event_manager::PostNamedEventToObject()
+0042c6a0	81	game	reversed	_event_manager_IsObjectRegisteredForEvent	00421640	src/game/events.c:events_is_registered	Sender ID %d out of range in _event_manager::IsObjectRegisteredForEvent()
+0042c700	198	game	reversed	_event_manager_Initialise	004216a0	src/game/events.c:events_init	
+0042c7d0	85	game	reversed	_event_manager_PostNamedEvent	00421770	src/game/events.c:events_post	
+0042c830	102	game	reversed	_event_manager_CycleEventManager	004217d0	src/game/events.c:events_cycle	
+0042c8a0	185	game	reversed	_event_manager_PostRepeatingEvent	00421840	src/game/events.c:events_post_repeating	Run out of event timer slots in _event_manager::PostRepeatingEvent()
 0042c960	115	game	todo				
 0042c9e0	303	game	todo		~00421980		Error restoring event timers from save file
 0042cb10	24	game	todo	op_fn_set_as_player			optable[313]@4b3e88
@@ -384,24 +384,24 @@ addr	size	kind	status	name	match	src	hint
 00431520	208	game	todo				This file is not searchable by name and was created as such (name %s)
 004315f0	729	game	todo	fn_apply_anim_y	~00425a50		walk_left
 004318d0	125	game	todo	fn_add_y	~00425ce0		fn_add_y cant be used on a prop - %s
-00431950	24	game	todo				optable[21]@4b3e88
-00431970	24	game	todo				optable[22]@4b3e88
-00431990	24	game	todo				optable[23]@4b3e88
-004319b0	24	game	todo				optable[24]@4b3e88
-004319d0	24	game	todo				optable[25]@4b3e88
-004319f0	24	game	todo				optable[26]@4b3e88
-00431a10	24	game	todo				optable[27]@4b3e88
-00431a30	24	game	todo				optable[71]@4b3e88
-00431a50	24	game	named	op_fn_is_event_waiting	00425e60		optable[72]@4b3e88
-00431a70	24	game	todo				optable[73]@4b3e88
-00431a90	24	game	todo				optable[74]@4b3e88
-00431ab0	24	game	todo				optable[28]@4b3e88
-00431ad0	24	game	todo				optable[136]@4b3e88
-00431af0	24	game	todo				optable[92]@4b3e88
-00431b10	24	game	todo				optable[125]@4b3e88
-00431b30	24	game	todo				optable[126]@4b3e88
-00431b50	24	game	todo				optable[144]@4b3e88
-00431b70	24	game	todo				optable[145]@4b3e88
+00431950	24	game	reversed	op_fn_register_for_event	00425d60	src/game/opcodes.c:fn_register_for_event	optable[21]@4b3e88
+00431970	24	game	reversed	op_fn_unregister_for_event	00425d80	src/game/opcodes.c:fn_unregister_for_event	optable[22]@4b3e88
+00431990	24	game	reversed	op_fn_register_object_for_event	00425da0	src/game/opcodes.c:fn_register_object_for_event	optable[23]@4b3e88
+004319b0	24	game	reversed	op_fn_unregister_object_for_event	00425dc0	src/game/opcodes.c:fn_unregister_object_for_event	optable[24]@4b3e88
+004319d0	24	game	reversed	op_fn_post_event	00425de0	src/game/opcodes.c:fn_post_event	optable[25]@4b3e88
+004319f0	24	game	reversed	op_fn_post_future_event	00425e00	src/game/opcodes.c:fn_post_future_event	optable[26]@4b3e88
+00431a10	24	game	reversed	op_fn_post_repeating_event	00425e20	src/game/opcodes.c:fn_post_repeating_event	optable[27]@4b3e88
+00431a30	24	game	reversed	op_fn_clear_all_events	00425e40	src/game/opcodes.c:fn_clear_all_events	optable[71]@4b3e88
+00431a50	24	game	reversed	op_fn_is_event_waiting	00425e60	src/game/opcodes.c:fn_is_event_waiting	optable[72]@4b3e88
+00431a70	24	game	reversed	op_fn_did_object_send_last_event	00425e80	src/game/opcodes.c:fn_did_object_send_last_event	optable[73]@4b3e88
+00431a90	24	game	reversed	op_fn_get_id_of_last_object_to_post_event	00425ea0	src/game/opcodes.c:fn_get_id_of_last_object_to_post_event	optable[74]@4b3e88
+00431ab0	24	game	reversed	op_fn_post_named_event_to_object	00425ec0	src/game/opcodes.c:fn_post_named_event_to_object	optable[28]@4b3e88
+00431ad0	24	game	reversed	op_fn_post_named_event_to_object_id	00425ee0	src/game/opcodes.c:fn_post_named_event_to_object_id	optable[136]@4b3e88
+00431af0	24	game	reversed	op_fn_shut_down_event_processing	00425f00	src/game/opcodes.c:fn_shut_down_event_processing	optable[92]@4b3e88
+00431b10	24	game	reversed	op_fn_is_registered_for_event	00425f20	src/game/opcodes.c:fn_is_registered_for_event	optable[125]@4b3e88
+00431b30	24	game	reversed	op_fn_is_object_registered_for_event	00425f40	src/game/opcodes.c:fn_is_object_registered_for_event	optable[126]@4b3e88
+00431b50	24	game	reversed	op_fn_suspend_events	00425f60	src/game/opcodes.c:fn_suspend_events	optable[144]@4b3e88
+00431b70	24	game	reversed	op_fn_unsuspend_events	00425f80	src/game/opcodes.c:fn_unsuspend_events	optable[145]@4b3e88
 00431b90	24	game	todo				optable[29]@4b3e88
 00431bb0	24	game	todo				optable[30]@4b3e88
 00431bd0	24	game	todo				optable[31]@4b3e88
@@ -426,24 +426,24 @@ addr	size	kind	status	name	match	src	hint
 00431e30	24	game	todo	op_fn_sound_suspend	~00426240		optable[236]@4b3e88
 00431e50	24	game	todo	op_fn_sound_unsuspend	~00426260		optable[237]@4b3e88
 00431e70	24	game	todo	op_fn_sound_link_floors	~00426280		optable[291]@4b3e88
-00431e90	32	game	todo				
-00431eb0	32	game	todo				
-00431ed0	78	game	todo				This file is not searchable by name and was created as such (name %s)
-00431f20	78	game	todo				This file is not searchable by name and was created as such (name %s)
-00431f70	32	game	todo				
-00431f90	32	game	todo				
-00431fb0	37	game	todo				
-00431fe0	46	game	todo				
-00432010	43	game	named	_game_session_fn_is_event_waiting	00426420		
-00432040	101	game	todo				This file is not searchable by name and was created as such (name %s)
-004320b0	38	game	todo				
-004320e0	90	game	todo				This file is not searchable by name and was created as such (name %s)
-00432140	36	game	todo				
-00432170	25	game	todo				
-00432190	43	game	todo				
-004321c0	89	game	todo				This file is not searchable by name and was created as such (name %s)
-00432220	50	game	todo				
-00432260	50	game	todo				
+00431e90	32	game	reversed	_game_session_fn_register_for_event	004262a0	src/game/opcodes.c:fn_register_for_event	
+00431eb0	32	game	reversed	_game_session_fn_unregister_for_event	004262c0	src/game/opcodes.c:fn_unregister_for_event	
+00431ed0	78	game	reversed	_game_session_fn_register_object_for_event	004262e0	src/game/opcodes.c:fn_register_object_for_event	This file is not searchable by name and was created as such (name %s)
+00431f20	78	game	reversed	_game_session_fn_unregister_object_for_event	00426330	src/game/opcodes.c:fn_unregister_object_for_event	This file is not searchable by name and was created as such (name %s)
+00431f70	32	game	reversed	_game_session_fn_post_event	00426380	src/game/opcodes.c:fn_post_event	
+00431f90	32	game	reversed	_game_session_fn_post_future_event	004263a0	src/game/opcodes.c:fn_post_future_event	
+00431fb0	37	game	reversed	_game_session_fn_post_repeating_event	004263c0	src/game/opcodes.c:fn_post_repeating_event	
+00431fe0	46	game	reversed	_game_session_fn_clear_all_events	004263f0	src/game/opcodes.c:fn_clear_all_events	
+00432010	43	game	reversed	_game_session_fn_is_event_waiting	00426420	src/game/opcodes.c:fn_is_event_waiting	
+00432040	101	game	reversed	_game_session_fn_did_object_send_last_event	00426450	src/game/opcodes.c:fn_did_object_send_last_event	This file is not searchable by name and was created as such (name %s)
+004320b0	38	game	reversed	_game_session_fn_get_id_of_last_object_to_post_event	004264c0	src/game/opcodes.c:fn_get_id_of_last_object_to_post_event	
+004320e0	90	game	reversed	_game_session_fn_post_named_event_to_object	004264f0	src/game/opcodes.c:fn_post_named_event_to_object	This file is not searchable by name and was created as such (name %s)
+00432140	36	game	reversed	_game_session_fn_post_named_event_to_object_id	00426550	src/game/opcodes.c:fn_post_named_event_to_object_id	
+00432170	25	game	reversed	_game_session_fn_shut_down_event_processing	00426580	src/game/opcodes.c:fn_shut_down_event_processing	
+00432190	43	game	reversed	_game_session_fn_is_registered_for_event	004265a0	src/game/opcodes.c:fn_is_registered_for_event	
+004321c0	89	game	reversed	_game_session_fn_is_object_registered_for_event	004265d0	src/game/opcodes.c:fn_is_object_registered_for_event	This file is not searchable by name and was created as such (name %s)
+00432220	50	game	reversed	_game_session_fn_suspend_events	00426630	src/game/opcodes.c:fn_suspend_events	
+00432260	50	game	reversed	_game_session_fn_unsuspend_events	00426670	src/game/opcodes.c:fn_unsuspend_events	
 004322a0	83	game	todo				This file is not searchable by name and was created as such (name %s)
 00432300	83	game	todo				This file is not searchable by name and was created as such (name %s)
 00432360	137	game	todo				This file is not searchable by name and was created as such (name %s)

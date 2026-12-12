@@ -29,6 +29,12 @@ static void vm_error(void *ctx, const char *object, const char *message)
     fprintf(stderr, "script error in %s: %s\n", object, message);
 }
 
+static void event_error(void *user, const char *message)
+{
+    (void)user;
+    fprintf(stderr, "event manager: %s\n", message);
+}
+
 static int32_t vm_global_get(void *ctx, uint32_t hash)
 {
     return globals_get(&((Session *)ctx)->game->globals, hash, NULL, 1);
@@ -111,6 +117,22 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     for (i = 0; i < s->count; i++)
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
 
+    /* ICB 0x469e20 (pre-initialise): fresh logic records, then the event
+     * manager with every object running. */
+    {
+        const char *names[EVENT_MAX_OBJECTS];
+        uint8_t running[EVENT_MAX_OBJECTS];
+        uint32_t n = s->count < EVENT_MAX_OBJECTS ? s->count : EVENT_MAX_OBJECTS;
+
+        for (i = 0; i < n; i++) {
+            names[i] = object_name(&s->obj[i]);
+            running[i] = s->logic[i].status != OBJ_STATUS_HELD;
+        }
+        game->events.error = event_error;
+        game->events.user = s;
+        events_init(&game->events, s->count, names, running);
+    }
+
     memset(&host, 0, sizeof(host));
     host.fns = game->fns;
     host.fn_count = game->fn_count;
@@ -149,15 +171,8 @@ static int run(Session *s, const uint8_t **pc, ScriptObject *obj)
     return script_run(&s->vm, pc, obj, NULL, 0);
 }
 
-/* Not reversed yet: the event manager (ICB 0x421290) and the speech
- * invitations (ICB 0x471a20). Until then no object has anything pending. */
-static int event_pending(Session *s, uint32_t id)
-{
-    (void)s;
-    (void)id;
-    return 0;
-}
-
+/* Not reversed yet: the speech invitations (ICB 0x471a20). Until then
+ * nobody invites anyone. */
 static int speech_pending(Session *s, uint32_t id)
 {
     (void)s;
@@ -169,6 +184,7 @@ static int speech_pending(Session *s, uint32_t id)
  * are dropped (not yet) and it is held from now on. */
 void session_shut_down_object(Session *s, const char *why)
 {
+    events_shut_down_object(&s->game->events, s->cur_id);
     s->logic[s->cur_id].status = OBJ_STATUS_HELD;
     if (s->trace == NULL)
         fprintf(stderr, "object %s [%u] shut down %s\n", object_name(&s->obj[s->cur_id]), s->cur_id, why);
@@ -227,11 +243,13 @@ static void pre_logic(Session *s)
     if (L->speech_state == 1 || L->speech_state == 2)
         return;
     if (L->speech_state == 3) {
-        /* ICB 0x421440 on the event manager, not yet reversed. */
+        /* Leaving a conversation drops what was posted meanwhile. The
+         * speech manager is cleared as well (ICB 0x471680, not yet). */
+        events_clear_all(&s->game->events, s->cur_id);
         L->speech_state = 0;
         return;
     }
-    if (L->context_request || event_pending(s, s->cur_id) || speech_pending(s, s->cur_id)) {
+    if (L->context_request || events_has_pending(&s->game->events, s->cur_id) || speech_pending(s, s->cur_id)) {
         if (L->image_type == 1 && L->interacting)
             return;
         L->pc[0] = logic_context(s);
@@ -333,6 +351,7 @@ void session_cycle(Session *s)
 {
     uint32_t i;
 
+    events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];
 

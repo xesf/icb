@@ -14,6 +14,7 @@
 #include <stdio.h>
 
 #include "../core/linked.h"
+#include "events.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -55,6 +56,8 @@ typedef struct {
 typedef struct {
     Globals          globals;
     int              player_globals_done;   /* "player::globals" ran */
+    /* Global in the original, so it lasts from one session to the next. */
+    EventManager     events;
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;
     int              fn_count;

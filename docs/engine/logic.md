@@ -35,8 +35,8 @@ Script names: every script in a session's `scripts` file is hashed from
 
 ## Each cycle: `Process_game_session` (0x469fa0)
 
-Before the objects, the session updates sound, conversations, events and
-the Remora (not reversed yet). Then, for each object in file order:
+Before the objects, the session ticks the event timers (`events.md`) and
+updates sound, conversations and the Remora (not reversed yet). Then, for each object in file order:
 
 - A shut-down object (status 1) is skipped.
 - Its logic mode decides what runs:
@@ -90,15 +90,16 @@ logic record.
 Before its logic cycle, an object that has something new re-runs
 `LogicContext` from the start, so it can switch script at once. "New" is
 any of: a context request flag, a new event for it (event manager,
-0x421290), or a speech invitation (0x471a20). Objects in a conversation
-(speech state 1 or 2) are skipped. Events and conversations are not
-reversed yet, so for now only the request flag can trigger this.
+0x421290, see `events.md`), or a speech invitation (0x471a20). Objects in
+a conversation (speech state 1 or 2) are skipped; an object leaving one
+(state 3) drops its pending events instead. Conversations are not reversed
+yet, so for now only requests and events trigger this.
 
 ## Opcode functions reversed so far
 
 | Function | What it does |
 |---|---|
-| `fn_is_event_waiting(name)` | Is the event waiting for this object? (always no until the event manager is done) |
+| Events | The 18 event functions, see `events.md`. |
 | `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
 | `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
 | `fn_kill_me()` | Shut this object down for good. |

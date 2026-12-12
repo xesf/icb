@@ -21,14 +21,14 @@
 18	00435b10	
 19	00433750	
 20	00433770	
-21	00431950	
-22	00431970	
-23	00431990	
-24	004319b0	
-25	004319d0	
-26	004319f0	
-27	00431a10	
-28	00431ab0	
+21	00431950	fn_register_for_event
+22	00431970	fn_unregister_for_event
+23	00431990	fn_register_object_for_event
+24	004319b0	fn_unregister_object_for_event
+25	004319d0	fn_post_event
+26	004319f0	fn_post_future_event
+27	00431a10	fn_post_repeating_event
+28	00431ab0	fn_post_named_event_to_object
 29	00431b90	
 30	00431bb0	
 31	00431bd0	
@@ -71,10 +71,10 @@
 68	00435c50	fn_is_object_on_screen
 69	00435c70	fn_set_custom
 70	00435c90	
-71	00431a30	
+71	00431a30	fn_clear_all_events
 72	00431a50	fn_is_event_waiting
-73	00431a70	
-74	00431a90	
+73	00431a70	fn_did_object_send_last_event
+74	00431a90	fn_get_id_of_last_object_to_post_event
 75	00435cd0	fn_is_object_dead
 76	0042d770	
 77	0042d790	fn_snap_face_object
@@ -92,7 +92,7 @@
 89	004458c0	fn_kill_object
 90	0042d7f0	
 91	0042d810	
-92	00431af0	
+92	00431af0	fn_shut_down_event_processing
 93	00435dd0	fn_three_sixty_interact
 94	004604e0	fn_route_to_marker
 95	00434ef0	fn_play_common_fx
@@ -125,8 +125,8 @@
 122	00435e70	
 123	00431c70	
 124	00431c90	
-125	00431b10	
-126	00431b30	
+125	00431b10	fn_is_registered_for_event
+126	00431b30	fn_is_object_registered_for_event
 127	00431d70	fn_sound_heard_this
 128	00431d10	fn_can_see_in_dark
 129	00431d30	fn_mega_never_in_shadow
@@ -136,7 +136,7 @@
 133	00410950	fn_set_custom_simple_animator
 134	00460540	
 135	00406920	fn_test_prop_anim
-136	00431ad0	
+136	00431ad0	fn_post_named_event_to_object_id
 137	00410970	fn_set_custom_auto_door
 138	0040caf0	
 139	0040cb10	
@@ -144,8 +144,8 @@
 141	0042d850	
 142	004337f0	fn_register_for_auto_interaction
 143	00431d50	fn_sound_set_hearing_sensitivity
-144	00431b50	
-145	00431b70	
+144	00431b50	fn_suspend_events
+145	00431b70	fn_unsuspend_events
 146	00431d90	fn_sound_heard_something
 147	00457040	fn_prime_player_history
 148	00406940	fn_inherit_prop_anim_height

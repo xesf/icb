@@ -23,16 +23,6 @@ static int fn_not_reversed(void *ctx, ScriptValue *result, ScriptValue *params)
     return s->initialising ? SCRIPT_FN_CONTINUE : SCRIPT_FN_PAUSE;
 }
 
-/* ICB 0x426420: is an event waiting for the current object? (params[0]:
- * event name). The event manager is not reversed yet: never. */
-static int fn_is_event_waiting(void *ctx, ScriptValue *result, ScriptValue *params)
-{
-    (void)ctx;
-    (void)params;
-    *result = 0;
-    return SCRIPT_FN_CONTINUE;
-}
-
 /* ICB 0x473240: has another object invited this one to a conversation?
  * Conversations are not reversed yet: never. */
 static int fn_check_speech_invite(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -125,12 +115,190 @@ static int fn_get_objects_lvar_value(void *ctx, ScriptValue *result, ScriptValue
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- events (ICB 0x4262a0..0x426670, wrappers 0x425d60..0x425f80) ----
+ * Thin calls into the event manager (src/game/events.c) for the current
+ * object. Only fn_is_event_waiting is the original name; the others are
+ * ours, after the manager method each one calls. */
+
+#define EVENTS(ctx) (&((Session *)(ctx))->game->events)
+#define CUR(ctx)    (((Session *)(ctx))->cur_id)
+#define STR(v)      ((const char *)(v))
+
+/* An object of the session by name; -1 if there is none, which the
+ * manager then reports as out of range. */
+static int32_t object_id(void *ctx, ScriptValue name)
+{
+    return linked_find_hash(&((Session *)ctx)->objects, hash_string(STR(name)));
+}
+
+/* ICB 0x4262a0 */
+static int fn_register_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_register(EVENTS(ctx), CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4262c0 */
+static int fn_unregister_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_unregister(EVENTS(ctx), CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4262e0: (object, event) */
+static int fn_register_object_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_register(EVENTS(ctx), (uint32_t)object_id(ctx, params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426330: (object, event) */
+static int fn_unregister_object_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_unregister(EVENTS(ctx), (uint32_t)object_id(ctx, params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426380: to every object listening. */
+static int fn_post_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_post(EVENTS(ctx), STR(params[0]), (int32_t)CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4263a0: (event, cycles) */
+static int fn_post_future_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_post_repeating(EVENTS(ctx), STR(params[0]), (uint32_t)params[1], 0, (uint32_t)params[1]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4263c0: (event, start, interval, end) */
+static int fn_post_repeating_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_post_repeating(EVENTS(ctx), STR(params[0]), (uint32_t)params[1], (uint32_t)params[2],
+                          (uint32_t)params[3]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4263f0. The original also clears the object's speech invitations
+ * (ICB 0x471680, not yet reversed). */
+static int fn_clear_all_events(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    events_clear_all(EVENTS(ctx), CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426420: (event) -> 1 if it was pending, and takes it. */
+static int fn_is_event_waiting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = events_check_waiting(EVENTS(ctx), CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426450: (object, event) */
+static int fn_did_object_send_last_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = events_did_object_send_last(EVENTS(ctx), CUR(ctx), object_id(ctx, params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4264c0: (event) -> object id */
+static int fn_get_id_of_last_object_to_post_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = events_last_sender(EVENTS(ctx), CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4264f0: (object, event) */
+static int fn_post_named_event_to_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_post_to_object(EVENTS(ctx), STR(params[1]), object_id(ctx, params[0]), (int32_t)CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426550: (object id, event) */
+static int fn_post_named_event_to_object_id(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    events_post_to_object(EVENTS(ctx), STR(params[1]), (int32_t)params[0], (int32_t)CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426580 */
+static int fn_shut_down_event_processing(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    events_shut_down_object(EVENTS(ctx), CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4265a0: (event) */
+static int fn_is_registered_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = events_is_registered(EVENTS(ctx), CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4265d0: (object, event) */
+static int fn_is_object_registered_for_event(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = events_is_registered(EVENTS(ctx), (uint32_t)object_id(ctx, params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426630 and 0x426670. The original also (un)suspends the object's
+ * speech (ICB 0x471650, not yet reversed). */
+static int fn_suspend_events(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    events_set_suspended(EVENTS(ctx), CUR(ctx), 1);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_unsuspend_events(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    events_set_suspended(EVENTS(ctx), CUR(ctx), 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
 } reversed[] = {
-    { "fn_is_event_waiting",    fn_is_event_waiting },
     { "fn_check_speech_invite", fn_check_speech_invite },
+    { "fn_register_for_event", fn_register_for_event },
+    { "fn_unregister_for_event", fn_unregister_for_event },
+    { "fn_register_object_for_event", fn_register_object_for_event },
+    { "fn_unregister_object_for_event", fn_unregister_object_for_event },
+    { "fn_post_event", fn_post_event },
+    { "fn_post_future_event", fn_post_future_event },
+    { "fn_post_repeating_event", fn_post_repeating_event },
+    { "fn_clear_all_events", fn_clear_all_events },
+    { "fn_is_event_waiting", fn_is_event_waiting },
+    { "fn_did_object_send_last_event", fn_did_object_send_last_event },
+    { "fn_get_id_of_last_object_to_post_event", fn_get_id_of_last_object_to_post_event },
+    { "fn_post_named_event_to_object", fn_post_named_event_to_object },
+    { "fn_post_named_event_to_object_id", fn_post_named_event_to_object_id },
+    { "fn_shut_down_event_processing", fn_shut_down_event_processing },
+    { "fn_is_registered_for_event", fn_is_registered_for_event },
+    { "fn_is_object_registered_for_event", fn_is_object_registered_for_event },
+    { "fn_suspend_events", fn_suspend_events },
+    { "fn_unsuspend_events", fn_unsuspend_events },
     { "fn_random",              fn_random },
     { "fn_kill_me",             fn_kill_me },
     { "fn_no_logic",            fn_no_logic },

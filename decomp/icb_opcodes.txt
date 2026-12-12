@@ -21,14 +21,14 @@
 18	0042b620	
 19	00427cf0	
 20	00427d10	
-21	00425d60	
-22	00425d80	
-23	00425da0	
-24	00425dc0	
-25	00425de0	
-26	00425e00	
-27	00425e20	
-28	00425ec0	
+21	00425d60	fn_register_for_event
+22	00425d80	fn_unregister_for_event
+23	00425da0	fn_register_object_for_event
+24	00425dc0	fn_unregister_object_for_event
+25	00425de0	fn_post_event
+26	00425e00	fn_post_future_event
+27	00425e20	fn_post_repeating_event
+28	00425ec0	fn_post_named_event_to_object
 29	00425fa0	
 30	00425fc0	
 31	00425fe0	
@@ -77,11 +77,11 @@
 74	0042b7a0	
 75	0042b7e0	fn_set_custom
 76	0042b800	
-77	00425e40	
+77	00425e40	fn_clear_all_events
 78	0042b840	
 79	00425e60	fn_is_event_waiting
-80	00425e80	
-81	00425ea0	
+80	00425e80	fn_did_object_send_last_event
+81	00425ea0	fn_get_id_of_last_object_to_post_event
 82	0042b860	fn_is_object_dead
 83	004226b0	
 84	004226d0	fn_snap_face_object
@@ -106,7 +106,7 @@
 103	004410a0	fn_kill_object
 104	00422730	
 105	00422750	
-106	00425f00	
+106	00425f00	fn_shut_down_event_processing
 107	0042b9e0	fn_three_sixty_interact
 108	00466e90	fn_route_to_marker
 109	0042a9c0	fn_play_mission_xa_music
@@ -157,8 +157,8 @@
 154	0042bb00	fn_set_objects_lvar_value
 155	00426080	
 156	004260a0	
-157	00425f20	
-158	00425f40	
+157	00425f20	fn_is_registered_for_event
+158	00425f40	fn_is_object_registered_for_event
 159	0042bb20	
 160	0042bb40	
 161	00426180	fn_sound_heard_this
@@ -174,7 +174,7 @@
 171	004127f0	fn_set_custom_button_operated_door
 172	004077c0	fn_test_prop_anim
 173	0042bb80	
-174	00425ee0	
+174	00425ee0	fn_post_named_event_to_object_id
 175	00412810	fn_set_custom_auto_door
 176	0040da10	fn_switch_to_manual_camera
 177	0040da30	
@@ -184,8 +184,8 @@
 181	004227b0	
 182	00427d90	fn_register_for_auto_interaction
 183	00426160	fn_sound_set_hearing_sensitivity
-184	00425f60	
-185	00425f80	
+184	00425f60	fn_suspend_events
+185	00425f80	fn_unsuspend_events
 186	004261a0	fn_sound_heard_something
 187	00456130	fn_prime_player_history
 188	004077e0	fn_inherit_prop_anim_height
