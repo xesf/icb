@@ -9,6 +9,7 @@
  *   icbtool extract <cluster> <dir>   write every file of a cluster to <dir>
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
+ *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
 #include "../core/clu.h"
@@ -16,6 +17,7 @@
 #include "../core/linked.h"
 #include "../script/disasm.h"
 #include "../script/opnames.h"
+#include "../script/globals.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -207,6 +209,37 @@ static int cmd_script(const char *path, const char *only)
     return problems != 0;
 }
 
+static int cmd_globals(const char *path)
+{
+    static Globals g;
+    Clu clu;
+    FILE *f;
+    long size;
+    const CluEntry *e;
+    uint8_t *buf;
+    uint32_t i;
+    int n;
+
+    if (!open_cluster(path, &clu, &f, &size))
+        return 1;
+    e = clu_find(&clu, hash_string("globals"));
+    if (e == NULL || (buf = load_entry(f, size, e)) == NULL) {
+        fprintf(stderr, "%s: no globals file\n", path);
+        clu_free(&clu);
+        fclose(f);
+        return 1;
+    }
+    globals_reset(&g);
+    n = globals_load(&g, (const char *)buf, e->size);
+    printf("# %d declarations, %u variables\n", n, g.count);
+    for (i = 0; i < g.count; i++)
+        printf("%08x  %d\n", g.vars[i].hash, g.vars[i].value);
+    free(buf);
+    clu_free(&clu);
+    fclose(f);
+    return 0;
+}
+
 static int cmd_extract(const char *path, const char *dir)
 {
     Clu clu;
@@ -390,6 +423,7 @@ static int usage(void)
           "       icbtool extract <cluster> <dir>\n"
           "       icbtool items <cluster> <file>\n"
           "       icbtool script <cluster> [hash]\n"
+          "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
 }
@@ -406,6 +440,8 @@ int main(int argc, char **argv)
         return cmd_items(argv[2], argv[3]);
     if ((argc == 3 || argc == 4) && strcmp(argv[1], "script") == 0)
         return cmd_script(argv[2], argc == 4 ? argv[3] : NULL);
+    if (argc == 3 && strcmp(argv[1], "globals") == 0)
+        return cmd_globals(argv[2]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();

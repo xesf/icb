@@ -17,6 +17,7 @@ add_library(icbcore STATIC
     src/core/clu.c
     src/core/linked.c
     src/script/vm.c
+    src/script/globals.c
     src/script/disasm.c
     src/script/opnames.c
 )
@@ -29,3 +30,6 @@ enable_testing()
 add_executable(test_vm tests/test_vm.c)
 target_link_libraries(test_vm PRIVATE icbcore)
 add_test(NAME vm COMMAND test_vm)
+add_executable(test_globals tests/test_globals.c)
+target_link_libraries(test_globals PRIVATE icbcore)
+add_test(NAME globals COMMAND test_globals)

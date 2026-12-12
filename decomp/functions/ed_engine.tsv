@@ -829,7 +829,7 @@ addr	size	kind	status	name	match	src	hint
 0043e920	19	game	todo				
 0043e940	5	thunk	todo				
 0043e950	120	game	todo				
-0043e9d0	683	game	todo				found globals file - %s
+0043e9d0	683	game	reversed	Init_globals	00439010	src/script/globals.c:globals_load	found globals file - %s
 0043ec80	46	game	todo				
 0043ecb0	113	game	todo				
 0043ed30	116	game	todo				
@@ -1615,11 +1615,11 @@ addr	size	kind	status	name	match	src	hint
 00479c90	45	game	reversed	hash_string	004802d0	src/core/hash.c:hash_string	
 00479cc0	157	game	reversed	hash_name	00480300	src/core/hash.c:hash_name	
 00479d60	214	game	reversed	hash_encode	004803a0	src/core/hash.c:hash_encode	
-00479e40	151	game	todo		~00480480		GlobalVars Binary search failed max==min %d number %d
-00479ee0	112	game	todo		~00480520		%s , %d , 0x%X
-00479f50	59	game	todo	SetVariable_Global	~00480590		SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
-00479f90	142	game	todo	GetVariable_Global	~004805d0		GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
-0047a020	174	game	todo				
+00479e40	151	game	reversed	GlobalVars_FindVariable	00480480	src/script/globals.c:globals_find	GlobalVars Binary search failed max==min %d number %d
+00479ee0	112	game	reversed	GlobalVars_InitVariable	00480520	src/script/globals.c:globals_declare	%s , %d , 0x%X
+00479f50	59	game	reversed	GlobalVars_SetVariable	00480590	src/script/globals.c:globals_set	SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
+00479f90	142	game	reversed	GlobalVars_GetVariable	004805d0	src/script/globals.c:globals_get	GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
+0047a020	174	game	reversed	GlobalVars_SortGlobals	00480660	src/script/globals.c:globals_sort	
 0047a0d0	86	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash	00480710	src/core/linked.c:linked_find_hash	
 0047a130	106	game	todo				
 0047a1a0	2908	game	reversed	RunScript	00480790	src/script/vm.c:script_run	Internal script loop in object %s

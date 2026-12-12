@@ -988,7 +988,7 @@ addr	size	kind	status	name	match	src	hint
 00438f60	19	game	todo				
 00438f80	5	thunk	todo				
 00438f90	120	game	todo				
-00439010	683	game	todo				found globals file - %s
+00439010	683	game	reversed	Init_globals		src/script/globals.c:globals_load	found globals file - %s
 004392c0	46	game	todo				
 004392f0	113	game	todo				
 00439370	116	game	todo				
@@ -1910,11 +1910,11 @@ addr	size	kind	status	name	match	src	hint
 004802d0	45	game	reversed	hash_string		src/core/hash.c:hash_string	
 00480300	157	game	reversed	hash_name		src/core/hash.c:hash_name	
 004803a0	214	game	reversed	hash_encode		src/core/hash.c:hash_encode	
-00480480	151	game	todo				GlobalVars Binary search failed max==min %d number %d
-00480520	112	game	todo				%s , %d , 0x%X
-00480590	59	game	todo	SetVariable_Global			SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
-004805d0	142	game	todo	GetVariable_Global			GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
-00480660	174	game	todo				
+00480480	151	game	reversed	GlobalVars_FindVariable		src/script/globals.c:globals_find	GlobalVars Binary search failed max==min %d number %d
+00480520	112	game	reversed	GlobalVars_InitVariable		src/script/globals.c:globals_declare	%s , %d , 0x%X
+00480590	59	game	reversed	GlobalVars_SetVariable		src/script/globals.c:globals_set	SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
+004805d0	142	game	reversed	GlobalVars_GetVariable		src/script/globals.c:globals_get	GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
+00480660	174	game	reversed	GlobalVars_SortGlobals		src/script/globals.c:globals_sort	
 00480710	122	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash		src/core/linked.c:linked_find_hash	
 00480790	2908	game	reversed	RunScript		src/script/vm.c:script_run	Internal script loop in object %s
 004812f0	106	game	todo				
