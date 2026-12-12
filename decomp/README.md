@@ -110,3 +110,14 @@ are kept, with `gone?` in `hint`, so nothing is lost silently.
 python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 .venv/bin/python tools/seed_functions.py            # all three binaries
 ```
+
+## Names and opcode tables
+
+```
+python3 tools/name_from_strings.py decomp/ida --write   # names from fn_xxx / Class::Method texts
+python3 tools/opcodes.py                                # decomp/<game>_opcodes.txt, src/script/opnames.c
+```
+
+`name_from_strings.py` fills only empty names and leaves the status alone.
+Run `opcodes.py` again after naming opcode functions, so that the
+disassembler (`icbtool script`) prints the new names.
