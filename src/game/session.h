@@ -40,6 +40,8 @@ typedef struct {
     char     outfit[16];       /* +868 */
     float    x, y, z;          /* +900, +904, +908: position */
     uint32_t interact_target;  /* +812: object it is using */
+    uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
+    uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */
     uint8_t  interacting;      /* +1329 (ED +1274) */
     /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
      * of y to find the floor. Set by functions not reversed yet. */
@@ -64,6 +66,7 @@ typedef struct {
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
     uint32_t       anim_step;        /* +136: step of the prop animation playing */
     uint8_t        off_floor_reported;  /* ours: warn once */
+    uint8_t        interact;         /* +198: fn_set_interact/fn_stop_interact */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     uint8_t        speech_state;     /* +203 */
     /* +4: set while an opcode function that spans cycles (fn_pause, ...)

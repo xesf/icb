@@ -17,8 +17,8 @@
 14	0042d7b0	
 15	0042d7d0	
 16	0042d830	
-17	00435af0	
-18	00435b10	
+17	00435af0	fn_set_interact
+18	00435b10	fn_stop_interact
 19	00433750	
 20	00433770	
 21	00431950	fn_register_for_event
@@ -70,12 +70,12 @@
 67	00435c30	fn_is_object_on_our_floor
 68	00435c50	fn_is_object_on_screen
 69	00435c70	fn_set_custom
-70	00435c90	
+70	00435c90	fn_print
 71	00431a30	fn_clear_all_events
 72	00431a50	fn_is_event_waiting
 73	00431a70	fn_did_object_send_last_event
 74	00431a90	fn_get_id_of_last_object_to_post_event
-75	00435cd0	fn_is_object_dead
+75	00435cd0	fn_is_object_near
 76	0042d770	
 77	0042d790	fn_snap_face_object
 78	00435cf0	
@@ -189,7 +189,7 @@
 186	00436010	
 187	00460560	
 188	0040d570	
-189	00436030	
+189	00436030	fn_set_weapon
 190	00436050	
 191	00457080	
 192	004570a0	
@@ -218,7 +218,7 @@
 215	004360f0	
 216	00436110	
 217	00434650	
-218	00436130	fn_is_an_object_crouching
+218	00436130	fn_get_persons_weapon
 219	00436150	
 220	00434a30	
 221	00434a50	

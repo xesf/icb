@@ -12,6 +12,7 @@
 #include "../core/random.h"
 #include "../core/hash.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -568,6 +569,126 @@ static int fn_prop_set_to_last_frame(void *ctx, ScriptValue *result, ScriptValue
     return prop_set_frame(ctx, STR(params[0]), 1, "by fn_prop_set_to_last_frame");
 }
 
+/* --- character and object state ------------------------------------- */
+
+/* ICB 0x42d260 and 0x42d290, our names after their log messages ("set
+ * interact", "stop interact"). They set and clear logic record +198. */
+static int fn_set_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->interact = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_stop_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->interact = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42eb10, our name: prints a value to the debug log (a number, or
+ * the object's name and a string if it is 256 or more, so a pointer). The
+ * log is compiled out; while a debug key is held the call repeats. */
+static int fn_print(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* The weapon table at ICB 0x4acce0: names, then whether each is armed. */
+static const char *const weapon_name[4] = { "unarmed", "gun", "crouched", "crouched_gun" };
+static const uint8_t weapon_armed[4] = { 0, 1, 0, 1 };
+
+/* ICB 0x42e610: fn_set_weapon(name). An unknown name pauses the script
+ * and changes nothing. */
+static int fn_set_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    uint32_t i;
+
+    (void)result;
+    for (i = 0; i < 4 && strcmp(STR(params[0]), weapon_name[i]) != 0; i++)
+        ;
+    if (i == 4) {
+        fprintf(stderr, "%s: fn_set_weapon: no weapon %s\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_PAUSE;
+    }
+    if (L->mega)
+        L->mega->weapon = i;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4415a0: fn_get_persons_weapon(object): 1 if it holds a gun. */
+static int fn_get_persons_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+
+    *result = L && L->mega && L->mega->weapon < 4 ? weapon_armed[L->mega->weapon] : 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432240: fn_set_to_dead. */
+static int fn_set_to_dead(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    (void)params;
+    if (L->mega)
+        L->mega->dead = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42e580: fn_get_state_flag(object): is the character dead? */
+static int fn_get_state_flag(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+
+    *result = L && L->mega ? L->mega->dead : 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static void position(const ObjectLogic *L, float *x, float *y, float *z)
+{
+    if (L->image_type && L->mega) {
+        *x = L->mega->x;
+        *y = L->mega->y;
+        *z = L->mega->z;
+    } else {
+        *x = L->prop_x;
+        *y = L->prop_y;
+        *z = L->prop_z;
+    }
+}
+
+/* ICB 0x42ef20: fn_is_object_near(object, distance), our name. Is the
+ * object less than distance away on the ground and less than 200 in
+ * height? The original's error message calls it fn_is_object_dead, a
+ * message copied from elsewhere: the code is a distance test. */
+static int fn_is_object_near(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+    float x0, y0, z0, x1, y1, z1, dx, dz;
+    int32_t d = (int32_t)params[1];
+
+    *result = 0;
+    if (L == NULL)
+        return SCRIPT_FN_CONTINUE;
+    position(cur_logic(ctx), &x0, &y0, &z0);
+    position(L, &x1, &y1, &z1);
+    if (fabs((double)y1 - y0) >= 200.0)
+        return SCRIPT_FN_CONTINUE;
+    dx = x1 - x0;
+    dz = z1 - z0;
+    *result = (double)(d * d) > (double)dx * dx + (double)dz * dz;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -602,6 +723,14 @@ static const struct {
     { "fn_is_mega_within_area", fn_is_mega_within_area },
     { "fn_is_object_on_this_floor", fn_is_object_on_this_floor },
     { "fn_prop_animate", fn_prop_animate },
+    { "fn_set_interact", fn_set_interact },
+    { "fn_stop_interact", fn_stop_interact },
+    { "fn_print", fn_print },
+    { "fn_set_weapon", fn_set_weapon },
+    { "fn_get_persons_weapon", fn_get_persons_weapon },
+    { "fn_set_to_dead", fn_set_to_dead },
+    { "fn_get_state_flag", fn_get_state_flag },
+    { "fn_is_object_near", fn_is_object_near },
     { "fn_test_prop_anim", fn_test_prop_anim },
     { "fn_prop_set_to_first_frame", fn_prop_set_to_first_frame },
     { "fn_prop_set_to_last_frame", fn_prop_set_to_last_frame },

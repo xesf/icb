@@ -115,6 +115,12 @@ yet, so for now only requests and events trigger this.
 | `fn_is_mega_within_area(object, x1, z1, x2, z2)` | Is the character strictly inside the rectangle? |
 | `fn_is_object_on_this_floor(object, floor)` | Is it on the floor with that name? |
 | `fn_prop_animate(anim)`, `fn_test_prop_anim`, `fn_prop_set_to_first_frame`, `fn_prop_set_to_last_frame` | Prop animation (`docs/formats/world.md`). |
+| `fn_set_interact()`, `fn_stop_interact()` | Set and clear logic record +198. Our names, after the log messages; the meaning is not confirmed. |
+| `fn_print(value)` | A debug print. Our name. |
+| `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
+| `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
+| `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |
+| `fn_is_object_near(object, distance)` | Our name. Less than distance away on the ground and less than 200 in height. The original's error message says `fn_is_object_dead`, copied from elsewhere. |
 | `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
 | `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
 | `fn_kill_me()` | Shut this object down for good. |

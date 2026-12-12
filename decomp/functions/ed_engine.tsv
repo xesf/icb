@@ -580,8 +580,8 @@ addr	size	kind	status	name	match	src	hint
 00435a90	24	game	reversed	op_fn_create_mega	0042b560	src/game/opcodes.c:fn_create_mega	optable[4]@4b3e88
 00435ab0	24	game	reversed	op_fn_init_from_nico_file	0042b5c0	src/game/opcodes.c:fn_init_from_nico_file	optable[8]@4b3e88
 00435ad0	24	game	reversed	op_fn_init_from_marker_file	0042b5e0	src/game/opcodes.c:fn_init_from_marker_file	optable[9]@4b3e88
-00435af0	24	game	todo				optable[17]@4b3e88
-00435b10	24	game	todo				optable[18]@4b3e88
+00435af0	24	game	reversed	op_fn_set_interact	0042b600	src/game/opcodes.c:fn_set_interact	optable[17]@4b3e88
+00435b10	24	game	reversed	op_fn_stop_interact	0042b620	src/game/opcodes.c:fn_stop_interact	optable[18]@4b3e88
 00435b30	24	game	todo	op_fn_call_socket	~0042b640		optable[35]@4b3e88
 00435b50	24	game	todo				optable[38]@4b3e88
 00435b70	24	game	todo				optable[39]@4b3e88
@@ -593,9 +593,9 @@ addr	size	kind	status	name	match	src	hint
 00435c30	24	game	todo	op_fn_is_object_on_our_floor			optable[67]@4b3e88
 00435c50	24	game	todo	op_fn_is_object_on_screen	~0042b780		optable[68]@4b3e88
 00435c70	24	game	todo	op_fn_set_custom	~0042b7e0		optable[69]@4b3e88
-00435c90	24	game	todo				optable[70]@4b3e88
+00435c90	24	game	reversed	op_fn_print	0042b800	src/game/opcodes.c:fn_print	optable[70]@4b3e88
 00435cb0	24	game	todo	op_fn_message_var	~0042b820		optable[130]@4b3e88
-00435cd0	24	game	todo	op_fn_is_object_dead	~0042b860		optable[75]@4b3e88
+00435cd0	24	game	reversed	op_fn_is_object_near	0042b860	src/game/opcodes.c:fn_is_object_near	optable[75]@4b3e88
 00435cf0	24	game	todo				optable[78]@4b3e88
 00435d10	24	game	todo				optable[79]@4b3e88
 00435d30	24	game	todo	op_fn_hold_if_off_screen	~0042b8c0		optable[80]@4b3e88
@@ -622,7 +622,7 @@ addr	size	kind	status	name	match	src	hint
 00435fd0	24	game	todo	op_fn_are_we_on_screen	~0042bd80		optable[181]@4b3e88
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	todo				optable[186]@4b3e88
-00436030	24	game	todo				optable[189]@4b3e88
+00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
 00436050	24	game	todo				optable[190]@4b3e88
 00436070	24	game	todo				optable[197]@4b3e88
 00436090	24	game	todo				optable[199]@4b3e88
@@ -630,7 +630,7 @@ addr	size	kind	status	name	match	src	hint
 004360d0	24	game	todo				optable[207]@4b3e88
 004360f0	24	game	todo				optable[215]@4b3e88
 00436110	24	game	todo				optable[216]@4b3e88
-00436130	24	game	todo	op_fn_is_an_object_crouching	~0042bf00		optable[218]@4b3e88
+00436130	24	game	reversed	op_fn_get_persons_weapon	00441060	src/game/opcodes.c:fn_get_persons_weapon	optable[218]@4b3e88
 00436150	24	game	todo				optable[219]@4b3e88
 00436170	24	game	todo	op_fn_set_player_pose	~0042bf80		optable[222]@4b3e88
 00436190	24	game	todo	op_fn_set_anim_speed	~0042bfa0		optable[226]@4b3e88
@@ -652,7 +652,7 @@ addr	size	kind	status	name	match	src	hint
 00436390	24	game	todo				optable[286]@4b3e88
 004363b0	24	game	todo				optable[287]@4b3e88
 004363d0	24	game	todo	op_fn_set_object_visible	~0042c240		optable[288]@4b3e88
-004363f0	24	game	todo	op_fn_set_to_dead	~0042c260		optable[290]@4b3e88
+004363f0	24	game	reversed	op_fn_set_to_dead	0042c260	src/game/opcodes.c:fn_set_to_dead	optable[290]@4b3e88
 00436410	24	game	todo	op_fn_set_camera_hold	~0042c280		optable[294]@4b3e88
 00436430	24	game	todo	op_fn_set_mega_wait_for_player	~0042c2a0		optable[295]@4b3e88
 00436450	24	game	todo	op_fn_set_mega_off_camera_hold	~0042c2c0		optable[296]@4b3e88
@@ -692,8 +692,8 @@ addr	size	kind	status	name	match	src	hint
 004372b0	214	game	todo	fn_snap_to_nico_y	~0042d0c0		fn_snap_to_nico_y - %s (to %s)
 00437390	189	game	todo	fn_get_pan_from_nico	~0042d1a0		fn_get_pan_from_nico - %s (nico %s)
 00437450	18	game	todo				
-00437470	37	game	todo		~0042d260		set interact
-004374a0	38	game	todo		~0042d290		stop interact
+00437470	37	game	reversed	_game_session_fn_set_interact	0042d260	src/game/opcodes.c:fn_set_interact	set interact
+004374a0	38	game	reversed	_game_session_fn_stop_interact	0042d290	src/game/opcodes.c:fn_stop_interact	stop interact
 004374d0	464	game	todo	fn_call_socket	~0042d2c0		fn_call_socket - obj %s, script %s
 004376a0	63	game	todo	fn_call_socket_id	~0042d490		fn_call_socket_id id=%d
 004376e0	266	game	todo		~0042d4d0		internal Call_socket - named object dont exist
@@ -711,8 +711,8 @@ addr	size	kind	status	name	match	src	hint
 00438420	360	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	todo	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]
 00438690	30	game	todo				
-004386b0	155	game	todo	fn_is_an_object_crouching	~0042e700		This file is not searchable by name and was created as such (name %s)
-00438750	303	game	todo		~0042e7c0		fn-set-weapon [%s]
+004386b0	155	game	reversed	_game_session_fn_get_persons_weapon	004415a0	src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
+00438750	303	game	reversed	_game_session_fn_set_weapon	0042e610	src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
 00438880	32	game	todo				
 004388a0	32	game	todo				
 004388c0	32	game	todo				
@@ -720,7 +720,7 @@ addr	size	kind	status	name	match	src	hint
 00438900	25	game	todo				
 00438920	261	game	todo	fn_set_player_pose	~0042e950		fn_set_player_pose [%s]
 00438a30	170	game	todo	fn_set_custom	~0042ea60		fn_set_custom [%s]
-00438ae0	108	game	todo		~0042eb10		%s - %s
+00438ae0	108	game	reversed	_game_session_fn_print	0042eb10	src/game/opcodes.c:fn_print	%s - %s
 00438b50	280	game	todo	fn_message_var	~0042eb80		fn_message_var - object %s has no var %s
 00438c70	23	game	todo				
 00438c90	393	game	todo	fn_display_objects_lvar			This file is not searchable by name and was created as such (name %s)
@@ -728,7 +728,7 @@ addr	size	kind	status	name	match	src	hint
 00438eb0	137	game	reversed	_game_session_fn_get_objects_y	0042ed30	src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
 00438f40	137	game	reversed	_game_session_fn_get_objects_z	0042edc0	src/game/opcodes.c:fn_get_objects_z	This file is not searchable by name and was created as such (name %s)
 00438fd0	193	game	todo	fn_has_mega_our_height	~0042ee50		This file is not searchable by name and was created as such (name %s)
-004390a0	387	game	todo	fn_is_object_dead	~0042ef20		This file is not searchable by name and was created as such (name %s)
+004390a0	387	game	reversed	_game_session_fn_is_object_near	0042ef20	src/game/opcodes.c:fn_is_object_near	This file is not searchable by name and was created as such (name %s)
 00439230	447	game	todo	fn_is_mega_near_mega	~0042f0b0		This file is not searchable by name and was created as such (name %s)
 004393f0	31	game	todo				
 00439410	67	game	todo	fn_hold_if_off_screen	~0042f290		fn_hold_if_off_screen only works with megas [%s]
@@ -771,7 +771,7 @@ addr	size	kind	status	name	match	src	hint
 0043aa90	56	game	todo				Must pass either 0 or 1 into fn_inventory_active
 0043aad0	127	game	todo	fn_set_object_visible	~004321a0		This file is not searchable by name and was created as such (name %s)
 0043ab50	26	game	todo				
-0043ab70	71	game	todo	fn_set_to_dead	~00432240		fn_set_to_dead called for [%s] but not a mega
+0043ab70	71	game	reversed	_game_session_fn_set_to_dead	00432240	src/game/opcodes.c:fn_set_to_dead	fn_set_to_dead called for [%s] but not a mega
 0043abc0	182	game	todo	fn_set_camera_hold	~00432290		fn_set_camera_hold called for [%s] but this is for props only
 0043ac80	60	game	todo	fn_set_mega_wait_for_player	~00432350		fn_set_mega_wait_for_player called for [%s] but not a mega
 0043acc0	76	game	todo	fn_set_mega_off_camera_hold	~00432390		fn_set_mega_off_camera_hold called for [%s] but not a mega

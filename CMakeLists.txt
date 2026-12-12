@@ -29,6 +29,10 @@ add_library(icbcore STATIC
 )
 target_include_directories(icbcore PUBLIC src)
 
+if(UNIX AND NOT APPLE)
+  target_link_libraries(icbcore PUBLIC m)
+endif()
+
 add_executable(icbtool src/tools/icbtool.c)
 target_link_libraries(icbtool PRIVATE icbcore)
 

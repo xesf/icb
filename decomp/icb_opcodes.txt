@@ -17,8 +17,8 @@
 14	004226f0	
 15	00422710	
 16	00422790	
-17	0042b600	
-18	0042b620	
+17	0042b600	fn_set_interact
+18	0042b620	fn_stop_interact
 19	00427cf0	
 20	00427d10	
 21	00425d60	fn_register_for_event
@@ -40,7 +40,7 @@
 37	004077a0	fn_prop_set_to_first_frame
 38	0042b660	
 39	0042b680	
-40	0042b7c0	
+40	0042b7c0	fn_set_weapon
 41	00426060	
 42	00422630	
 43	004277e0	
@@ -76,13 +76,13 @@
 73	0042b780	fn_is_object_on_screen
 74	0042b7a0	fn_get_state_flag
 75	0042b7e0	fn_set_custom
-76	0042b800	
+76	0042b800	fn_print
 77	00425e40	fn_clear_all_events
 78	0042b840	
 79	00425e60	fn_is_event_waiting
 80	00425e80	fn_did_object_send_last_event
 81	00425ea0	fn_get_id_of_last_object_to_post_event
-82	0042b860	fn_is_object_dead
+82	0042b860	fn_is_object_near
 83	004226b0	
 84	004226d0	fn_snap_face_object
 85	0042b880	
