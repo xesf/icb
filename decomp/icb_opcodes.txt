@@ -74,7 +74,7 @@
 71	0042b740	fn_are_we_on_this_floor
 72	0042b760	
 73	0042b780	fn_is_object_on_screen
-74	0042b7a0	
+74	0042b7a0	fn_get_state_flag
 75	0042b7e0	fn_set_custom
 76	0042b800	
 77	00425e40	fn_clear_all_events
@@ -151,7 +151,7 @@
 148	00472b00	
 149	0040d9f0	fn_floor_and_floor_camera_linked
 150	0042baa0	
-151	0042bac0	
+151	0042bac0	fn_is_object_on_this_floor
 152	0042bae0	fn_get_objects_lvar_value
 153	004429f0	fn_mega_generic_interact
 154	0042bb00	fn_set_objects_lvar_value
@@ -198,7 +198,7 @@
 195	00427db0	
 196	00427dd0	
 197	0040ea70	
-198	0042bc20	
+198	0042bc20	fn_lift_process_list
 199	0042bc40	fn_set_interacting
 200	0042bc60	
 201	00429400	

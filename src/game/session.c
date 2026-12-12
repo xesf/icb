@@ -29,6 +29,17 @@ static void vm_error(void *ctx, const char *object, const char *message)
     fprintf(stderr, "script error in %s: %s\n", object, message);
 }
 
+static void world_error(void *user, const char *message)
+{
+    Session *s = user;
+
+    if (s->count && s->logic[s->cur_id].off_floor_reported)
+        return;
+    if (s->count)
+        s->logic[s->cur_id].off_floor_reported = 1;
+    fprintf(stderr, "%s: %s\n", s->count ? object_name(&s->obj[s->cur_id]) : "session", message);
+}
+
 static void event_error(void *user, const char *message)
 {
     (void)user;
@@ -65,6 +76,14 @@ static void vm_on_call(void *ctx, int fn, int argc, const ScriptValue *params)
         s->trace(s, fn, argc, params);
 }
 
+static void vm_on_return(void *ctx, int fn, int rc, ScriptValue result, int has_result)
+{
+    Session *s = ctx;
+
+    if (s->trace_return)
+        s->trace_return(s, fn, rc, result, has_result);
+}
+
 static uint8_t *load(FILE *f, const Clu *clu, const char *name, uint32_t *size)
 {
     const CluEntry *e = clu_find(clu, hash_string(name));
@@ -99,6 +118,23 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     }
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
+    {
+        static const char *const world[3] = { "markers", "pxwgfloors", "pxwgfeatures" };
+        uint32_t wsize[3] = { 0, 0, 0 };
+
+        for (i = 0; i < 3; i++)
+            s->world_data[i] = load(f, &clu, world[i], &wsize[i]);
+        s->floors.error = world_error;
+        s->floors.user = s;
+        /* ICB 0x469e20 sets these up before the objects. A session
+         * without them still runs; its objects just have nowhere to be. */
+        if (s->world_data[0])
+            markers_load(&s->markers, s->world_data[0], wsize[0]);
+        if (s->world_data[1])
+            floors_init(&s->floors, s->world_data[1], wsize[1]);
+        if (s->world_data[2] == NULL || linked_parse(&s->features, s->world_data[2], wsize[2]) != LINKED_OK)
+            memset(&s->features, 0, sizeof(s->features));
+    }
     clu_free(&clu);
     fclose(f);
     if (s->objects_data == NULL || s->scripts_data == NULL ||
@@ -142,6 +178,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     host.virtual_script = vm_virtual_script;
     host.error = vm_error;
     host.on_call = vm_on_call;
+    host.on_return = vm_on_return;
     script_vm_init(&s->vm, &host);
     s->vm.stop_runaway = 1;
     return 0;
@@ -151,6 +188,9 @@ void session_close(Session *s)
 {
     free(s->objects_data);
     free(s->scripts_data);
+    free(s->world_data[0]);
+    free(s->world_data[1]);
+    free(s->world_data[2]);
     free(s->logic);
     free(s->obj);
     memset(s, 0, sizeof(*s));
@@ -216,7 +256,8 @@ int session_start_player_interaction(Session *s, uint32_t script_hash)
     ObjectLogic *L = &s->logic[s->cur_id];
     const uint8_t *script = session_script(s, script_hash);
 
-    L->interacting = 1;
+    if (L->mega)
+        L->mega->interacting = 1;
     L->pc[1] = script;
     L->chosen = script;
     L->level = 1;
@@ -250,7 +291,7 @@ static void pre_logic(Session *s)
         return;
     }
     if (L->context_request || events_has_pending(&s->game->events, s->cur_id) || speech_pending(s, s->cur_id)) {
-        if (L->image_type == 1 && L->interacting)
+        if (L->image_type == 1 && L->mega && L->mega->interacting)
             return;
         L->pc[0] = logic_context(s);
         run(s, &L->pc[0], &s->obj[s->cur_id]);
@@ -269,15 +310,15 @@ static void one_logic_cycle(Session *s)
 
         /* A character using an object runs that object's script, on that
          * object's variables. */
-        if (L->image_type == 1 && L->interacting && L->interact_target < s->count)
-            obj = &s->obj[L->interact_target];
+        if (L->image_type == 1 && L->mega && L->mega->interacting && L->mega->interact_target < s->count)
+            obj = &s->obj[L->mega->interact_target];
         r = run(s, &L->pc[L->level], obj);
         if (r == SCRIPT_FINISHED) {
             if (L->level) {
                 L->level--;
-                if (L->image_type == 1) {
-                    L->interact_target = 0;
-                    L->interacting = 0;
+                if (L->image_type == 1 && L->mega) {
+                    L->mega->interact_target = 0;
+                    L->mega->interacting = 0;
                     L->looping = L->saved_looping;
                 }
             }
@@ -361,6 +402,13 @@ void session_cycle(Session *s)
         if (L->mode == LOGIC_MODE_SCRIPT) {
             pre_logic(s);
             one_logic_cycle(s);
+            /* After its logic a running character moves (not yet) and
+             * then finds its floor again. */
+            if (L->image_type == 1 && L->status != OBJ_STATUS_HELD && L->mega) {
+                const Mega *m = L->mega;
+
+                floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
+            }
         }
     }
     s->cycle++;

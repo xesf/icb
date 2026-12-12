@@ -48,8 +48,16 @@ updates sound, conversations and the Remora (not reversed yet). Then, for each o
 | 2, 3, 4 | Characters far from the player wait (distance on the y axis; not reversed yet). |
 | 5, 6, 7 | Built-in logic instead of scripts: simple animators, button-operated doors, automatic doors (set by `fn_set_custom_*`; not reversed yet). |
 
-After the logic, characters (image type 1) get their animation, movement
-and floor updates (not reversed yet).
+After the logic, characters (image type 1) get their animation and
+movement updates (not reversed yet), then find their floor again
+(`docs/formats/world.md`).
+
+Modes 2–4, read from the cycle code: a character in mode 2 or 3/4 is
+paused while it is far from the player in height (the distance is a
+per-character setting), and goes back to mode 0, with its pending events
+cleared, once it is near again or something wakes it. A per-object
+setting (logic record +188, 5 at start) chooses whether it may be paused
+like this. Not implemented yet.
 
 ## Logic levels
 
@@ -100,6 +108,12 @@ yet, so for now only requests and events trigger this.
 | Function | What it does |
 |---|---|
 | Events | The 18 event functions, see `events.md`. |
+| `fn_create_mega()` | Take a character record (24 per session). |
+| `fn_set_voxel_image_path(character, outfit)` | Name the character's images; the object is now a character. (The original also loads its animations.) |
+| `fn_init_from_nico_file()`, `fn_init_from_marker_file()`, `fn_init_mega_from_nico()` | Place the object (`docs/formats/world.md`). |
+| `fn_get_objects_x/y/z(object)` | Its position, in whole units. |
+| `fn_is_mega_within_area(object, x1, z1, x2, z2)` | Is the character strictly inside the rectangle? |
+| `fn_is_object_on_this_floor(object, floor)` | Is it on the floor with that name? |
 | `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
 | `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
 | `fn_kill_me()` | Shut this object down for good. |

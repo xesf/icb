@@ -394,7 +394,17 @@ static void run_trace(Session *s, int fn, int argc, const ScriptValue *params)
             printf(", ");
         print_param(s, params[i]);
     }
-    printf(")\n");
+    printf(")");
+}
+
+static void run_trace_return(Session *s, int fn, int rc, ScriptValue result, int has_result)
+{
+    (void)rc;
+    if (run_quiet)
+        return;
+    if (has_result && opcodes_is_reversed(s->game->fns[fn]))
+        printf(" = %ld", (long)result);
+    printf("\n");
 }
 
 static int load_globals(GameState *g, const char *session_path)
@@ -455,6 +465,7 @@ static int cmd_run(const char *path, unsigned cycles)
     if (load_globals(&game, path) != 0)
         fprintf(stderr, "%s: no globals file found, globals start empty\n", path);
     s.trace = run_trace;
+    s.trace_return = run_trace_return;
     printf("# %s: %u objects, %u scripts, %u globals, %d of %d opcode functions reversed (~ = not yet)\n",
            path, s.count, s.scripts.count, game.globals.count, real, game.fn_count);
     printf("# init\n");

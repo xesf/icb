@@ -102,6 +102,9 @@ typedef struct {
     void    (*error)(void *ctx, const char *object, const char *message);
     /* Called before every opcode function call, for tracing. May be NULL. */
     void    (*on_call)(void *ctx, int fn, int argc, const ScriptValue *params);
+    /* After the call: its return code, and its result when the script
+     * uses it (has_result). */
+    void    (*on_return)(void *ctx, int fn, int rc, ScriptValue result, int has_result);
 } ScriptHost;
 
 /* The text token push_player pushes. */

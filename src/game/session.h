@@ -15,6 +15,7 @@
 
 #include "../core/linked.h"
 #include "events.h"
+#include "world.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -26,9 +27,25 @@
 /* Object logic modes. */
 #define LOGIC_MODE_SCRIPT 0    /* the object's scripts run */
 #define LOGIC_MODE_NONE   1    /* frozen by fn_no_logic: nothing runs */
-/* 2..4: a character far from the player waits; 5..7: built-in logic for
- * simple animators, button-operated doors and automatic doors. Not yet
- * reversed. */
+/* 2..4: a character far from the player (in height) waits; 5..7: built-in
+ * logic for simple animators, button-operated doors and automatic doors.
+ * Not yet reversed. */
+
+#define MEGA_MAX 24
+
+/* A character (the original _mega, 1400 bytes in ICB, 1348 in ED; only
+ * the fields used so far). */
+typedef struct {
+    char     character[32];    /* +836: voxel image path, e.g. "generic_guard_1" */
+    char     outfit[16];       /* +868 */
+    float    x, y, z;          /* +900, +904, +908: position */
+    uint32_t interact_target;  /* +812: object it is using */
+    uint8_t  interacting;      /* +1329 (ED +1274) */
+    /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
+     * of y to find the floor. Set by functions not reversed yet. */
+    uint8_t  floor_y_set;
+    float    floor_y;
+} Mega;
 
 /* What the engine keeps per object while it runs (its _logic record; the
  * offsets are those of the original structure). */
@@ -38,12 +55,16 @@ typedef struct {
     uint32_t       level;            /* +92: 0 = LogicContext, 1 = chosen script */
     const uint8_t *pc[2];            /* +96, +100: where each level resumes */
     const uint8_t *chosen;           /* +112: script chosen for level 1 */
+    int32_t        floor;            /* +28: index in pxwgfloors */
     uint32_t       image_type;       /* +120: 1 = character (mega) */
+    Mega          *mega;             /* +144 */
+    float          prop_x, prop_y, prop_z;   /* +148..+156: props only */
+    float          prop_pan;         /* +160 */
+    float          pan;              /* +164 (ED +176) */
+    uint8_t        position_set;     /* +200 (ED +458): placed from a file */
+    uint8_t        off_floor_reported;  /* ours: warn once */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     uint8_t        speech_state;     /* +203 */
-    /* Characters: set while this one interacts with another object. */
-    uint8_t        interacting;      /* mega +1329 */
-    uint32_t       interact_target;  /* mega +812 */
     /* +4: set while an opcode function that spans cycles (fn_pause, ...)
      * is in progress; +12 is its counter. +8 keeps +4 across an
      * interaction. A context switch clears +4 and +12. */
@@ -67,6 +88,7 @@ typedef struct Session Session;
 
 /* Called for every opcode function call (tracing). */
 typedef void (*SessionTrace)(Session *s, int fn, int argc, const ScriptValue *params);
+typedef void (*SessionTraceReturn)(Session *s, int fn, int rc, ScriptValue result, int has_result);
 
 struct Session {
     GameState   *game;
@@ -78,10 +100,17 @@ struct Session {
     ObjectLogic *logic;
     ScriptObject *obj;
     ScriptVM     vm;
+    uint8_t     *world_data[3];  /* markers, floors, features */
+    FloorWorld   floors;
+    Markers      markers;
+    Linked       features;       /* "nico": prop positions */
+    Mega         megas[MEGA_MAX];
+    uint32_t     mega_count;
     uint32_t     cur_id;
     int          initialising;   /* inside Initialise_objects */
     uint32_t     cycle;
     SessionTrace trace;
+    SessionTraceReturn trace_return;
     void        *user;
 };
 

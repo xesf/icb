@@ -290,15 +290,15 @@ addr	size	kind	status	name	match	src	hint
 00421840	185	game	reversed	_event_manager_PostRepeatingEvent		src/game/events.c:events_post_repeating	Run out of event timer slots in _event_manager::PostRepeatingEvent()
 00421900	115	game	todo				
 00421980	305	game	todo				Error restoring event timers from save file
-00421ac0	709	game	todo	_floor_world____init			pxwgfloors
-00421d90	62	game	todo				
+00421ac0	709	game	reversed	_floor_world_Initialise		src/game/world.c:floors_init	pxwgfloors
+00421d90	62	game	reversed	_floor_world_IsFloorHeight		src/game/world.c:floors_is_height	
 00421dd0	104	game	todo				
 00421e40	126	game	todo				*_floor_world destructing*
 00421ec0	50	game	todo				This file is not searchable by name and was created as such (name %s)
-00421f00	224	game	todo				
+00421f00	224	game	reversed	_floor_world_FindFloor		src/game/world.c:floors_find	
 00421fe0	173	game	todo				
 00422090	158	game	todo				no floor
-00422130	451	game	todo				[%s]still on %d
+00422130	451	game	reversed	_floor_world_Set_floor_rect_flag		src/game/world.c:floors_update	[%s]still on %d
 00422300	315	game	todo				
 00422440	168	game	todo				\n\nGravitise_y %3.2f
 004224f0	58	game	todo				
@@ -647,13 +647,13 @@ addr	size	kind	status	name	match	src	hint
 0042b110	107	game	todo				Cant set footstep weight for non-mega %s\n
 0042b180	130	game	todo				Cant set special footsteps for non-mega %s\n
 0042b210	770	game	todo				L:\cpp\px\engine\footstep.cpp
-0042b520	24	game	todo	op_fn_set_voxel_image_path			optable[4]@4c69d8
+0042b520	24	game	reversed	op_fn_set_voxel_image_path		src/game/opcodes.c:fn_set_voxel_image_path	optable[4]@4c69d8
 0042b540	24	game	todo				optable[0]@4c69d8
-0042b560	24	game	todo	op_fn_create_mega			optable[1]@4c69d8
+0042b560	24	game	reversed	op_fn_create_mega		src/game/opcodes.c:fn_create_mega	optable[1]@4c69d8
 0042b580	24	game	todo				optable[5]@4c69d8
 0042b5a0	24	game	todo				optable[6]@4c69d8
-0042b5c0	24	game	todo	op_fn_init_from_nico_file			optable[7]@4c69d8
-0042b5e0	24	game	todo	op_fn_init_from_marker_file			optable[8]@4c69d8
+0042b5c0	24	game	reversed	op_fn_init_from_nico_file		src/game/opcodes.c:fn_init_from_nico_file	optable[7]@4c69d8
+0042b5e0	24	game	reversed	op_fn_init_from_marker_file		src/game/opcodes.c:fn_init_from_marker_file	optable[8]@4c69d8
 0042b600	24	game	todo				optable[17]@4c69d8
 0042b620	24	game	todo				optable[18]@4c69d8
 0042b640	24	game	todo	op_fn_call_socket			optable[35]@4c69d8
@@ -667,7 +667,7 @@ addr	size	kind	status	name	match	src	hint
 0042b740	24	game	todo	op_fn_are_we_on_this_floor			optable[71]@4c69d8
 0042b760	24	game	todo				optable[72]@4c69d8
 0042b780	24	game	todo	op_fn_is_object_on_screen			optable[73]@4c69d8
-0042b7a0	24	game	todo				optable[74]@4c69d8
+0042b7a0	24	game	named	op_fn_get_state_flag			optable[74]@4c69d8
 0042b7c0	24	game	todo				optable[40]@4c69d8
 0042b7e0	24	game	todo	op_fn_set_custom			optable[75]@4c69d8
 0042b800	24	game	todo				optable[76]@4c69d8
@@ -692,7 +692,7 @@ addr	size	kind	status	name	match	src	hint
 0042ba60	24	game	todo	op_fn_change_session			optable[127]@4c69d8
 0042ba80	24	game	todo	op_fn_changed_sessions			optable[128]@4c69d8
 0042baa0	24	game	todo				optable[150]@4c69d8
-0042bac0	24	game	todo				optable[151]@4c69d8
+0042bac0	24	game	reversed	op_fn_is_object_on_this_floor		src/game/opcodes.c:fn_is_object_on_this_floor	optable[151]@4c69d8
 0042bae0	24	game	reversed	op_fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	optable[152]@4c69d8
 0042bb00	24	game	todo	op_fn_set_objects_lvar_value			optable[154]@4c69d8
 0042bb20	24	game	todo				optable[159]@4c69d8
@@ -700,10 +700,10 @@ addr	size	kind	status	name	match	src	hint
 0042bb60	24	game	reversed	op_fn_no_logic		src/game/opcodes.c:fn_no_logic	optable[167]@4c69d8
 0042bb80	24	game	todo				optable[173]@4c69d8
 0042bba0	24	game	todo				optable[179]@4c69d8
-0042bbc0	24	game	todo	op_fn_init_mega_from_nico			optable[190]@4c69d8
+0042bbc0	24	game	reversed	op_fn_init_mega_from_nico		src/game/opcodes.c:fn_init_mega_from_nico	optable[190]@4c69d8
 0042bbe0	24	game	todo	op_fn_use_lift			optable[192]@4c69d8
 0042bc00	24	game	todo	op_fn_snap_to_nico_y			optable[193]@4c69d8
-0042bc20	24	game	todo				optable[198]@4c69d8
+0042bc20	24	game	named	op_fn_lift_process_list			optable[198]@4c69d8
 0042bc40	24	game	todo	op_fn_set_interacting			optable[199]@4c69d8
 0042bc60	24	game	todo				optable[200]@4c69d8
 0042bc80	24	game	todo				optable[212]@4c69d8
@@ -711,11 +711,11 @@ addr	size	kind	status	name	match	src	hint
 0042bcc0	24	game	todo	op_fn_teleport_to_nico_y			optable[227]@4c69d8
 0042bce0	24	game	todo	op_fn_set_evil			optable[231]@4c69d8
 0042bd00	24	game	todo				optable[234]@4c69d8
-0042bd20	24	game	todo	op_fn_get_objects_x			optable[235]@4c69d8
-0042bd40	24	game	todo	op_fn_get_objects_y			optable[236]@4c69d8
-0042bd60	24	game	todo	op_fn_get_objects_z			optable[237]@4c69d8
+0042bd20	24	game	reversed	op_fn_get_objects_x		src/game/opcodes.c:fn_get_objects_x	optable[235]@4c69d8
+0042bd40	24	game	reversed	op_fn_get_objects_y		src/game/opcodes.c:fn_get_objects_y	optable[236]@4c69d8
+0042bd60	24	game	reversed	op_fn_get_objects_z		src/game/opcodes.c:fn_get_objects_z	optable[237]@4c69d8
 0042bd80	24	game	todo	op_fn_are_we_on_screen			optable[239]@4c69d8
-0042bda0	24	game	todo	op_fn_is_mega_within_area			optable[243]@4c69d8
+0042bda0	24	game	reversed	op_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	optable[243]@4c69d8
 0042bdc0	24	game	todo				optable[245]@4c69d8
 0042bde0	24	game	todo				optable[250]@4c69d8
 0042be00	24	game	todo				optable[251]@4c69d8
@@ -768,16 +768,16 @@ addr	size	kind	status	name	match	src	hint
 0042c3e0	24	game	todo				optable[407]@4c69d8
 0042c400	24	game	todo				optable[406]@4c69d8
 0042c420	22	game	todo				
-0042c440	186	game	todo	fn_create_mega			FN_create_mega
+0042c440	186	game	reversed	_game_session_fn_create_mega		src/game/opcodes.c:fn_create_mega	FN_create_mega
 0042c500	315	game	todo				socket_force_new_logic - obj %s, script %s
-0042c640	382	game	todo	fn_set_voxel_image_path			fn_set_voxel_image_path %s is not a mega
+0042c640	382	game	reversed	_game_session_fn_set_voxel_image_path		src/game/opcodes.c:fn_set_voxel_image_path	fn_set_voxel_image_path %s is not a mega
 0042c7c0	33	game	todo				[%s] fn_set_xyz - not supported
 0042c7f0	24	game	todo	op_fn_set_pan			optable[9]@4c69d8
 0042c810	21	game	todo	fn_set_pan			fn_set_pan - not supported
-0042c830	466	game	todo	fn_init_from_nico_file			fn_init_from_nico_file - %s (cur_id %d)
+0042c830	466	game	reversed	_game_session_fn_init_from_nico_file		src/game/opcodes.c:fn_init_from_nico_file	fn_init_from_nico_file - %s (cur_id %d)
 0042ca10	100	game	todo				This file is not searchable by name and was created as such (name %s)
-0042ca80	275	game	todo	fn_init_from_marker_file			fn_init_from_marker_file - %s (cur_id %d)
-0042cba0	333	game	todo	fn_init_mega_from_nico			fn_init_mega_from_nico - %s (cur_id %d)
+0042ca80	275	game	reversed	_game_session_fn_init_from_marker_file		src/game/opcodes.c:fn_init_from_marker_file	fn_init_from_marker_file - %s (cur_id %d)
+0042cba0	333	game	reversed	_game_session_fn_init_mega_from_nico		src/game/opcodes.c:fn_init_mega_from_nico	fn_init_mega_from_nico - %s (cur_id %d)
 0042ccf0	337	game	todo	fn_teleport_to_nico			fn_teleport_to_nico - %s (to %s)
 0042ce50	300	game	todo				fn_panless_teleport_to_nico
 0042cf80	308	game	todo	fn_teleport_to_nico_y			fn_teleport_to_nico_y - %s (to %s)
@@ -802,7 +802,7 @@ addr	size	kind	status	name	match	src	hint
 0042e210	344	game	todo	fn_set_objects_lvar_value			[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 0042e370	245	game	todo	fn_set_ids_lvar_value			fn_set_ids_lvar_value - [%s] [%s]
 0042e470	266	game	todo				This file is not searchable by name and was created as such (name %s)
-0042e580	131	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e580	131	game	named	_game_session_fn_get_state_flag			This file is not searchable by name and was created as such (name %s)
 0042e610	205	game	todo				fn-set-weapon [%s]
 0042e6e0	30	game	todo				
 0042e700	155	game	todo	fn_is_an_object_crouching			This file is not searchable by name and was created as such (name %s)
@@ -815,9 +815,9 @@ addr	size	kind	status	name	match	src	hint
 0042ea60	170	game	todo	fn_set_custom			fn_set_custom [%s]
 0042eb10	108	game	todo				%s - %s
 0042eb80	280	game	todo	fn_message_var			fn_message_var - object %s has no var %s
-0042eca0	137	game	todo	fn_get_objects_x			This file is not searchable by name and was created as such (name %s)
-0042ed30	137	game	todo	fn_get_objects_y			This file is not searchable by name and was created as such (name %s)
-0042edc0	137	game	todo	fn_get_objects_z			This file is not searchable by name and was created as such (name %s)
+0042eca0	137	game	reversed	_game_session_fn_get_objects_x		src/game/opcodes.c:fn_get_objects_x	This file is not searchable by name and was created as such (name %s)
+0042ed30	137	game	reversed	_game_session_fn_get_objects_y		src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
+0042edc0	137	game	reversed	_game_session_fn_get_objects_z		src/game/opcodes.c:fn_get_objects_z	This file is not searchable by name and was created as such (name %s)
 0042ee50	193	game	todo	fn_has_mega_our_height			This file is not searchable by name and was created as such (name %s)
 0042ef20	387	game	todo	fn_is_object_dead			This file is not searchable by name and was created as such (name %s)
 0042f0b0	447	game	todo	fn_is_mega_near_mega			This file is not searchable by name and was created as such (name %s)
@@ -827,7 +827,7 @@ addr	size	kind	status	name	match	src	hint
 0042f460	170	game	todo	fn_object_name_to_list			fn_object_name_to_list [%s] has exceeded list size of %d
 0042f510	83	game	todo	fn_object_id_to_list			fn_object_id_to_list [%s] has exceeded list size of %d
 0042f570	446	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f730	989	game	todo				This file is not searchable by name and was created as such (name %s)
+0042f730	989	game	named	_game_session_fn_lift_process_list			This file is not searchable by name and was created as such (name %s)
 0042fb10	1329	game	todo				%s param 0 changed from %d to %d
 00430050	125	game	todo				
 004300d0	162	game	todo				too many lifts - max = %d
@@ -842,7 +842,7 @@ addr	size	kind	status	name	match	src	hint
 00430850	583	game	todo	fn_changed_sessions			This file is not searchable by name and was created as such (name %s)
 00430aa0	125	game	todo				
 00430b20	253	game	todo				This file is not searchable by name and was created as such (name %s)
-00430c20	211	game	todo				fn_is_object_on_this_floor [%s], [%s]
+00430c20	211	game	reversed	_game_session_fn_is_object_on_this_floor		src/game/opcodes.c:fn_is_object_on_this_floor	fn_is_object_on_this_floor [%s], [%s]
 00430d00	58	game	todo				\n\n****** switching ON script debugging *******\n\n
 00430d40	41	game	todo				\n\n------ switching OFF script debugging ------\n\n
 00430d70	18	game	todo				
@@ -853,7 +853,7 @@ addr	size	kind	status	name	match	src	hint
 00431050	201	game	todo	fn_set_evil			fn_set_evil - object %s is not a person! what is this?
 00431120	30	game	todo				
 00431140	67	game	todo	fn_do_not_disturb			fn_do_not_disturb( %d ) called by object %d
-00431190	229	game	todo	fn_is_mega_within_area			This file is not searchable by name and was created as such (name %s)
+00431190	229	game	reversed	_game_session_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00431280	21	game	todo				
 004312a0	60	game	todo				no live player - must stop
 004312e0	188	game	todo				too many conveyors!
@@ -1176,8 +1176,8 @@ addr	size	kind	status	name	match	src	hint
 00442740	284	game	todo				
 00442860	58	game	todo				
 004428a0	17	game	todo				
-004428c0	86	game	todo				
-00442920	173	game	todo				\n\n\n-------------*** Init marker file ***-------------
+004428c0	86	game	reversed	_marker_GetMarker		src/game/world.c:markers_find	
+00442920	173	game	reversed	_marker_Initialise		src/game/world.c:markers_load	\n\n\n-------------*** Init marker file ***-------------
 004429d0	24	game	todo	op_fn_mega_interacts			optable[88]@4c69d8
 004429f0	24	game	todo	op_fn_mega_generic_interact			optable[153]@4c69d8
 00442a10	24	game	todo	op_fn_interact_with_id			optable[270]@4c69d8

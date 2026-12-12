@@ -313,15 +313,15 @@ addr	size	kind	status	name	match	src	hint
 0042c9e0	303	game	todo		~00421980		Error restoring event timers from save file
 0042cb10	24	game	todo	op_fn_set_as_player			optable[313]@4b3e88
 0042cb30	324	game	todo	fn_set_as_player			This file is not searchable by name and was created as such (name %s)
-0042cc80	709	game	todo	_floor_world____init	~00421ac0		pxwgfloors
-0042cf50	62	game	todo				
+0042cc80	709	game	reversed	_floor_world_Initialise	00421ac0	src/game/world.c:floors_init	pxwgfloors
+0042cf50	62	game	reversed	_floor_world_IsFloorHeight	00421d90	src/game/world.c:floors_is_height	
 0042cf90	104	game	todo				
 0042d000	126	game	todo		~00421e40		*_floor_world destructing*
 0042d080	50	game	todo				This file is not searchable by name and was created as such (name %s)
-0042d0c0	224	game	todo				
+0042d0c0	224	game	reversed	_floor_world_FindFloor	00421f00	src/game/world.c:floors_find	
 0042d1a0	173	game	todo				
 0042d250	255	game	todo				x : %d    y : %d    z : %d    
-0042d350	451	game	todo		~00422130		[%s]still on %d
+0042d350	451	game	reversed	_floor_world_Set_floor_rect_flag	00422130	src/game/world.c:floors_update	[%s]still on %d
 0042d520	168	game	todo		~00422440		\n\nGravitise_y %3.2f
 0042d5d0	58	game	todo				
 0042d610	249	game	todo				
@@ -576,10 +576,10 @@ addr	size	kind	status	name	match	src	hint
 00435a10	24	game	todo				optable[321]@4b3e88
 00435a30	24	game	todo				optable[320]@4b3e88
 00435a50	24	game	todo				optable[0]@4b3e88
-00435a70	24	game	todo	op_fn_set_voxel_image_path	~0042b520		optable[7]@4b3e88
-00435a90	24	game	todo	op_fn_create_mega	~0042b560		optable[4]@4b3e88
-00435ab0	24	game	todo	op_fn_init_from_nico_file	~0042b5c0		optable[8]@4b3e88
-00435ad0	24	game	todo	op_fn_init_from_marker_file	~0042b5e0		optable[9]@4b3e88
+00435a70	24	game	reversed	op_fn_set_voxel_image_path	0042b520	src/game/opcodes.c:fn_set_voxel_image_path	optable[7]@4b3e88
+00435a90	24	game	reversed	op_fn_create_mega	0042b560	src/game/opcodes.c:fn_create_mega	optable[4]@4b3e88
+00435ab0	24	game	reversed	op_fn_init_from_nico_file	0042b5c0	src/game/opcodes.c:fn_init_from_nico_file	optable[8]@4b3e88
+00435ad0	24	game	reversed	op_fn_init_from_marker_file	0042b5e0	src/game/opcodes.c:fn_init_from_marker_file	optable[9]@4b3e88
 00435af0	24	game	todo				optable[17]@4b3e88
 00435b10	24	game	todo				optable[18]@4b3e88
 00435b30	24	game	todo	op_fn_call_socket	~0042b640		optable[35]@4b3e88
@@ -606,7 +606,7 @@ addr	size	kind	status	name	match	src	hint
 00435dd0	24	game	todo	op_fn_three_sixty_interact	~0042b9e0		optable[93]@4b3e88
 00435df0	24	game	reversed	op_fn_random	0042ba40	src/game/opcodes.c:fn_random	optable[102]@4b3e88
 00435e10	24	game	todo				optable[103]@4b3e88
-00435e30	24	game	todo				optable[119]@4b3e88
+00435e30	24	game	reversed	op_fn_is_object_on_this_floor	0042bac0	src/game/opcodes.c:fn_is_object_on_this_floor	optable[119]@4b3e88
 00435e50	24	game	reversed	op_fn_get_objects_lvar_value	0042bae0	src/game/opcodes.c:fn_get_objects_lvar_value	optable[120]@4b3e88
 00435e70	24	game	todo				optable[122]@4b3e88
 00435e90	24	game	reversed	op_fn_no_logic	0042bb60	src/game/opcodes.c:fn_no_logic	optable[131]@4b3e88
@@ -616,11 +616,11 @@ addr	size	kind	status	name	match	src	hint
 00435f10	24	game	todo				optable[161]@4b3e88
 00435f30	24	game	todo	op_fn_set_ids_lvar_value	~0042bca0		optable[173]@4b3e88
 00435f50	24	game	todo	op_fn_teleport_to_nico_y	~0042bcc0		optable[174]@4b3e88
-00435f70	24	game	todo	op_fn_get_objects_x	~0042bd20		optable[178]@4b3e88
-00435f90	24	game	todo	op_fn_get_objects_y	~0042bd40		optable[179]@4b3e88
-00435fb0	24	game	todo	op_fn_get_objects_z	~0042bd60		optable[180]@4b3e88
+00435f70	24	game	reversed	op_fn_get_objects_x	0042bd20	src/game/opcodes.c:fn_get_objects_x	optable[178]@4b3e88
+00435f90	24	game	reversed	op_fn_get_objects_y	0042bd40	src/game/opcodes.c:fn_get_objects_y	optable[179]@4b3e88
+00435fb0	24	game	reversed	op_fn_get_objects_z	0042bd60	src/game/opcodes.c:fn_get_objects_z	optable[180]@4b3e88
 00435fd0	24	game	todo	op_fn_are_we_on_screen	~0042bd80		optable[181]@4b3e88
-00435ff0	24	game	todo	op_fn_is_mega_within_area	~0042bda0		optable[185]@4b3e88
+00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	todo				optable[186]@4b3e88
 00436030	24	game	todo				optable[189]@4b3e88
 00436050	24	game	todo				optable[190]@4b3e88
@@ -680,12 +680,12 @@ addr	size	kind	status	name	match	src	hint
 00436710	24	game	todo				optable[348]@4b3e88
 00436730	24	game	todo				optable[306]@4b3e88
 00436750	24	game	todo				optable[349]@4b3e88
-00436770	192	game	todo	fn_create_mega	~0042c440		FN_create_mega
+00436770	192	game	reversed	_game_session_fn_create_mega	0042c440	src/game/opcodes.c:fn_create_mega	FN_create_mega
 00436830	309	game	todo		~0042c500		socket_force_new_logic - obj %s, script %s
-00436970	554	game	todo	fn_set_voxel_image_path	~0042c640		fn_set_voxel_image_path %s is not a mega
-00436ba0	466	game	todo	fn_init_from_nico_file	~0042c830		fn_init_from_nico_file - %s (cur_id %d)
+00436970	554	game	reversed	_game_session_fn_set_voxel_image_path	0042c640	src/game/opcodes.c:fn_set_voxel_image_path	fn_set_voxel_image_path %s is not a mega
+00436ba0	466	game	reversed	_game_session_fn_init_from_nico_file	0042c830	src/game/opcodes.c:fn_init_from_nico_file	fn_init_from_nico_file - %s (cur_id %d)
 00436d80	100	game	todo				This file is not searchable by name and was created as such (name %s)
-00436df0	287	game	todo	fn_init_from_marker_file	~0042ca80		fn_init_from_marker_file - %s (cur_id %d)
+00436df0	287	game	reversed	_game_session_fn_init_from_marker_file	0042ca80	src/game/opcodes.c:fn_init_from_marker_file	fn_init_from_marker_file - %s (cur_id %d)
 00436f10	337	game	todo	fn_teleport_to_nico	~0042ccf0		fn_teleport_to_nico - %s (to %s)
 00437070	300	game	todo		~0042ce50		fn_panless_teleport_to_nico
 004371a0	260	game	todo	fn_teleport_to_nico_y	~0042cf80		fn_teleport_to_nico_y - %s (to %s)
@@ -724,9 +724,9 @@ addr	size	kind	status	name	match	src	hint
 00438b50	280	game	todo	fn_message_var	~0042eb80		fn_message_var - object %s has no var %s
 00438c70	23	game	todo				
 00438c90	393	game	todo	fn_display_objects_lvar			This file is not searchable by name and was created as such (name %s)
-00438e20	137	game	todo	fn_get_objects_x	~0042eca0		This file is not searchable by name and was created as such (name %s)
-00438eb0	137	game	todo	fn_get_objects_y	~0042ed30		This file is not searchable by name and was created as such (name %s)
-00438f40	137	game	todo	fn_get_objects_z	~0042edc0		This file is not searchable by name and was created as such (name %s)
+00438e20	137	game	reversed	_game_session_fn_get_objects_x	0042eca0	src/game/opcodes.c:fn_get_objects_x	This file is not searchable by name and was created as such (name %s)
+00438eb0	137	game	reversed	_game_session_fn_get_objects_y	0042ed30	src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
+00438f40	137	game	reversed	_game_session_fn_get_objects_z	0042edc0	src/game/opcodes.c:fn_get_objects_z	This file is not searchable by name and was created as such (name %s)
 00438fd0	193	game	todo	fn_has_mega_our_height	~0042ee50		This file is not searchable by name and was created as such (name %s)
 004390a0	387	game	todo	fn_is_object_dead	~0042ef20		This file is not searchable by name and was created as such (name %s)
 00439230	447	game	todo	fn_is_mega_near_mega	~0042f0b0		This file is not searchable by name and was created as such (name %s)
@@ -740,12 +740,12 @@ addr	size	kind	status	name	match	src	hint
 004398e0	29	game	todo				
 00439900	26	game	reversed	_game_session_fn_random	00430740	src/game/opcodes.c:fn_random	
 00439920	23	game	todo				
-00439940	211	game	todo		~00430c20		fn_is_object_on_this_floor [%s], [%s]
+00439940	211	game	reversed	_game_session_fn_is_object_on_this_floor	00430c20	src/game/opcodes.c:fn_is_object_on_this_floor	fn_is_object_on_this_floor [%s], [%s]
 00439a20	67	game	reversed	_game_session_fn_no_logic	00430d90	src/game/opcodes.c:fn_no_logic	fn_no_logic freezing [%s]
 00439a70	141	game	todo	fn_set_sleep	~00430de0		This file is not searchable by name and was created as such (name %s)
 00439b00	30	game	todo				
 00439b20	67	game	todo	fn_do_not_disturb	~00431140		fn_do_not_disturb( %d ) called by object %d
-00439b70	229	game	todo	fn_is_mega_within_area	~00431190		This file is not searchable by name and was created as such (name %s)
+00439b70	229	game	reversed	_game_session_fn_is_mega_within_area	00431190	src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00439c60	21	game	todo				
 00439c80	60	game	todo				no live player - must stop
 00439cc0	188	game	todo		~004312e0		too many conveyors!
@@ -997,8 +997,8 @@ addr	size	kind	status	name	match	src	hint
 00446cf0	54	game	todo				
 00446d30	12	game	todo				
 00446d40	112	game	todo				Invalid Map state
-00446db0	86	game	todo				
-00446e10	173	game	todo		~00442920		\n\n\n-------------*** Init marker file ***-------------
+00446db0	86	game	reversed	_marker_GetMarker	004428c0	src/game/world.c:markers_find	
+00446e10	173	game	reversed	_marker_Initialise	00442920	src/game/world.c:markers_load	\n\n\n-------------*** Init marker file ***-------------
 00446ec0	177	game	todo	_map_SetUpMap			Entered _map::SetUpMap()
 00446f80	712	game	todo				
 00447250	60	game	todo				

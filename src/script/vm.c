@@ -201,6 +201,8 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
                 if (vm->host.on_call)
                     vm->host.on_call(vm->host.ctx, fn, argc, &ST(vm->sp - argc));
                 rc = vm->host.fns[fn](vm->host.ctx, &result, &ST(vm->sp - argc));
+                if (vm->host.on_return)
+                    vm->host.on_return(vm->host.ctx, fn, rc, result, push_result);
             }
             vm->sp -= argc;
             if (push_result) {

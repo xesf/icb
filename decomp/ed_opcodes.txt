@@ -119,7 +119,7 @@
 116	0046c470	
 117	0046c490	
 118	0040cad0	fn_floor_and_floor_camera_linked
-119	00435e30	
+119	00435e30	fn_is_object_on_this_floor
 120	00435e50	fn_get_objects_lvar_value
 121	00447810	fn_mega_generic_interact
 122	00435e70	

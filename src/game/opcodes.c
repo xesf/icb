@@ -12,6 +12,7 @@
 #include "../core/random.h"
 #include "../core/hash.h"
 
+#include <stdio.h>
 #include <string.h>
 
 static int fn_not_reversed(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -276,6 +277,196 @@ static int fn_unsuspend_events(void *ctx, ScriptValue *result, ScriptValue *para
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- placing objects and asking where they are ---------------------- */
+
+static ObjectLogic *cur_logic(void *ctx)
+{
+    Session *s = ctx;
+
+    return &s->logic[s->cur_id];
+}
+
+static const char *cur_name(void *ctx)
+{
+    Session *s = ctx;
+
+    return object_name(&s->obj[s->cur_id]);
+}
+
+/* The logic record of an object named by a script, or NULL. */
+static ObjectLogic *named_logic(void *ctx, ScriptValue name)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, name);
+
+    return id < 0 ? NULL : &s->logic[id];
+}
+
+/* ICB 0x42c440: fn_create_mega. Takes a character record from the
+ * session's pool of 24. It does not make the object a character yet:
+ * fn_set_voxel_image_path does. */
+static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    if (s->mega_count == MEGA_MAX) {
+        fprintf(stderr, "%s: fn_create_mega: no character records left\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    memset(&s->megas[s->mega_count], 0, sizeof(Mega));
+    cur_logic(ctx)->mega = &s->megas[s->mega_count++];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42c640: fn_set_voxel_image_path(character, outfit). Names the
+ * character's images and makes the object a character (image type 1).
+ * The original also loads its animations here. */
+static int fn_set_voxel_image_path(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    if (L->mega == NULL) {
+        fprintf(stderr, "%s: fn_set_voxel_image_path before fn_create_mega\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    snprintf(L->mega->character, sizeof(L->mega->character), "%s", STR(params[0]));
+    snprintf(L->mega->outfit, sizeof(L->mega->outfit), "%s", STR(params[1]));
+    L->image_type = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42c830: fn_init_from_nico_file. Places a prop at the position
+ * stored under its name in pxwgfeatures, on the floor under it. A prop
+ * with no position or no floor is shut down. */
+static int fn_init_from_nico_file(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    Nico n;
+
+    (void)result;
+    (void)params;
+    if (!nico_find(&s->features, cur_name(ctx), &n)) {
+        session_shut_down_object(s, "fn_init_from_nico_file - no nico");
+        return SCRIPT_FN_PAUSE;
+    }
+    L->prop_x = n.x;
+    L->prop_y = n.y >= n.floor_y ? n.y : n.floor_y;
+    L->prop_z = n.z;
+    L->pan = n.pan;
+    L->prop_pan = n.pan;
+    L->floor = floors_find(&s->floors, n.x, n.z, n.floor_y, 0);
+    if (L->floor == -1) {
+        session_shut_down_object(s, "fn_init_from_nico_file - no floor");
+        return SCRIPT_FN_PAUSE;
+    }
+    L->position_set = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ca80: fn_init_from_marker_file. Places a character at the
+ * marker with its name. Its floor is found after its first logic cycle. */
+static int fn_init_from_marker_file(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    const Marker *m = markers_find(&s->markers, cur_name(ctx));
+
+    (void)result;
+    (void)params;
+    if (m == NULL || L->mega == NULL) {
+        session_shut_down_object(s, "fn_init_from_marker_file - no marker");
+        return SCRIPT_FN_PAUSE;
+    }
+    L->mega->x = m->x;
+    L->mega->y = m->y;
+    L->mega->z = m->z;
+    L->pan = m->pan;
+    L->position_set = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42cba0: fn_init_mega_from_nico. Places a character at a nico
+ * position, standing on its floor height. */
+static int fn_init_mega_from_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    Nico n;
+
+    (void)result;
+    (void)params;
+    if (!nico_find(&s->features, cur_name(ctx), &n) || L->mega == NULL) {
+        session_shut_down_object(s, "fn_init_mega_from_nico - no nico");
+        return SCRIPT_FN_PAUSE;
+    }
+    L->mega->x = n.x;
+    L->mega->y = n.floor_y;
+    L->mega->z = n.z;
+    L->pan = n.pan;
+    L->position_set = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42eca0, 0x42ed30, 0x42edc0: fn_get_objects_x/y/z(object), whole
+ * units, cut toward zero. */
+static int get_coord(void *ctx, ScriptValue *result, ScriptValue name, int axis)
+{
+    ObjectLogic *L = named_logic(ctx, name);
+    float v = 0;
+
+    if (L != NULL) {
+        if (L->image_type && L->mega)
+            v = axis == 0 ? L->mega->x : axis == 1 ? L->mega->y : L->mega->z;
+        else
+            v = axis == 0 ? L->prop_x : axis == 1 ? L->prop_y : L->prop_z;
+    }
+    *result = (int32_t)v;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_get_objects_x(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return get_coord(ctx, result, params[0], 0);
+}
+
+static int fn_get_objects_y(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return get_coord(ctx, result, params[0], 1);
+}
+
+static int fn_get_objects_z(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return get_coord(ctx, result, params[0], 2);
+}
+
+/* ICB 0x431190: fn_is_mega_within_area(object, x1, z1, x2, z2), strictly
+ * inside. */
+static int fn_is_mega_within_area(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+    const Mega *m = L ? L->mega : NULL;
+
+    *result = m != NULL &&
+              (float)(int32_t)params[1] < m->x && (float)(int32_t)params[3] > m->x &&
+              (float)(int32_t)params[2] < m->z && (float)(int32_t)params[4] > m->z;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430c20: fn_is_object_on_this_floor(object, floor name). */
+static int fn_is_object_on_this_floor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = named_logic(ctx, params[0]);
+    int32_t floor = linked_find_hash(&s->floors.file, hash_string(STR(params[1])));
+
+    *result = L != NULL && floor == L->floor;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -299,6 +490,16 @@ static const struct {
     { "fn_is_object_registered_for_event", fn_is_object_registered_for_event },
     { "fn_suspend_events", fn_suspend_events },
     { "fn_unsuspend_events", fn_unsuspend_events },
+    { "fn_create_mega", fn_create_mega },
+    { "fn_set_voxel_image_path", fn_set_voxel_image_path },
+    { "fn_init_from_nico_file", fn_init_from_nico_file },
+    { "fn_init_from_marker_file", fn_init_from_marker_file },
+    { "fn_init_mega_from_nico", fn_init_mega_from_nico },
+    { "fn_get_objects_x", fn_get_objects_x },
+    { "fn_get_objects_y", fn_get_objects_y },
+    { "fn_get_objects_z", fn_get_objects_z },
+    { "fn_is_mega_within_area", fn_is_mega_within_area },
+    { "fn_is_object_on_this_floor", fn_is_object_on_this_floor },
     { "fn_random",              fn_random },
     { "fn_kill_me",             fn_kill_me },
     { "fn_no_logic",            fn_no_logic },
