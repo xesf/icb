@@ -25,6 +25,7 @@ add_library(icbcore STATIC
     src/game/session.c
     src/game/events.c
     src/game/world.c
+    src/game/custom.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)

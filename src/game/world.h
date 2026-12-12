@@ -73,4 +73,14 @@ typedef struct {
 
 int nico_find(const Linked *features, const char *name, Nico *out);
 
+/* pxwgpropanims: an item per prop, a u16 count and u16 offsets of its
+ * animations (docs/formats/world.md). */
+#define PROPANIM_FRAMES(a)   ((a)[6])
+#define PROPANIM_FRAME(a, i) ((a)[8 + (i)])
+
+/* The animation at index i of a prop's item, or NULL. */
+const uint8_t *propanims_anim(const uint8_t *item, uint32_t size, uint32_t i);
+/* The index of the named animation, or -1. */
+int32_t propanims_find(const uint8_t *item, uint32_t size, const char *name);
+
 #endif

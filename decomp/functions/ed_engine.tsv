@@ -180,11 +180,11 @@ addr	size	kind	status	name	match	src	hint
 004109b0	24	game	todo				optable[3]@4b3e88
 004109d0	24	game	reversed	op_fn_set_custom_button_operated_door	004127f0	src/game/opcodes.c:fn_set_custom_button_operated_door	optable[1]@4b3e88
 004109f0	294	game	reversed	_game_session_fn_set_custom_simple_animator	00412870	src/game/opcodes.c:fn_set_custom_simple_animator	This file is not searchable by name and was created as such (name %s)
-00410b20	106	game	todo				
+00410b20	106	game	reversed	_game_session_Custom_simple_animator	004129a0	src/game/custom.c:simple_animator	
 00410b90	229	game	reversed	_game_session_fn_set_custom_auto_door	004130d0	src/game/opcodes.c:fn_set_custom_auto_door	This file is not searchable by name and was created as such (name %s)
-00410c80	1059	game	todo				state
+00410c80	1059	game	reversed	_game_session_Custom_auto_door	004131c0	src/game/custom.c:auto_door	state
 004110b0	230	game	reversed	_game_session_fn_set_custom_button_operated_door	00412a10	src/game/opcodes.c:fn_set_custom_button_operated_door	This file is not searchable by name and was created as such (name %s)
-004111a0	1405	game	todo		~00412b00		no live player - must stop
+004111a0	1405	game	reversed	_game_session_Custom_button_operated_door	00412b00	src/game/custom.c:button_door	no live player - must stop
 00411720	81	game	todo				This file is not searchable by name and was created as such (name %s)
 00411780	88	game	todo				This file is not searchable by name and was created as such (name %s)
 004117e0	42	game	todo				

@@ -9,6 +9,7 @@
  */
 #include "opcodes.h"
 #include "session.h"
+#include "custom.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -475,32 +476,27 @@ static int fn_is_object_on_this_floor(void *ctx, ScriptValue *result, ScriptValu
  * read here, then the frames, one byte each. Playing an animation sets
  * the prop's state to each frame in turn, one per cycle. */
 
-/* The animation of the current prop with that name, or NULL. */
-static const uint8_t *prop_anim(void *ctx, const char *anim)
+/* The current prop's item in pxwgpropanims, or NULL. */
+static const uint8_t *prop_item(void *ctx, uint32_t *size)
 {
     Session *s = ctx;
     int32_t i = linked_find_hash(&s->prop_anims, hash_string(cur_name(ctx)));
-    uint32_t size, k, n;
-    const uint8_t *p;
 
-    if (i < 0 || (p = linked_item(&s->prop_anims, (uint32_t)i, &size)) == NULL || size < 2)
-        return NULL;
-    n = (uint32_t)p[0] | (uint32_t)p[1] << 8;
-    for (k = 0; k < n && 2 + 2 * k + 1 < size; k++) {
-        uint32_t o = (uint32_t)p[2 + 2 * k] | (uint32_t)p[3 + 2 * k] << 8;
-        uint32_t no;
-
-        if (o + 8 > size)
-            break;
-        no = (uint32_t)p[o] | (uint32_t)p[o + 1] << 8;
-        if (no < size && strcmp((const char *)p + no, anim) == 0)
-            return p + o;
-    }
-    return NULL;
+    return i < 0 ? NULL : linked_item(&s->prop_anims, (uint32_t)i, size);
 }
 
-#define ANIM_FRAMES(a)   ((a)[6])
-#define ANIM_FRAME(a, i) ((a)[8 + (i)])
+/* The animation of the current prop with that name, or NULL. */
+static const uint8_t *prop_anim(void *ctx, const char *anim)
+{
+    uint32_t size = 0;
+    const uint8_t *p = prop_item(ctx, &size);
+    int32_t i = propanims_find(p, size, anim);
+
+    return i < 0 ? NULL : propanims_anim(p, size, (uint32_t)i);
+}
+
+#define ANIM_FRAMES(a)   PROPANIM_FRAMES(a)
+#define ANIM_FRAME(a, i) PROPANIM_FRAME(a, i)
 
 /* ICB 0x407820: fn_prop_animate(anim). Plays the animation through, one
  * frame per cycle, holding the script on this call until the last frame
@@ -695,16 +691,20 @@ static int fn_is_object_near(void *ctx, ScriptValue *result, ScriptValue *params
  * from then on the session runs the built-in logic instead of scripts
  * (not reversed yet: such objects stand still). */
 
-/* ICB 0x407e30: Validate_prop_anim. The named animation of the current prop
- * if it has frames, else 0. */
-static intptr_t validate_prop_anim(void *ctx, const char *anim)
+/* ICB 0x407e30: Validate_prop_anim. The index of the current prop's
+ * named animation if it has frames. Quirk: a missing animation also gives
+ * 0, the index of the first. */
+static int32_t validate_prop_anim(void *ctx, const char *anim)
 {
-    const uint8_t *a = prop_anim(ctx, anim);
+    uint32_t size = 0;
+    const uint8_t *p = prop_item(ctx, &size);
+    int32_t i = propanims_find(p, size, anim);
+    const uint8_t *a = i < 0 ? NULL : propanims_anim(p, size, (uint32_t)i);
 
-    return a != NULL && ANIM_FRAMES(a) ? (intptr_t)a : 0;
+    return a != NULL && ANIM_FRAMES(a) ? i : 0;
 }
 
-#define CUSTOM(L, off) ((L)->custom[((off) - 36) / 4])
+#define CUSTOM(L, off) LOGIC_AREA(L, off)
 
 static int32_t cur_prop_item(void *ctx)
 {
@@ -720,11 +720,13 @@ static int fn_set_custom_simple_animator(void *ctx, ScriptValue *result, ScriptV
     Session *s = ctx;
     ObjectLogic *L = cur_logic(ctx);
     int32_t item = cur_prop_item(ctx);
-    const uint8_t *p = item < 0 ? NULL : linked_item(&s->prop_anims, (uint32_t)item, NULL);
+    uint32_t size = 0;
+    const uint8_t *p = item < 0 ? NULL : linked_item(&s->prop_anims, (uint32_t)item, &size);
+    const uint8_t *a = propanims_anim(p, size, 0);
 
     (void)result;
     (void)params;
-    if (p == NULL || p[0] == 0 || p[((uint32_t)p[2] | (uint32_t)p[3] << 8) + 6] == 0) {
+    if (a == NULL || ANIM_FRAMES(a) == 0) {
         session_shut_down_object(s, "by fn_set_custom_simple_animator");
         return SCRIPT_FN_PAUSE;
     }
@@ -783,6 +785,45 @@ static int fn_has_nico(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42f460: fn_object_name_to_list(object). Adds an object to the
+ * current object's near list (at most 10; the original does not stop at
+ * 10, it only logs). */
+static int fn_object_name_to_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t n = LOGIC_AREA(L, 32);
+
+    (void)result;
+    if (n < 0 || n >= 10) {
+        fprintf(stderr, "%s: fn_object_name_to_list: list full\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    LOGIC_AREA(L, 36 + 4 * n) = object_id(ctx, params[0]);
+    LOGIC_AREA(L, 32) = n + 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430180: fn_near_list(distance). Is a living character of the near
+ * list within distance (and less than 200 in height)? */
+static int fn_near_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = custom_near_list(ctx, (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x410230: fn_register_chi. The current object is Chi, the companion
+ * whom doors also open for. */
+static int fn_register_chi(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    s->chi_id = (int32_t)s->cur_id;
+    s->chi_registered = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -822,6 +863,9 @@ static const struct {
     { "fn_set_custom_button_operated_door", fn_set_custom_button_operated_door },
     { "fn_set_custom_auto_door", fn_set_custom_auto_door },
     { "fn_has_nico", fn_has_nico },
+    { "fn_object_name_to_list", fn_object_name_to_list },
+    { "fn_near_list", fn_near_list },
+    { "fn_register_chi", fn_register_chi },
     { "fn_stop_interact", fn_stop_interact },
     { "fn_print", fn_print },
     { "fn_set_weapon", fn_set_weapon },

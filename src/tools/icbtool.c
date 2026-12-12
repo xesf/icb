@@ -10,7 +10,8 @@
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
  *   icbtool objects <session>         objects with their scripts and variables
- *   icbtool run <session> [cycles]    run a session's object scripts headless, with a trace
+ *   icbtool run <session> [cycles] [-o]  run a session's objects headless, with a trace
+ *                                       (-o: the state of each object at the end)
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
@@ -436,7 +437,7 @@ static int load_globals(GameState *g, const char *session_path)
     return 0;
 }
 
-static int cmd_run(const char *path, unsigned cycles)
+static int cmd_run(const char *path, unsigned cycles, int list_objects)
 {
     static GameState game;
     static Session s;
@@ -452,6 +453,7 @@ static int cmd_run(const char *path, unsigned cycles)
     }
     /* The scripts file's version tells the games apart. */
     if (s.scripts.header.version == 800750) {
+        game.el_dorado = 1;
         game.fn_names = ed_opnames;
         game.fn_count = ED_OPCODE_COUNT;
     } else {
@@ -477,6 +479,36 @@ static int cmd_run(const char *path, unsigned cycles)
     for (i = 0; i < s.count; i++)
         held += s.logic[i].status == OBJ_STATUS_HELD;
     printf("# after %u cycles: %u of %u objects held\n", cycles, held, s.count);
+    {
+        unsigned modes[8] = { 0 }, asleep = 0, shown = 0;
+
+        for (i = 0; i < s.count; i++) {
+            if (s.logic[i].status == OBJ_STATUS_HELD)
+                continue;
+            modes[s.logic[i].mode < 8 ? s.logic[i].mode : 7]++;
+            asleep += s.logic[i].asleep;
+            shown += s.prop_state[i] != 0;
+        }
+        printf("# running objects by logic mode: script %u, frozen %u, animator %u, button door %u, auto door %u;"
+               " %u asleep; %u props not on frame 0\n",
+               modes[0], modes[1], modes[5], modes[6], modes[7], asleep, shown);
+    }
+    if (list_objects)
+        for (i = 0; i < s.count; i++) {
+            const ObjectLogic *L = &s.logic[i];
+            int k;
+
+            printf("# object %3u %-28s status %u mode %u level %u floor %d state %u", i,
+                   object_name(&s.obj[i]), L->status, L->mode, L->level, L->floor, s.prop_state[i]);
+            if (L->mode >= 5 && L->mode <= 7) {
+                printf(" area");
+                for (k = 0; k < 12; k++)
+                    printf(" %d", L->area[k]);
+            }
+            if (L->mega)
+                printf(" at %.0f %.0f %.0f", L->mega->x, L->mega->y, L->mega->z);
+            printf("\n");
+        }
     printf("# calls per opcode function:\n");
     for (fn = 0; fn < game.fn_count; fn++)
         if (run_counts[fn])
@@ -685,7 +717,7 @@ static int usage(void)
           "       icbtool items <cluster> <file>\n"
           "       icbtool script <cluster> [hash]\n"
           "       icbtool objects <session>\n"
-          "       icbtool run <session> [cycles]\n"
+          "       icbtool run <session> [cycles] [-o]\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
@@ -705,8 +737,12 @@ int main(int argc, char **argv)
         return cmd_script(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 3 && strcmp(argv[1], "objects") == 0)
         return cmd_objects(argv[2]);
-    if ((argc == 3 || argc == 4) && strcmp(argv[1], "run") == 0)
-        return cmd_run(argv[2], argc == 4 ? (unsigned)strtoul(argv[3], NULL, 10) : 10);
+    if (argc >= 3 && argc <= 5 && strcmp(argv[1], "run") == 0) {
+        int list = argc >= 4 && strcmp(argv[argc - 1], "-o") == 0;
+        int has_cycles = argc - list >= 4;
+
+        return cmd_run(argv[2], has_cycles ? (unsigned)strtoul(argv[3], NULL, 10) : 10, list);
+    }
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)

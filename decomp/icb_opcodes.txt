@@ -273,7 +273,7 @@
 270	00442a10	fn_interact_with_id
 271	00422850	
 272	00427e10	fn_unregister_for_auto_interaction
-273	0040eb30	
+273	0040eb30	fn_register_chi
 274	00422870	fn_add_y
 275	0042a4c0	
 276	0042bea0	

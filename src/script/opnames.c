@@ -94,7 +94,7 @@ const char *const icb_opnames[419] = {
     "fn_264", "fn_set_shoot_overide", "fn_set_strike_overide",
     "fn_start_player_interaction", "fn_268", "fn_269",
     "fn_interact_with_id", "fn_271", "fn_unregister_for_auto_interaction",
-    "fn_273", "fn_add_y", "fn_275",
+    "fn_register_chi", "fn_add_y", "fn_275",
     "fn_276", "fn_277", "fn_278",
     "fn_279", "fn_sound_new_entry", "fn_sound_remove_entry",
     "fn_282", "fn_283", "fn_284",

@@ -13,6 +13,7 @@
  * not restarted by being chosen again.
  */
 #include "session.h"
+#include "custom.h"
 #include "../core/clu.h"
 #include "../core/hash.h"
 
@@ -186,6 +187,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     host.on_return = vm_on_return;
     script_vm_init(&s->vm, &host);
     s->vm.stop_runaway = 1;
+    s->player_id = s->chi_id = -1;
     return 0;
 }
 
@@ -389,6 +391,32 @@ void session_init_objects(Session *s)
         L->level = 0;
         L->pc[0] = logic_context(s);
     }
+    /* The end of ICB 0x469890: the list of running characters, then the
+     * player. (The original also preloads the player's animations.) */
+    s->mega_list_count = 0;
+    for (i = 0; i < s->count; i++)
+        if (s->logic[i].image_type == 1 && s->logic[i].status != OBJ_STATUS_HELD) {
+            if (s->mega_list_count == MEGA_MAX) {
+                fprintf(stderr, "more than %d characters\n", MEGA_MAX);
+                break;
+            }
+            s->mega_list[s->mega_list_count++] = (uint8_t)i;
+        }
+    {
+        int32_t p = linked_find_hash(&s->objects, hash_string("player"));
+
+        s->player_id = -1;
+        s->player_live = 0;
+        if (p >= 0 && s->logic[p].status != OBJ_STATUS_HELD) {
+            s->player_id = p;   /* ICB 0x45b0a0 */
+            s->player_live = 1;
+        }
+    }
+    /* No camera yet: every object counts as in view, as the original's
+     * ICB 0x469840 makes doors when it wakes them all. Objects in view
+     * never go to sleep. */
+    for (i = 0; i < s->count; i++)
+        s->logic[i].on_camera = 1;
     s->initialising = 0;
 }
 
@@ -404,9 +432,11 @@ void session_cycle(Session *s)
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];
 
-        if (L->status == OBJ_STATUS_HELD)
+        if (L->status == OBJ_STATUS_HELD || L->asleep)
             continue;
         s->cur_id = i;
+        if (L->mode >= LOGIC_MODE_SIMPLE_ANIMATOR && L->mode <= LOGIC_MODE_AUTO_DOOR)
+            custom_logic(s);
         if (L->mode == LOGIC_MODE_SCRIPT) {
             pre_logic(s);
             one_logic_cycle(s);

@@ -127,7 +127,7 @@ addr	size	kind	status	name	match	src	hint
 0040ead0	24	game	todo				optable[225]@4c69d8
 0040eaf0	24	game	todo				optable[230]@4c69d8
 0040eb10	24	game	todo				optable[249]@4c69d8
-0040eb30	24	game	todo				optable[273]@4c69d8
+0040eb30	24	game	reversed	op_fn_register_chi		src/game/opcodes.c:fn_register_chi	optable[273]@4c69d8
 0040eb50	24	game	todo	op_fn_send_chi_to_named_object			optable[309]@4c69d8
 0040eb70	24	game	todo				optable[354]@4c69d8
 0040eb90	24	game	todo				optable[376]@4c69d8
@@ -149,7 +149,7 @@ addr	size	kind	status	name	match	src	hint
 00410180	102	game	todo				
 004101f0	25	game	todo				
 00410210	20	game	todo				
-00410230	83	game	todo				double call to fn_register_chi
+00410230	83	game	reversed	_game_session_fn_register_chi		src/game/opcodes.c:fn_register_chi	double call to fn_register_chi
 00410290	64	game	todo				
 004102d0	10	game	todo				
 004102e0	30	game	todo				
@@ -195,11 +195,11 @@ addr	size	kind	status	name	match	src	hint
 00412830	24	game	todo				optable[238]@4c69d8
 00412850	24	game	todo				optable[244]@4c69d8
 00412870	294	game	reversed	_game_session_fn_set_custom_simple_animator		src/game/opcodes.c:fn_set_custom_simple_animator	This file is not searchable by name and was created as such (name %s)
-004129a0	106	game	todo				
+004129a0	106	game	reversed	_game_session_Custom_simple_animator		src/game/custom.c:simple_animator	
 00412a10	230	game	reversed	_game_session_fn_set_custom_button_operated_door		src/game/opcodes.c:fn_set_custom_button_operated_door	This file is not searchable by name and was created as such (name %s)
-00412b00	1487	game	todo				no live player - must stop
+00412b00	1487	game	reversed	_game_session_Custom_button_operated_door		src/game/custom.c:button_door	no live player - must stop
 004130d0	229	game	reversed	_game_session_fn_set_custom_auto_door		src/game/opcodes.c:fn_set_custom_auto_door	This file is not searchable by name and was created as such (name %s)
-004131c0	772	game	todo				
+004131c0	772	game	reversed	_game_session_Custom_auto_door		src/game/custom.c:auto_door	
 004134d0	81	game	todo				This file is not searchable by name and was created as such (name %s)
 00413530	142	game	todo				This file is not searchable by name and was created as such (name %s)
 004135c0	23	game	todo				
@@ -682,11 +682,11 @@ addr	size	kind	status	name	match	src	hint
 0042b920	24	game	todo	op_fn_call_socket_id			optable[94]@4c69d8
 0042b940	24	game	todo				optable[96]@4c69d8
 0042b960	24	game	todo	op_fn_object_id_to_list			optable[98]@4c69d8
-0042b980	24	game	todo	op_fn_object_name_to_list			optable[97]@4c69d8
+0042b980	24	game	reversed	op_fn_object_name_to_list		src/game/opcodes.c:fn_object_name_to_list	optable[97]@4c69d8
 0042b9a0	24	game	todo				optable[99]@4c69d8
 0042b9c0	24	game	todo	op_fn_set_watch			optable[100]@4c69d8
 0042b9e0	24	game	todo	op_fn_three_sixty_interact			optable[107]@4c69d8
-0042ba00	24	game	todo	op_fn_near_list			optable[112]@4c69d8
+0042ba00	24	game	reversed	op_fn_near_list		src/game/opcodes.c:fn_near_list	optable[112]@4c69d8
 0042ba20	24	game	todo				optable[113]@4c69d8
 0042ba40	24	game	reversed	op_fn_random		src/game/opcodes.c:fn_random	optable[126]@4c69d8
 0042ba60	24	game	todo	op_fn_change_session			optable[127]@4c69d8
@@ -824,14 +824,14 @@ addr	size	kind	status	name	match	src	hint
 0042f270	31	game	todo				
 0042f290	67	game	todo	fn_hold_if_off_screen			fn_hold_if_off_screen only works with megas [%s]
 0042f2e0	378	game	todo	fn_object_near_nico			This file is not searchable by name and was created as such (name %s)
-0042f460	170	game	todo	fn_object_name_to_list			fn_object_name_to_list [%s] has exceeded list size of %d
+0042f460	170	game	reversed	_game_session_fn_object_name_to_list		src/game/opcodes.c:fn_object_name_to_list	fn_object_name_to_list [%s] has exceeded list size of %d
 0042f510	83	game	todo	fn_object_id_to_list			fn_object_id_to_list [%s] has exceeded list size of %d
 0042f570	446	game	todo				This file is not searchable by name and was created as such (name %s)
 0042f730	989	game	named	_game_session_fn_lift_process_list			This file is not searchable by name and was created as such (name %s)
 0042fb10	1329	game	todo				%s param 0 changed from %d to %d
 00430050	125	game	todo				
 004300d0	162	game	todo				too many lifts - max = %d
-00430180	409	game	todo	fn_near_list			fn_near_list finds [%s] is not a mega
+00430180	409	game	reversed	_game_session_fn_near_list		src/game/opcodes.c:fn_near_list	fn_near_list finds [%s] is not a mega
 00430320	23	game	todo				
 00430340	428	game	todo				This file is not searchable by name and was created as such (name %s)
 004304f0	480	game	todo	fn_set_watch			This file is not searchable by name and was created as such (name %s)
@@ -1402,7 +1402,7 @@ addr	size	kind	status	name	match	src	hint
 0045a650	472	game	todo				player_running  - just caught player in armed set!
 0045a830	1108	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
 0045ac90	1040	game	todo				Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d
-0045b0a0	122	game	todo				\nSet_player_id %d
+0045b0a0	122	game	named	_player_Set_player_id			\nSet_player_id %d
 0045b120	45	game	todo				
 0045b150	64	game	todo				
 0045b190	19	game	todo				
@@ -1597,8 +1597,8 @@ addr	size	kind	status	name	match	src	hint
 004696d0	28	game	todo				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
 004696f0	139	game	todo				*session destructing*
 00469780	46	game	todo				
-004697b0	136	game	todo				
-00469840	71	game	todo				
+004697b0	136	game	named	_game_session_Update_props_on_camera			
+00469840	71	game	named	_game_session_Wake_all_doors		src/game/session.c:session_init_objects	
 00469890	1424	game	named	_game_session_Initialise_objects		src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
 00469e20	383	game	todo				\nPre_Initialise_objects
 00469fa0	2520	game	named	_game_session_Process_game_session		src/game/session.c:session_cycle	no live player - must stop

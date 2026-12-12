@@ -46,7 +46,7 @@ updates sound, conversations and the Remora (not reversed yet). Then, for each o
 | 0 | Scripts: the pre-logic check, then one logic cycle. |
 | 1 | Frozen by `fn_no_logic`: nothing runs. |
 | 2, 3, 4 | Characters far from the player wait (distance on the y axis; not reversed yet). |
-| 5, 6, 7 | Built-in logic instead of scripts: simple animators, button-operated doors, automatic doors. Set by `fn_set_custom_simple_animator`, `fn_set_custom_button_operated_door` and `fn_set_custom_auto_door`, which store their parameters in the logic record. The built-in logic itself is not reversed yet, so such objects stand still. Their `logic` scripts are only a debug print ("lib_button_operated_door says hoot if you see this"): run in mode 0, they would loop forever. |
+| 5, 6, 7 | Built-in logic instead of scripts, set by `fn_set_custom_simple_animator`, `fn_set_custom_button_operated_door` and `fn_set_custom_auto_door`. See below. |
 
 After the logic, characters (image type 1) get their animation and
 movement updates (not reversed yet), then find their floor again
@@ -58,6 +58,39 @@ per-character setting), and goes back to mode 0, with its pending events
 cleared, once it is near again or something wakes it. A per-object
 setting (logic record +188, 5 at start) chooses whether it may be paused
 like this. Not implemented yet.
+
+## Built-in logic: animators and doors (`src/game/custom.c`)
+
+These objects hand their logic to the engine. Their `logic` scripts are only
+a debug print ("lib_button_operated_door says hoot if you see this"). The
+parameters live in a shared area of the logic record (+32..+76), which also
+holds the near list of `fn_object_name_to_list`.
+
+- **Simple animator** (mode 5, ICB 0x4129a0): loops the prop's first
+  animation, a frame per cycle.
+- **Button-operated door** (mode 6, ICB 0x412b00): states closed, opening,
+  closing and open. It opens when its own variable `state` is 0 (a button's
+  script sets it), or, while closed, when Chi (`fn_register_chi`) is within
+  200 of it on another floor than the player, so she can follow. Once open
+  it waits 36 cycles, then stays open while a character of its near list is
+  within 300 (`fn_near_list`), then closes and sets `state` to 1. El
+  Dorado's version skips the near list.
+- **Automatic door** (mode 7, ICB 0x4131c0): opens for any living character
+  within a square around it (the range is a parameter, 320 in the data) and
+  less than 200 below or above. It closes 48 cycles after the last one
+  leaves, unless held, by playing the opening animation backwards, and
+  turns round if someone comes back. El Dorado's version uses 206 for the
+  height, closes an opening door at once when everyone has left, and writes
+  its state to the `state` variable.
+
+A door with nothing to do goes to sleep unless it is in view of the camera,
+and the cycle skips sleeping objects until the camera code wakes them
+(ICB 0x4697b0, 0x469840). There is no camera yet, so every object counts as
+in view and nothing sleeps. Door sounds are not played yet.
+
+At the end of set-up the session lists its running characters (at most 24;
+the automatic doors look through this list) and makes the object named
+`player` the player.
 
 ## Logic levels
 
@@ -118,6 +151,8 @@ yet, so for now only requests and events trigger this.
 | `fn_set_interact()`, `fn_stop_interact()` | Set and clear logic record +198. Our names, after the log messages; the meaning is not confirmed. |
 | `fn_print(value)` | A debug print. Our name. |
 | `fn_has_nico()` | Does this object have a nico position? Our name. |
+| `fn_object_name_to_list(object)`, `fn_near_list(distance)` | Build the object's near list (at most 10); is a living character of it within distance (and 200 in height)? |
+| `fn_register_chi()` | This object is Chi, the companion. |
 | `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |

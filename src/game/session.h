@@ -68,13 +68,17 @@ typedef struct {
     float          pan;              /* +164 (ED +176) */
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
     uint32_t       anim_step;        /* +136: step of the prop animation playing */
-    /* +36..+72: parameters of the built-in logic (modes 5..7), set by the
-     * fn_set_custom_* functions; ints, item indexes and animation
-     * pointers, by slot (offset - 36) / 4. */
-    intptr_t       custom[10];
+    /* +32..+76: an area the original uses for two things at once: the
+     * near list of fn_object_name_to_list (count at +32, up to 10 object
+     * ids from +36, the one found at +76) and the parameters of the
+     * built-in logic (modes 5..7). Read it with LOGIC_AREA. */
+    int32_t        area[12];
     int32_t        custom_kind;      /* +124: 1 button door, 7 auto door */
     int32_t        far_mode;         /* +188: 5 at start; see logic.md */
     uint8_t        off_floor_reported;  /* ours: warn once */
+    uint8_t        asleep;           /* +204: skipped by the cycle until woken */
+    uint8_t        on_camera;        /* +205: in the current camera's view */
+    int32_t        unknown_180;      /* +180: cleared on sleep and fn_no_logic */
     uint8_t        interact;         /* +198: fn_set_interact/fn_stop_interact */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     uint8_t        speech_state;     /* +203 */
@@ -86,12 +90,15 @@ typedef struct {
     int32_t        loop_counter;     /* +12 */
 } ObjectLogic;
 
+#define LOGIC_AREA(L, off) ((L)->area[((off) - 32) / 4])
+
 /* Game-wide state that outlives a session. */
 typedef struct {
     Globals          globals;
     int              player_globals_done;   /* "player::globals" ran */
     /* Global in the original, so it lasts from one session to the next. */
     EventManager     events;
+    int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;
     int              fn_count;
@@ -122,6 +129,13 @@ struct Session {
      * session dword 31219). */
     uint32_t    *prop_state;
     Mega         megas[MEGA_MAX];
+    /* Built at the end of Initialise_objects: running characters. */
+    uint8_t      mega_list[MEGA_MAX];   /* session +136616 */
+    uint32_t     mega_list_count;       /* +136640 */
+    int32_t      player_id;             /* -1 if none */
+    uint8_t      player_live;           /* +133368 */
+    int32_t      chi_id;                /* +23868, set by fn_register_chi */
+    uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;
     uint32_t     cur_id;
     int          initialising;   /* inside Initialise_objects */

@@ -213,3 +213,37 @@ int nico_find(const Linked *features, const char *name, Nico *out)
     out->pan = rdf(p + 20);
     return 1;
 }
+
+static uint32_t rd16(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8;
+}
+
+const uint8_t *propanims_anim(const uint8_t *item, uint32_t size, uint32_t i)
+{
+    uint32_t o;
+
+    if (item == NULL || size < 2 || i >= rd16(item) || 4 + 2 * i > size)
+        return NULL;
+    o = rd16(item + 2 + 2 * i);
+    if (o + 8 > size || o + 8 + item[o + 6] > size)
+        return NULL;
+    return item + o;
+}
+
+int32_t propanims_find(const uint8_t *item, uint32_t size, const char *name)
+{
+    uint32_t i, n = item && size >= 2 ? rd16(item) : 0;
+
+    for (i = 0; i < n; i++) {
+        const uint8_t *a = propanims_anim(item, size, i);
+        uint32_t no;
+
+        if (a == NULL)
+            return -1;
+        no = rd16(a);
+        if (no < size && memchr(item + no, 0, size - no) && strcmp((const char *)item + no, name) == 0)
+            return (int32_t)i;
+    }
+    return -1;
+}
