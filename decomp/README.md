@@ -63,6 +63,30 @@ ED's release runtime has fewer such strings, so some ED runtime functions are
 still marked `game` until FLIRT sorts them out. The ED↔ICB `~` guesses pair
 functions that reference exactly the same set of strings.
 
+## Refreshing from IDA
+
+IDA Free 9.1 runs on the other laptop. Its home folder is mounted here as
+`/Volumes/xesf`, and `~/icb-ida/` on that laptop is the exchange folder:
+
+```
+~/icb-ida/bin/            the three binaries (icb_engine.exe, ed_engine.exe, gfxlib.dll)
+~/icb-ida/ida_export.py   copy of tools/ida_export.py
+~/icb-ida/INSTRUCTIONS.md the steps for the Claude session on that laptop
+~/icb-ida/out/<key>/      the export: meta.txt, funcs.tsv, hexrays/*.c, asm/*.asm
+```
+
+Then, on this machine:
+
+```
+rsync -a /Volumes/xesf/icb-ida/out/ decomp/ida/   # pseudocode stays local (ignored by git)
+python3 tools/import_ida.py decomp/ida            # exact boundaries into the lists
+python3 tools/progress.py --write
+```
+
+`decomp/ida/` is in `.gitignore`. Pseudocode of the original binaries is
+working material and is not published. Only the function lists are
+committed.
+
 Re-running the seed, or importing from IDA later, keeps `kind`, `status`,
 `name`, `match` and `src` for every known address. Addresses that disappear
 are kept, with `gone?` in `hint`, so nothing is lost silently.
