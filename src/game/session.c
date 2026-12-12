@@ -153,8 +153,10 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         session_close(s);
         return 4;
     }
-    for (i = 0; i < s->count; i++)
+    for (i = 0; i < s->count; i++) {
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
+        s->logic[i].far_mode = 5;   /* ICB 0x441360; the rest starts at 0 */
+    }
 
     /* ICB 0x469e20 (pre-initialise): fresh logic records, then the event
      * manager with every object running. */

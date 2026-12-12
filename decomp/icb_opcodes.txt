@@ -212,7 +212,7 @@
 209	00429100	fn_remora_script_deactivate
 210	004260c0	fn_line_of_sight_suspend
 211	004260e0	fn_line_of_sight_unsuspend
-212	0042bc80	
+212	0042bc80	fn_has_nico
 213	00427df0	fn_sony_door_interact
 214	004227d0	fn_apply_anim_y
 215	004294c0	

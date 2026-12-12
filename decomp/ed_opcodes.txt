@@ -161,7 +161,7 @@
 158	00432c80	
 159	00431cb0	fn_line_of_sight_suspend
 160	00431cd0	fn_line_of_sight_unsuspend
-161	00435f10	
+161	00435f10	fn_has_nico
 162	0042d870	fn_apply_anim_y
 163	00431cf0	fn_line_of_sight_now
 164	004349d0	

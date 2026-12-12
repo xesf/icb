@@ -44,7 +44,7 @@ addr	size	kind	status	name	match	src	hint
 00406b70	339	game	reversed	_game_session_fn_prop_set_to_last_frame	00407a10	src/game/opcodes.c:fn_prop_set_to_last_frame	This file is not searchable by name and was created as such (name %s)
 00406cd0	337	game	reversed	_game_session_fn_prop_set_to_first_frame	00407b70	src/game/opcodes.c:fn_prop_set_to_first_frame	This file is not searchable by name and was created as such (name %s)
 00406e30	362	game	reversed	_game_session_fn_test_prop_anim	00407cc0	src/game/opcodes.c:fn_test_prop_anim	This file is not searchable by name and was created as such (name %s)
-00406fa0	298	game	todo		~00407e30		This file is not searchable by name and was created as such (name %s)
+00406fa0	298	game	reversed	_game_session_Validate_prop_anim	00407e30	src/game/opcodes.c:validate_prop_anim	This file is not searchable by name and was created as such (name %s)
 004070d0	683	game	todo	fn_inherit_prop_anim_height_id	~00407f60		fn_inherit_prop_anim_height_id
 00407380	535	game	todo	fn_inherit_prop_anim_height	~00408210		fn_inherit_prop_anim_height
 004075a0	678	game	todo		~00408430		WARNING %s does not have a weapon type
@@ -174,16 +174,16 @@ addr	size	kind	status	name	match	src	hint
 00410810	187	game	todo				
 004108d0	4	game	todo				
 004108e0	109	game	todo				
-00410950	24	game	todo	op_fn_set_custom_simple_animator	~004127d0		optable[133]@4b3e88
-00410970	24	game	todo	op_fn_set_custom_auto_door	~00412810		optable[137]@4b3e88
+00410950	24	game	reversed	op_fn_set_custom_simple_animator	004127d0	src/game/opcodes.c:fn_set_custom_simple_animator	optable[133]@4b3e88
+00410970	24	game	reversed	op_fn_set_custom_auto_door	00412810	src/game/opcodes.c:fn_set_custom_auto_door	optable[137]@4b3e88
 00410990	24	game	todo				optable[2]@4b3e88
 004109b0	24	game	todo				optable[3]@4b3e88
-004109d0	24	game	todo	op_fn_set_custom_button_operated_door	~004127f0		optable[1]@4b3e88
-004109f0	294	game	todo	fn_set_custom_simple_animator	~00412870		This file is not searchable by name and was created as such (name %s)
+004109d0	24	game	reversed	op_fn_set_custom_button_operated_door	004127f0	src/game/opcodes.c:fn_set_custom_button_operated_door	optable[1]@4b3e88
+004109f0	294	game	reversed	_game_session_fn_set_custom_simple_animator	00412870	src/game/opcodes.c:fn_set_custom_simple_animator	This file is not searchable by name and was created as such (name %s)
 00410b20	106	game	todo				
-00410b90	229	game	todo	fn_set_custom_auto_door	~004130d0		This file is not searchable by name and was created as such (name %s)
+00410b90	229	game	reversed	_game_session_fn_set_custom_auto_door	004130d0	src/game/opcodes.c:fn_set_custom_auto_door	This file is not searchable by name and was created as such (name %s)
 00410c80	1059	game	todo				state
-004110b0	230	game	todo	fn_set_custom_button_operated_door	~00412a10		This file is not searchable by name and was created as such (name %s)
+004110b0	230	game	reversed	_game_session_fn_set_custom_button_operated_door	00412a10	src/game/opcodes.c:fn_set_custom_button_operated_door	This file is not searchable by name and was created as such (name %s)
 004111a0	1405	game	todo		~00412b00		no live player - must stop
 00411720	81	game	todo				This file is not searchable by name and was created as such (name %s)
 00411780	88	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -613,7 +613,7 @@ addr	size	kind	status	name	match	src	hint
 00435eb0	24	game	todo	op_fn_snap_to_nico_y	~0042bc00		optable[151]@4b3e88
 00435ed0	24	game	todo	op_fn_set_interacting	~0042bc40		optable[156]@4b3e88
 00435ef0	24	game	todo				optable[157]@4b3e88
-00435f10	24	game	todo				optable[161]@4b3e88
+00435f10	24	game	reversed	op_fn_has_nico	0042bc80	src/game/opcodes.c:fn_has_nico	optable[161]@4b3e88
 00435f30	24	game	todo	op_fn_set_ids_lvar_value	~0042bca0		optable[173]@4b3e88
 00435f50	24	game	todo	op_fn_teleport_to_nico_y	~0042bcc0		optable[174]@4b3e88
 00435f70	24	game	reversed	op_fn_get_objects_x	0042bd20	src/game/opcodes.c:fn_get_objects_x	optable[178]@4b3e88
@@ -684,7 +684,7 @@ addr	size	kind	status	name	match	src	hint
 00436830	309	game	todo		~0042c500		socket_force_new_logic - obj %s, script %s
 00436970	554	game	reversed	_game_session_fn_set_voxel_image_path	0042c640	src/game/opcodes.c:fn_set_voxel_image_path	fn_set_voxel_image_path %s is not a mega
 00436ba0	466	game	reversed	_game_session_fn_init_from_nico_file	0042c830	src/game/opcodes.c:fn_init_from_nico_file	fn_init_from_nico_file - %s (cur_id %d)
-00436d80	100	game	todo				This file is not searchable by name and was created as such (name %s)
+00436d80	100	game	reversed	_game_session_fn_has_nico	0042ca10	src/game/opcodes.c:fn_has_nico	This file is not searchable by name and was created as such (name %s)
 00436df0	287	game	reversed	_game_session_fn_init_from_marker_file	0042ca80	src/game/opcodes.c:fn_init_from_marker_file	fn_init_from_marker_file - %s (cur_id %d)
 00436f10	337	game	todo	fn_teleport_to_nico	~0042ccf0		fn_teleport_to_nico - %s (to %s)
 00437070	300	game	todo		~0042ce50		fn_panless_teleport_to_nico

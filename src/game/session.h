@@ -27,6 +27,9 @@
 /* Object logic modes. */
 #define LOGIC_MODE_SCRIPT 0    /* the object's scripts run */
 #define LOGIC_MODE_NONE   1    /* frozen by fn_no_logic: nothing runs */
+#define LOGIC_MODE_SIMPLE_ANIMATOR 5
+#define LOGIC_MODE_BUTTON_DOOR     6
+#define LOGIC_MODE_AUTO_DOOR       7
 /* 2..4: a character far from the player (in height) waits; 5..7: built-in
  * logic for simple animators, button-operated doors and automatic doors.
  * Not yet reversed. */
@@ -65,6 +68,12 @@ typedef struct {
     float          pan;              /* +164 (ED +176) */
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
     uint32_t       anim_step;        /* +136: step of the prop animation playing */
+    /* +36..+72: parameters of the built-in logic (modes 5..7), set by the
+     * fn_set_custom_* functions; ints, item indexes and animation
+     * pointers, by slot (offset - 36) / 4. */
+    intptr_t       custom[10];
+    int32_t        custom_kind;      /* +124: 1 button door, 7 auto door */
+    int32_t        far_mode;         /* +188: 5 at start; see logic.md */
     uint8_t        off_floor_reported;  /* ours: warn once */
     uint8_t        interact;         /* +198: fn_set_interact/fn_stop_interact */
     uint8_t        context_request;  /* +199: rerun the context next cycle */

@@ -46,7 +46,7 @@ updates sound, conversations and the Remora (not reversed yet). Then, for each o
 | 0 | Scripts: the pre-logic check, then one logic cycle. |
 | 1 | Frozen by `fn_no_logic`: nothing runs. |
 | 2, 3, 4 | Characters far from the player wait (distance on the y axis; not reversed yet). |
-| 5, 6, 7 | Built-in logic instead of scripts: simple animators, button-operated doors, automatic doors (set by `fn_set_custom_*`; not reversed yet). |
+| 5, 6, 7 | Built-in logic instead of scripts: simple animators, button-operated doors, automatic doors. Set by `fn_set_custom_simple_animator`, `fn_set_custom_button_operated_door` and `fn_set_custom_auto_door`, which store their parameters in the logic record. The built-in logic itself is not reversed yet, so such objects stand still. Their `logic` scripts are only a debug print ("lib_button_operated_door says hoot if you see this"): run in mode 0, they would loop forever. |
 
 After the logic, characters (image type 1) get their animation and
 movement updates (not reversed yet), then find their floor again
@@ -117,6 +117,7 @@ yet, so for now only requests and events trigger this.
 | `fn_prop_animate(anim)`, `fn_test_prop_anim`, `fn_prop_set_to_first_frame`, `fn_prop_set_to_last_frame` | Prop animation (`docs/formats/world.md`). |
 | `fn_set_interact()`, `fn_stop_interact()` | Set and clear logic record +198. Our names, after the log messages; the meaning is not confirmed. |
 | `fn_print(value)` | A debug print. Our name. |
+| `fn_has_nico()` | Does this object have a nico position? Our name. |
 | `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |

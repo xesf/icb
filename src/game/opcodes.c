@@ -689,6 +689,100 @@ static int fn_is_object_near(void *ctx, ScriptValue *result, ScriptValue *params
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- built-in logic set-up (ICB 0x412870, 0x412a10, 0x4130d0) ---------
+ * Some objects hand their logic to the engine: simple animators and two
+ * kinds of door. The setters store parameters and switch the logic mode;
+ * from then on the session runs the built-in logic instead of scripts
+ * (not reversed yet: such objects stand still). */
+
+/* ICB 0x407e30: Validate_prop_anim. The named animation of the current prop
+ * if it has frames, else 0. */
+static intptr_t validate_prop_anim(void *ctx, const char *anim)
+{
+    const uint8_t *a = prop_anim(ctx, anim);
+
+    return a != NULL && ANIM_FRAMES(a) ? (intptr_t)a : 0;
+}
+
+#define CUSTOM(L, off) ((L)->custom[((off) - 36) / 4])
+
+static int32_t cur_prop_item(void *ctx)
+{
+    Session *s = ctx;
+
+    return linked_find_hash(&s->prop_anims, hash_string(cur_name(ctx)));
+}
+
+/* ICB 0x412870: fn_set_custom_simple_animator. Loops the prop's first
+ * animation. A prop whose first animation has no frames is shut down. */
+static int fn_set_custom_simple_animator(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t item = cur_prop_item(ctx);
+    const uint8_t *p = item < 0 ? NULL : linked_item(&s->prop_anims, (uint32_t)item, NULL);
+
+    (void)result;
+    (void)params;
+    if (p == NULL || p[0] == 0 || p[((uint32_t)p[2] | (uint32_t)p[3] << 8) + 6] == 0) {
+        session_shut_down_object(s, "by fn_set_custom_simple_animator");
+        return SCRIPT_FN_PAUSE;
+    }
+    L->anim_step = 0;
+    L->mode = LOGIC_MODE_SIMPLE_ANIMATOR;
+    CUSTOM(L, 36) = item;
+    L->far_mode = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x412a10: fn_set_custom_button_operated_door(param). Also raises
+ * the prop's height by 179. */
+static int fn_set_custom_button_operated_door(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    CUSTOM(L, 56) = (int32_t)params[0];
+    CUSTOM(L, 60) = 0;
+    L->mode = LOGIC_MODE_BUTTON_DOOR;
+    CUSTOM(L, 64) = cur_prop_item(ctx);
+    CUSTOM(L, 68) = validate_prop_anim(ctx, "opening");
+    CUSTOM(L, 72) = validate_prop_anim(ctx, "closing");
+    L->custom_kind = 1;
+    L->prop_y += 179.0f;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4130d0: fn_set_custom_auto_door(p0, p1, p2). */
+static int fn_set_custom_auto_door(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    CUSTOM(L, 36) = (int32_t)params[0];
+    CUSTOM(L, 40) = (int32_t)params[1];
+    CUSTOM(L, 56) = (int32_t)params[2];
+    CUSTOM(L, 72) = (int32_t)params[1];
+    L->mode = LOGIC_MODE_AUTO_DOOR;
+    CUSTOM(L, 44) = cur_prop_item(ctx);
+    CUSTOM(L, 48) = validate_prop_anim(ctx, "opening");
+    CUSTOM(L, 52) = validate_prop_anim(ctx, "closing");
+    L->custom_kind = 7;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ca10: fn_has_nico, our name. Does the current object have a
+ * position in pxwgfeatures? */
+static int fn_has_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Nico n;
+
+    (void)params;
+    *result = nico_find(&s->features, cur_name(ctx), &n);
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -724,6 +818,10 @@ static const struct {
     { "fn_is_object_on_this_floor", fn_is_object_on_this_floor },
     { "fn_prop_animate", fn_prop_animate },
     { "fn_set_interact", fn_set_interact },
+    { "fn_set_custom_simple_animator", fn_set_custom_simple_animator },
+    { "fn_set_custom_button_operated_door", fn_set_custom_button_operated_door },
+    { "fn_set_custom_auto_door", fn_set_custom_auto_door },
+    { "fn_has_nico", fn_has_nico },
     { "fn_stop_interact", fn_stop_interact },
     { "fn_print", fn_print },
     { "fn_set_weapon", fn_set_weapon },
