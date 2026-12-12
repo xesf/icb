@@ -1260,8 +1260,8 @@ addr	size	kind	status	name	match	src	hint
 0045fb00	200	game	todo	res_man_Test_file			res_man::Test_file check_hash on url failed url:%s url_hash:%d h:%d
 0045fbd0	23	game	todo				
 0045fbf0	611	game	todo				  Read in data for file %s
-0045fe60	465	game	todo				res_man::OpenFile string len error
-00460040	241	game	todo	res_man_GetFileHeader	~004669c0		  Loading cluster header of %s for file %s
+0045fe60	465	game	named	res_man_OpenFile	00466810	src/core/clu.c:clu_read	res_man::OpenFile string len error
+00460040	241	game	named	res_man_GetFileHeader	004669c0	src/core/clu.c:clu_find	  Loading cluster header of %s for file %s
 00460140	704	game	todo		~00466a90		res_man::OpenFile string len error
 00460400	34	game	todo				
 00460430	165	game	todo				
@@ -1612,9 +1612,9 @@ addr	size	kind	status	name	match	src	hint
 00479c60	11	game	todo				
 00479c70	5	thunk	todo				
 00479c80	11	game	todo				
-00479c90	45	game	todo				
-00479cc0	157	game	todo				
-00479d60	214	game	todo				
+00479c90	45	game	reversed	hash_string	004802d0	src/core/hash.c:hash_string	
+00479cc0	157	game	reversed	hash_name	00480300	src/core/hash.c:hash_name	
+00479d60	214	game	reversed	hash_encode	004803a0	src/core/hash.c:hash_encode	
 00479e40	151	game	todo		~00480480		GlobalVars Binary search failed max==min %d number %d
 00479ee0	112	game	todo		~00480520		%s , %d , 0x%X
 00479f50	59	game	todo	SetVariable_Global	~00480590		SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised

@@ -1554,8 +1554,8 @@ addr	size	kind	status	name	match	src	hint
 004665e0	125	game	todo				**Testing file %s in cluster %s
 00466660	23	game	todo				
 00466680	388	game	todo				  fseek to pos %d
-00466810	432	game	todo				res_man::OpenFile string len error
-004669c0	194	game	todo	res_man_GetFileHeader			res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X
+00466810	432	game	named	res_man_OpenFile		src/core/clu.c:clu_read	res_man::OpenFile string len error
+004669c0	194	game	named	res_man_GetFileHeader		src/core/clu.c:clu_find	res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X
 00466a90	692	game	todo				res_man::OpenFile string len error
 00466d50	34	game	todo				
 00466d80	81	game	todo				
@@ -1907,9 +1907,9 @@ addr	size	kind	status	name	match	src	hint
 004802a0	10	game	todo				
 004802b0	5	thunk	todo				
 004802c0	10	game	todo				
-004802d0	45	game	todo				
-00480300	157	game	todo				
-004803a0	214	game	todo				
+004802d0	45	game	reversed	hash_string		src/core/hash.c:hash_string	
+00480300	157	game	reversed	hash_name		src/core/hash.c:hash_name	
+004803a0	214	game	reversed	hash_encode		src/core/hash.c:hash_encode	
 00480480	151	game	todo				GlobalVars Binary search failed max==min %d number %d
 00480520	112	game	todo				%s , %d , 0x%X
 00480590	59	game	todo	SetVariable_Global			SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
