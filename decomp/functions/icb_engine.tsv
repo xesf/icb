@@ -1,2451 +1,2481 @@
 # data/icb/engine/linc/engine.exe  md5 d827dadb2052e434f0ee30d2abfa3949  .text 00401000-004a466b
-# Seeded by tools/seed_functions.py (no IDA): starts are approximate, size runs to the next start.
+# Boundaries from IDA IDA Free 9.1 (Produce file dumps), export of 2026-12-12, imported 2026-12-12.
 # runtime (crt) starts at 004847d0; tables: 4a5720 x5, 4c69d8 x419
 # status: todo | named | reversed | verified | skip    kind: game | crt | thunk | lib
 # match (ED only): ICB address of the same function, ~addr = automatic guess, new = ED only
 addr	size	kind	status	name	match	src	hint
-00401000	1536	game	todo				
+00401000	1531	game	todo				
 00401600	592	game	todo				
-00401850	48	game	todo				
-00401880	304	game	todo				
-004019b0	496	game	todo				
-00401ba0	608	game	todo				
-00401e00	1200	game	todo				
-004022b0	1888	game	todo				
-00402a10	9264	game	todo				ERROR Too many bones %d max %d
-00404e40	464	game	todo				
+00401850	42	game	todo				
+00401880	298	game	todo				
+004019b0	491	game	todo				
+00401ba0	593	game	todo				
+00401e00	1195	game	todo				
+004022b0	1876	game	todo				
+00402a10	9260	game	todo				ERROR Too many bones %d max %d
+00404e40	456	game	todo				
 00405010	336	game	todo				
-00405160	496	game	todo				
-00405350	2144	game	todo				ERROR Unknown animating polygon %X
-00405bb0	1440	game	todo				
-00406150	720	game	todo				
-00406420	304	game	todo				\C\%s\%s.OFT
-00406550	240	game	todo				ChangeAnimPlaying() cannot set active animation to NULL!
-00406640	660	game	todo				ActorViewDraw() exception in drawOTList
-004068d4	316	game	todo				
-00406a10	1695	game	todo				L:\cpp\px\engine\actor_view_pc.cpp
-004070af	657	game	todo				Caught an explosion in DrawActor4() - See actor_view_pc code.
-00407340	96	game	todo				
-004073a0	32	game	todo				
-004073c0	160	game	todo				
-00407460	368	game	todo				
-004075d0	320	game	todo				ActorView light rgb %d,%d,%d out of range (0-255)
-00407710	80	game	todo				
-00407760	32	game	todo				optable[3]@4c69d8
-00407780	32	game	todo				optable[36]@4c69d8
-004077a0	32	game	todo				optable[37]@4c69d8
-004077c0	32	game	todo				optable[172]@4c69d8
-004077e0	32	game	todo				optable[188]@4c69d8
-00407800	32	game	todo				optable[194]@4c69d8
-00407820	496	game	todo				This file is not searchable by name and was created as such (name %s)
-00407a10	352	game	todo				This file is not searchable by name and was created as such (name %s)
-00407b70	336	game	todo				This file is not searchable by name and was created as such (name %s)
-00407cc0	368	game	todo				This file is not searchable by name and was created as such (name %s)
+00405160	481	game	todo				
+00405350	2134	game	todo				ERROR Unknown animating polygon %X
+00405bb0	1434	game	todo				
+00406150	445	game	todo				
+00406310	5	thunk	todo				
+00406320	10	game	todo				
+00406330	5	thunk	todo				
+00406340	10	game	todo				
+00406350	5	thunk	todo				
+00406360	10	game	todo				
+00406370	5	thunk	todo				
+00406380	128	game	todo				
+00406400	5	thunk	todo				
+00406410	11	game	todo				
+00406420	297	game	todo				\C\%s\%s.OFT
+00406550	227	game	todo				ChangeAnimPlaying() cannot set active animation to NULL!
+00406640	973	game	todo				ActorViewDraw() exception in drawOTList
+00406a10	1742	game	todo				L:\cpp\px\engine\actor_view_pc.cpp
+004070e0	596	game	todo				
+00407340	90	game	todo				
+004073a0	21	game	todo				
+004073c0	155	game	todo				
+00407460	362	game	todo				
+004075d0	313	game	todo				ActorView light rgb %d,%d,%d out of range (0-255)
+00407710	78	game	todo				
+00407760	24	game	todo				optable[3]@4c69d8
+00407780	24	game	todo				optable[36]@4c69d8
+004077a0	24	game	todo				optable[37]@4c69d8
+004077c0	24	game	todo				optable[172]@4c69d8
+004077e0	24	game	todo				optable[188]@4c69d8
+00407800	24	game	todo				optable[194]@4c69d8
+00407820	484	game	todo				This file is not searchable by name and was created as such (name %s)
+00407a10	343	game	todo				This file is not searchable by name and was created as such (name %s)
+00407b70	333	game	todo				This file is not searchable by name and was created as such (name %s)
+00407cc0	362	game	todo				This file is not searchable by name and was created as such (name %s)
 00407e30	304	game	todo				This file is not searchable by name and was created as such (name %s)
-00407f60	688	game	todo				fn_inherit_prop_anim_height_id
-00408210	544	game	todo				fn_inherit_prop_anim_height
-00408430	640	game	todo				WARNING %s does not have a weapon type
+00407f60	681	game	todo				fn_inherit_prop_anim_height_id
+00408210	539	game	todo				fn_inherit_prop_anim_height
+00408430	638	game	todo				WARNING %s does not have a weapon type
 004086b0	336	game	todo				%s%s.rab
-00408800	624	game	todo				Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
-00408a70	80	game	todo				
-00408ac0	128	game	todo				walk
-00408b40	192	game	todo				Fetch_generic_anim_from_ascii cant find %s
-00408c00	160	game	todo				%s.revtex
-00408ca0	176	game	todo				_vox_image::___init mesh_name [%s] string too long
-00408d50	192	game	todo				%s.revtex
-00408e10	32	game	todo				optable[356]@4c69d8
-00408e30	64	game	todo				
-00408e70	160	game	todo				
-00408f10	1872	game	todo				no live player - must stop
-00409660	544	game	todo				
-00409880	2592	game	todo				Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
-0040a2a0	640	game	todo				
-0040a520	752	game	todo				_barrier_handler
-0040a810	112	game	todo				
-0040a880	3120	game	todo				_barrier_handler::Form_route_barrier_list start and end not on floor - %s
-0040b4b0	144	game	todo				illegal barrier request %d
-0040b540	320	game	todo				_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
+00408800	619	game	todo				Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
+00408a70	73	game	todo				
+00408ac0	114	game	todo				walk
+00408b40	186	game	todo				Fetch_generic_anim_from_ascii cant find %s
+00408c00	145	game	todo				%s.revtex
+00408ca0	165	game	todo				_vox_image::___init mesh_name [%s] string too long
+00408d50	185	game	todo				%s.revtex
+00408e10	24	game	todo				optable[356]@4c69d8
+00408e30	52	game	todo				
+00408e70	156	game	todo				
+00408f10	1860	game	todo				no live player - must stop
+00409660	531	game	todo				
+00409880	2582	game	todo				Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
+0040a2a0	627	game	todo				
+0040a520	739	game	todo				_barrier_handler
+0040a810	106	game	todo				
+0040a880	3112	game	todo				_barrier_handler::Form_route_barrier_list start and end not on floor - %s
+0040b4b0	140	game	todo				illegal barrier request %d
+0040b540	312	game	todo				_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
 0040b680	1216	game	todo				Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
-0040bb40	2944	game	todo				Preparing animating barriers
-0040c6c0	208	game	todo				Get_anim_barriers - illegal barrier request %d
-0040c790	208	game	todo				
-0040c860	32	game	todo				
-0040c880	80	game	todo				
-0040c8d0	416	game	todo				
-0040ca70	304	game	todo				mega %s speaking but has no jaw bone!
-0040cba0	384	game	todo				
-0040cd20	1456	game	todo				state
-0040d2d0	32	game	todo				optable[335]@4c69d8
-0040d2f0	32	game	todo				optable[336]@4c69d8
-0040d310	32	game	todo				optable[337]@4c69d8
-0040d330	32	game	todo				optable[338]@4c69d8
-0040d350	32	game	todo				optable[339]@4c69d8
-0040d370	112	game	todo				fn_set_neck_vector called by non mega %s
-0040d3e0	352	game	todo				This file is not searchable by name and was created as such (name %s)
-0040d540	160	game	todo				fn_set_neck_bone called by non mega %s
-0040d5e0	144	game	todo				fn_set_neck_vector called by non mega %s
-0040d670	368	game	todo				This file is not searchable by name and was created as such (name %s)
-0040d7e0	32	game	todo				optable[342]@4c69d8
-0040d800	112	game	todo				
-0040d870	16	game	todo				
-0040d880	64	game	todo				
-0040d8c0	304	game	todo				
-0040d9f0	32	game	todo				optable[149]@4c69d8
-0040da10	32	game	todo				optable[176]@4c69d8
-0040da30	32	game	todo				optable[177]@4c69d8
-0040da50	32	game	todo				optable[329]@4c69d8
-0040da70	32	game	todo				optable[404]@4c69d8
-0040da90	240	game	todo				fn_floor_and_floor_camera_linked cant find floor [%s]
-0040db80	448	game	todo				\n***********building camera table**************
-0040dd40	208	game	todo				no live player - must stop
-0040de10	48	game	todo				
-0040de40	144	game	todo				
-0040ded0	1200	game	todo				len %3.2f   pos %3.2f, %3.2f pin %3.2f, %3.2f
-0040e380	272	game	todo				camera director cant choose a scene as player object has been shut down
-0040e490	624	game	todo				 WA camera name %s cluster %s
-0040e700	176	game	todo				%s\pc\%s
-0040e7b0	80	game	todo				
-0040e800	160	game	todo				no live player - must stop
-0040e8a0	48	game	todo				Releasing manual camera
-0040e8d0	288	game	todo				
-0040e9f0	32	game	todo				optable[140]@4c69d8
-0040ea10	32	game	todo				optable[141]@4c69d8
-0040ea30	32	game	todo				optable[189]@4c69d8
-0040ea50	32	game	todo				optable[191]@4c69d8
-0040ea70	32	game	todo				optable[197]@4c69d8
-0040ea90	32	game	todo				optable[223]@4c69d8
-0040eab0	32	game	todo				optable[224]@4c69d8
-0040ead0	32	game	todo				optable[225]@4c69d8
-0040eaf0	32	game	todo				optable[230]@4c69d8
-0040eb10	32	game	todo				optable[249]@4c69d8
-0040eb30	32	game	todo				optable[273]@4c69d8
-0040eb50	32	game	todo				optable[309]@4c69d8
-0040eb70	32	game	todo				optable[354]@4c69d8
-0040eb90	32	game	todo				optable[376]@4c69d8
-0040ebb0	32	game	todo				fn_simple_chi not supported
-0040ebd0	96	game	todo				-+fn_start_chi_following - history=%d +-
+0040bb40	2941	game	todo				Preparing animating barriers
+0040c6c0	201	game	todo				Get_anim_barriers - illegal barrier request %d
+0040c790	201	game	todo				
+0040c860	31	game	todo				
+0040c880	75	game	todo				
+0040c8d0	415	game	todo				
+0040ca70	295	game	todo				mega %s speaking but has no jaw bone!
+0040cba0	375	game	todo				
+0040cd20	1443	game	todo				state
+0040d2d0	24	game	todo				optable[335]@4c69d8
+0040d2f0	24	game	todo				optable[336]@4c69d8
+0040d310	24	game	todo				optable[337]@4c69d8
+0040d330	24	game	todo				optable[338]@4c69d8
+0040d350	24	game	todo				optable[339]@4c69d8
+0040d370	106	game	todo				fn_set_neck_vector called by non mega %s
+0040d3e0	350	game	todo				This file is not searchable by name and was created as such (name %s)
+0040d540	156	game	todo				fn_set_neck_bone called by non mega %s
+0040d5e0	139	game	todo				fn_set_neck_vector called by non mega %s
+0040d670	360	game	todo				This file is not searchable by name and was created as such (name %s)
+0040d7e0	24	game	todo				optable[342]@4c69d8
+0040d800	100	game	todo				
+0040d870	12	game	todo				
+0040d880	58	game	todo				
+0040d8c0	295	game	todo				
+0040d9f0	24	game	todo				optable[149]@4c69d8
+0040da10	24	game	todo				optable[176]@4c69d8
+0040da30	24	game	todo				optable[177]@4c69d8
+0040da50	24	game	todo				optable[329]@4c69d8
+0040da70	24	game	todo				optable[404]@4c69d8
+0040da90	239	game	todo				fn_floor_and_floor_camera_linked cant find floor [%s]
+0040db80	437	game	todo				\n***********building camera table**************
+0040dd40	205	game	todo				no live player - must stop
+0040de10	42	game	todo				
+0040de40	135	game	todo				
+0040ded0	1199	game	todo				len %3.2f   pos %3.2f, %3.2f pin %3.2f, %3.2f
+0040e380	262	game	todo				camera director cant choose a scene as player object has been shut down
+0040e490	614	game	todo				 WA camera name %s cluster %s
+0040e700	163	game	todo				%s\pc\%s
+0040e7b0	70	game	todo				
+0040e800	146	game	todo				no live player - must stop
+0040e8a0	47	game	todo				Releasing manual camera
+0040e8d0	274	game	todo				
+0040e9f0	24	game	todo				optable[140]@4c69d8
+0040ea10	24	game	todo				optable[141]@4c69d8
+0040ea30	24	game	todo				optable[189]@4c69d8
+0040ea50	24	game	todo				optable[191]@4c69d8
+0040ea70	24	game	todo				optable[197]@4c69d8
+0040ea90	24	game	todo				optable[223]@4c69d8
+0040eab0	24	game	todo				optable[224]@4c69d8
+0040ead0	24	game	todo				optable[225]@4c69d8
+0040eaf0	24	game	todo				optable[230]@4c69d8
+0040eb10	24	game	todo				optable[249]@4c69d8
+0040eb30	24	game	todo				optable[273]@4c69d8
+0040eb50	24	game	todo				optable[309]@4c69d8
+0040eb70	24	game	todo				optable[354]@4c69d8
+0040eb90	24	game	todo				optable[376]@4c69d8
+0040ebb0	21	game	todo				fn_simple_chi not supported
+0040ebd0	92	game	todo				-+fn_start_chi_following - history=%d +-
 0040ec30	48	game	todo				-+fn_stop_chi_following
-0040ec60	144	game	todo				-> [%s] %d
-0040ecf0	192	game	todo				This file is not searchable by name and was created as such (name %s)
-0040edb0	80	game	todo				
-0040ee00	32	game	todo				
-0040ee20	128	game	todo				no live player - must stop
-0040eea0	64	game	todo				
-0040eee0	16	game	todo				
-0040eef0	224	game	todo				chi selects [%s] as target
-0040efd0	176	game	todo				
+0040ec60	130	game	todo				-> [%s] %d
+0040ecf0	190	game	todo				This file is not searchable by name and was created as such (name %s)
+0040edb0	78	game	todo				
+0040ee00	20	game	todo				
+0040ee20	119	game	todo				no live player - must stop
+0040eea0	57	game	todo				
+0040eee0	8	game	todo				
+0040eef0	219	game	todo				chi selects [%s] as target
+0040efd0	166	game	todo				
 0040f080	32	game	todo				
 0040f0a0	4160	game	todo				no live player - must stop
-004100e0	160	game	todo				no live player - must stop
-00410180	112	game	todo				
-004101f0	32	game	todo				
-00410210	32	game	todo				
-00410230	96	game	todo				double call to fn_register_chi
-00410290	80	game	todo				
-004102e0	32	game	todo				
-00410300	32	game	todo				
-00410320	32	game	todo				
-00410340	128	game	todo				
-004103c0	16	game	todo				
-004103d0	400	game	todo				opt_missingdisc
-00410560	48	game	todo				
+004100e0	149	game	todo				no live player - must stop
+00410180	102	game	todo				
+004101f0	25	game	todo				
+00410210	20	game	todo				
+00410230	83	game	todo				double call to fn_register_chi
+00410290	64	game	todo				
+004102d0	10	game	todo				
+004102e0	30	game	todo				
+00410300	10	game	todo				
+00410310	46	game	todo				
+00410340	129	game	todo				
+004103d0	391	game	todo				opt_missingdisc
+00410560	41	game	todo				
 00410590	48	game	todo				
-004105c0	64	game	todo				
-00410600	480	game	todo				%sgmovies\loading.bik
+004105c0	51	game	todo				
+00410600	477	game	todo				%sgmovies\loading.bik
 004107e0	16	game	todo				
-004107f0	784	game	todo				%sm\%s\%s
-00410b00	256	game	todo				
-00410c00	208	game	todo				ClusterManager::InterrogateDrives() GetLastError(): %s
-00410cd0	16	game	todo				
-00410ce0	128	game	todo				ClusterManager::WhichCD() can't resolve unknown mission parameter
-00410d60	400	game	todo				ClusterManager::CheckForCD(# %d) unknown CD number to find!
-00410ef0	48	game	todo				minimum
-00410f20	208	game	todo				%sm\%s\
-00410ff0	432	game	todo				Couldn't delete directory: %s
+004107f0	780	game	todo				%sm\%s\%s
+00410b00	241	game	todo				
+00410c00	206	game	todo				ClusterManager::InterrogateDrives() GetLastError(): %s
+00410cd0	12	game	todo				
+00410ce0	118	game	todo				ClusterManager::WhichCD() can't resolve unknown mission parameter
+00410d60	396	game	todo				ClusterManager::CheckForCD(# %d) unknown CD number to find!
+00410ef0	35	game	todo				minimum
+00410f20	196	game	todo				%sm\%s\
+00410ff0	420	game	todo				Couldn't delete directory: %s
 004111a0	752	game	todo				opt_missingdisc
-00411490	1024	game	todo				opt_missingdisc
-00411890	544	game	todo				%sm\%s\filelist.txt
+00411490	1020	game	todo				opt_missingdisc
+00411890	531	game	todo				%sm\%s\filelist.txt
 00411ab0	112	game	todo				Can't retrieve filelist entry without loading a filelist first!
 00411b20	80	game	todo				
-00411b70	80	game	todo				
-00411bc0	160	game	todo				
-00411c60	64	game	todo				
-00411ca0	16	game	todo				
-00411cb0	832	game	todo				Couldn't delete directory: %s
-00411ff0	944	game	todo				%sm\FP3YNHA\
-004123a0	128	game	todo				MissionIdToName() should never get here - smack AndyB
-00412420	432	game	todo				MakeDirectoryTree(): Failed to make directory: %s
-004125d0	176	game	todo				
-00412680	128	game	todo				
-00412700	192	game	todo				
-004127c0	16	game	todo				
-004127d0	32	game	todo				optable[169]@4c69d8
-004127f0	32	game	todo				optable[171]@4c69d8
-00412810	32	game	todo				optable[175]@4c69d8
-00412830	32	game	todo				optable[238]@4c69d8
-00412850	32	game	todo				optable[244]@4c69d8
-00412870	304	game	todo				This file is not searchable by name and was created as such (name %s)
-004129a0	112	game	todo				
-00412a10	240	game	todo				This file is not searchable by name and was created as such (name %s)
-00412b00	1488	game	todo				no live player - must stop
-004130d0	240	game	todo				This file is not searchable by name and was created as such (name %s)
-004131c0	784	game	todo				
-004134d0	96	game	todo				This file is not searchable by name and was created as such (name %s)
-00413530	144	game	todo				This file is not searchable by name and was created as such (name %s)
-004135c0	16	game	todo				
-004135d0	16	game	todo				
-004135e0	160	game	todo				too many debug lines wrapping to zero MAX:%d
-00413680	1392	game	todo				%d Lamps
-00413bf0	32	game	todo				
-00413c10	144	game	todo				
-00413ca0	16	thunk	todo				
-00413cb0	48	game	todo				
-00413ce0	48	game	todo				
-00413d10	288	game	todo				
-00413e30	32	game	todo				
-00413e50	16	game	todo				
-00413e60	112	game	todo				Could not create IDirectInputDevice2 device
-00413ed0	48	game	todo				
-00413f00	80	game	todo				
-00413f50	160	game	todo				Failed to set game device cooperative level.\n
-00413ff0	224	game	todo				Button %d
-004140d0	592	game	todo				+ve Axis %d
-00414320	496	game	todo				Gravis Xterminator
-00414510	128	game	todo				GetJoystick failed
+00411b70	68	game	todo				
+00411bc0	152	game	todo				
+00411c60	58	game	todo				
+00411ca0	5	thunk	todo				
+00411cb0	716	game	todo				Couldn't delete directory: %s
+00411f80	109	game	todo				
+00411ff0	938	game	todo				%sm\FP3YNHA\
+004123a0	116	game	todo				MissionIdToName() should never get here - smack AndyB
+00412420	420	game	todo				MakeDirectoryTree(): Failed to make directory: %s
+004125d0	162	game	todo				
+00412680	113	game	todo				
+00412700	187	game	todo				
+004127c0	4	game	todo				
+004127d0	24	game	todo				optable[169]@4c69d8
+004127f0	24	game	todo				optable[171]@4c69d8
+00412810	24	game	todo				optable[175]@4c69d8
+00412830	24	game	todo				optable[238]@4c69d8
+00412850	24	game	todo				optable[244]@4c69d8
+00412870	294	game	todo				This file is not searchable by name and was created as such (name %s)
+004129a0	106	game	todo				
+00412a10	230	game	todo				This file is not searchable by name and was created as such (name %s)
+00412b00	1487	game	todo				no live player - must stop
+004130d0	229	game	todo				This file is not searchable by name and was created as such (name %s)
+004131c0	772	game	todo				
+004134d0	81	game	todo				This file is not searchable by name and was created as such (name %s)
+00413530	142	game	todo				This file is not searchable by name and was created as such (name %s)
+004135c0	23	game	todo				
+004135e0	158	game	todo				too many debug lines wrapping to zero MAX:%d
+00413680	1361	game	todo				%d Lamps
+00413be0	58	game	todo				
+00413c20	134	game	todo				
+00413cb0	35	game	todo				
+00413ce0	46	game	todo				
+00413d10	266	game	todo				
+00413e20	58	game	todo				
+00413e60	102	game	todo				Could not create IDirectInputDevice2 device
+00413ed0	45	game	todo				
+00413f00	76	game	todo				
+00413f50	158	game	todo				Failed to set game device cooperative level.\n
+00413ff0	214	game	todo				Button %d
+004140d0	583	game	todo				+ve Axis %d
+00414320	483	game	todo				Gravis Xterminator
+00414510	124	game	todo				GetJoystick failed
 00414590	336	game	todo				Device not acquired! (PollJoystick)
-004146e0	848	game	todo				direct input ok
-00414a30	336	game	todo				PollNTJoystick failed
-00414b80	4720	game	todo				Tabulation
-00415df0	48	game	todo				NT Generic Joystick
-00415e20	48	game	todo				
-00415e50	96	game	todo				
-00415eb0	368	game	todo				
-00416020	128	game	todo				
-004160a0	96	game	todo				
-00416100	304	game	todo				
-00416230	80	game	todo				
-00416280	48	game	todo				
-004162b0	48	game	todo				
-004162e0	96	game	todo				
-00416340	48	game	todo				
-00416370	32	game	todo				
-00416390	64	game	todo				
-004163d0	208	game	todo				read key fail
-004164a0	1792	game	todo				
-00416ba0	80	game	todo				
+004146e0	843	game	todo				direct input ok
+00414a30	331	game	todo				PollNTJoystick failed
+00414b80	4707	game	todo				Tabulation
+00415df0	34	game	todo				NT Generic Joystick
+00415e20	37	game	todo				
+00415e50	95	game	todo				
+00415eb0	365	game	todo				
+00416020	116	game	todo				
+004160a0	92	game	todo				
+00416100	292	game	todo				
+00416230	68	game	todo				
+00416280	36	game	todo				
+004162b0	47	game	todo				
+004162e0	93	game	todo				
+00416340	33	game	todo				
+00416370	29	game	todo				
+00416390	53	game	todo				
+004163d0	196	game	todo				read key fail
+004164a0	1778	game	todo				
+00416ba0	77	game	todo				
 00416bf0	2064	game	todo				
-00417400	2320	game	todo				
-00417d10	2592	game	todo				
-00418730	3328	game	todo				
-00419430	144	game	todo				
-004194c0	160	game	todo				
-00419560	144	game	todo				
-004195f0	5296	game	todo				
-0041aaa0	448	game	todo				
-0041ac60	576	game	todo				
-0041aea0	4592	game	todo				
-0041c090	6272	game	todo				
-0041d910	1744	game	todo				
-0041dfe0	512	game	todo				
-0041e1e0	576	game	todo				
-0041e420	624	game	todo				
-0041e690	688	game	todo				
-0041e940	1008	game	todo				
+00417400	2319	game	todo				
+00417d10	2581	game	todo				
+00418730	3317	game	todo				
+00419430	132	game	todo				
+004194c0	159	game	todo				
+00419560	136	game	todo				
+004195f0	5292	game	todo				
+0041aaa0	442	game	todo				
+0041ac60	564	game	todo				
+0041aea0	4584	game	todo				
+0041c090	6259	game	todo				
+0041d910	1741	game	todo				
+0041dfe0	499	game	todo				
+0041e1e0	567	game	todo				
+0041e420	615	game	todo				
+0041e690	674	game	todo				
+0041e940	993	game	todo				
 0041ed30	768	game	todo				
-0041f030	1328	game	todo				
-0041f560	832	game	todo				
-0041f8a0	4544	game	todo				
-00420a60	64	game	todo				
-00420aa0	560	game	todo				
-00420cd0	96	game	todo				
-00420d30	320	game	todo				
-00420e70	160	game	todo				
-00420f10	64	game	todo				
-00420f50	176	game	todo				
-00421000	288	game	todo				
-00421120	160	game	todo				_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
-004211c0	144	game	todo				_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
-00421250	64	game	todo				
+0041f030	1325	game	todo				
+0041f560	826	game	todo				
+0041f8a0	4537	game	todo				
+00420a60	62	game	todo				
+00420aa0	555	game	todo				
+00420cd0	92	game	todo				
+00420d30	306	game	todo				
+00420e70	157	game	todo				
+00420f10	54	game	todo				
+00420f50	165	game	todo				
+00421000	276	game	todo				
+00421120	151	game	todo				_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
+004211c0	138	game	todo				_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
+00421250	63	game	todo				
 00421290	96	game	todo				Object ID %d out of range in _event_manager::HasEventPending()
-004212f0	96	game	todo				Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
-00421350	64	game	todo				Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
-00421390	80	game	todo				Object ID %d out of range in _event_manager::RegisterForEvent()
-004213e0	96	game	todo				Object ID %d out of range in _event_manager::UnregisterForEvent()
-00421440	80	game	todo				Object ID %d out of range in _event_manager::ClearAllEventsForObject()
-00421490	64	game	todo				Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
-004214d0	144	game	todo				Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
-00421560	96	game	todo				Caller ID %d out of range in _event_manager::GetIDOfLastObjectToPostEvent()
-004215c0	128	game	todo				Sender ID %d out of range in _event_manager::PostNamedEventToObject()
-00421640	96	game	todo				Sender ID %d out of range in _event_manager::IsObjectRegisteredForEvent()
-004216a0	208	game	todo				
-00421770	96	game	todo				
-004217d0	112	game	todo				
-00421840	192	game	todo				Run out of event timer slots in _event_manager::PostRepeatingEvent()
-00421900	128	game	todo				
-00421980	304	game	todo				Error restoring event timers from save file
-00421ab0	16	game	todo				
-00421ac0	720	game	todo				pxwgfloors
-00421d90	64	game	todo				
-00421dd0	112	game	todo				
-00421e40	128	game	todo				*_floor_world destructing*
-00421ec0	64	game	todo				This file is not searchable by name and was created as such (name %s)
+004212f0	92	game	todo				Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
+00421350	51	game	todo				Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
+00421390	74	game	todo				Object ID %d out of range in _event_manager::RegisterForEvent()
+004213e0	83	game	todo				Object ID %d out of range in _event_manager::UnregisterForEvent()
+00421440	69	game	todo				Object ID %d out of range in _event_manager::ClearAllEventsForObject()
+00421490	54	game	todo				Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
+004214d0	130	game	todo				Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
+00421560	92	game	todo				Caller ID %d out of range in _event_manager::GetIDOfLastObjectToPostEvent()
+004215c0	122	game	todo				Sender ID %d out of range in _event_manager::PostNamedEventToObject()
+00421640	81	game	todo				Sender ID %d out of range in _event_manager::IsObjectRegisteredForEvent()
+004216a0	198	game	todo				
+00421770	85	game	todo				
+004217d0	102	game	todo				
+00421840	185	game	todo				Run out of event timer slots in _event_manager::PostRepeatingEvent()
+00421900	115	game	todo				
+00421980	305	game	todo				Error restoring event timers from save file
+00421ac0	709	game	todo				pxwgfloors
+00421d90	62	game	todo				
+00421dd0	104	game	todo				
+00421e40	126	game	todo				*_floor_world destructing*
+00421ec0	50	game	todo				This file is not searchable by name and was created as such (name %s)
 00421f00	224	game	todo				
-00421fe0	176	game	todo				
-00422090	160	game	todo				no floor
-00422130	464	game	todo				[%s]still on %d
-00422300	320	game	todo				
-00422440	176	game	todo				\n\nGravitise_y %3.2f
-004224f0	64	game	todo				
-00422530	256	game	todo				
-00422630	32	game	todo				optable[42]@4c69d8
-00422650	32	game	todo				optable[62]@4c69d8
-00422670	32	game	todo				optable[68]@4c69d8
-00422690	32	game	todo				optable[66]@4c69d8
-004226b0	32	game	todo				optable[83]@4c69d8
-004226d0	32	game	todo				optable[84]@4c69d8
-004226f0	32	game	todo				optable[14]@4c69d8
-00422710	32	game	todo				optable[15]@4c69d8
-00422730	32	game	todo				optable[104]@4c69d8
-00422750	32	game	todo				optable[105]@4c69d8
-00422770	32	game	todo				optable[124]@4c69d8
-00422790	32	game	todo				optable[16]@4c69d8
-004227b0	32	game	todo				optable[181]@4c69d8
-004227d0	32	game	todo				optable[214]@4c69d8
-004227f0	32	game	todo				optable[219]@4c69d8
-00422810	32	game	todo				optable[220]@4c69d8
-00422830	32	game	todo				optable[256]@4c69d8
-00422850	32	game	todo				optable[271]@4c69d8
-00422870	32	game	todo				optable[274]@4c69d8
-00422890	32	game	todo				optable[277]@4c69d8
-004228b0	32	game	todo				optable[305]@4c69d8
-004228d0	32	game	todo				optable[331]@4c69d8
-004228f0	32	game	todo				optable[355]@4c69d8
-00422910	32	game	todo				optable[387]@4c69d8
-00422930	32	game	todo				optable[408]@4c69d8
-00422950	32	game	todo				optable[410]@4c69d8
-00422970	32	game	todo				optable[411]@4c69d8
-00422990	48	game	todo				
+00421fe0	173	game	todo				
+00422090	158	game	todo				no floor
+00422130	451	game	todo				[%s]still on %d
+00422300	315	game	todo				
+00422440	168	game	todo				\n\nGravitise_y %3.2f
+004224f0	58	game	todo				
+00422530	249	game	todo				
+00422630	24	game	todo				optable[42]@4c69d8
+00422650	24	game	todo				optable[62]@4c69d8
+00422670	24	game	todo				optable[68]@4c69d8
+00422690	24	game	todo				optable[66]@4c69d8
+004226b0	24	game	todo				optable[83]@4c69d8
+004226d0	24	game	todo				optable[84]@4c69d8
+004226f0	24	game	todo				optable[14]@4c69d8
+00422710	24	game	todo				optable[15]@4c69d8
+00422730	24	game	todo				optable[104]@4c69d8
+00422750	24	game	todo				optable[105]@4c69d8
+00422770	24	game	todo				optable[124]@4c69d8
+00422790	24	game	todo				optable[16]@4c69d8
+004227b0	24	game	todo				optable[181]@4c69d8
+004227d0	24	game	todo				optable[214]@4c69d8
+004227f0	24	game	todo				optable[219]@4c69d8
+00422810	24	game	todo				optable[220]@4c69d8
+00422830	24	game	todo				optable[256]@4c69d8
+00422850	24	game	todo				optable[271]@4c69d8
+00422870	24	game	todo				optable[274]@4c69d8
+00422890	24	game	todo				optable[277]@4c69d8
+004228b0	24	game	todo				optable[305]@4c69d8
+004228d0	24	game	todo				optable[331]@4c69d8
+004228f0	24	game	todo				optable[355]@4c69d8
+00422910	24	game	todo				optable[387]@4c69d8
+00422930	24	game	todo				optable[408]@4c69d8
+00422950	24	game	todo				optable[410]@4c69d8
+00422970	24	game	todo				optable[411]@4c69d8
+00422990	47	game	todo				
 004229c0	176	game	todo				
-00422a70	432	game	todo				This file is not searchable by name and was created as such (name %s)
+00422a70	418	game	todo				This file is not searchable by name and was created as such (name %s)
 00422c20	304	game	todo				This file is not searchable by name and was created as such (name %s)
-00422d50	320	game	todo				This file is not searchable by name and was created as such (name %s)
-00422e90	192	game	todo				
-00422f50	112	game	todo				fast_face_object = target must be mega
-00422fc0	224	game	todo				fast_face_object = target must be mega
-004230a0	320	game	todo				
-004231e0	272	game	todo				fn_snap_face_object [%s]
-004232f0	272	game	todo				 finished
-00423400	624	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00423670	848	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004239c0	960	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00423d80	944	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424130	544	game	todo				fn_easy_play_custom_anim_with_pan %s %s
-00424350	656	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004245e0	432	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424790	336	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004248e0	416	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424a80	256	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424b80	240	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424c70	320	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424db0	416	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424f50	528	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00425160	416	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00425300	80	game	todo				
+00422d50	308	game	todo				This file is not searchable by name and was created as such (name %s)
+00422e90	181	game	todo				
+00422f50	98	game	todo				fast_face_object = target must be mega
+00422fc0	216	game	todo				fast_face_object = target must be mega
+004230a0	319	game	todo				
+004231e0	263	game	todo				fn_snap_face_object [%s]
+004232f0	270	game	todo				 finished
+00423400	620	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00423670	843	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004239c0	959	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00423d80	935	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424130	531	game	todo				fn_easy_play_custom_anim_with_pan %s %s
+00424350	642	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004245e0	425	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424790	330	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004248e0	403	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424a80	253	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424b80	232	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424c70	310	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424db0	401	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424f50	515	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00425160	401	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00425300	67	game	todo				
 00425350	208	game	todo				This file is not searchable by name and was created as such (name %s)
-00425420	1584	game	todo				gun_effects
-00425a50	656	game	todo				fn_apply_anim_y [%s] cant find generic anim [%s]
-00425ce0	128	game	todo				fn_add_y cant be used on a prop - %s
-00425d60	32	game	todo				optable[21]@4c69d8
-00425d80	32	game	todo				optable[22]@4c69d8
-00425da0	32	game	todo				optable[23]@4c69d8
-00425dc0	32	game	todo				optable[24]@4c69d8
-00425de0	32	game	todo				optable[25]@4c69d8
-00425e00	32	game	todo				optable[26]@4c69d8
-00425e20	32	game	todo				optable[27]@4c69d8
-00425e40	32	game	todo				optable[77]@4c69d8
-00425e60	32	game	todo				optable[79]@4c69d8
-00425e80	32	game	todo				optable[80]@4c69d8
-00425ea0	32	game	todo				optable[81]@4c69d8
-00425ec0	32	game	todo				optable[28]@4c69d8
-00425ee0	32	game	todo				optable[174]@4c69d8
-00425f00	32	game	todo				optable[106]@4c69d8
-00425f20	32	game	todo				optable[157]@4c69d8
-00425f40	32	game	todo				optable[158]@4c69d8
-00425f60	32	game	todo				optable[184]@4c69d8
-00425f80	32	game	todo				optable[185]@4c69d8
-00425fa0	32	game	todo				optable[29]@4c69d8
-00425fc0	32	game	todo				optable[30]@4c69d8
-00425fe0	32	game	todo				optable[31]@4c69d8
-00426000	32	game	todo				optable[32]@4c69d8
-00426020	32	game	todo				optable[33]@4c69d8
-00426040	32	game	todo				optable[34]@4c69d8
-00426060	32	game	todo				optable[41]@4c69d8
-00426080	32	game	todo				optable[155]@4c69d8
-004260a0	32	game	todo				optable[156]@4c69d8
-004260c0	32	game	todo				optable[210]@4c69d8
-004260e0	32	game	todo				optable[211]@4c69d8
-00426100	32	game	todo				optable[216]@4c69d8
-00426120	32	game	todo				optable[162]@4c69d8
-00426140	32	game	todo				optable[163]@4c69d8
-00426160	32	game	todo				optable[183]@4c69d8
-00426180	32	game	todo				optable[161]@4c69d8
-004261a0	32	game	todo				optable[186]@4c69d8
-004261c0	32	game	todo				optable[280]@4c69d8
-004261e0	32	game	todo				optable[281]@4c69d8
-00426200	32	game	todo				optable[306]@4c69d8
-00426220	32	game	todo				optable[313]@4c69d8
-00426240	32	game	todo				optable[314]@4c69d8
-00426260	32	game	todo				optable[315]@4c69d8
-00426280	32	game	todo				optable[378]@4c69d8
+00425420	1582	game	todo				gun_effects
+00425a50	647	game	todo				fn_apply_anim_y [%s] cant find generic anim [%s]
+00425ce0	125	game	todo				fn_add_y cant be used on a prop - %s
+00425d60	24	game	todo				optable[21]@4c69d8
+00425d80	24	game	todo				optable[22]@4c69d8
+00425da0	24	game	todo				optable[23]@4c69d8
+00425dc0	24	game	todo				optable[24]@4c69d8
+00425de0	24	game	todo				optable[25]@4c69d8
+00425e00	24	game	todo				optable[26]@4c69d8
+00425e20	24	game	todo				optable[27]@4c69d8
+00425e40	24	game	todo				optable[77]@4c69d8
+00425e60	24	game	todo				optable[79]@4c69d8
+00425e80	24	game	todo				optable[80]@4c69d8
+00425ea0	24	game	todo				optable[81]@4c69d8
+00425ec0	24	game	todo				optable[28]@4c69d8
+00425ee0	24	game	todo				optable[174]@4c69d8
+00425f00	24	game	todo				optable[106]@4c69d8
+00425f20	24	game	todo				optable[157]@4c69d8
+00425f40	24	game	todo				optable[158]@4c69d8
+00425f60	24	game	todo				optable[184]@4c69d8
+00425f80	24	game	todo				optable[185]@4c69d8
+00425fa0	24	game	todo				optable[29]@4c69d8
+00425fc0	24	game	todo				optable[30]@4c69d8
+00425fe0	24	game	todo				optable[31]@4c69d8
+00426000	24	game	todo				optable[32]@4c69d8
+00426020	24	game	todo				optable[33]@4c69d8
+00426040	24	game	todo				optable[34]@4c69d8
+00426060	24	game	todo				optable[41]@4c69d8
+00426080	24	game	todo				optable[155]@4c69d8
+004260a0	24	game	todo				optable[156]@4c69d8
+004260c0	24	game	todo				optable[210]@4c69d8
+004260e0	24	game	todo				optable[211]@4c69d8
+00426100	24	game	todo				optable[216]@4c69d8
+00426120	24	game	todo				optable[162]@4c69d8
+00426140	24	game	todo				optable[163]@4c69d8
+00426160	24	game	todo				optable[183]@4c69d8
+00426180	24	game	todo				optable[161]@4c69d8
+004261a0	24	game	todo				optable[186]@4c69d8
+004261c0	24	game	todo				optable[280]@4c69d8
+004261e0	24	game	todo				optable[281]@4c69d8
+00426200	24	game	todo				optable[306]@4c69d8
+00426220	24	game	todo				optable[313]@4c69d8
+00426240	24	game	todo				optable[314]@4c69d8
+00426260	24	game	todo				optable[315]@4c69d8
+00426280	24	game	todo				optable[378]@4c69d8
 004262a0	32	game	todo				
 004262c0	32	game	todo				
-004262e0	80	game	todo				This file is not searchable by name and was created as such (name %s)
-00426330	80	game	todo				This file is not searchable by name and was created as such (name %s)
+004262e0	78	game	todo				This file is not searchable by name and was created as such (name %s)
+00426330	78	game	todo				This file is not searchable by name and was created as such (name %s)
 00426380	32	game	todo				
 004263a0	32	game	todo				
-004263c0	48	game	todo				
-004263f0	48	game	todo				
-00426420	48	game	todo				
-00426450	112	game	todo				This file is not searchable by name and was created as such (name %s)
-004264c0	48	game	todo				
-004264f0	96	game	todo				This file is not searchable by name and was created as such (name %s)
-00426550	48	game	todo				
-00426580	32	game	todo				
-004265a0	48	game	todo				
-004265d0	96	game	todo				This file is not searchable by name and was created as such (name %s)
-00426630	64	game	todo				
-00426670	64	game	todo				
-004266b0	96	game	todo				This file is not searchable by name and was created as such (name %s)
-00426710	96	game	todo				This file is not searchable by name and was created as such (name %s)
-00426770	144	game	todo				This file is not searchable by name and was created as such (name %s)
-00426800	144	game	todo				This file is not searchable by name and was created as such (name %s)
-00426890	160	game	todo				This file is not searchable by name and was created as such (name %s)
-00426930	272	game	todo				This file is not searchable by name and was created as such (name %s)
+004263c0	37	game	todo				
+004263f0	46	game	todo				
+00426420	43	game	todo				
+00426450	101	game	todo				This file is not searchable by name and was created as such (name %s)
+004264c0	38	game	todo				
+004264f0	90	game	todo				This file is not searchable by name and was created as such (name %s)
+00426550	36	game	todo				
+00426580	25	game	todo				
+004265a0	43	game	todo				
+004265d0	89	game	todo				This file is not searchable by name and was created as such (name %s)
+00426630	50	game	todo				
+00426670	50	game	todo				
+004266b0	83	game	todo				This file is not searchable by name and was created as such (name %s)
+00426710	83	game	todo				This file is not searchable by name and was created as such (name %s)
+00426770	137	game	todo				This file is not searchable by name and was created as such (name %s)
+00426800	137	game	todo				This file is not searchable by name and was created as such (name %s)
+00426890	154	game	todo				This file is not searchable by name and was created as such (name %s)
+00426930	263	game	todo				This file is not searchable by name and was created as such (name %s)
 00426a40	32	game	todo				
 00426a60	32	game	todo				
 00426a80	32	game	todo				
-00426aa0	48	game	todo				fn_line_of_sight_suspend
-00426ad0	48	game	todo				fn_line_of_sight_unsuspend()
-00426b00	160	game	todo				fn_line_of_sight_now(%s, %d)
-00426ba0	64	game	todo				fn_can_see_in_dark(%d)
-00426be0	64	game	todo				fn_mega_never_in_shadow(%d)
-00426c20	64	game	todo				fn_sound_set_hearing_sensitivity(%d)
-00426c60	64	game	todo				fn_sound_heard_something()
-00426ca0	80	game	todo				fn_sound_heard_this(%s)
-00426cf0	64	game	todo				fn_sound_new_entry(%s)
-00426d30	64	game	todo				fn_sound_remove_entry(%s)
-00426d70	64	game	todo				fn_sound_suspend() called by mega %d
-00426db0	64	game	todo				fn_sound_unsuspend() called by mega %d
-00426df0	272	game	todo				
+00426aa0	42	game	todo				fn_line_of_sight_suspend
+00426ad0	38	game	todo				fn_line_of_sight_unsuspend()
+00426b00	149	game	todo				fn_line_of_sight_now(%s, %d)
+00426ba0	53	game	todo				fn_can_see_in_dark(%d)
+00426be0	53	game	todo				fn_mega_never_in_shadow(%d)
+00426c20	54	game	todo				fn_sound_set_hearing_sensitivity(%d)
+00426c60	53	game	todo				fn_sound_heard_something()
+00426ca0	65	game	todo				fn_sound_heard_this(%s)
+00426cf0	54	game	todo				fn_sound_new_entry(%s)
+00426d30	54	game	todo				fn_sound_remove_entry(%s)
+00426d70	51	game	todo				fn_sound_suspend() called by mega %d
+00426db0	51	game	todo				fn_sound_unsuspend() called by mega %d
+00426df0	260	game	todo				
 00426f00	336	game	todo				
-00427050	64	game	todo				fn_sound_link_floors( %s, %s )
-00427090	16	game	todo				
-004270a0	96	game	todo				optable[203]@4c69d8
-00427100	112	game	todo				
-00427170	48	game	todo				optable[310]@4c69d8
-004271a0	48	game	todo				optable[311]@4c69d8
-004271d0	48	game	todo				optable[323]@4c69d8
-00427200	48	game	todo				optable[324]@4c69d8
-00427230	48	game	todo				optable[325]@4c69d8
-00427260	48	game	todo				optable[326]@4c69d8
-00427290	48	game	todo				optable[327]@4c69d8
-004272c0	32	game	todo				optable[312]@4c69d8
-004272e0	32	game	todo				optable[322]@4c69d8
-00427300	592	game	todo				
-00427550	336	game	todo				
-004276a0	32	game	todo				optable[45]@4c69d8
-004276c0	32	game	todo				optable[178]@4c69d8
-004276e0	32	game	todo				optable[59]@4c69d8
-00427700	32	game	todo				optable[61]@4c69d8
-00427720	32	game	todo				optable[60]@4c69d8
-00427740	32	game	todo				optable[240]@4c69d8
-00427760	32	game	todo				optable[116]@4c69d8
-00427780	32	game	todo				optable[117]@4c69d8
-004277a0	32	game	todo				optable[242]@4c69d8
-004277c0	32	game	todo				optable[119]@4c69d8
-004277e0	32	game	todo				optable[43]@4c69d8
-00427800	32	game	todo				optable[44]@4c69d8
-00427820	32	game	todo				optable[292]@4c69d8
-00427840	32	game	todo				optable[293]@4c69d8
-00427860	32	game	todo				optable[294]@4c69d8
-00427880	32	game	todo				optable[295]@4c69d8
-004278a0	48	game	todo				
-004278d0	48	game	todo				
-00427900	48	game	todo				
-00427930	48	game	todo				
-00427960	16	game	todo				
-00427970	96	game	todo				inventory_icon\pc\
+00427050	56	game	todo				fn_sound_link_floors( %s, %s )
+00427090	8	game	todo				
+004270a0	89	game	todo				optable[203]@4c69d8
+00427100	102	game	todo				
+00427170	38	game	todo				optable[310]@4c69d8
+004271a0	38	game	todo				optable[311]@4c69d8
+004271d0	38	game	todo				optable[323]@4c69d8
+00427200	38	game	todo				optable[324]@4c69d8
+00427230	38	game	todo				optable[325]@4c69d8
+00427260	38	game	todo				optable[326]@4c69d8
+00427290	44	game	todo				optable[327]@4c69d8
+004272c0	24	game	todo				optable[312]@4c69d8
+004272e0	24	game	todo				optable[322]@4c69d8
+00427300	581	game	todo				
+00427550	330	game	todo				
+004276a0	24	game	todo				optable[45]@4c69d8
+004276c0	24	game	todo				optable[178]@4c69d8
+004276e0	24	game	todo				optable[59]@4c69d8
+00427700	24	game	todo				optable[61]@4c69d8
+00427720	24	game	todo				optable[60]@4c69d8
+00427740	24	game	todo				optable[240]@4c69d8
+00427760	24	game	todo				optable[116]@4c69d8
+00427780	24	game	todo				optable[117]@4c69d8
+004277a0	24	game	todo				optable[242]@4c69d8
+004277c0	24	game	todo				optable[119]@4c69d8
+004277e0	24	game	todo				optable[43]@4c69d8
+00427800	24	game	todo				optable[44]@4c69d8
+00427820	24	game	todo				optable[292]@4c69d8
+00427840	24	game	todo				optable[293]@4c69d8
+00427860	24	game	todo				optable[294]@4c69d8
+00427880	24	game	todo				optable[295]@4c69d8
+004278a0	43	game	todo				
+004278d0	38	game	todo				
+00427900	35	game	todo				
+00427930	36	game	todo				
+00427960	15	game	todo				
+00427970	85	game	todo				inventory_icon\pc\
 004279d0	32	game	todo				
-004279f0	144	game	todo				inventory_icon\pc\
-00427a80	32	game	todo				
-00427aa0	176	game	todo				inventory_icon\pc\
-00427b50	32	game	todo				
-00427b70	96	game	todo				inventory_icon\pc\
-00427bd0	32	game	todo				
-00427bf0	32	game	todo				
-00427c10	32	game	todo				
-00427c30	192	game	todo				fn_interact_choose() can only be called from an interact script
-00427cf0	32	game	todo				optable[19]@4c69d8
-00427d10	32	game	todo				optable[20]@4c69d8
-00427d30	32	game	todo				optable[130]@4c69d8
-00427d50	32	game	todo				optable[131]@4c69d8
-00427d70	32	game	todo				optable[132]@4c69d8
-00427d90	32	game	todo				optable[182]@4c69d8
-00427db0	32	game	todo				optable[195]@4c69d8
-00427dd0	32	game	todo				optable[196]@4c69d8
-00427df0	32	game	todo				optable[213]@4c69d8
-00427e10	32	game	todo				optable[272]@4c69d8
-00427e30	32	game	todo				optable[316]@4c69d8
-00427e50	32	game	todo				optable[317]@4c69d8
-00427e70	128	game	todo				This file is not searchable by name and was created as such (name %s)
-00427ef0	32	game	todo				
-00427f10	176	game	todo				
-00427fc0	176	game	todo				
-00428070	544	game	todo				fn_sony_door_interact - %d is illegal number of buttons, can be 1 or 2
-00428290	32	game	todo				
-004282b0	32	game	todo				
-004282d0	32	game	todo				
-004282f0	32	game	todo				
-00428310	2208	game	todo				calc *generic* target anim [%s]
-00428bb0	32	game	todo				
-00428bd0	32	game	todo				
-00428bf0	112	game	todo				This file is not searchable by name and was created as such (name %s)
-00428c60	128	game	todo				fn_unregister_for_auto_interaction cant unregister non registered object [%s]
-00428ce0	160	game	todo				fn_register_for_auto_interaction finds double registration of %s
-00428d80	32	game	todo				optable[287]@4c69d8
-00428da0	112	game	todo				
+004279f0	141	game	todo				inventory_icon\pc\
+00427a80	26	game	todo				
+00427aa0	171	game	todo				inventory_icon\pc\
+00427b50	26	game	todo				
+00427b70	83	game	todo				inventory_icon\pc\
+00427bd0	29	game	todo				
+00427bf0	25	game	todo				
+00427c10	25	game	todo				
+00427c30	185	game	todo				fn_interact_choose() can only be called from an interact script
+00427cf0	24	game	todo				optable[19]@4c69d8
+00427d10	24	game	todo				optable[20]@4c69d8
+00427d30	24	game	todo				optable[130]@4c69d8
+00427d50	24	game	todo				optable[131]@4c69d8
+00427d70	24	game	todo				optable[132]@4c69d8
+00427d90	24	game	todo				optable[182]@4c69d8
+00427db0	24	game	todo				optable[195]@4c69d8
+00427dd0	24	game	todo				optable[196]@4c69d8
+00427df0	24	game	todo				optable[213]@4c69d8
+00427e10	24	game	todo				optable[272]@4c69d8
+00427e30	24	game	todo				optable[316]@4c69d8
+00427e50	24	game	todo				optable[317]@4c69d8
+00427e70	115	game	todo				This file is not searchable by name and was created as such (name %s)
+00427ef0	18	game	todo				
+00427f10	166	game	todo				
+00427fc0	171	game	todo				
+00428070	543	game	todo				fn_sony_door_interact - %d is illegal number of buttons, can be 1 or 2
+00428290	22	game	todo				
+004282b0	22	game	todo				
+004282d0	22	game	todo				
+004282f0	22	game	todo				
+00428310	2193	game	todo				calc *generic* target anim [%s]
+00428bb0	22	game	todo				
+00428bd0	20	game	todo				
+00428bf0	111	game	todo				This file is not searchable by name and was created as such (name %s)
+00428c60	113	game	todo				fn_unregister_for_auto_interaction cant unregister non registered object [%s]
+00428ce0	158	game	todo				fn_register_for_auto_interaction finds double registration of %s
+00428d80	24	game	todo				optable[287]@4c69d8
+00428da0	102	game	todo				
 00428e10	720	game	todo				Movie stream name must not exceed 8 characters in length!!!
-004290e0	32	game	todo				optable[208]@4c69d8
-00429100	32	game	todo				optable[209]@4c69d8
-00429120	32	game	todo				optable[65]@4c69d8
-00429140	32	game	todo				optable[91]@4c69d8
-00429160	32	game	todo				optable[92]@4c69d8
-00429180	32	game	todo				optable[136]@4c69d8
-004291a0	32	game	todo				optable[137]@4c69d8
-004291c0	32	game	todo				optable[138]@4c69d8
-004291e0	32	game	todo				optable[139]@4c69d8
-00429200	32	game	todo				optable[180]@4c69d8
-00429220	32	game	todo				optable[166]@4c69d8
-00429240	32	game	todo				optable[165]@4c69d8
-00429260	32	game	todo				optable[121]@4c69d8
-00429280	32	game	todo				optable[232]@4c69d8
-004292a0	32	game	todo				optable[257]@4c69d8
-004292c0	32	game	todo				optable[258]@4c69d8
-004292e0	32	game	todo				optable[259]@4c69d8
-00429300	32	game	todo				optable[260]@4c69d8
-00429320	32	game	todo				optable[261]@4c69d8
-00429340	32	game	todo				optable[381]@4c69d8
-00429360	32	game	todo				optable[123]@4c69d8
-00429380	32	game	todo				optable[122]@4c69d8
-004293a0	32	game	todo				optable[246]@4c69d8
-004293c0	32	game	todo				optable[247]@4c69d8
-004293e0	32	game	todo				optable[129]@4c69d8
-00429400	32	game	todo				optable[201]@4c69d8
-00429420	32	game	todo				optable[120]@4c69d8
-00429440	32	game	todo				optable[118]@4c69d8
-00429460	32	game	todo				optable[204]@4c69d8
-00429480	32	game	todo				optable[202]@4c69d8
-004294a0	32	game	todo				optable[206]@4c69d8
-004294c0	32	game	todo				optable[215]@4c69d8
-004294e0	32	game	todo				optable[233]@4c69d8
-00429500	32	game	todo				optable[307]@4c69d8
-00429520	32	game	todo				optable[308]@4c69d8
-00429540	32	game	todo				optable[207]@4c69d8
-00429560	32	game	todo				optable[367]@4c69d8
-00429580	80	game	todo				
-004295d0	32	game	todo				
-004295f0	48	game	todo				
-00429620	32	game	todo				
-00429640	80	game	todo				fn_remora_picture( %d, %d, %s )
-00429690	32	game	todo				
-004296b0	96	game	todo				inventory_icon\pc\
+004290e0	24	game	todo				optable[208]@4c69d8
+00429100	24	game	todo				optable[209]@4c69d8
+00429120	24	game	todo				optable[65]@4c69d8
+00429140	24	game	todo				optable[91]@4c69d8
+00429160	24	game	todo				optable[92]@4c69d8
+00429180	24	game	todo				optable[136]@4c69d8
+004291a0	24	game	todo				optable[137]@4c69d8
+004291c0	24	game	todo				optable[138]@4c69d8
+004291e0	24	game	todo				optable[139]@4c69d8
+00429200	24	game	todo				optable[180]@4c69d8
+00429220	24	game	todo				optable[166]@4c69d8
+00429240	24	game	todo				optable[165]@4c69d8
+00429260	24	game	todo				optable[121]@4c69d8
+00429280	24	game	todo				optable[232]@4c69d8
+004292a0	24	game	todo				optable[257]@4c69d8
+004292c0	24	game	todo				optable[258]@4c69d8
+004292e0	24	game	todo				optable[259]@4c69d8
+00429300	24	game	todo				optable[260]@4c69d8
+00429320	24	game	todo				optable[261]@4c69d8
+00429340	24	game	todo				optable[381]@4c69d8
+00429360	24	game	todo				optable[123]@4c69d8
+00429380	24	game	todo				optable[122]@4c69d8
+004293a0	24	game	todo				optable[246]@4c69d8
+004293c0	24	game	todo				optable[247]@4c69d8
+004293e0	24	game	todo				optable[129]@4c69d8
+00429400	24	game	todo				optable[201]@4c69d8
+00429420	24	game	todo				optable[120]@4c69d8
+00429440	24	game	todo				optable[118]@4c69d8
+00429460	24	game	todo				optable[204]@4c69d8
+00429480	24	game	todo				optable[202]@4c69d8
+004294a0	24	game	todo				optable[206]@4c69d8
+004294c0	24	game	todo				optable[215]@4c69d8
+004294e0	24	game	todo				optable[233]@4c69d8
+00429500	24	game	todo				optable[307]@4c69d8
+00429520	24	game	todo				optable[308]@4c69d8
+00429540	24	game	todo				optable[207]@4c69d8
+00429560	24	game	todo				optable[367]@4c69d8
+00429580	78	game	todo				
+004295d0	29	game	todo				
+004295f0	46	game	todo				
+00429620	25	game	todo				
+00429640	66	game	todo				fn_remora_picture( %d, %d, %s )
+00429690	18	game	todo				
+004296b0	85	game	todo				inventory_icon\pc\
 00429710	32	game	todo				
-00429730	32	game	todo				
-00429750	64	game	todo				fn_remora_choose() cannot be used outside the Remora
-00429790	96	game	todo				Unable to find text for reference %x in fn_remora_paragraph_text()
-004297f0	96	game	todo				Unable to find text for reference %x in fn_remora_main_heading()
-00429850	96	game	todo				Unable to find text for reference %x in fn_remora_sub_heading()
-004298b0	96	game	todo				Unable to find text for reference %x in fn_remora_option_text()
-00429910	96	game	todo				Unable to find text for reference %x in fn_remora_warning_text()
-00429970	32	game	todo				
-00429990	128	game	todo				
-00429a10	32	game	todo				fn_remora_fix_motion_scan_xz();
-00429a30	160	game	todo				fn_remora_script_activate(%d);
-00429ad0	368	game	todo				fn_remora_script_deactivate();
-00429c40	160	game	todo				
-00429ce0	48	game	todo				
-00429d10	288	game	todo				
-00429e30	288	game	todo				
-00429f50	128	game	todo				
-00429fd0	400	game	todo				
-0042a160	80	game	todo				
-0042a1b0	32	game	todo				
-0042a1d0	32	game	todo				
-0042a1f0	64	game	todo				
-0042a230	48	game	todo				
-0042a260	48	game	todo				
-0042a290	32	game	todo				
-0042a2b0	80	game	todo				Zoom %d out of range %d-%d in _remora::SetMaximumZoom()
-0042a300	80	game	todo				Zoom %d out of range %d-%d in _remora::SetMinimumZoom()
-0042a350	32	game	todo				
-0042a370	80	game	todo				
-0042a3c0	64	game	todo				
-0042a400	128	game	todo				Failed to find the end of the line number in [%s]
-0042a480	32	game	todo				optable[217]@4c69d8
-0042a4a0	32	game	todo				optable[218]@4c69d8
-0042a4c0	32	game	todo				optable[275]@4c69d8
-0042a4e0	32	game	todo				optable[290]@4c69d8
-0042a500	32	game	todo				optable[291]@4c69d8
-0042a520	32	game	todo				optable[368]@4c69d8
-0042a540	32	game	todo				optable[359]@4c69d8
-0042a560	32	game	todo				optable[399]@4c69d8
+00429730	24	game	todo				
+00429750	50	game	todo				fn_remora_choose() cannot be used outside the Remora
+00429790	84	game	todo				Unable to find text for reference %x in fn_remora_paragraph_text()
+004297f0	82	game	todo				Unable to find text for reference %x in fn_remora_main_heading()
+00429850	84	game	todo				Unable to find text for reference %x in fn_remora_sub_heading()
+004298b0	84	game	todo				Unable to find text for reference %x in fn_remora_option_text()
+00429910	84	game	todo				Unable to find text for reference %x in fn_remora_warning_text()
+00429970	26	game	todo				
+00429990	125	game	todo				
+00429a10	21	game	todo				fn_remora_fix_motion_scan_xz();
+00429a30	148	game	todo				fn_remora_script_activate(%d);
+00429ad0	360	game	todo				fn_remora_script_deactivate();
+00429c40	151	game	todo				
+00429ce0	44	game	todo				
+00429d10	273	game	todo				
+00429e30	276	game	todo				
+00429f50	126	game	todo				
+00429fd0	392	game	todo				
+0042a160	79	game	todo				
+0042a1b0	29	game	todo				
+0042a1d0	20	game	todo				
+0042a1f0	60	game	todo				
+0042a230	39	game	todo				
+0042a260	36	game	todo				
+0042a290	20	game	todo				
+0042a2b0	72	game	todo				Zoom %d out of range %d-%d in _remora::SetMaximumZoom()
+0042a300	72	game	todo				Zoom %d out of range %d-%d in _remora::SetMinimumZoom()
+0042a350	25	game	todo				
+0042a370	77	game	todo				
+0042a3c0	60	game	todo				
+0042a400	118	game	todo				Failed to find the end of the line number in [%s]
+0042a480	24	game	todo				optable[217]@4c69d8
+0042a4a0	24	game	todo				optable[218]@4c69d8
+0042a4c0	24	game	todo				optable[275]@4c69d8
+0042a4e0	24	game	todo				optable[290]@4c69d8
+0042a500	24	game	todo				optable[291]@4c69d8
+0042a520	24	game	todo				optable[368]@4c69d8
+0042a540	24	game	todo				optable[359]@4c69d8
+0042a560	24	game	todo				optable[399]@4c69d8
 0042a580	368	game	todo				ricochet
-0042a6f0	48	game	todo				
-0042a720	64	game	todo				
-0042a760	80	game	todo				
-0042a7b0	48	game	todo				
-0042a7e0	80	game	todo				
-0042a830	96	game	todo				volume out of range in fn_play_sfx_special (you did %d max is 127)
-0042a890	240	game	todo				This file is not searchable by name and was created as such (name %s)
+0042a6f0	38	game	todo				
+0042a720	59	game	todo				
+0042a760	69	game	todo				
+0042a7b0	42	game	todo				
+0042a7e0	71	game	todo				
+0042a830	92	game	todo				volume out of range in fn_play_sfx_special (you did %d max is 127)
+0042a890	231	game	todo				This file is not searchable by name and was created as such (name %s)
 0042a980	32	game	todo				optable[63]@4c69d8 fn_play_common_xa_music(%s,%d) no longer supported
 0042a9a0	32	game	todo				optable[110]@4c69d8 fn_play_common_vag_music(%s,%d) no longer supported
 0042a9c0	32	game	todo				optable[109]@4c69d8 fn_play_mission_xa_music(%s,%d) no longer supported
 0042a9e0	32	game	todo				optable[111]@4c69d8 fn_play_mission_vag_music(%s,%d) no longer supported
-0042aa00	48	game	todo				optable[114]@4c69d8 fn_play_common_fx(%s,%d,%d) no longer supported
-0042aa30	48	game	todo				optable[115]@4c69d8 fn_play_mission_fx(%s,%d,%d) no longer supported
-0042aa60	32	game	todo				optable[390]@4c69d8
-0042aa80	32	game	todo				optable[391]@4c69d8
-0042aaa0	32	game	todo				optable[392]@4c69d8
-0042aac0	32	game	todo				optable[394]@4c69d8
-0042aae0	32	game	todo				optable[395]@4c69d8
-0042ab00	32	game	todo				optable[396]@4c69d8
-0042ab20	32	game	todo				optable[397]@4c69d8
-0042ab40	32	game	todo				optable[398]@4c69d8
-0042ab60	272	game	todo				%s\g\music.clu
-0042ac70	240	game	todo				%s\g\music.clu
-0042ad60	64	game	todo				
-0042ada0	64	game	todo				
-0042ade0	64	game	todo				
-0042ae20	96	game	todo				Invalid parameter to speak_allocate_music(secs, hz): secs = %d
-0042ae80	64	game	todo				speak_preload_music() called before speak_allocate_music()!
-0042aec0	64	game	todo				speak_play_music() called before speak_allocate_music()!
-0042af00	32	game	todo				
-0042af20	32	game	todo				
-0042af40	16	game	todo				Font_test not yet supported on the PC
-0042af50	32	game	todo				optable[360]@4c69d8
-0042af70	32	game	todo				optable[361]@4c69d8
-0042af90	32	game	todo				optable[362]@4c69d8
-0042afb0	32	game	todo				optable[363]@4c69d8
-0042afd0	48	game	todo				
-0042b000	272	game	todo				trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
-0042b110	112	game	todo				Cant set footstep weight for non-mega %s\n
-0042b180	144	game	todo				Cant set special footsteps for non-mega %s\n
-0042b210	784	game	todo				L:\cpp\px\engine\footstep.cpp
-0042b520	32	game	todo				optable[4]@4c69d8
-0042b540	32	game	todo				optable[0]@4c69d8
-0042b560	32	game	todo				optable[1]@4c69d8
-0042b580	32	game	todo				optable[5]@4c69d8
-0042b5a0	32	game	todo				optable[6]@4c69d8
-0042b5c0	32	game	todo				optable[7]@4c69d8
-0042b5e0	32	game	todo				optable[8]@4c69d8
-0042b600	32	game	todo				optable[17]@4c69d8
-0042b620	32	game	todo				optable[18]@4c69d8
-0042b640	32	game	todo				optable[35]@4c69d8
-0042b660	32	game	todo				optable[38]@4c69d8
-0042b680	32	game	todo				optable[39]@4c69d8
-0042b6a0	32	game	todo				optable[46]@4c69d8
-0042b6c0	32	game	todo				optable[58]@4c69d8
-0042b6e0	32	game	todo				optable[67]@4c69d8
-0042b700	32	game	todo				optable[70]@4c69d8
-0042b720	32	game	todo				optable[69]@4c69d8
-0042b740	32	game	todo				optable[71]@4c69d8
-0042b760	32	game	todo				optable[72]@4c69d8
-0042b780	32	game	todo				optable[73]@4c69d8
-0042b7a0	32	game	todo				optable[74]@4c69d8
-0042b7c0	32	game	todo				optable[40]@4c69d8
-0042b7e0	32	game	todo				optable[75]@4c69d8
-0042b800	32	game	todo				optable[76]@4c69d8
-0042b820	32	game	todo				optable[164]@4c69d8
-0042b840	32	game	todo				optable[78]@4c69d8
-0042b860	32	game	todo				optable[82]@4c69d8
-0042b880	32	game	todo				optable[85]@4c69d8
-0042b8a0	32	game	todo				optable[86]@4c69d8
-0042b8c0	32	game	todo				optable[87]@4c69d8
-0042b8e0	32	game	todo				optable[90]@4c69d8
-0042b900	32	game	todo				optable[93]@4c69d8
-0042b920	32	game	todo				optable[94]@4c69d8
-0042b940	32	game	todo				optable[96]@4c69d8
-0042b960	32	game	todo				optable[98]@4c69d8
-0042b980	32	game	todo				optable[97]@4c69d8
-0042b9a0	32	game	todo				optable[99]@4c69d8
-0042b9c0	32	game	todo				optable[100]@4c69d8
-0042b9e0	32	game	todo				optable[107]@4c69d8
-0042ba00	32	game	todo				optable[112]@4c69d8
-0042ba20	32	game	todo				optable[113]@4c69d8
-0042ba40	32	game	todo				optable[126]@4c69d8
-0042ba60	32	game	todo				optable[127]@4c69d8
-0042ba80	32	game	todo				optable[128]@4c69d8
-0042baa0	32	game	todo				optable[150]@4c69d8
-0042bac0	32	game	todo				optable[151]@4c69d8
-0042bae0	32	game	todo				optable[152]@4c69d8
-0042bb00	32	game	todo				optable[154]@4c69d8
-0042bb20	32	game	todo				optable[159]@4c69d8
-0042bb40	32	game	todo				optable[160]@4c69d8
-0042bb60	32	game	todo				optable[167]@4c69d8
-0042bb80	32	game	todo				optable[173]@4c69d8
-0042bba0	32	game	todo				optable[179]@4c69d8
-0042bbc0	32	game	todo				optable[190]@4c69d8
-0042bbe0	32	game	todo				optable[192]@4c69d8
-0042bc00	32	game	todo				optable[193]@4c69d8
-0042bc20	32	game	todo				optable[198]@4c69d8
-0042bc40	32	game	todo				optable[199]@4c69d8
-0042bc60	32	game	todo				optable[200]@4c69d8
-0042bc80	32	game	todo				optable[212]@4c69d8
-0042bca0	32	game	todo				optable[226]@4c69d8
-0042bcc0	32	game	todo				optable[227]@4c69d8
-0042bce0	32	game	todo				optable[231]@4c69d8
-0042bd00	32	game	todo				optable[234]@4c69d8
-0042bd20	32	game	todo				optable[235]@4c69d8
-0042bd40	32	game	todo				optable[236]@4c69d8
-0042bd60	32	game	todo				optable[237]@4c69d8
-0042bd80	32	game	todo				optable[239]@4c69d8
-0042bda0	32	game	todo				optable[243]@4c69d8
-0042bdc0	32	game	todo				optable[245]@4c69d8
-0042bde0	32	game	todo				optable[250]@4c69d8
-0042be00	32	game	todo				optable[251]@4c69d8
-0042be20	32	game	todo				optable[57]@4c69d8
-0042be40	32	game	todo				optable[264]@4c69d8
-0042be60	32	game	todo				optable[268]@4c69d8
-0042be80	32	game	todo				optable[269]@4c69d8
-0042bea0	32	game	todo				optable[276]@4c69d8
-0042bec0	32	game	todo				optable[285]@4c69d8
-0042bee0	32	game	todo				optable[286]@4c69d8
-0042bf00	32	game	todo				optable[288]@4c69d8
-0042bf20	32	game	todo				optable[289]@4c69d8
-0042bf40	32	game	todo				optable[296]@4c69d8
-0042bf60	32	game	todo				optable[297]@4c69d8
-0042bf80	32	game	todo				optable[298]@4c69d8
-0042bfa0	32	game	todo				optable[302]@4c69d8
-0042bfc0	32	game	todo				optable[303]@4c69d8
-0042bfe0	32	game	todo				optable[304]@4c69d8
-0042c000	32	game	todo				optable[318]@4c69d8
-0042c020	32	game	todo				optable[319]@4c69d8
-0042c040	32	game	todo				optable[321]@4c69d8
-0042c060	32	game	todo				optable[330]@4c69d8
-0042c080	32	game	todo				optable[332]@4c69d8
-0042c0a0	32	game	todo				optable[333]@4c69d8
-0042c0c0	32	game	todo				optable[334]@4c69d8
-0042c0e0	32	game	todo				optable[340]@4c69d8
-0042c100	32	game	todo				optable[341]@4c69d8
-0042c120	32	game	todo				optable[347]@4c69d8
-0042c140	32	game	todo				optable[352]@4c69d8
-0042c160	32	game	todo				optable[353]@4c69d8
-0042c180	32	game	todo				optable[366]@4c69d8
-0042c1a0	32	game	todo				optable[369]@4c69d8
-0042c1c0	32	game	todo				optable[370]@4c69d8
-0042c1e0	32	game	todo				optable[371]@4c69d8
-0042c200	32	game	todo				optable[372]@4c69d8
-0042c220	32	game	todo				optable[374]@4c69d8
-0042c240	32	game	todo				optable[375]@4c69d8
-0042c260	32	game	todo				optable[377]@4c69d8
-0042c280	32	game	todo				optable[382]@4c69d8
-0042c2a0	32	game	todo				optable[383]@4c69d8
-0042c2c0	32	game	todo				optable[384]@4c69d8
-0042c2e0	32	game	todo				optable[385]@4c69d8
-0042c300	32	game	todo				optable[386]@4c69d8
-0042c320	32	game	todo				optable[389]@4c69d8
-0042c340	32	game	todo				optable[393]@4c69d8
-0042c360	32	game	todo				optable[400]@4c69d8
-0042c380	32	game	todo				optable[402]@4c69d8
-0042c3a0	32	game	todo				optable[403]@4c69d8
-0042c3c0	32	game	todo				optable[405]@4c69d8
-0042c3e0	32	game	todo				optable[407]@4c69d8
-0042c400	32	game	todo				optable[406]@4c69d8
-0042c420	32	game	todo				
-0042c440	192	game	todo				FN_create_mega
-0042c500	320	game	todo				socket_force_new_logic - obj %s, script %s
-0042c640	384	game	todo				fn_set_voxel_image_path %s is not a mega
-0042c7c0	48	game	todo				[%s] fn_set_xyz - not supported
-0042c7f0	32	game	todo				optable[9]@4c69d8
-0042c810	32	game	todo				fn_set_pan - not supported
-0042c830	480	game	todo				fn_init_from_nico_file - %s (cur_id %d)
-0042ca10	112	game	todo				This file is not searchable by name and was created as such (name %s)
-0042ca80	288	game	todo				fn_init_from_marker_file - %s (cur_id %d)
-0042cba0	336	game	todo				fn_init_mega_from_nico - %s (cur_id %d)
-0042ccf0	352	game	todo				fn_teleport_to_nico - %s (to %s)
-0042ce50	304	game	todo				fn_panless_teleport_to_nico
-0042cf80	320	game	todo				fn_teleport_to_nico_y - %s (to %s)
-0042d0c0	224	game	todo				fn_snap_to_nico_y - %s (to %s)
-0042d1a0	192	game	todo				fn_get_pan_from_nico - %s (nico %s)
-0042d260	48	game	todo				set interact
-0042d290	48	game	todo				stop interact
+0042aa00	38	game	todo				optable[114]@4c69d8 fn_play_common_fx(%s,%d,%d) no longer supported
+0042aa30	38	game	todo				optable[115]@4c69d8 fn_play_mission_fx(%s,%d,%d) no longer supported
+0042aa60	24	game	todo				optable[390]@4c69d8
+0042aa80	24	game	todo				optable[391]@4c69d8
+0042aaa0	24	game	todo				optable[392]@4c69d8
+0042aac0	24	game	todo				optable[394]@4c69d8
+0042aae0	24	game	todo				optable[395]@4c69d8
+0042ab00	24	game	todo				optable[396]@4c69d8
+0042ab20	24	game	todo				optable[397]@4c69d8
+0042ab40	24	game	todo				optable[398]@4c69d8
+0042ab60	266	game	todo				%s\g\music.clu
+0042ac70	230	game	todo				%s\g\music.clu
+0042ad60	55	game	todo				
+0042ada0	55	game	todo				
+0042ade0	60	game	todo				
+0042ae20	83	game	todo				Invalid parameter to speak_allocate_music(secs, hz): secs = %d
+0042ae80	60	game	todo				speak_preload_music() called before speak_allocate_music()!
+0042aec0	60	game	todo				speak_play_music() called before speak_allocate_music()!
+0042af00	23	game	todo				
+0042af20	28	game	todo				
+0042af40	14	game	todo				Font_test not yet supported on the PC
+0042af50	24	game	todo				optable[360]@4c69d8
+0042af70	24	game	todo				optable[361]@4c69d8
+0042af90	24	game	todo				optable[362]@4c69d8
+0042afb0	24	game	todo				optable[363]@4c69d8
+0042afd0	33	game	todo				
+0042b000	271	game	todo				trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
+0042b110	107	game	todo				Cant set footstep weight for non-mega %s\n
+0042b180	130	game	todo				Cant set special footsteps for non-mega %s\n
+0042b210	770	game	todo				L:\cpp\px\engine\footstep.cpp
+0042b520	24	game	todo				optable[4]@4c69d8
+0042b540	24	game	todo				optable[0]@4c69d8
+0042b560	24	game	todo				optable[1]@4c69d8
+0042b580	24	game	todo				optable[5]@4c69d8
+0042b5a0	24	game	todo				optable[6]@4c69d8
+0042b5c0	24	game	todo				optable[7]@4c69d8
+0042b5e0	24	game	todo				optable[8]@4c69d8
+0042b600	24	game	todo				optable[17]@4c69d8
+0042b620	24	game	todo				optable[18]@4c69d8
+0042b640	24	game	todo				optable[35]@4c69d8
+0042b660	24	game	todo				optable[38]@4c69d8
+0042b680	24	game	todo				optable[39]@4c69d8
+0042b6a0	24	game	todo				optable[46]@4c69d8
+0042b6c0	24	game	todo				optable[58]@4c69d8
+0042b6e0	24	game	todo				optable[67]@4c69d8
+0042b700	24	game	todo				optable[70]@4c69d8
+0042b720	24	game	todo				optable[69]@4c69d8
+0042b740	24	game	todo				optable[71]@4c69d8
+0042b760	24	game	todo				optable[72]@4c69d8
+0042b780	24	game	todo				optable[73]@4c69d8
+0042b7a0	24	game	todo				optable[74]@4c69d8
+0042b7c0	24	game	todo				optable[40]@4c69d8
+0042b7e0	24	game	todo				optable[75]@4c69d8
+0042b800	24	game	todo				optable[76]@4c69d8
+0042b820	24	game	todo				optable[164]@4c69d8
+0042b840	24	game	todo				optable[78]@4c69d8
+0042b860	24	game	todo				optable[82]@4c69d8
+0042b880	24	game	todo				optable[85]@4c69d8
+0042b8a0	24	game	todo				optable[86]@4c69d8
+0042b8c0	24	game	todo				optable[87]@4c69d8
+0042b8e0	24	game	todo				optable[90]@4c69d8
+0042b900	24	game	todo				optable[93]@4c69d8
+0042b920	24	game	todo				optable[94]@4c69d8
+0042b940	24	game	todo				optable[96]@4c69d8
+0042b960	24	game	todo				optable[98]@4c69d8
+0042b980	24	game	todo				optable[97]@4c69d8
+0042b9a0	24	game	todo				optable[99]@4c69d8
+0042b9c0	24	game	todo				optable[100]@4c69d8
+0042b9e0	24	game	todo				optable[107]@4c69d8
+0042ba00	24	game	todo				optable[112]@4c69d8
+0042ba20	24	game	todo				optable[113]@4c69d8
+0042ba40	24	game	todo				optable[126]@4c69d8
+0042ba60	24	game	todo				optable[127]@4c69d8
+0042ba80	24	game	todo				optable[128]@4c69d8
+0042baa0	24	game	todo				optable[150]@4c69d8
+0042bac0	24	game	todo				optable[151]@4c69d8
+0042bae0	24	game	todo				optable[152]@4c69d8
+0042bb00	24	game	todo				optable[154]@4c69d8
+0042bb20	24	game	todo				optable[159]@4c69d8
+0042bb40	24	game	todo				optable[160]@4c69d8
+0042bb60	24	game	todo				optable[167]@4c69d8
+0042bb80	24	game	todo				optable[173]@4c69d8
+0042bba0	24	game	todo				optable[179]@4c69d8
+0042bbc0	24	game	todo				optable[190]@4c69d8
+0042bbe0	24	game	todo				optable[192]@4c69d8
+0042bc00	24	game	todo				optable[193]@4c69d8
+0042bc20	24	game	todo				optable[198]@4c69d8
+0042bc40	24	game	todo				optable[199]@4c69d8
+0042bc60	24	game	todo				optable[200]@4c69d8
+0042bc80	24	game	todo				optable[212]@4c69d8
+0042bca0	24	game	todo				optable[226]@4c69d8
+0042bcc0	24	game	todo				optable[227]@4c69d8
+0042bce0	24	game	todo				optable[231]@4c69d8
+0042bd00	24	game	todo				optable[234]@4c69d8
+0042bd20	24	game	todo				optable[235]@4c69d8
+0042bd40	24	game	todo				optable[236]@4c69d8
+0042bd60	24	game	todo				optable[237]@4c69d8
+0042bd80	24	game	todo				optable[239]@4c69d8
+0042bda0	24	game	todo				optable[243]@4c69d8
+0042bdc0	24	game	todo				optable[245]@4c69d8
+0042bde0	24	game	todo				optable[250]@4c69d8
+0042be00	24	game	todo				optable[251]@4c69d8
+0042be20	24	game	todo				optable[57]@4c69d8
+0042be40	24	game	todo				optable[264]@4c69d8
+0042be60	24	game	todo				optable[268]@4c69d8
+0042be80	24	game	todo				optable[269]@4c69d8
+0042bea0	24	game	todo				optable[276]@4c69d8
+0042bec0	24	game	todo				optable[285]@4c69d8
+0042bee0	24	game	todo				optable[286]@4c69d8
+0042bf00	24	game	todo				optable[288]@4c69d8
+0042bf20	24	game	todo				optable[289]@4c69d8
+0042bf40	24	game	todo				optable[296]@4c69d8
+0042bf60	24	game	todo				optable[297]@4c69d8
+0042bf80	24	game	todo				optable[298]@4c69d8
+0042bfa0	24	game	todo				optable[302]@4c69d8
+0042bfc0	24	game	todo				optable[303]@4c69d8
+0042bfe0	24	game	todo				optable[304]@4c69d8
+0042c000	24	game	todo				optable[318]@4c69d8
+0042c020	24	game	todo				optable[319]@4c69d8
+0042c040	24	game	todo				optable[321]@4c69d8
+0042c060	24	game	todo				optable[330]@4c69d8
+0042c080	24	game	todo				optable[332]@4c69d8
+0042c0a0	24	game	todo				optable[333]@4c69d8
+0042c0c0	24	game	todo				optable[334]@4c69d8
+0042c0e0	24	game	todo				optable[340]@4c69d8
+0042c100	24	game	todo				optable[341]@4c69d8
+0042c120	24	game	todo				optable[347]@4c69d8
+0042c140	24	game	todo				optable[352]@4c69d8
+0042c160	24	game	todo				optable[353]@4c69d8
+0042c180	24	game	todo				optable[366]@4c69d8
+0042c1a0	24	game	todo				optable[369]@4c69d8
+0042c1c0	24	game	todo				optable[370]@4c69d8
+0042c1e0	24	game	todo				optable[371]@4c69d8
+0042c200	24	game	todo				optable[372]@4c69d8
+0042c220	24	game	todo				optable[374]@4c69d8
+0042c240	24	game	todo				optable[375]@4c69d8
+0042c260	24	game	todo				optable[377]@4c69d8
+0042c280	24	game	todo				optable[382]@4c69d8
+0042c2a0	24	game	todo				optable[383]@4c69d8
+0042c2c0	24	game	todo				optable[384]@4c69d8
+0042c2e0	24	game	todo				optable[385]@4c69d8
+0042c300	24	game	todo				optable[386]@4c69d8
+0042c320	24	game	todo				optable[389]@4c69d8
+0042c340	24	game	todo				optable[393]@4c69d8
+0042c360	24	game	todo				optable[400]@4c69d8
+0042c380	24	game	todo				optable[402]@4c69d8
+0042c3a0	24	game	todo				optable[403]@4c69d8
+0042c3c0	24	game	todo				optable[405]@4c69d8
+0042c3e0	24	game	todo				optable[407]@4c69d8
+0042c400	24	game	todo				optable[406]@4c69d8
+0042c420	22	game	todo				
+0042c440	186	game	todo				FN_create_mega
+0042c500	315	game	todo				socket_force_new_logic - obj %s, script %s
+0042c640	382	game	todo				fn_set_voxel_image_path %s is not a mega
+0042c7c0	33	game	todo				[%s] fn_set_xyz - not supported
+0042c7f0	24	game	todo				optable[9]@4c69d8
+0042c810	21	game	todo				fn_set_pan - not supported
+0042c830	466	game	todo				fn_init_from_nico_file - %s (cur_id %d)
+0042ca10	100	game	todo				This file is not searchable by name and was created as such (name %s)
+0042ca80	275	game	todo				fn_init_from_marker_file - %s (cur_id %d)
+0042cba0	333	game	todo				fn_init_mega_from_nico - %s (cur_id %d)
+0042ccf0	337	game	todo				fn_teleport_to_nico - %s (to %s)
+0042ce50	300	game	todo				fn_panless_teleport_to_nico
+0042cf80	308	game	todo				fn_teleport_to_nico_y - %s (to %s)
+0042d0c0	214	game	todo				fn_snap_to_nico_y - %s (to %s)
+0042d1a0	189	game	todo				fn_get_pan_from_nico - %s (nico %s)
+0042d260	37	game	todo				set interact
+0042d290	38	game	todo				stop interact
 0042d2c0	464	game	todo				fn_call_socket - obj %s, script %s
-0042d490	64	game	todo				fn_call_socket_id id=%d
-0042d4d0	272	game	todo				internal Call_socket - named object dont exist
-0042d5e0	208	game	todo				
-0042d6b0	32	game	todo				
-0042d6d0	800	game	todo				\nfn_teleport to %s x%d z%d
-0042d9f0	288	game	todo				fn_teleport_z to %s
-0042db10	160	game	todo				fn_teleport_y_to_id to %d
-0042dbb0	128	game	todo				fn_are_we_on_this_floor cant locate floor [%s]
-0042dc30	240	game	todo				This file is not searchable by name and was created as such (name %s)
-0042dd20	224	game	todo				
-0042de00	432	game	todo				fn_is_object_on_screen [%s]
-0042dfb0	320	game	todo				fn_are_we_on_screen() - object id = %d
-0042e0f0	288	game	todo				fn_get_objects_lvar_value - [%s] [%s]
-0042e210	352	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
-0042e370	256	game	todo				fn_set_ids_lvar_value - [%s] [%s]
-0042e470	272	game	todo				This file is not searchable by name and was created as such (name %s)
-0042e580	144	game	todo				This file is not searchable by name and was created as such (name %s)
-0042e610	208	game	todo				fn-set-weapon [%s]
-0042e6e0	32	game	todo				
-0042e700	160	game	todo				This file is not searchable by name and was created as such (name %s)
-0042e7a0	32	game	todo				
-0042e7c0	304	game	todo				fn-set-weapon [%s]
+0042d490	63	game	todo				fn_call_socket_id id=%d
+0042d4d0	267	game	todo				internal Call_socket - named object dont exist
+0042d5e0	198	game	todo				
+0042d6b0	19	game	todo				
+0042d6d0	792	game	todo				\nfn_teleport to %s x%d z%d
+0042d9f0	273	game	todo				fn_teleport_z to %s
+0042db10	150	game	todo				fn_teleport_y_to_id to %d
+0042dbb0	119	game	todo				fn_are_we_on_this_floor cant locate floor [%s]
+0042dc30	238	game	todo				This file is not searchable by name and was created as such (name %s)
+0042dd20	215	game	todo				
+0042de00	430	game	todo				fn_is_object_on_screen [%s]
+0042dfb0	310	game	todo				fn_are_we_on_screen() - object id = %d
+0042e0f0	284	game	todo				fn_get_objects_lvar_value - [%s] [%s]
+0042e210	344	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
+0042e370	245	game	todo				fn_set_ids_lvar_value - [%s] [%s]
+0042e470	266	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e580	131	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e610	205	game	todo				fn-set-weapon [%s]
+0042e6e0	30	game	todo				
+0042e700	155	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e7a0	24	game	todo				
+0042e7c0	302	game	todo				fn-set-weapon [%s]
 0042e8f0	32	game	todo				
 0042e910	32	game	todo				
 0042e930	32	game	todo				
-0042e950	272	game	todo				fn_set_player_pose [%s]
-0042ea60	176	game	todo				fn_set_custom [%s]
-0042eb10	112	game	todo				%s - %s
-0042eb80	288	game	todo				fn_message_var - object %s has no var %s
-0042eca0	144	game	todo				This file is not searchable by name and was created as such (name %s)
-0042ed30	144	game	todo				This file is not searchable by name and was created as such (name %s)
-0042edc0	144	game	todo				This file is not searchable by name and was created as such (name %s)
-0042ee50	208	game	todo				This file is not searchable by name and was created as such (name %s)
-0042ef20	400	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f0b0	448	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f270	32	game	todo				
-0042f290	80	game	todo				fn_hold_if_off_screen only works with megas [%s]
-0042f2e0	384	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f460	176	game	todo				fn_object_name_to_list [%s] has exceeded list size of %d
-0042f510	96	game	todo				fn_object_id_to_list [%s] has exceeded list size of %d
-0042f570	448	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f730	992	game	todo				This file is not searchable by name and was created as such (name %s)
-0042fb10	1344	game	todo				%s param 0 changed from %d to %d
-00430050	128	game	todo				
-004300d0	176	game	todo				too many lifts - max = %d
-00430180	416	game	todo				fn_near_list finds [%s] is not a mega
-00430320	32	game	todo				
-00430340	432	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e950	261	game	todo				fn_set_player_pose [%s]
+0042ea60	170	game	todo				fn_set_custom [%s]
+0042eb10	108	game	todo				%s - %s
+0042eb80	280	game	todo				fn_message_var - object %s has no var %s
+0042eca0	137	game	todo				This file is not searchable by name and was created as such (name %s)
+0042ed30	137	game	todo				This file is not searchable by name and was created as such (name %s)
+0042edc0	137	game	todo				This file is not searchable by name and was created as such (name %s)
+0042ee50	193	game	todo				This file is not searchable by name and was created as such (name %s)
+0042ef20	387	game	todo				This file is not searchable by name and was created as such (name %s)
+0042f0b0	447	game	todo				This file is not searchable by name and was created as such (name %s)
+0042f270	31	game	todo				
+0042f290	67	game	todo				fn_hold_if_off_screen only works with megas [%s]
+0042f2e0	378	game	todo				This file is not searchable by name and was created as such (name %s)
+0042f460	170	game	todo				fn_object_name_to_list [%s] has exceeded list size of %d
+0042f510	83	game	todo				fn_object_id_to_list [%s] has exceeded list size of %d
+0042f570	446	game	todo				This file is not searchable by name and was created as such (name %s)
+0042f730	989	game	todo				This file is not searchable by name and was created as such (name %s)
+0042fb10	1329	game	todo				%s param 0 changed from %d to %d
+00430050	125	game	todo				
+004300d0	162	game	todo				too many lifts - max = %d
+00430180	409	game	todo				fn_near_list finds [%s] is not a mega
+00430320	23	game	todo				
+00430340	428	game	todo				This file is not searchable by name and was created as such (name %s)
 004304f0	480	game	todo				This file is not searchable by name and was created as such (name %s)
-004306d0	80	game	todo				fn_three_sixty_interact - object [%s] is not a prop!
-00430720	32	game	todo				
-00430740	32	game	todo				
-00430760	240	game	todo				fn_change_session changing to [%s]
-00430850	592	game	todo				This file is not searchable by name and was created as such (name %s)
-00430aa0	128	game	todo				
-00430b20	256	game	todo				This file is not searchable by name and was created as such (name %s)
-00430c20	224	game	todo				fn_is_object_on_this_floor [%s], [%s]
-00430d00	64	game	todo				\n\n****** switching ON script debugging *******\n\n
-00430d40	48	game	todo				\n\n------ switching OFF script debugging ------\n\n
-00430d70	32	game	todo				
-00430d90	80	game	todo				fn_no_logic freezing [%s]
-00430de0	144	game	todo				This file is not searchable by name and was created as such (name %s)
-00430e70	272	game	todo				This file is not searchable by name and was created as such (name %s)
-00430f80	208	game	todo				fn_make_remora_beep - object %s is not a person! what is this?
-00431050	208	game	todo				fn_set_evil - object %s is not a person! what is this?
-00431120	32	game	todo				
-00431140	80	game	todo				fn_do_not_disturb( %d ) called by object %d
-00431190	240	game	todo				This file is not searchable by name and was created as such (name %s)
-00431280	32	game	todo				
-004312a0	64	game	todo				no live player - must stop
-004312e0	192	game	todo				too many conveyors!
-004313a0	128	game	todo				no conveyor @ %d,%d
-00431420	464	game	todo				no live player - must stop
-004315f0	48	game	todo				
-00431620	48	game	todo				
-00431650	32	game	todo				
-00431670	32	game	todo				
-00431690	96	game	todo				Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
-004316f0	1952	game	todo				%s has 0 length
-00431e90	32	game	todo				
-00431eb0	32	game	todo				
-00431ed0	32	game	todo				
-00431ef0	32	game	todo				
-00431f10	64	game	todo				fn_set_anim_speed says people only!
-00431f50	64	game	todo				
-00431f90	32	game	todo				
-00431fb0	96	game	todo				would you like to...
-00432010	64	game	todo				fn_shadows_on says people only!
-00432050	64	game	todo				fn_shadows_off says people only!
-00432090	112	game	todo				fn_set_shade_percentage [%s] says people only!
-00432100	80	game	todo				fn_set_door_width only for megas [%s]
-00432150	80	game	todo				%s fn_set_visible is for megas only
-004321a0	128	game	todo				This file is not searchable by name and was created as such (name %s)
-00432220	32	game	todo				
-00432240	80	game	todo				fn_set_to_dead called for [%s] but not a mega
-00432290	192	game	todo				fn_set_camera_hold called for [%s] but this is for props only
-00432350	64	game	todo				fn_set_mega_wait_for_player called for [%s] but not a mega
-00432390	80	game	todo				fn_set_mega_off_camera_hold called for [%s] but not a mega
-004323e0	96	game	todo				fn_set_mega_slice_hold called for [%s] but not a mega
-00432440	160	game	todo				This file is not searchable by name and was created as such (name %s)
-004324e0	32	game	todo				
+004306d0	71	game	todo				fn_three_sixty_interact - object [%s] is not a prop!
+00430720	29	game	todo				
+00430740	26	game	todo				
+00430760	231	game	todo				fn_change_session changing to [%s]
+00430850	583	game	todo				This file is not searchable by name and was created as such (name %s)
+00430aa0	125	game	todo				
+00430b20	253	game	todo				This file is not searchable by name and was created as such (name %s)
+00430c20	211	game	todo				fn_is_object_on_this_floor [%s], [%s]
+00430d00	58	game	todo				\n\n****** switching ON script debugging *******\n\n
+00430d40	41	game	todo				\n\n------ switching OFF script debugging ------\n\n
+00430d70	18	game	todo				
+00430d90	67	game	todo				fn_no_logic freezing [%s]
+00430de0	141	game	todo				This file is not searchable by name and was created as such (name %s)
+00430e70	264	game	todo				This file is not searchable by name and was created as such (name %s)
+00430f80	201	game	todo				fn_make_remora_beep - object %s is not a person! what is this?
+00431050	201	game	todo				fn_set_evil - object %s is not a person! what is this?
+00431120	30	game	todo				
+00431140	67	game	todo				fn_do_not_disturb( %d ) called by object %d
+00431190	229	game	todo				This file is not searchable by name and was created as such (name %s)
+00431280	21	game	todo				
+004312a0	60	game	todo				no live player - must stop
+004312e0	188	game	todo				too many conveyors!
+004313a0	126	game	todo				no conveyor @ %d,%d
+00431420	462	game	todo				no live player - must stop
+004315f0	38	game	todo				
+00431620	38	game	todo				
+00431650	22	game	todo				
+00431670	22	game	todo				
+00431690	85	game	todo				Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
+004316f0	1948	game	todo				%s has 0 length
+00431e90	18	game	todo				
+00431eb0	26	game	todo				
+00431ed0	26	game	todo				
+00431ef0	18	game	todo				
+00431f10	62	game	todo				fn_set_anim_speed says people only!
+00431f50	56	game	todo				
+00431f90	21	game	todo				
+00431fb0	81	game	todo				would you like to...
+00432010	57	game	todo				fn_shadows_on says people only!
+00432050	57	game	todo				fn_shadows_off says people only!
+00432090	99	game	todo				fn_set_shade_percentage [%s] says people only!
+00432100	65	game	todo				fn_set_door_width only for megas [%s]
+00432150	65	game	todo				%s fn_set_visible is for megas only
+004321a0	127	game	todo				This file is not searchable by name and was created as such (name %s)
+00432220	26	game	todo				
+00432240	71	game	todo				fn_set_to_dead called for [%s] but not a mega
+00432290	182	game	todo				fn_set_camera_hold called for [%s] but this is for props only
+00432350	60	game	todo				fn_set_mega_wait_for_player called for [%s] but not a mega
+00432390	76	game	todo				fn_set_mega_off_camera_hold called for [%s] but not a mega
+004323e0	94	game	todo				fn_set_mega_slice_hold called for [%s] but not a mega
+00432440	147	game	todo				This file is not searchable by name and was created as such (name %s)
+004324e0	21	game	todo				
 00432500	32	game	todo				
-00432520	144	game	todo				
-004325b0	144	game	todo				
-00432640	112	game	todo				This file is not searchable by name and was created as such (name %s)
-004326b0	16	game	todo				
-004326c0	16	game	todo				
-004326d0	192	game	todo				gamescript
-00432790	320	game	todo				Bookmark %s not found in gamescript
-004328d0	1216	game	todo				thank you for playing In Cold Blood (c) Revolution Software Ltd 1999
-00432d90	144	game	todo				
-00432e20	80	game	todo				
-00432e70	224	game	todo				
-00432f50	400	game	todo				
-004330e0	672	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
-00433380	288	game	todo				no int marker found in %s
+00432520	129	game	todo				
+004325b0	129	game	todo				
+00432640	101	game	todo				This file is not searchable by name and was created as such (name %s)
+004326b0	15	game	todo				
+004326c0	3	game	todo				
+004326d0	187	game	todo				gamescript
+00432790	319	game	todo				Bookmark %s not found in gamescript
+004328d0	1203	game	todo				thank you for playing In Cold Blood (c) Revolution Software Ltd 1999
+00432d90	137	game	todo				
+00432e20	66	game	todo				
+00432e70	211	game	todo				
+00432f50	397	game	todo				
+004330e0	661	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
+00433380	286	game	todo				no int marker found in %s
 004334a0	224	game	todo				Snap:: lad %d %d ang %d
-00433580	1088	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004339c0	800	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00433ce0	240	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00433dd0	800	game	todo				Core_advance finds [%s] has illegal frame in anim [%s] %d %d
-004340f0	112	game	todo				
-00434160	208	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434230	928	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00433580	1074	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004339c0	792	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00433ce0	235	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00433dd0	788	game	todo				Core_advance finds [%s] has illegal frame in anim [%s] %d %d
+004340f0	102	game	todo				
+00434160	197	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00434230	924	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004345d0	960	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434990	304	game	todo				
-00434ac0	160	game	todo				
+00434990	295	game	todo				
+00434ac0	153	game	todo				
 00434b60	704	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434e20	192	game	todo				
-00434ee0	160	game	todo				Play_reverse_anim
-00434f80	192	game	todo				
-00435040	32	game	todo				
-00435060	16	game	todo				
-00435070	32	game	todo				
-00435090	128	game	todo				
-00435110	144	game	todo				
-004351a0	64	game	todo				
-004351e0	32	game	todo				
-00435200	128	game	todo				
-00435280	80	game	todo				
-004352d0	16	game	todo				
-004352e0	576	game	todo				
+00434e20	190	game	todo				
+00434ee0	153	game	todo				Play_reverse_anim
+00434f80	190	game	todo				
+00435040	19	game	todo				
+00435060	13	game	todo				
+00435070	19	game	todo				
+00435090	76	game	todo				
+004350e0	5	thunk	todo				
+004350f0	25	game	todo				
+00435110	133	game	todo				
+004351a0	50	game	todo				
+004351e0	25	game	todo				
+00435200	115	game	todo				
+00435280	85	game	todo				
+004352e0	568	game	todo				
 00435520	304	game	todo				
-00435650	1568	game	todo				
-00435c70	112	game	todo				
-00435ce0	144	game	todo				
-00435d70	2272	game	todo				
-00436650	144	game	todo				
-004366e0	208	game	todo				
-004367b0	384	game	todo				
+00435650	1556	game	todo				
+00435c70	101	game	todo				
+00435ce0	138	game	todo				
+00435d70	2269	game	todo				
+00436650	131	game	todo				
+004366e0	198	game	todo				
+004367b0	380	game	todo				
 00436930	384	game	todo				
-00436ab0	496	game	todo				
-00436ca0	560	game	todo				
-00436ed0	576	game	todo				
-00437110	624	game	todo				
-00437380	688	game	todo				
-00437630	784	game	todo				
-00437940	720	game	todo				
-00437c10	112	game	todo				
-00437c80	592	game	todo				
-00437ed0	624	game	todo				
-00438140	640	game	todo				
-004383c0	32	game	todo				
-004383e0	32	game	todo				
-00438400	32	game	todo				
-00438420	32	game	todo				
-00438440	32	game	todo				
-00438460	32	game	todo				
-00438480	256	game	todo				
-00438580	64	game	todo				
-004385c0	48	game	todo				
-004385f0	32	game	todo				
-00438610	112	game	todo				
-00438680	208	game	todo				
-00438750	32	game	todo				
-00438770	32	game	todo				
-00438790	32	game	todo				
-004387b0	32	game	todo				
-004387d0	128	game	todo				
-00438850	64	game	todo				
-00438890	48	game	todo				
-004388c0	128	game	todo				
-00438940	96	game	todo				
-004389a0	112	game	todo				Destroyed line-of-sight object
-00438a10	48	game	todo				
-00438a40	32	game	todo				
-00438a60	64	game	todo				
-00438aa0	32	game	todo				
-00438ac0	128	game	todo				
-00438b40	1232	game	todo				
-00439010	672	game	todo				found globals file - %s
-004392b0	16	game	todo				
-004392c0	48	game	todo				
-004392f0	128	game	todo				
-00439370	128	game	todo				
-004393f0	176	game	todo				
-004394a0	928	game	todo				
-00439840	3184	game	todo				
-0043a4b0	464	game	todo				
-0043a680	1056	game	todo				
-0043aaa0	80	game	todo				
-0043aaf0	112	game	todo				
-0043ab60	944	game	todo				
-0043af10	1216	game	todo				no live player - must stop
-0043b3d0	80	game	todo				
-0043b420	128	game	todo				Empty icon name passed into _icon_list::GetDuplicateCount()
-0043b4a0	208	game	todo				SetAbsoluteIconCount() called for list %s which doesn't allow duplicates
-0043b570	368	game	todo				_icon_list::AddItem(): Icon list %s full
-0043b6e0	240	game	todo				
-0043b7d0	48	game	todo				
-0043b800	144	game	todo				
-0043b890	304	game	todo				health_pack
-0043b9c0	112	game	todo				
-0043ba30	272	game	todo				Run out of list slots adding an icon to list %s
-0043bb40	224	game	todo				List %s not found in _icon_list_manager::GetList()
-0043bc20	80	game	todo				_icon_list_manager::Carrying(): list %s not found.
-0043bc70	80	game	todo				_icon_list_manager::CarryingHowMany(): list %s not found.
-0043bcc0	48	game	todo				
-0043bcf0	80	game	todo				_icon_list_manager::RemoveIconFromList(): list %s not found.
-0043bd40	64	game	todo				_icon_list_manager::DestroyList(): list %s not found.
-0043bd80	96	game	todo				
-0043bde0	48	game	todo				
+00436ab0	493	game	todo				
+00436ca0	554	game	todo				
+00436ed0	567	game	todo				
+00437110	609	game	todo				
+00437380	683	game	todo				
+00437630	782	game	todo				
+00437940	713	game	todo				
+00437c10	101	game	todo				
+00437c80	584	game	todo				
+00437ed0	619	game	todo				
+00438140	610	game	todo				
+004383b0	58	game	todo				
+004383f0	58	game	todo				
+00438430	74	game	todo				
+00438480	248	game	todo				
+00438580	62	game	todo				
+004385c0	27	game	todo				
+004385e0	69	game	todo				
+00438630	5	thunk	todo				
+00438640	55	game	todo				
+00438680	10	game	todo				
+00438690	5	thunk	todo				
+004386a0	149	game	todo				
+00438740	58	game	todo				
+00438780	58	game	todo				
+004387c0	10	game	todo				
+004387d0	120	game	todo				
+00438850	58	game	todo				
+00438890	46	game	todo				
+004388c0	111	game	todo				
+00438930	10	game	todo				
+00438940	94	game	todo				
+004389a0	81	game	todo				Destroyed line-of-sight object
+00438a00	46	game	todo				
+00438a30	46	game	todo				
+00438a60	35	game	todo				
+00438a90	46	game	todo				
+00438ac0	98	game	todo				
+00438b30	10	game	todo				
+00438b40	62	game	todo				
+00438b80	5	thunk	todo				
+00438b90	244	game	todo				
+00438c90	5	thunk	todo				
+00438ca0	118	game	todo				
+00438d20	5	thunk	todo				
+00438d30	532	game	todo				
+00438f50	5	thunk	todo				
+00438f60	19	game	todo				
+00438f80	5	thunk	todo				
+00438f90	120	game	todo				
+00439010	683	game	todo				found globals file - %s
+004392c0	46	game	todo				
+004392f0	113	game	todo				
+00439370	116	game	todo				
+004393f0	161	game	todo				
+004394a0	924	game	todo				
+00439840	3180	game	todo				
+0043a4b0	453	game	todo				
+0043a680	1046	game	todo				
+0043aaa0	68	game	todo				
+0043aaf0	111	game	todo				
+0043ab60	932	game	todo				
+0043af10	1201	game	todo				no live player - must stop
+0043b3d0	70	game	todo				
+0043b420	120	game	todo				Empty icon name passed into _icon_list::GetDuplicateCount()
+0043b4a0	203	game	todo				SetAbsoluteIconCount() called for list %s which doesn't allow duplicates
+0043b570	364	game	todo				_icon_list::AddItem(): Icon list %s full
+0043b6e0	225	game	todo				
+0043b7d0	37	game	todo				
+0043b800	129	game	todo				
+0043b890	299	game	todo				health_pack
+0043b9c0	101	game	todo				
+0043ba30	265	game	todo				Run out of list slots adding an icon to list %s
+0043bb40	210	game	todo				List %s not found in _icon_list_manager::GetList()
+0043bc20	72	game	todo				_icon_list_manager::Carrying(): list %s not found.
+0043bc70	72	game	todo				_icon_list_manager::CarryingHowMany(): list %s not found.
+0043bcc0	35	game	todo				
+0043bcf0	69	game	todo				_icon_list_manager::RemoveIconFromList(): list %s not found.
+0043bd40	63	game	todo				_icon_list_manager::DestroyList(): list %s not found.
+0043bd80	81	game	todo				
+0043bde0	36	game	todo				
 0043be10	288	game	todo				\A\2DART
-0043bf30	992	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
-0043c310	32	game	todo				
-0043c330	224	game	todo				
-0043c410	112	game	todo				bitmap_pc
-0043c480	80	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
-0043c4d0	32	game	todo				
-0043c4f0	48	game	todo				
-0043c520	144	game	todo				
-0043c5b0	848	game	todo				Entered _icon_menu::Activate()
-0043c900	768	game	todo				inventory_icon\pc\
-0043cc00	1200	game	todo				Entered _icon_menu::DrawIconMenu()
-0043d0b0	176	game	todo				Entered _icon_menu::CloseDownIconMenuDisplay()
-0043d160	320	game	todo				\A\2DART
-0043d2a0	288	game	todo				inventory_icon\pc\
-0043d3c0	144	game	todo				
-0043d450	48	game	todo				ammo
-0043d480	48	game	todo				health_pack
-0043d4b0	64	game	todo				mail
-0043d4f0	560	game	todo				ammo
-0043d720	800	game	todo				left_arrow
-0043da40	32	game	todo				
-0043da60	32	game	todo				fntable[0]@4a5720
+0043bf30	977	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
+0043c310	25	game	todo				
+0043c330	221	game	todo				
+0043c410	100	game	todo				bitmap_pc
+0043c480	67	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
+0043c4d0	21	game	todo				
+0043c4f0	36	game	todo				
+0043c520	139	game	todo				
+0043c5b0	837	game	todo				Entered _icon_menu::Activate()
+0043c900	766	game	todo				inventory_icon\pc\
+0043cc00	1188	game	todo				Entered _icon_menu::DrawIconMenu()
+0043d0b0	172	game	todo				Entered _icon_menu::CloseDownIconMenuDisplay()
+0043d160	306	game	todo				\A\2DART
+0043d2a0	278	game	todo				inventory_icon\pc\
+0043d3c0	139	game	todo				
+0043d450	37	game	todo				ammo
+0043d480	37	game	todo				health_pack
+0043d4b0	62	game	todo				mail
+0043d4f0	552	game	todo				ammo
+0043d720	787	game	todo				left_arrow
+0043da40	18	game	todo				
+0043da60	30	game	todo				fntable[0]@4a5720
 0043da80	160	game	todo				
-0043db20	384	game	todo				
-0043dca0	16	game	todo				
-0043dcb0	80	game	todo				fntable[3]@4a5720
-0043dd00	480	game	todo				Read %d(%d,%d)\n
-0043dee0	128	game	todo				
-0043df60	144	game	todo				
-0043dff0	304	game	todo				
-0043e120	272	game	todo				
-0043e230	64	game	todo				
-0043e270	80	game	todo				
+0043db20	372	game	todo				
+0043dca0	7	game	todo				
+0043dcb0	77	game	todo				fntable[3]@4a5720
+0043dd00	468	game	todo				Read %d(%d,%d)\n
+0043dee0	117	game	todo				
+0043df60	129	game	todo				
+0043dff0	301	game	todo				
+0043e120	264	game	todo				
+0043e230	49	game	todo				
+0043e270	67	game	todo				
 0043e2c0	32	game	todo				
-0043e2e0	160	game	todo				
-0043e380	144	game	todo				fntable[2]@4a5720
+0043e2e0	145	game	todo				
+0043e380	135	game	todo				fntable[2]@4a5720
 0043e410	48	game	todo				
-0043e440	64	game	todo				
-0043e480	16	game	todo				
-0043e490	48	game	todo				
-0043e4c0	16	game	todo				
-0043e4d0	144	game	todo				
+0043e440	51	game	todo				
+0043e480	5	thunk	todo				
+0043e490	40	game	todo				
+0043e4c0	9	game	todo				
+0043e4d0	129	game	todo				
 0043e560	256	game	todo				
-0043e660	128	game	todo				
-0043e6e0	32	game	todo				
-0043e700	64	game	todo				
-0043e740	1632	game	todo				
-0043eda0	48	game	todo				
-0043edd0	16	game	todo				
-0043ede0	224	game	todo				
-0043eec0	16	game	todo				
-0043eed0	16	game	todo				
-0043eee0	80	game	todo				fntable[4]@4a5720
-0043ef30	48	game	todo				
-0043ef60	32	game	todo				
-0043ef80	272	game	todo				
-0043f090	864	game	todo				
-0043f3f0	560	game	todo				
-0043f620	80	game	todo				
-0043f670	16	game	todo				
-0043f680	16	game	todo				
-0043f690	96	game	todo				
-0043f6f0	2144	game	todo				
-0043ff50	336	game	todo				
-004400a0	432	game	todo				pxwglineofsight
-00440250	106	game	todo				Exception in line_of_sight::WhatSeesWhat()
-004402ba	22	game	todo				
-004402d0	112	game	todo				
-00440340	112	game	todo				
-004403b0	1456	game	todo				Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
+0043e660	125	game	todo				
+0043e6e0	18	game	todo				
+0043e700	60	game	todo				
+0043e740	165	game	todo				
+0043e7f0	5	thunk	todo				
+0043e800	18	game	todo				
+0043e820	5	thunk	todo				
+0043e830	31	game	todo				
+0043e850	5	thunk	todo				
+0043e860	31	game	todo				
+0043e880	5	thunk	todo				
+0043e890	31	game	todo				
+0043e8b0	5	thunk	todo				
+0043e8c0	21	game	todo				
+0043e8e0	5	thunk	todo				
+0043e8f0	27	game	todo				
+0043e910	5	thunk	todo				
+0043e920	27	game	todo				
+0043e940	1108	game	todo				
+0043eda0	40	game	todo				
+0043edd0	10	game	todo				
+0043ede0	214	game	todo				
+0043eec0	9	game	todo				
+0043eed0	7	game	todo				
+0043eee0	74	game	todo				fntable[4]@4a5720
+0043ef30	44	game	todo				
+0043ef60	17	game	todo				
+0043ef80	257	game	todo				
+0043f090	856	game	todo				
+0043f3f0	551	game	todo				
+0043f620	68	game	todo				
+0043f670	13	game	todo				
+0043f680	14	game	todo				
+0043f690	85	game	todo				
+0043f6f0	2136	game	todo				
+0043ff50	332	game	todo				
+004400a0	428	game	todo				pxwglineofsight
+00440250	123	game	todo				Exception in line_of_sight::WhatSeesWhat()
+004402d0	100	game	todo				
+00440340	107	game	todo				
+004403b0	1448	game	todo				Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
 00440960	80	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetFieldOfView()
-004409b0	64	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
-004409f0	96	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
-00440a50	144	game	todo				
-00440ae0	1040	game	todo				no live player - must stop
-00440ef0	304	game	todo				
-00441020	32	game	todo				optable[64]@4c69d8
-00441040	32	game	todo				optable[89]@4c69d8
-00441060	32	game	todo				optable[101]@4c69d8
-00441080	32	game	todo				optable[102]@4c69d8
-004410a0	32	game	todo				optable[103]@4c69d8
-004410c0	32	game	todo				optable[125]@4c69d8
-004410e0	32	game	todo				optable[168]@4c69d8
-00441100	32	game	todo				optable[229]@4c69d8
-00441120	32	game	todo				optable[262]@4c69d8
-00441140	32	game	todo				optable[266]@4c69d8
-00441160	32	game	todo				optable[265]@4c69d8
-00441180	32	game	todo				optable[300]@4c69d8
-004411a0	32	game	todo				optable[301]@4c69d8
-004411c0	32	game	todo				optable[343]@4c69d8
-004411e0	32	game	todo				optable[344]@4c69d8
-00441200	32	game	todo				optable[412]@4c69d8
-00441220	32	game	todo				optable[413]@4c69d8
-00441240	256	game	todo				Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d
-00441340	32	game	todo				
-00441360	192	game	todo				
-00441420	304	game	todo				
-00441550	80	game	todo				terminal misuse of fn_set_to_exclusive_coords
-004415a0	160	game	todo				This file is not searchable by name and was created as such (name %s)
-00441640	32	game	todo				
-00441660	32	game	todo				
-00441680	48	game	todo				%d not a mega but called Fetch_megas_weapon_type
-004416b0	48	game	todo				%d not a mega but called Fetch_megas_weapon_type
-004416e0	48	game	todo				%d not a mega but called Fetch_megas_weapon_type
-00441710	48	game	todo				%d not a mega but called Fetch_cur_megas_custom_type
-00441740	16	game	todo				
+004409b0	63	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
+004409f0	85	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
+00440a50	135	game	todo				
+00440ae0	1028	game	todo				no live player - must stop
+00440ef0	299	game	todo				
+00441020	24	game	todo				optable[64]@4c69d8
+00441040	24	game	todo				optable[89]@4c69d8
+00441060	24	game	todo				optable[101]@4c69d8
+00441080	24	game	todo				optable[102]@4c69d8
+004410a0	24	game	todo				optable[103]@4c69d8
+004410c0	24	game	todo				optable[125]@4c69d8
+004410e0	24	game	todo				optable[168]@4c69d8
+00441100	24	game	todo				optable[229]@4c69d8
+00441120	24	game	todo				optable[262]@4c69d8
+00441140	24	game	todo				optable[266]@4c69d8
+00441160	24	game	todo				optable[265]@4c69d8
+00441180	24	game	todo				optable[300]@4c69d8
+004411a0	24	game	todo				optable[301]@4c69d8
+004411c0	24	game	todo				optable[343]@4c69d8
+004411e0	24	game	todo				optable[344]@4c69d8
+00441200	24	game	todo				optable[412]@4c69d8
+00441220	24	game	todo				optable[413]@4c69d8
+00441240	255	game	todo				Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d
+00441340	21	game	todo				
+00441360	183	game	todo				
+00441420	291	game	todo				
+00441550	73	game	todo				terminal misuse of fn_set_to_exclusive_coords
+004415a0	155	game	todo				This file is not searchable by name and was created as such (name %s)
+00441640	28	game	todo				
+00441660	29	game	todo				
+00441680	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
+004416b0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
+004416e0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
+00441710	46	game	todo				%d not a mega but called Fetch_cur_megas_custom_type
+00441740	7	game	todo				
 00441750	48	game	todo				%d not a mega but called Reset_cur_megas_custom_type
-00441780	16	game	todo				
-00441790	16	game	todo				
-004417a0	16	game	todo				
-004417b0	192	game	todo				context check
-00441870	32	game	todo				
-00441890	80	game	todo				fn_context_chosen_logic
+00441780	13	game	todo				
+00441790	13	game	todo				
+004417a0	7	game	todo				
+004417b0	177	game	todo				context check
+00441870	24	game	todo				
+00441890	65	game	todo				fn_context_chosen_logic
 004418e0	96	game	todo				**OBJECT '%s' [id=%d] has been shut down**
-00441940	16	game	todo				fn_kill_me
-00441950	176	game	todo				This file is not searchable by name and was created as such (name %s)
-00441a00	112	game	todo				**OBJECT '%s' [id=%d] has been shut down** %s
-00441a70	32	game	todo				optable[2]@4c69d8
-00441a90	16	game	todo				
-00441aa0	32	game	todo				optable[13]@4c69d8
-00441ac0	80	game	todo				
-00441b10	64	game	todo				optable[414]@4c69d8 fn_missing_routine shutting down [%s]
-00441b50	48	game	todo				never use fn_pass_flag_to_engine
-00441b80	112	game	todo				This file is not searchable by name and was created as such (name %s)
-00441bf0	48	game	todo				fn_restart_object
-00441c20	224	game	todo				fn_new_script - cant find script [%s] in object [%s]
-00441d00	256	game	todo				object [%s] has performed an illegal gosub
-00441e00	160	game	todo				This file is not searchable by name and was created as such (name %s)
-00441ea0	160	game	todo				This file is not searchable by name and was created as such (name %s)
+00441940	15	game	todo				fn_kill_me
+00441950	171	game	todo				This file is not searchable by name and was created as such (name %s)
+00441a00	103	game	todo				**OBJECT '%s' [id=%d] has been shut down** %s
+00441a70	24	game	todo				optable[2]@4c69d8
+00441a90	10	game	todo				
+00441aa0	24	game	todo				optable[13]@4c69d8
+00441ac0	75	game	todo				
+00441b10	60	game	todo				optable[414]@4c69d8 fn_missing_routine shutting down [%s]
+00441b50	37	game	todo				never use fn_pass_flag_to_engine
+00441b80	104	game	todo				This file is not searchable by name and was created as such (name %s)
+00441bf0	38	game	todo				fn_restart_object
+00441c20	212	game	todo				fn_new_script - cant find script [%s] in object [%s]
+00441d00	253	game	todo				object [%s] has performed an illegal gosub
+00441e00	148	game	todo				This file is not searchable by name and was created as such (name %s)
+00441ea0	148	game	todo				This file is not searchable by name and was created as such (name %s)
 00441f40	96	game	todo				
-00441fa0	64	game	todo				
-00441fe0	128	game	todo				This file is not searchable by name and was created as such (name %s)
-00442060	320	game	todo				Dynamic light rgb %d,%d,%d out of range (0-255)
-004421a0	224	game	todo				
-00442280	368	game	todo				no live player - must stop
-004423f0	48	game	todo				
-00442420	48	game	todo				
-00442450	288	game	todo				
-00442570	464	game	todo				%smovies\%s.bik
-00442740	288	game	todo				
-00442860	64	game	todo				
-004428a0	32	game	todo				
-004428c0	96	game	todo				
-00442920	176	game	todo				\n\n\n-------------*** Init marker file ***-------------
-004429d0	32	game	todo				optable[88]@4c69d8
-004429f0	32	game	todo				optable[153]@4c69d8
-00442a10	32	game	todo				optable[270]@4c69d8
+00441fa0	54	game	todo				
+00441fe0	117	game	todo				This file is not searchable by name and was created as such (name %s)
+00442060	311	game	todo				Dynamic light rgb %d,%d,%d out of range (0-255)
+004421a0	223	game	todo				
+00442280	355	game	todo				no live player - must stop
+004423f0	34	game	todo				
+00442420	39	game	todo				
+00442450	284	game	todo				
+00442570	452	game	todo				%smovies\%s.bik
+00442740	284	game	todo				
+00442860	58	game	todo				
+004428a0	17	game	todo				
+004428c0	86	game	todo				
+00442920	173	game	todo				\n\n\n-------------*** Init marker file ***-------------
+004429d0	24	game	todo				optable[88]@4c69d8
+004429f0	24	game	todo				optable[153]@4c69d8
+00442a10	24	game	todo				optable[270]@4c69d8
 00442a30	272	game	todo				fn_interact_with_id with object
-00442b40	400	game	todo				fn_mega_interacts with object [%s], script [%s]
+00442b40	386	game	todo				fn_mega_interacts with object [%s], script [%s]
 00442cd0	384	game	todo				interact
-00442e50	224	game	todo				chi_interacts - object [%d] dont exist
-00442f30	112	game	todo				
-00442fa0	48	game	todo				
-00442fd0	16	game	todo				
-00442fe0	16	game	todo				
-00442ff0	16	game	todo				
-00443000	384	game	todo				%sm\%s\%s.SEX
-00443180	416	game	todo				___init_mission %s %s
-00443320	96	game	todo				deleting mission
-00443380	48	game	todo				*mission destructing*
-004433b0	896	game	todo				no session
-00443730	1168	game	todo				\n\nSAVING session %s
-00443bc0	528	game	todo				\n\nRestore_micro_session_vars session %s
-00443dd0	560	game	todo				\n\nRestore_micro_session_coords session %s
+00442e50	223	game	todo				chi_interacts - object [%d] dont exist
+00442f30	102	game	todo				
+00442fa0	33	game	todo				
+00442fd0	7	game	todo				
+00442fe0	8	game	todo				
+00442ff0	4	game	todo				
+00443000	379	game	todo				%sm\%s\%s.SEX
+00443180	405	game	todo				___init_mission %s %s
+00443320	88	game	todo				deleting mission
+00443380	46	game	todo				*mission destructing*
+004433b0	881	game	todo				no session
+00443730	1162	game	todo				\n\nSAVING session %s
+00443bc0	524	game	todo				\n\nRestore_micro_session_vars session %s
+00443dd0	548	game	todo				\n\nRestore_micro_session_coords session %s
 00444000	2624	game	todo				\nsaving file [%s]
-00444a40	816	game	todo				 %d sessions
-00444d70	1952	game	todo				\nLoad game [%s]
-00445510	225	game	todo				unknown game display mode
-004455f1	559	game	todo				no live player - must stop
+00444a40	801	game	todo				 %d sessions
+00444d70	1946	game	todo				\nLoad game [%s]
+00445510	773	game	todo				unknown game display mode
 00445820	320	game	todo				missionelapsedtime
 00445960	80	game	todo				Can't restart a deleted mission
-004459b0	112	game	todo				mission9
-00445a20	80	game	todo				
-00445a70	80	game	todo				
-00445ac0	112	game	todo				
-00445b30	32	game	todo				
-00445b50	64	game	todo				
-00445b90	256	game	todo				m01intro
-00445c90	16	game	todo				
-00445ca0	32	game	todo				
-00445cc0	32	game	todo				
-00445ce0	32	game	todo				
-00445d00	32	game	todo				
-00445d20	704	game	todo				
-00445fe0	64	game	todo				
-00446020	176	game	todo				
-004460d0	48	game	todo				
-00446100	64	game	todo				
-00446140	64	game	todo				
-00446180	304	game	todo				new size %d out of memory alloc %d used %d\n
-004462b0	448	game	todo				delete unknown ptr 0x%08x\n
-00446470	304	game	todo				
-004465a0	96	game	todo				
-00446600	32	game	todo				
-00446620	32	game	todo				
-00446640	32	game	todo				
-00446660	16	game	todo				
-00446670	16	game	todo				
-00446680	928	game	todo				crouched
-00446a20	32	game	todo				
-00446a40	80	game	todo				
+004459b0	104	game	todo				mission9
+00445a20	71	game	todo				
+00445a70	75	game	todo				
+00445ac0	83	game	todo				
+00445b20	10	game	todo				
+00445b30	88	game	todo				
+00445b90	242	game	todo				m01intro
+00445c90	7	game	todo				
+00445ca0	23	game	todo				
+00445cc0	22	game	todo				
+00445ce0	23	game	todo				
+00445d00	23	game	todo				
+00445d20	703	game	todo				
+00445fe0	53	game	todo				
+00446020	164	game	todo				
+004460d0	40	game	todo				
+00446100	49	game	todo				
+00446140	54	game	todo				
+00446180	302	game	todo				new size %d out of memory alloc %d used %d\n
+004462b0	445	game	todo				delete unknown ptr 0x%08x\n
+00446470	289	game	todo				
+004465a0	67	game	todo				
+004465f0	58	game	todo				
+00446630	58	game	todo				
+00446670	11	game	todo				
+00446680	919	game	todo				crouched
+00446a20	23	game	todo				
+00446a40	79	game	todo				
 00446a90	48	game	todo				saves\ICBgame0%d.index
 00446ac0	48	game	todo				saves\ICBgame0%d.thumb
-00446af0	1728	game	todo				m01intro
-004471b0	80	game	todo				Movies information out-of-date!
-00447200	96	game	todo				
+00446af0	1723	game	todo				m01intro
+004471b0	68	game	todo				Movies information out-of-date!
+00447200	91	game	todo				
 00447260	208	game	todo				SaveThumbnail() failed to open a file
 00447330	224	game	todo				LoadThumbnail() failed to open a file
-00447410	736	game	todo				images\pc\movie0%d.thb
-004476f0	624	game	todo				Title screen
-00447960	256	game	todo				
-00447a60	64	game	todo				
-00447aa0	816	game	todo				no live player - must stop
-00447dd0	224	game	todo				
-00447eb0	16	game	todo				
-00447ec0	160	game	todo				
-00447f60	80	game	todo				
-00447fb0	512	game	todo				%sgmovies\title.bik
-004481b0	416	game	todo				opt_newgame
-00448350	736	game	todo				opt_investigatemine
-00448630	368	game	todo				Thumbnail
-004487a0	336	game	todo				opt_gameover
+00447410	411	game	todo				images\pc\movie0%d.thb
+004475b0	293	game	todo				
+004476e0	5	thunk	todo				
+004476f0	618	game	todo				Title screen
+00447960	242	game	todo				
+00447a60	54	game	todo				
+00447aa0	68	game	todo				no live player - must stop
+00447af0	736	game	todo				
+00447dd0	220	game	todo				
+00447eb0	8	game	todo				
+00447ec0	151	game	todo				
+00447f60	79	game	todo				
+00447fb0	498	game	todo				%sgmovies\title.bik
+004481b0	21	game	todo				opt_newgame
+004481d0	376	game	todo				
+00448350	724	game	todo				opt_investigatemine
+00448630	355	game	todo				Thumbnail
+004487a0	331	game	todo				opt_gameover
 004488f0	2368	game	todo				opt_continue
-00449230	336	game	todo				opt_exitgame
-00449380	320	game	todo				questttl
-004494c0	992	game	todo				opt_newgame
-004498a0	1136	game	todo				demo
-00449d10	80	game	todo				
-00449d60	80	game	todo				
-00449db0	80	game	todo				
-00449e00	496	game	todo				%sg\samples.clu
-00449ff0	1904	game	todo				demo
-0044a760	1888	game	todo				
-0044aec0	272	game	todo				
-0044afd0	208	game	todo				
-0044b0a0	608	game	todo				
-0044b300	192	game	todo				
-0044b3c0	544	game	todo				
-0044b5e0	272	game	todo				
+00449230	335	game	todo				opt_exitgame
+00449380	319	game	todo				questttl
+004494c0	988	game	todo				opt_newgame
+004498a0	1125	game	todo				demo
+00449d10	70	game	todo				
+00449d60	69	game	todo				
+00449db0	69	game	todo				
+00449e00	488	game	todo				%sg\samples.clu
+00449ff0	1900	game	todo				demo
+0044a760	1880	game	todo				
+0044aec0	262	game	todo				
+0044afd0	200	game	todo				
+0044b0a0	600	game	todo				
+0044b300	186	game	todo				
+0044b3c0	538	game	todo				
+0044b5e0	268	game	todo				
 0044b6f0	4480	game	todo				opt_loadgame
 0044c870	176	game	todo				
-0044c920	16	game	todo				
-0044c930	880	game	todo				
-0044cca0	400	game	todo				Failed to open save file: %s
-0044ce30	48	game	todo				
-0044ce60	1280	game	todo				opt_empty
-0044d360	1344	game	todo				opt_movie0%d
-0044d8a0	576	game	todo				opt_loadgame
-0044dae0	464	game	todo				opt_movies
-0044dcb0	496	game	todo				opt_extras
-0044dea0	64	game	todo				
-0044dee0	1152	game	todo				opt_playselect
-0044e360	576	game	todo				opt_profiles
-0044e5a0	960	game	todo				prf_name
-0044e960	2704	game	todo				prf_cord_
-0044f3f0	256	game	todo				
-0044f4f0	432	game	todo				
-0044f6a0	1328	game	todo				
-0044fbd0	240	game	todo				flack_jacket
-0044fcc0	1664	game	todo				opt_controls
-00450340	2400	game	todo				opt_forwards
-00450ca0	336	game	todo				opt_options
-00450df0	896	game	todo				opt_audiosettings
-00451170	880	game	todo				opt_videosettings
-004514e0	1568	game	todo				
-00451b00	144	game	todo				
-00451b90	1056	game	todo				
-00451fb0	1344	game	todo				
-004524f0	176	game	todo				
-004525a0	176	game	todo				
-00452650	192	game	todo				
-00452710	336	game	todo				
+0044c920	12	game	todo				
+0044c930	873	game	todo				
+0044cca0	393	game	todo				Failed to open save file: %s
+0044ce30	43	game	todo				
+0044ce60	1268	game	todo				opt_empty
+0044d360	1330	game	todo				opt_movie0%d
+0044d8a0	562	game	todo				opt_loadgame
+0044dae0	457	game	todo				opt_movies
+0044dcb0	493	game	todo				opt_extras
+0044dea0	53	game	todo				
+0044dee0	1141	game	todo				opt_playselect
+0044e360	566	game	todo				opt_profiles
+0044e5a0	948	game	todo				prf_name
+0044e960	2700	game	todo				prf_cord_
+0044f3f0	241	game	todo				
+0044f4f0	420	game	todo				
+0044f6a0	1324	game	todo				
+0044fbd0	236	game	todo				flack_jacket
+0044fcc0	1652	game	todo				opt_controls
+00450340	2398	game	todo				opt_forwards
+00450ca0	334	game	todo				opt_options
+00450df0	881	game	todo				opt_audiosettings
+00451170	865	game	todo				opt_videosettings
+004514e0	1558	game	todo				
+00451b00	143	game	todo				
+00451b90	1048	game	todo				
+00451fb0	1334	game	todo				
+004524f0	163	game	todo				
+004525a0	165	game	todo				
+00452650	188	game	todo				
+00452710	329	game	todo				
 00452860	224	game	todo				Missing text!
-00452940	128	game	todo				futura.pcfont
-004529c0	208	game	todo				global\global\
-00452a90	64	game	todo				
-00452ad0	96	game	todo				
-00452b30	240	game	todo				MISSING TEXT !
-00452c20	80	game	todo				
+00452940	117	game	todo				futura.pcfont
+004529c0	195	game	todo				global\global\
+00452a90	57	game	todo				
+00452ad0	91	game	todo				
+00452b30	239	game	todo				MISSING TEXT !
+00452c20	71	game	todo				
 00452c70	288	game	todo				
-00452d90	32	game	todo				
-00452db0	128	game	todo				Movies visible
-00452e30	1248	game	todo				Extras unlocked
-00453310	176	game	todo				%sgmovies\title.bik
-004533c0	128	game	todo				english.crd
-00453440	48	game	todo				
-00453470	192	game	todo				images\pc\slide_0%d.bink
-00453530	144	game	todo				
-004535c0	1664	game	todo				Slideshow all confused - hit AndyB
-00453c40	224	game	todo				images\pc\binklogo.thb
-00453d20	64	game	todo				
-00453d60	48	game	todo				
-00453d90	784	game	todo				Credits file exceeds budget! (%d > %d)
-004540a0	1344	game	todo				+constructing stub+
-004545e0	16	game	todo				
+00452d90	19	game	todo				
+00452db0	120	game	todo				Movies visible
+00452e30	1242	game	todo				Extras unlocked
+00453310	167	game	todo				%sgmovies\title.bik
+004533c0	126	game	todo				english.crd
+00453440	36	game	todo				
+00453470	177	game	todo				images\pc\slide_0%d.bink
+00453530	135	game	todo				
+004535c0	1663	game	todo				Slideshow all confused - hit AndyB
+00453c40	222	game	todo				images\pc\binklogo.thb
+00453d20	51	game	todo				
+00453d60	37	game	todo				
+00453d90	769	game	todo				Credits file exceeds budget! (%d > %d)
+004540a0	1342	game	todo				+constructing stub+
+004545e0	13	game	todo				
 004545f0	496	game	todo				no stub mode set!
-004547e0	672	game	todo				c:\temp\icb%05d.bmp
-00454a80	64	game	todo				Push_stub gone too far %d MAX %d
-00454ac0	16	game	todo				
-00454ad0	16	game	todo				
-00454ae0	32	game	todo				
-00454b00	96	game	todo				\A\2DART
-00454b60	32	game	todo				
-00454b80	1632	game	todo				%sengine\icb.ini
-004551e0	2128	game	todo				%sengine\icb.ini
-00455a30	65	game	todo				Proccessor Check
-00455a71	1167	game	todo				You should use the Dutch DLL on an MMX machine, it is 2x faster
-00455f00	160	game	todo				GetModuleFileName() failed
-00455fa0	304	game	todo				no live player - must stop
-004560d0	48	game	todo				
-00456100	16	game	todo				
-00456110	32	game	todo				optable[12]@4c69d8
-00456130	32	game	todo				optable[187]@4c69d8
-00456150	32	game	todo				optable[228]@4c69d8
-00456170	32	game	todo				optable[253]@4c69d8
-00456190	32	game	todo				optable[254]@4c69d8
-004561b0	32	game	todo				optable[279]@4c69d8
-004561d0	32	game	todo				optable[348]@4c69d8
-004561f0	32	game	todo				optable[351]@4c69d8
-00456210	128	game	todo				constructing _player
-00456290	128	game	todo				
-00456310	128	game	todo				
-00456390	976	game	todo				non_evil_interact
-00456760	416	game	todo				strike script missing
-00456900	320	game	todo				fn_prime_player_history hasnt got a legal coordinate from player?
+004547e0	663	game	todo				c:\temp\icb%05d.bmp
+00454a80	54	game	todo				Push_stub gone too far %d MAX %d
+00454ac0	12	game	todo				
+00454ad0	14	game	todo				
+00454ae0	5	game	todo				
+00454af0	10	game	todo				
+00454b00	94	game	todo				\A\2DART
+00454b60	19	game	todo				
+00454b80	1624	game	todo				%sengine\icb.ini
+004551e0	2117	game	todo				%sengine\icb.ini
+00455a30	1227	game	todo				Proccessor Check
+00455f00	145	game	todo				GetModuleFileName() failed
+00455fa0	302	game	todo				no live player - must stop
+004560d0	51	game	todo				
+00456110	24	game	todo				optable[12]@4c69d8
+00456130	24	game	todo				optable[187]@4c69d8
+00456150	24	game	todo				optable[228]@4c69d8
+00456170	24	game	todo				optable[253]@4c69d8
+00456190	24	game	todo				optable[254]@4c69d8
+004561b0	24	game	todo				optable[279]@4c69d8
+004561d0	24	game	todo				optable[348]@4c69d8
+004561f0	24	game	todo				optable[351]@4c69d8
+00456210	122	game	todo				constructing _player
+00456290	119	game	todo				
+00456310	117	game	todo				
+00456390	969	game	todo				non_evil_interact
+00456760	414	game	todo				strike script missing
+00456900	305	game	todo				fn_prime_player_history hasnt got a legal coordinate from player?
 00456a40	80	game	todo				no live player - must stop
-00456a90	144	game	todo				no live player - must stop
-00456b20	32	game	todo				
-00456b40	32	game	todo				
-00456b60	816	game	todo				no live player - must stop
+00456a90	138	game	todo				no live player - must stop
+00456b20	19	game	todo				
+00456b40	20	game	todo				
+00456b60	809	game	todo				no live player - must stop
 00456e90	2112	game	todo				health_pack
-004576d0	16	game	todo				
-004576e0	32	game	todo				
-00457700	16	game	todo				
-00457710	16	game	todo				
-00457720	496	game	todo				Soft_start_new_mode_no_link missing anim caps %s
-00457910	544	game	todo				start_new_mode missing anim caps %s
-00457b30	144	game	todo				start_new_mode missing anim caps %s
-00457bc0	240	game	todo				start_new_mode missing anim caps %s
-00457cb0	96	game	todo				Set_to_first_frame missing anim caps %s
-00457d10	176	game	todo				Set_to_last_frame missing anim caps %s
-00457dc0	96	game	todo				
-00457e20	48	game	todo				
-00457e50	208	game	todo				Hard_start_reverse_new_mode missing anim caps %s
-00457f20	864	game	todo				L:\cpp\px\engine\player.cpp
-00458280	1216	game	todo				L:\cpp\px\engine\player.cpp
-00458740	176	game	todo				
-004587f0	240	game	todo				
-004588e0	144	game	todo				
-00458970	128	game	todo				
-004589f0	48	game	todo				
+004576d0	10	game	todo				
+004576e0	23	game	todo				
+00457700	7	game	todo				
+00457710	7	game	todo				
+00457720	494	game	todo				Soft_start_new_mode_no_link missing anim caps %s
+00457910	533	game	todo				start_new_mode missing anim caps %s
+00457b30	129	game	todo				start_new_mode missing anim caps %s
+00457bc0	239	game	todo				start_new_mode missing anim caps %s
+00457cb0	95	game	todo				Set_to_first_frame missing anim caps %s
+00457d10	165	game	todo				Set_to_last_frame missing anim caps %s
+00457dc0	92	game	todo				
+00457e20	42	game	todo				
+00457e50	201	game	todo				Hard_start_reverse_new_mode missing anim caps %s
+00457f20	855	game	todo				L:\cpp\px\engine\player.cpp
+00458280	1212	game	todo				L:\cpp\px\engine\player.cpp
+00458740	172	game	todo				
+004587f0	238	game	todo				
+004588e0	140	game	todo				
+00458970	123	game	todo				
+004589f0	35	game	todo				
 00458a20	96	game	todo				
-00458a80	608	game	todo				stair correction system ran out of space - please tell Tony
-00458ce0	1216	game	todo				stair correction system ran out of space - please tell Tony
-004591a0	368	game	todo				
-00459310	144	game	todo				
-004593a0	256	game	todo				Stair [%s]
-004594a0	880	game	todo				
-00459810	192	game	todo				
-004598d0	608	game	todo				
-00459b30	560	game	todo				
-00459d60	496	game	todo				just caught crouching player in armed set!
-00459f50	880	game	todo				just caught player in armed set!
-0045a2c0	368	game	todo				
+00458a80	594	game	todo				stair correction system ran out of space - please tell Tony
+00458ce0	1210	game	todo				stair correction system ran out of space - please tell Tony
+004591a0	367	game	todo				
+00459310	134	game	todo				
+004593a0	241	game	todo				Stair [%s]
+004594a0	877	game	todo				
+00459810	178	game	todo				
+004598d0	603	game	todo				
+00459b30	553	game	todo				
+00459d60	489	game	todo				just caught crouching player in armed set!
+00459f50	867	game	todo				just caught player in armed set!
+0045a2c0	358	game	todo				
 0045a430	544	game	todo				player_walking  - just caught player in armed set!
-0045a650	480	game	todo				player_running  - just caught player in armed set!
-0045a830	1120	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
+0045a650	472	game	todo				player_running  - just caught player in armed set!
+0045a830	1108	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
 0045ac90	1040	game	todo				Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d
-0045b0a0	128	game	todo				\nSet_player_id %d
-0045b120	48	game	todo				
+0045b0a0	122	game	todo				\nSet_player_id %d
+0045b120	45	game	todo				
 0045b150	64	game	todo				
-0045b190	32	game	todo				
-0045b1b0	32	game	todo				
-0045b1d0	16	game	todo				
-0045b1e0	32	game	todo				
-0045b200	16	game	todo				
-0045b210	32	game	todo				
-0045b230	16	game	todo				
-0045b240	32	game	todo				
-0045b260	576	game	todo				no live player - must stop
-0045b4a0	208	game	todo				no live player - must stop
-0045b570	192	game	todo				no live player - must stop
-0045b630	80	game	todo				fn_can_hear_players_feet says you should never see this
-0045b680	32	game	todo				
-0045b6a0	48	game	todo				
-0045b6d0	528	game	todo				no live player - must stop
-0045b8e0	32	game	todo				bullets_per_clip
-0045b900	16	game	todo				
-0045b910	32	game	todo				
-0045b930	1360	game	todo				no live player - must stop
-0045be80	352	game	todo				
-0045bfe0	560	game	todo				Object [%s] has no interact script
-0045c210	144	game	todo				fn start PLAYER interaction! [%d]
-0045c2a0	240	game	todo				Engine_start_interaction - named object dont exist
-0045c390	2672	game	todo				
-0045ce00	1408	game	todo				
-0045d380	16	game	todo				
-0045d390	176	game	todo				extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
-0045d440	128	game	todo				multiple calls to Give_barrier_list
+0045b190	19	game	todo				
+0045b1b0	18	game	todo				
+0045b1d0	12	game	todo				
+0045b1e0	18	game	todo				
+0045b200	12	game	todo				
+0045b210	18	game	todo				
+0045b230	12	game	todo				
+0045b240	18	game	todo				
+0045b260	574	game	todo				no live player - must stop
+0045b4a0	196	game	todo				no live player - must stop
+0045b570	178	game	todo				no live player - must stop
+0045b630	74	game	todo				fn_can_hear_players_feet says you should never see this
+0045b680	28	game	todo				
+0045b6a0	33	game	todo				
+0045b6d0	524	game	todo				no live player - must stop
+0045b8e0	38	game	todo				bullets_per_clip
+0045b910	24	game	todo				
+0045b930	1355	game	todo				no live player - must stop
+0045be80	344	game	todo				
+0045bfe0	558	game	todo				Object [%s] has no interact script
+0045c210	143	game	todo				fn start PLAYER interaction! [%d]
+0045c2a0	235	game	todo				Engine_start_interaction - named object dont exist
+0045c390	2666	game	todo				
+0045ce00	1405	game	todo				
+0045d380	11	game	todo				
+0045d390	175	game	todo				extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
+0045d440	125	game	todo				multiple calls to Give_barrier_list
 0045d4c0	176	game	todo				give route %d points
-0045d570	1216	game	todo				-*-calc route-*-
-0045da30	496	game	todo				trout.txt
+0045d570	1215	game	todo				-*-calc route-*-
+0045da30	482	game	todo				trout.txt
 0045dc20	272	game	todo				
-0045dd30	576	game	todo				
-0045df70	80	game	todo				
-0045dfc0	16	game	todo				
-0045dfd0	32	game	todo				
-0045dff0	160	game	todo				
-0045e090	320	game	todo				resourc1
-0045e1d0	1616	game	todo				WM_CREATE
-0045e820	464	game	todo				\A\2DART
-0045e9f0	192	game	todo				
-0045eab0	80	game	todo				
+0045dd30	575	game	todo				
+0045df70	67	game	todo				
+0045dfc0	8	game	todo				
+0045dfd0	31	game	todo				
+0045dff0	28	game	todo				
+0045e010	5	thunk	todo				
+0045e020	11	game	todo				
+0045e030	5	thunk	todo				
+0045e040	11	game	todo				
+0045e050	5	thunk	todo				
+0045e060	11	game	todo				
+0045e070	5	thunk	todo				
+0045e080	11	game	todo				
+0045e090	318	game	todo				resourc1
+0045e1d0	1612	game	todo				WM_CREATE
+0045e820	455	game	todo				\A\2DART
+0045e9f0	184	game	todo				
+0045eab0	66	game	todo				
 0045eb00	48	game	todo				
-0045eb30	48	game	todo				
-0045eb60	128	game	todo				_remora::DisplayCharacterSpeech() failed to find text for hash %x
-0045ebe0	64	game	todo				
-0045ec20	112	game	todo				
+0045eb30	39	game	todo				
+0045eb60	126	game	todo				_remora::DisplayCharacterSpeech() failed to find text for hash %x
+0045ebe0	51	game	todo				
+0045ec20	106	game	todo				
 0045ec90	32	game	todo				
-0045ecb0	1184	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
-0045f150	592	game	todo				Run out of adding blank line in Remora text - limit %d
-0045f3a0	496	game	todo				You cannot put a picture in the Remora until a heading has been set for the screen.
-0045f590	112	game	todo				Range (%d-%d) greater than maximum %d in _remora::AddFloorRange()
-0045f600	32	game	todo				
-0045f620	96	game	todo				Error restoring email ID string in _remora::Restore()
+0045ecb0	1172	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
+0045f150	582	game	todo				Run out of adding blank line in Remora text - limit %d
+0045f3a0	491	game	todo				You cannot put a picture in the Remora until a heading has been set for the screen.
+0045f590	111	game	todo				Range (%d-%d) greater than maximum %d in _remora::AddFloorRange()
+0045f600	29	game	todo				
+0045f620	82	game	todo				Error restoring email ID string in _remora::Restore()
 0045f680	144	game	todo				
-0045f710	48	game	todo				
-0045f740	96	game	todo				
-0045f7a0	576	game	todo				
+0045f710	45	game	todo				
+0045f740	93	game	todo				
+0045f7a0	561	game	todo				
 0045f9e0	128	game	todo				email_waiting
-0045fa60	80	game	todo				
-0045fab0	112	game	todo				
-0045fb20	544	game	todo				no live player - must stop
-0045fd40	368	game	todo				menu_level_*
-0045feb0	1040	game	todo				no live player - must stop
-004602c0	256	game	todo				Activated Remora (mode = %d)
-004603c0	96	game	todo				remora_map
-00460420	48	game	todo				
-00460450	48	game	todo				
-00460480	384	game	todo				Entered _remora::SetUpRemora()
-00460600	192	game	todo				Closing down Remora ...
+0045fa60	69	game	todo				
+0045fab0	106	game	todo				
+0045fb20	536	game	todo				no live player - must stop
+0045fd40	366	game	todo				menu_level_*
+0045feb0	732	game	todo				no live player - must stop
+00460190	289	game	todo				
+004602c0	245	game	todo				Activated Remora (mode = %d)
+004603c0	88	game	todo				remora_map
+00460420	34	game	todo				
+00460450	34	game	todo				
+00460480	380	game	todo				Entered _remora::SetUpRemora()
+00460600	183	game	todo				Closing down Remora ...
 004606c0	912	game	todo				_remora::DrawRemora()
-00460a50	320	game	todo				
+00460a50	312	game	todo				
 00460b90	864	game	todo				
-00460ef0	640	game	todo				
-00461170	720	game	todo				
+00460ef0	634	game	todo				
+00461170	719	game	todo				
 00461440	1136	game	todo				
-004618b0	368	game	todo				
-00461a20	112	game	todo				
-00461a90	208	game	todo				
-00461b60	32	game	todo				
-00461b80	176	game	todo				
-00461c30	608	game	todo				
+004618b0	357	game	todo				
+00461a20	103	game	todo				
+00461a90	194	game	todo				
+00461b60	22	game	todo				
+00461b80	168	game	todo				
+00461c30	601	game	todo				
 00461e90	304	game	todo				
-00461fc0	400	game	todo				
-00462150	144	game	todo				
-004621e0	816	game	todo				This file is not searchable by name and was created as such (name %s)
-00462510	1328	game	todo				333?
-00462a40	144	game	todo				
+00461fc0	391	game	todo				
+00462150	134	game	todo				
+004621e0	803	game	todo				This file is not searchable by name and was created as such (name %s)
+00462510	1321	game	todo				333?
+00462a40	131	game	todo				
 00462ad0	176	game	todo				
-00462b80	16	game	todo				
-00462b90	176	game	todo				
-00462c40	736	game	todo				This file is not searchable by name and was created as such (name %s)
+00462b80	5	thunk	todo				
+00462b90	165	game	todo				
+00462c40	727	game	todo				This file is not searchable by name and was created as such (name %s)
 00462f20	928	game	todo				
-004632c0	256	game	todo				
-004633c0	496	game	todo				remora\pc\
-004635b0	144	game	todo				
-00463640	864	game	todo				
-004639a0	192	game	todo				
-00463a60	1808	game	todo				
-00464170	720	game	todo				
-00464440	64	game	todo				
-00464480	208	game	todo				Bitmap %s has no frames.
-00464550	64	game	todo				
-00464590	672	game	todo				Incorrect versions loading [%s] (engine has %d, data has %d
-00464830	64	game	todo				
-00464870	64	game	todo				
-004648b0	416	game	todo				L:\cpp\px\engine\res_man.cpp
-00464a50	144	game	todo				L:\cpp\px\engine\res_man.cpp
-00464ae0	672	game	todo				\ndefrag
-00464d80	96	game	todo				made resman - %d
-00464de0	128	game	todo				
-00464e60	400	game	todo				
-00464ff0	48	game	todo				
-00465020	16	game	todo				
-00465030	160	game	todo				
-004650d0	352	game	todo				res_purge tried to purge %s but file not in memory
-00465230	96	game	todo				
-00465290	208	game	todo				
-00465360	128	game	todo				
-004653e0	32	game	todo				
-00465400	80	game	todo				
-00465450	320	game	todo				---purging ALL---
-00465590	64	game	todo				
+004632c0	248	game	todo				
+004633c0	483	game	todo				remora\pc\
+004635b0	137	game	todo				
+00463640	853	game	todo				
+004639a0	178	game	todo				
+00463a60	1801	game	todo				
+00464170	712	game	todo				
+00464440	60	game	todo				
+00464480	204	game	todo				Bitmap %s has no frames.
+00464550	62	game	todo				
+00464590	657	game	todo				Incorrect versions loading [%s] (engine has %d, data has %d
+00464830	61	game	todo				
+00464870	61	game	todo				
+004648b0	409	game	todo				L:\cpp\px\engine\res_man.cpp
+00464a50	134	game	todo				L:\cpp\px\engine\res_man.cpp
+00464ae0	661	game	todo				\ndefrag
+00464d80	89	game	todo				made resman - %d
+00464de0	119	game	todo				
+00464e60	386	game	todo				
+00464ff0	35	game	todo				
+00465020	5	game	todo				
+00465030	148	game	todo				
+004650d0	338	game	todo				res_purge tried to purge %s but file not in memory
+00465230	82	game	todo				
+00465290	205	game	todo				
+00465360	118	game	todo				
+004653e0	25	game	todo				
+00465400	66	game	todo				
+00465450	309	game	todo				---purging ALL---
+00465590	50	game	todo				
 004655d0	272	game	todo				This async shit should not happen on pc, see john
-004656e0	160	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
-00465780	976	game	todo				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks
-00465b50	384	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
-00465cd0	416	game	todo				ASYNC: Thread active...\n
-00465e70	96	game	todo				starting ASYNC
-00465ed0	560	game	todo				
-00466100	96	game	todo				
-00466160	48	game	todo				
-00466190	160	game	todo				
-00466230	320	game	todo				
-00466370	48	game	todo				ASYNC: flushing (%d items)\n
-004663a0	384	game	todo				MEMORY FOUND %dMB
-00466520	80	game	todo				couldn't malloc %d in Init_memory_manager
-00466570	112	game	todo				
-004665e0	128	game	todo				**Testing file %s in cluster %s
-00466660	32	game	todo				
-00466680	400	game	todo				  fseek to pos %d
+004656e0	159	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
+00465780	963	game	todo				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks
+00465b50	372	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
+00465cd0	407	game	todo				ASYNC: Thread active...\n
+00465e70	85	game	todo				starting ASYNC
+00465ed0	548	game	todo				
+00466100	85	game	todo				
+00466160	45	game	todo				
+00466190	149	game	todo				
+00466230	307	game	todo				
+00466370	44	game	todo				ASYNC: flushing (%d items)\n
+004663a0	373	game	todo				MEMORY FOUND %dMB
+00466520	76	game	todo				couldn't malloc %d in Init_memory_manager
+00466570	108	game	todo				
+004665e0	125	game	todo				**Testing file %s in cluster %s
+00466660	23	game	todo				
+00466680	388	game	todo				  fseek to pos %d
 00466810	432	game	todo				res_man::OpenFile string len error
-004669c0	208	game	todo				res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X
-00466a90	704	game	todo				res_man::OpenFile string len error
-00466d50	48	game	todo				
-00466d80	96	game	todo				
-00466de0	176	game	todo				
-00466e90	32	game	todo				optable[108]@4c69d8
-00466eb0	32	game	todo				optable[95]@4c69d8
-00466ed0	32	game	todo				optable[11]@4c69d8
-00466ef0	32	game	todo				optable[170]@4c69d8
-00466f10	32	game	todo				optable[248]@4c69d8
-00466f30	32	game	todo				optable[263]@4c69d8
-00466f50	32	game	todo				optable[345]@4c69d8
-00466f70	32	game	todo				optable[346]@4c69d8
-00466f90	32	game	todo				optable[388]@4c69d8
-00466fb0	32	game	todo				optable[409]@4c69d8
-00466fd0	16	game	todo				--new sesssion: reseting route manager service--
-00466fe0	96	game	todo				
-00467040	816	game	todo				create_initial_route
+004669c0	194	game	todo				res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X
+00466a90	692	game	todo				res_man::OpenFile string len error
+00466d50	34	game	todo				
+00466d80	81	game	todo				
+00466de0	165	game	todo				
+00466e90	24	game	todo				optable[108]@4c69d8
+00466eb0	24	game	todo				optable[95]@4c69d8
+00466ed0	24	game	todo				optable[11]@4c69d8
+00466ef0	24	game	todo				optable[170]@4c69d8
+00466f10	24	game	todo				optable[248]@4c69d8
+00466f30	24	game	todo				optable[263]@4c69d8
+00466f50	24	game	todo				optable[345]@4c69d8
+00466f70	24	game	todo				optable[346]@4c69d8
+00466f90	24	game	todo				optable[388]@4c69d8
+00466fb0	24	game	todo				optable[409]@4c69d8
+00466fd0	14	game	todo				--new sesssion: reseting route manager service--
+00466fe0	88	game	todo				
+00467040	808	game	todo				create_initial_route
 00467370	192	game	todo				
-00467430	64	game	todo				
-00467470	384	game	todo				route_async.txt
+00467430	52	game	todo				
+00467470	373	game	todo				route_async.txt
 004675f0	160	game	todo				
-00467690	352	game	todo				
+00467690	343	game	todo				
 004677f0	160	game	todo				
-00467890	320	game	todo				This file is not searchable by name and was created as such (name %s)
-004679d0	448	game	todo				fn_route_to_nico nico found but route failed
-00467b90	1376	game	todo				This file is not searchable by name and was created as such (name %s)
-004680f0	48	game	todo				
-00468120	48	game	todo				
-00468150	768	game	todo				This file is not searchable by name and was created as such (name %s)
-00468450	240	game	todo				fn_route_to_marker - object [%s] cant find marker [%s]
+00467890	305	game	todo				This file is not searchable by name and was created as such (name %s)
+004679d0	441	game	todo				fn_route_to_nico nico found but route failed
+00467b90	1374	game	todo				This file is not searchable by name and was created as such (name %s)
+004680f0	34	game	todo				
+00468120	34	game	todo				
+00468150	762	game	todo				This file is not searchable by name and was created as such (name %s)
+00468450	234	game	todo				fn_route_to_marker - object [%s] cant find marker [%s]
 00468540	464	game	todo				no live player - must stop
-00468710	1136	game	todo				 end of seg
-00468b80	224	game	todo				
-00468c60	384	game	todo				
-00468de0	16	game	todo				
-00468df0	16	game	todo				
-00468e00	32	game	todo				
-00468e20	2224	game	todo				font.pcfont
-004696d0	32	game	todo				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
-004696f0	144	game	todo				*session destructing*
-00469780	48	game	todo				
-004697b0	144	game	todo				
-00469840	80	game	todo				
+00468710	1124	game	todo				 end of seg
+00468b80	219	game	todo				
+00468c60	370	game	todo				
+00468de0	8	game	todo				
+00468df0	8	game	todo				
+00468e00	20	game	todo				
+00468e20	2209	game	todo				font.pcfont
+004696d0	28	game	todo				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
+004696f0	139	game	todo				*session destructing*
+00469780	46	game	todo				
+004697b0	136	game	todo				
+00469840	71	game	todo				
 00469890	1424	game	todo				This file is not searchable by name and was created as such (name %s)
-00469e20	384	game	todo				\nPre_Initialise_objects
-00469fa0	2528	game	todo				no live player - must stop
-0046a980	336	game	todo				[%s] internal request to rerun logic context
-0046aad0	352	game	todo				by One_logic_cycle - logic context failed to choose
-0046ac30	384	game	todo				This file is not searchable by name and was created as such (name %s)
-0046adb0	192	game	todo				This file is not searchable by name and was created as such (name %s)
-0046ae70	128	game	todo				Object %s not found in _game_session::Fetch_named_objects_id()
+00469e20	383	game	todo				\nPre_Initialise_objects
+00469fa0	2520	game	todo				no live player - must stop
+0046a980	324	game	todo				[%s] internal request to rerun logic context
+0046aad0	344	game	todo				by One_logic_cycle - logic context failed to choose
+0046ac30	379	game	todo				This file is not searchable by name and was created as such (name %s)
+0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
+0046ae70	124	game	todo				Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	todo				no live player - must stop
-0046aff0	320	game	todo				idle
-0046b130	192	game	todo				no live player - must stop
-0046b1f0	416	game	todo				%s\data\%s%s.ttrans
+0046aff0	311	game	todo				idle
+0046b130	191	game	todo				no live player - must stop
+0046b1f0	409	game	todo				%s\data\%s%s.ttrans
 0046b390	64	game	todo				
-0046b3d0	224	game	todo				
+0046b3d0	214	game	todo				
 0046b4b0	64	game	todo				
-0046b4f0	144	game	todo				
-0046b580	96	game	todo				This file is not searchable by name and was created as such (name %s)
-0046b5e0	96	game	todo				
-0046b640	224	game	todo				
-0046b720	80	game	todo				
-0046b770	128	game	todo				
-0046b7f0	416	game	todo				\M\%s\%s.CAM
-0046b990	144	game	todo				None
-0046ba20	128	game	todo				
-0046baa0	272	game	todo				Camera %s is out of date.
-0046bbb0	2704	game	todo				Set::Load_props called but there are still props using surfaces !
-0046c640	160	game	todo				
-0046c6e0	128	game	todo				
-0046c760	2080	game	todo				[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
-0046cf80	128	game	todo				
-0046d000	320	game	todo				
-0046d140	512	game	todo				
-0046d340	2912	game	todo				
-0046dea0	1568	game	todo				ERROR : Camera scalex != scaley %f != %f
-0046e4c0	336	game	todo				
-0046e610	336	game	todo				
-0046e760	880	game	todo				
-0046ead0	416	game	todo				
-0046ec70	2192	game	todo				
-0046f500	16	game	todo				
-0046f510	16	game	todo				
-0046f520	48	game	todo				optable[349]@4c69d8
-0046f550	496	game	todo				optable[350]@4c69d8 cycles < 0 in fn_shake_screen???
-0046f740	1712	game	todo				
-0046fdf0	16	game	todo				
-0046fe00	16	game	todo				
-0046fe10	16	game	todo				
-0046fe20	16	game	todo				
-0046fe30	48	game	todo				Speech volume must be 0-128 not %d
-0046fe60	48	game	todo				Sfx volume must be 0-128 not %d
-0046fe90	48	game	todo				Music volume must be 0-128 not %d
-0046fec0	352	game	todo				
-00470020	144	game	todo				No global mission sound so no special sfx!
-004700b0	160	game	todo				s_sfxlist
-00470150	32	game	todo				
-00470170	32	game	todo				
-00470190	32	game	todo				
-004701b0	32	game	todo				
-004701d0	48	game	todo				
-00470200	96	game	todo				sfx is not found in session or mission
-00470260	240	game	todo				Finally turning off %d!
-00470350	752	game	todo				sound ending
-00470640	64	game	todo				
-00470680	144	game	todo				Sound is now hearable
-00470710	48	game	todo				Sound is now unhearable
-00470740	32	game	todo				
-00470760	64	game	todo				
-004707a0	256	game	todo				sfx %s(%08x) is not found in session or mission
-004708a0	272	game	todo				sound creator is an actor
-004709b0	80	game	todo				
-00470a00	160	game	todo				
-00470aa0	400	game	todo				no live player - must stop
-00470c30	32	game	todo				
-00470c50	96	game	todo				
-00470cb0	32	game	todo				
-00470cd0	32	game	todo				
-00470cf0	336	game	todo				Can't find a free channel to play sound
-00470e40	464	game	todo				replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g)
-00471010	96	game	todo				No free sounds! %s
-00471070	80	game	todo				
-004710c0	576	game	todo				Registering sound whilst sound paused!\n
-00471300	96	game	todo				
-00471360	64	game	todo				
-004713a0	96	game	todo				
-00471400	64	game	todo				
-00471440	128	game	todo				
-004714c0	192	game	todo				stopping
-00471580	16	game	todo				
-00471590	16	game	todo				
-004715a0	48	game	todo				
-004715d0	128	game	todo				
-00471650	48	game	todo				
+0046b4f0	131	game	todo				
+0046b580	82	game	todo				This file is not searchable by name and was created as such (name %s)
+0046b5e0	92	game	todo				
+0046b640	211	game	todo				
+0046b720	60	game	todo				
+0046b760	5	thunk	todo				
+0046b770	114	game	todo				
+0046b7f0	405	game	todo				\M\%s\%s.CAM
+0046b990	141	game	todo				None
+0046ba20	123	game	todo				
+0046baa0	263	game	todo				Camera %s is out of date.
+0046bbb0	2696	game	todo				Set::Load_props called but there are still props using surfaces !
+0046c640	159	game	todo				
+0046c6e0	119	game	todo				
+0046c760	2072	game	todo				[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
+0046cf80	120	game	todo				
+0046d000	315	game	todo				
+0046d140	501	game	todo				
+0046d340	2898	game	todo				
+0046dea0	1565	game	todo				ERROR : Camera scalex != scaley %f != %f
+0046e4c0	326	game	todo				
+0046e610	326	game	todo				
+0046e760	865	game	todo				
+0046ead0	407	game	todo				
+0046ec70	2183	game	todo				
+0046f500	6	game	todo				
+0046f510	8	game	todo				
+0046f520	37	game	todo				optable[349]@4c69d8
+0046f550	492	game	todo				optable[350]@4c69d8 cycles < 0 in fn_shake_screen???
+0046f740	1706	game	todo				
+0046fdf0	6	game	todo				
+0046fe00	6	game	todo				
+0046fe10	6	game	todo				
+0046fe20	6	game	todo				
+0046fe30	39	game	todo				Speech volume must be 0-128 not %d
+0046fe60	39	game	todo				Sfx volume must be 0-128 not %d
+0046fe90	39	game	todo				Music volume must be 0-128 not %d
+0046fec0	348	game	todo				
+00470020	133	game	todo				No global mission sound so no special sfx!
+004700b0	147	game	todo				s_sfxlist
+00470150	23	game	todo				
+00470170	23	game	todo				
+00470190	30	game	todo				
+004701b0	30	game	todo				
+004701d0	38	game	todo				
+00470200	87	game	todo				sfx is not found in session or mission
+00470260	234	game	todo				Finally turning off %d!
+00470350	739	game	todo				sound ending
+00470640	55	game	todo				
+00470680	142	game	todo				Sound is now hearable
+00470710	40	game	todo				Sound is now unhearable
+00470740	22	game	todo				
+00470760	54	game	todo				
+004707a0	249	game	todo				sfx %s(%08x) is not found in session or mission
+004708a0	266	game	todo				sound creator is an actor
+004709b0	65	game	todo				
+00470a00	153	game	todo				
+00470aa0	374	game	todo				no live player - must stop
+00470c20	10	game	todo				
+00470c30	28	game	todo				
+00470c50	94	game	todo				
+00470cb0	23	game	todo				
+00470cd0	26	game	todo				
+00470cf0	332	game	todo				Can't find a free channel to play sound
+00470e40	450	game	todo				replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g)
+00471010	84	game	todo				No free sounds! %s
+00471070	75	game	todo				
+004710c0	569	game	todo				Registering sound whilst sound paused!\n
+00471300	81	game	todo				
+00471360	55	game	todo				
+004713a0	84	game	todo				
+00471400	58	game	todo				
+00471440	126	game	todo				
+004714c0	182	game	todo				stopping
+00471580	12	game	todo				
+00471590	8	game	todo				
+004715a0	43	game	todo				
+004715d0	122	game	todo				
+00471650	42	game	todo				
 00471680	32	game	todo				
-004716a0	48	game	todo				
-004716d0	96	game	todo				Unable to register mega %d to listen for [%s] - mega already registered for maximum %d sou
+004716a0	36	game	todo				
+004716d0	92	game	todo				Unable to register mega %d to listen for [%s] - mega already registered for maximum %d sou
 00471730	64	game	todo				Unable to unsubscribe object %d for sound [%s] because object is not listed in the sound l
-00471770	112	game	todo				Attempt to set mega hearing sensitivity at %d out of range %d-%d.
-004717e0	48	game	todo				
-00471810	48	game	todo				
-00471840	352	game	todo				Volume %d heard by mega %d from (%d, %d, %d)
-004719a0	64	game	todo				
-004719e0	64	game	todo				
-00471a20	64	game	todo				
-00471a60	128	game	todo				
+00471770	102	game	todo				Attempt to set mega hearing sensitivity at %d out of range %d-%d.
+004717e0	37	game	todo				
+00471810	47	game	todo				
+00471840	339	game	todo				Volume %d heard by mega %d from (%d, %d, %d)
+004719a0	53	game	todo				
+004719e0	53	game	todo				
+00471a20	58	game	todo				
+00471a60	117	game	todo				
 00471ae0	32	game	todo				
-00471b00	368	game	todo				Non-mega [%s] is subscribed to sound logic engine - only works for megas
-00471c70	272	game	todo				
-00471d80	96	game	todo				
-00471de0	64	game	todo				
-00471e20	64	game	todo				
-00471e60	96	game	todo				
-00471ec0	64	game	todo				
-00471f00	32	game	todo				
-00471f20	144	game	todo				Ignoring gunshot sound event for mega %d because it is the current interact object
-00471fb0	336	game	todo				Failed to open cluster: %s
-00472100	32	game	todo				Setting up session sfx data cluster "%s"
-00472120	32	game	todo				Setting up mission sfx data cluster "%s"
-00472140	432	game	todo				%ssamples\pc\%s.wav
-004722f0	432	game	todo				%sg\samples.clu
-004724a0	32	game	todo				
-004724c0	80	game	todo				Setting channel %d vol=%d pan=%d
-00472510	64	game	todo				Setting channel %d pitch=%d
-00472550	16	game	todo				
-00472560	816	game	todo				%s\speech\%s.wav
-00472890	16	game	todo				
-004728a0	32	game	todo				optable[48]@4c69d8
-004728c0	32	game	todo				optable[49]@4c69d8
-004728e0	32	game	todo				optable[50]@4c69d8
-00472900	32	game	todo				optable[52]@4c69d8
-00472920	32	game	todo				optable[47]@4c69d8
-00472940	32	game	todo				optable[51]@4c69d8
-00472960	32	game	todo				optable[53]@4c69d8
-00472980	32	game	todo				optable[54]@4c69d8
-004729a0	32	game	todo				optable[55]@4c69d8
-004729c0	32	game	todo				optable[56]@4c69d8
-004729e0	32	game	todo				optable[135]@4c69d8
-00472a00	32	game	todo				optable[134]@4c69d8
-00472a20	32	game	todo				optable[133]@4c69d8
-00472a40	32	game	todo				optable[145]@4c69d8
-00472a60	32	game	todo				optable[144]@4c69d8
-00472a80	32	game	todo				optable[142]@4c69d8
-00472aa0	32	game	todo				optable[143]@4c69d8
-00472ac0	32	game	todo				optable[146]@4c69d8
-00472ae0	32	game	todo				optable[147]@4c69d8
-00472b00	32	game	todo				optable[148]@4c69d8
-00472b20	32	game	todo				optable[221]@4c69d8
-00472b40	32	game	todo				optable[222]@4c69d8
-00472b60	32	game	todo				optable[241]@4c69d8
-00472b80	32	game	todo				optable[299]@4c69d8
-00472ba0	32	game	todo				optable[328]@4c69d8
-00472bc0	32	game	todo				optable[364]@4c69d8
-00472be0	32	game	todo				optable[365]@4c69d8
-00472c00	32	game	todo				optable[379]@4c69d8
-00472c20	32	game	todo				optable[380]@4c69d8
-00472c40	240	game	todo				no live player - must stop
-00472d30	528	game	todo				[%s] fn_request_speech [%s]
-00472f40	256	game	todo				fn_add_talker called but in wrong order - see tony
+00471b00	361	game	todo				Non-mega [%s] is subscribed to sound logic engine - only works for megas
+00471c70	269	game	todo				
+00471d80	81	game	todo				
+00471de0	55	game	todo				
+00471e20	54	game	todo				
+00471e60	83	game	todo				
+00471ec0	51	game	todo				
+00471f00	18	game	todo				
+00471f20	130	game	todo				Ignoring gunshot sound event for mega %d because it is the current interact object
+00471fb0	321	game	todo				Failed to open cluster: %s
+00472100	24	game	todo				Setting up session sfx data cluster "%s"
+00472120	24	game	todo				Setting up mission sfx data cluster "%s"
+00472140	423	game	todo				%ssamples\pc\%s.wav
+004722f0	420	game	todo				%sg\samples.clu
+004724a0	21	game	todo				
+004724c0	70	game	todo				Setting channel %d vol=%d pan=%d
+00472510	50	game	todo				Setting channel %d pitch=%d
+00472550	6	game	todo				
+00472560	832	game	todo				%s\speech\%s.wav
+004728a0	24	game	todo				optable[48]@4c69d8
+004728c0	24	game	todo				optable[49]@4c69d8
+004728e0	24	game	todo				optable[50]@4c69d8
+00472900	24	game	todo				optable[52]@4c69d8
+00472920	24	game	todo				optable[47]@4c69d8
+00472940	24	game	todo				optable[51]@4c69d8
+00472960	24	game	todo				optable[53]@4c69d8
+00472980	24	game	todo				optable[54]@4c69d8
+004729a0	24	game	todo				optable[55]@4c69d8
+004729c0	24	game	todo				optable[56]@4c69d8
+004729e0	24	game	todo				optable[135]@4c69d8
+00472a00	24	game	todo				optable[134]@4c69d8
+00472a20	24	game	todo				optable[133]@4c69d8
+00472a40	24	game	todo				optable[145]@4c69d8
+00472a60	24	game	todo				optable[144]@4c69d8
+00472a80	24	game	todo				optable[142]@4c69d8
+00472aa0	24	game	todo				optable[143]@4c69d8
+00472ac0	24	game	todo				optable[146]@4c69d8
+00472ae0	24	game	todo				optable[147]@4c69d8
+00472b00	24	game	todo				optable[148]@4c69d8
+00472b20	24	game	todo				optable[221]@4c69d8
+00472b40	24	game	todo				optable[222]@4c69d8
+00472b60	24	game	todo				optable[241]@4c69d8
+00472b80	24	game	todo				optable[299]@4c69d8
+00472ba0	24	game	todo				optable[328]@4c69d8
+00472bc0	24	game	todo				optable[364]@4c69d8
+00472be0	24	game	todo				optable[365]@4c69d8
+00472c00	24	game	todo				optable[379]@4c69d8
+00472c20	24	game	todo				optable[380]@4c69d8
+00472c40	231	game	todo				no live player - must stop
+00472d30	524	game	todo				[%s] fn_request_speech [%s]
+00472f40	247	game	todo				fn_add_talker called but in wrong order - see tony
 00473040	208	game	todo				issue speech request
-00473110	304	game	todo				fn-confirm-requests
-00473240	176	game	todo				check speech invite
-004732f0	32	game	todo				
-00473310	816	game	todo				fn_converse [%s] - uid %d
-00473640	416	game	todo				illegal instruction found in conversation
-004737e0	992	game	todo				text file out of date!
-00473bc0	176	game	todo				fn_speech_colour( %d, %d, %d ) called by object ID %d
-00473c70	48	game	todo				
-00473ca0	32	game	todo				
-00473cc0	112	game	todo				text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
-00473d30	224	game	todo				Create_remora_text %d,%d [%s]
-00473e10	48	game	todo				Kill_remora_text - no text block exists!
-00473e40	224	game	todo				This file is not searchable by name and was created as such (name %s)
-00473f20	224	game	todo				speak_play_generic_anim [%s] to face [%s]
-00474000	160	game	todo				This file is not searchable by name and was created as such (name %s)
-004740a0	192	game	todo				This file is not searchable by name and was created as such (name %s)
-00474160	192	game	todo				This file is not searchable by name and was created as such (name %s)
-00474220	192	game	todo				This file is not searchable by name and was created as such (name %s)
-004742e0	64	game	todo				
-00474320	352	game	todo				no live player - must stop
-00474480	48	game	todo				
-004744b0	128	game	todo				too many menus MAX %d
-00474530	32	game	todo				
+00473110	292	game	todo				fn-confirm-requests
+00473240	173	game	todo				check speech invite
+004732f0	22	game	todo				
+00473310	804	game	todo				fn_converse [%s] - uid %d
+00473640	408	game	todo				illegal instruction found in conversation
+004737e0	978	game	todo				text file out of date!
+00473bc0	169	game	todo				fn_speech_colour( %d, %d, %d ) called by object ID %d
+00473c70	37	game	todo				
+00473ca0	29	game	todo				
+00473cc0	108	game	todo				text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
+00473d30	215	game	todo				Create_remora_text %d,%d [%s]
+00473e10	47	game	todo				Kill_remora_text - no text block exists!
+00473e40	218	game	todo				This file is not searchable by name and was created as such (name %s)
+00473f20	215	game	todo				speak_play_generic_anim [%s] to face [%s]
+00474000	158	game	todo				This file is not searchable by name and was created as such (name %s)
+004740a0	184	game	todo				This file is not searchable by name and was created as such (name %s)
+00474160	185	game	todo				This file is not searchable by name and was created as such (name %s)
+00474220	188	game	todo				This file is not searchable by name and was created as such (name %s)
+004742e0	62	game	todo				
+00474320	351	game	todo				no live player - must stop
+00474480	41	game	todo				
+004744b0	126	game	todo				too many menus MAX %d
+00474530	21	game	todo				
 00474550	64	game	todo				
-00474590	64	game	todo				speak_add_special_chooser_icon [%s]
-004745d0	208	game	todo				user chooser
-004746a0	128	game	todo				
-00474720	32	game	todo				
-00474740	48	game	todo				speak_menu_choices_remain reports %d options remain
-00474770	16	game	todo				
-00474780	80	game	todo				
-004747d0	32	game	todo				
-004747f0	224	game	todo				
-004748d0	48	game	todo				
-00474900	1968	game	todo				Illegal anim type [%s %s %s] for [%s]
-004750b0	128	game	todo				
-00475130	32	game	todo				
-00475150	16	game	todo				
-00475160	336	game	todo				
-004752b0	80	game	todo				
-00475300	80	game	todo				
-00475350	336	game	todo				Invalid revtex_API id file %s API %s in file %s
-004754a0	176	game	todo				
-00475550	64	game	todo				Cant open texture:palette %s:%s\n
-00475590	2253	game	todo				Pose Invalid rap ID rap_api.h %s file:%s file:%s
-00475e5d	115	game	todo				Unhandled exception in DrawActor4
-00475ed0	1232	game	todo				L:\cpp\px\engine\stagedraw_pc_poly.cpp
-004763a0	176	game	todo				
-00476450	189	game	todo				
-0047650d	30	game	todo				
-0047652b	750	game	todo				Invalid rlp ID file %s rlp_api.h %s
-00476819	3119	game	todo				
-00477448	92	game	todo				
-004774a4	1374	game	todo				
-00477a02	202	game	todo				
-00477acc	292	game	todo				
-00477bf0	288	game	todo				
-00477d10	32	game	todo				
-00477d30	176	game	todo				%s_stage_view_.bin
-00477de0	192	game	todo				
-00477ea0	2976	game	todo				Actor Mode
-00478a40	1536	game	todo				Prop Mode
-00479040	1792	game	todo				Weather Mode
-00479740	80	game	todo				Set_string length violation [%s]
-00479790	80	game	todo				Set_string length violation [%s] - max length = %d
-004797e0	160	game	todo				~surface:Unlock
-00479880	128	game	todo				Created
-00479900	160	game	todo				
-004799a0	272	game	todo				%c%3.1f
-00479ab0	272	game	todo				
-00479bc0	304	game	todo				*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active
-00479cf0	208	game	todo				*SURFACE_MANAGER* Initalizing the Direct Draw interface
-00479dc0	80	game	todo				
-00479e10	160	game	todo				SetCooperativeLevel(...)
-00479eb0	576	game	todo				
-0047a0f0	1616	game	todo				CreateSurface(...)
-0047a740	720	game	todo				*SURFACE_MANAGER* Blit from back to primary FAILED
-0047aa10	16	game	todo				
-0047aa20	640	game	todo				
-0047aca0	208	game	todo				CreateSurface(...)
-0047ad70	528	game	todo				
-0047af80	304	game	todo				_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking
-0047b0b0	432	game	todo				Restore(...)
-0047b260	640	game	todo				Can't get device context for a surface that is already locked (%s)
-0047b4e0	560	game	todo				Surface isn't locked (%s)
-0047b710	544	game	todo				**Get_pitch %s - surface is unlocked :O
-0047b930	560	game	todo				Unlock(...)
-0047bb60	432	game	todo				Fill_surface not blitting [%s]\n
-0047bd10	816	game	todo				Use Blit_surface_to_backbuffer
+00474590	61	game	todo				speak_add_special_chooser_icon [%s]
+004745d0	200	game	todo				user chooser
+004746a0	120	game	todo				
+00474720	18	game	todo				
+00474740	41	game	todo				speak_menu_choices_remain reports %d options remain
+00474770	12	game	todo				
+00474780	65	game	todo				
+004747d0	23	game	todo				
+004747f0	215	game	todo				
+004748d0	40	game	todo				
+00474900	1977	game	todo				Illegal anim type [%s %s %s] for [%s]
+004750c0	5	thunk	todo				
+004750d0	18	game	todo				
+004750f0	5	thunk	todo				
+00475100	17	game	todo				
+00475120	58	game	todo				
+00475160	334	game	todo				
+004752b0	71	game	todo				
+00475300	72	game	todo				
+00475350	328	game	todo				Invalid revtex_API id file %s API %s in file %s
+004754a0	173	game	todo				
+00475550	62	game	todo				Cant open texture:palette %s:%s\n
+00475590	2365	game	todo				Pose Invalid rap ID rap_api.h %s file:%s file:%s
+00475ed0	1219	game	todo				L:\cpp\px\engine\stagedraw_pc_poly.cpp
+004763a0	173	game	todo				
+00476450	5876	game	todo				
+00477b50	5	thunk	todo				
+00477b60	145	game	todo				
+00477c00	5	thunk	todo				
+00477c10	24	game	todo				
+00477c30	5	thunk	todo				
+00477c40	177	game	todo				
+00477d00	10	game	todo				
+00477d10	30	game	todo				
+00477d30	162	game	todo				%s_stage_view_.bin
+00477de0	183	game	todo				
+00477ea0	2969	game	todo				Actor Mode
+00478a40	1527	game	todo				Prop Mode
+00479040	1791	game	todo				Weather Mode
+00479740	76	game	todo				Set_string length violation [%s]
+00479790	77	game	todo				Set_string length violation [%s] - max length = %d
+004797e0	154	game	todo				~surface:Unlock
+00479880	114	game	todo				Created
+00479900	145	game	todo				
+004799a0	259	game	todo				%c%3.1f
+00479ab0	260	game	todo				
+00479bc0	298	game	todo				*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active
+00479cf0	201	game	todo				*SURFACE_MANAGER* Initalizing the Direct Draw interface
+00479dc0	69	game	todo				
+00479e10	151	game	todo				SetCooperativeLevel(...)
+00479eb0	566	game	todo				
+0047a0f0	1603	game	todo				CreateSurface(...)
+0047a740	712	game	todo				*SURFACE_MANAGER* Blit from back to primary FAILED
+0047aa10	14	game	todo				
+0047aa20	635	game	todo				
+0047aca0	203	game	todo				CreateSurface(...)
+0047ad70	525	game	todo				
+0047af80	297	game	todo				_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking
+0047b0b0	419	game	todo				Restore(...)
+0047b260	629	game	todo				Can't get device context for a surface that is already locked (%s)
+0047b4e0	557	game	todo				Surface isn't locked (%s)
+0047b710	530	game	todo				**Get_pitch %s - surface is unlocked :O
+0047b930	551	game	todo				Unlock(...)
+0047bb60	417	game	todo				Fill_surface not blitting [%s]\n
+0047bd10	811	game	todo				Use Blit_surface_to_backbuffer
 0047c040	384	game	todo				Blit_fillfx not blitting [%s]\n
-0047c1c0	240	game	todo				SetColorKey(...)
-0047c2b0	2160	game	todo				
-0047cb20	592	game	todo				trying to lock back buffer when already locked
-0047cd70	496	game	todo				trying to unlock back buffer when NOT locked
+0047c1c0	233	game	todo				SetColorKey(...)
+0047c2b0	2158	game	todo				
+0047cb20	590	game	todo				trying to lock back buffer when already locked
+0047cd70	493	game	todo				trying to unlock back buffer when NOT locked
 0047cf60	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.
-0047d2d0	128	game	todo				Blt(...)
+0047d2d0	123	game	todo				Blt(...)
 0047d350	336	game	todo				_surface_manager::RecordSurface( "%s" ) - Failed to create the output file
-0047d4a0	240	game	todo				
-0047d590	208	game	todo				fonts\font.tdw
-0047d660	352	game	todo				**destructing text sprite**
-0047d7c0	464	game	todo				GetRenderCoords (x=%d y=%d)
-0047d990	352	game	todo				\n\nmake text sprite
-0047daf0	32	game	todo				check font [%s] %d
+0047d4a0	139	game	todo				
+0047d530	82	game	todo				
+0047d590	205	game	todo				fonts\font.tdw
+0047d660	350	game	todo				**destructing text sprite**
+0047d7c0	456	game	todo				GetRenderCoords (x=%d y=%d)
+0047d990	340	game	todo				\n\nmake text sprite
+0047daf0	28	game	todo				check font [%s] %d
 0047db10	400	game	todo				AnalyseSentence
-0047dca0	48	game	todo				
-0047dcd0	32	game	todo				
-0047dcf0	32	game	todo				
-0047dd10	160	game	todo				
-0047ddb0	48	game	todo				
-0047dde0	896	game	todo				BuildTextSprite
-0047e160	304	game	todo				
-0047e290	208	game	todo				
-0047e360	192	game	todo				
-0047e420	144	game	todo				
-0047e4b0	16	game	todo				
-0047e4c0	16	game	todo				optable[358]@4c69d8
-0047e4d0	112	game	todo				optable[357]@4c69d8 No global variable %s which fn_activate_timer() has been told to follow!
-0047e540	144	game	todo				
-0047e5d0	32	game	todo				
-0047e5f0	16	game	todo				
-0047e600	1456	game	todo				No barrier file in _tracer::GetBarrier()
-0047ebb0	96	game	todo				This file is not searchable by name and was created as such (name %s)
-0047ec10	208	game	todo				Too many static barriers in cube (found %d)
-0047ece0	448	game	todo				
+0047dca0	39	game	todo				
+0047dcd0	28	game	todo				
+0047dcf0	25	game	todo				
+0047dd10	155	game	todo				
+0047ddb0	39	game	todo				
+0047dde0	885	game	todo				BuildTextSprite
+0047e160	301	game	todo				
+0047e290	193	game	todo				
+0047e360	180	game	todo				
+0047e420	132	game	todo				
+0047e4b0	27	game	todo				
+0047e4d0	82	game	todo				optable[357]@4c69d8 No global variable %s which fn_activate_timer() has been told to follow!
+0047e530	10	game	todo				
+0047e540	142	game	todo				
+0047e5d0	42	game	todo				
+0047e600	1455	game	todo				No barrier file in _tracer::GetBarrier()
+0047ebb0	90	game	todo				This file is not searchable by name and was created as such (name %s)
+0047ec10	199	game	todo				Too many static barriers in cube (found %d)
+0047ece0	437	game	todo				
 0047eea0	768	game	todo				
-0047f1a0	240	game	todo				
-0047f290	976	game	todo				%.1f %.1f %.1f %.1f
-0047f660	752	game	todo				
-0047f950	64	game	todo				
-0047f990	64	game	todo				
-0047f9d0	240	game	todo				error opening zipped file %s\n
-0047fac0	48	game	todo				
-0047faf0	144	game	todo				
-0047fb80	368	game	todo				
-0047fcf0	320	game	todo				
-0047fe30	80	game	todo				
-0047fe80	16	game	todo				
-0047fe90	816	game	todo				
-004801c0	64	game	todo				
-00480200	16	game	todo				
-00480210	192	game	todo				
-004802d0	48	game	todo				
-00480300	160	game	todo				
-004803a0	224	game	todo				
-00480480	160	game	todo				GlobalVars Binary search failed max==min %d number %d
+0047f1a0	229	game	todo				
+0047f290	974	game	todo				%.1f %.1f %.1f %.1f
+0047f660	740	game	todo				
+0047f950	58	game	todo				
+0047f990	55	game	todo				
+0047f9d0	228	game	todo				error opening zipped file %s\n
+0047fac0	42	game	todo				
+0047faf0	132	game	todo				
+0047fb80	355	game	todo				
+0047fcf0	315	game	todo				
+0047fe30	79	game	todo				
+0047fe80	15	game	todo				
+0047fe90	807	game	todo				
+004801c0	61	game	todo				
+00480200	15	game	todo				
+00480210	53	game	todo				
+00480250	5	thunk	todo				
+00480260	10	game	todo				
+00480270	5	thunk	todo				
+00480280	10	game	todo				
+00480290	5	thunk	todo				
+004802a0	10	game	todo				
+004802b0	5	thunk	todo				
+004802c0	10	game	todo				
+004802d0	45	game	todo				
+00480300	157	game	todo				
+004803a0	214	game	todo				
+00480480	151	game	todo				GlobalVars Binary search failed max==min %d number %d
 00480520	112	game	todo				%s , %d , 0x%X
-00480590	64	game	todo				SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
-004805d0	144	game	todo				GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
-00480660	176	game	todo				
-00480710	128	game	todo				
-00480790	2912	game	todo				Internal script loop in object %s
-004812f0	112	game	todo				
-00481360	112	game	todo				
-004813d0	192	game	todo				
-00481490	240	game	todo				
-00481580	96	game	todo				
-004815e0	48	game	todo				
-00481610	144	game	todo				
-004816a0	176	game	todo				
-00481750	768	game	todo				
-00481a50	64	game	todo				
-00481a90	64	game	todo				
-00481ad0	2560	game	todo				Primitive %X length %d != TILE length %d\n
-004824d0	192	game	todo				
-00482590	736	game	todo				Deltas on frame 0 typeSize %X
-00482870	464	game	todo				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(
-00482a40	192	game	todo				
-00482b00	80	game	todo				
-00482b50	64	game	todo				
-00482b90	16	game	todo				
-00482ba0	368	game	todo				FxMangaer::Poll - Failed to play the sound buffer %d\n
-00482d10	160	game	todo				can't load "%s"
+00480590	59	game	todo				SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
+004805d0	142	game	todo				GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
+00480660	174	game	todo				
+00480710	122	game	todo				
+00480790	2908	game	todo				Internal script loop in object %s
+004812f0	106	game	todo				
+00481360	97	game	todo				
+004813d0	178	game	todo				
+00481490	235	game	todo				
+00481580	92	game	todo				
+004815e0	37	game	todo				
+00481610	138	game	todo				
+004816a0	171	game	todo				
+00481750	763	game	todo				
+00481a50	56	game	todo				
+00481a90	57	game	todo				
+00481ad0	2548	game	todo				Primitive %X length %d != TILE length %d\n
+004824d0	184	game	todo				
+00482590	728	game	todo				Deltas on frame 0 typeSize %X
+00482870	456	game	todo				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(
+00482a40	180	game	todo				
+00482b00	75	game	todo				
+00482b50	62	game	todo				
+00482b90	5	thunk	todo				
+00482ba0	360	game	todo				FxMangaer::Poll - Failed to play the sound buffer %d\n
+00482d10	155	game	todo				can't load "%s"
 00482db0	80	game	todo				
-00482e00	48	game	todo				
-00482e30	96	game	todo				
-00482e90	96	game	todo				
-00482ef0	80	game	todo				
-00482f40	96	game	todo				
-00482fa0	128	game	todo				
-00483020	160	game	todo				%sg\samples.clu
-004830c0	784	game	todo				%sg\samples.clu
-004833d0	256	game	todo				FxMangaer::CreateBuffer - CreateSoundBuffer Failed
-004834d0	32	game	todo				
-004834f0	16	game	todo				
-00483500	96	game	todo				
-00483560	176	game	todo				
-00483610	64	game	todo				
-00483650	48	game	todo				
-00483680	80	game	todo				
+00482e00	37	game	todo				
+00482e30	89	game	todo				
+00482e90	91	game	todo				
+00482ef0	73	game	todo				
+00482f40	63	game	todo				
+00482f80	32	game	todo				
+00482fa0	125	game	todo				
+00483020	153	game	todo				%sg\samples.clu
+004830c0	771	game	todo				%sg\samples.clu
+004833d0	253	game	todo				FxMangaer::CreateBuffer - CreateSoundBuffer Failed
+004834d0	31	game	todo				
+004834f0	5	thunk	todo				
+00483500	83	game	todo				
+00483560	168	game	todo				
+00483610	57	game	todo				
+00483650	43	game	todo				
+00483680	66	game	todo				
 004836d0	48	game	todo				
-00483700	64	game	todo				
+00483700	61	game	todo				
 00483740	688	game	todo				
-004839f0	48	game	todo				
-00483a20	32	game	todo				
-00483a40	16	game	todo				
-00483a50	176	game	todo				SpeechManager::OpenStream(%s, header) failed
-00483b00	64	game	todo				
-00483b40	48	game	todo				
-00483b70	48	game	todo				
-00483ba0	32	game	todo				
-00483bc0	80	game	todo				
-00483c10	816	game	todo				SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed
-00483f40	112	game	todo				
-00483fb0	68	game	todo				
-00483ff4	44	game	todo				
-00484020	64	game	todo				
-00484060	48	game	todo				
-00484090	64	game	todo				
-004840d0	16	game	todo				
-004840e0	44	game	todo				
-0048410c	116	game	todo				
-00484180	112	game	todo				
-004841f0	64	game	todo				
-00484230	156	game	todo				
-004842cc	52	game	todo				
-00484300	144	game	todo				
-00484390	144	game	todo				
-00484420	24	game	todo				
-00484438	8	game	todo				
-00484440	34	game	todo				
-00484462	104	game	todo				
-004844ca	35	game	todo				
-004844ed	9	game	todo				
-004844f6	26	game	todo				
-00484510	64	game	todo				
-00484550	32	game	todo				
-00484570	32	game	todo				
-00484590	240	game	todo				
-00484680	16	game	todo				
-00484690	16	game	todo				
-004846a0	48	game	todo				
-004846d0	256	game	todo				
-004847d0	256	crt	todo				string != NULL
-004848d0	256	crt	todo				string != NULL
-004849d0	64	crt	todo				
-00484a10	64	crt	todo				
-00484a50	64	crt	todo				
-00484a90	80	crt	todo				
+004839f0	47	game	todo				
+00483a20	22	game	todo				
+00483a40	5	thunk	todo				
+00483a50	164	game	todo				SpeechManager::OpenStream(%s, header) failed
+00483b00	63	game	todo				
+00483b40	46	game	todo				
+00483b70	39	game	todo				
+00483ba0	27	game	todo				
+00483bc0	76	game	todo				
+00483c10	811	game	todo				SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed
+00483f40	81	game	todo				
+00483fa0	2094	game	todo				
+004847d0	243	crt	todo				string != NULL
+004848d0	250	crt	todo				string != NULL
+004849d0	60	crt	todo				
+00484a10	60	crt	todo				
+00484a50	60	crt	todo				
+00484a90	65	crt	todo				
 00484ae0	170	crt	todo				format != NULL
-00484b8a	54	crt	todo				
+00484b8a	40	crt	todo				
 00484bc0	128	crt	todo				
-00484c40	192	crt	todo				onexit.c
-00484d00	112	crt	todo				onexit.c
-00484d70	144	crt	todo				stream != NULL
-00484e00	192	crt	todo				str != NULL
-00484ec0	64	crt	todo				
-00484f00	464	crt	todo				
-004850d0	256	crt	todo				file != NULL
-004851d0	32	crt	todo				
-004851f0	64	crt	todo				
-00485230	544	crt	todo				
-00485450	128	crt	todo				
-004854d0	320	crt	todo				
-00485610	304	crt	todo				
-00485740	48	crt	todo				
-00485770	144	crt	todo				
-00485800	80	crt	todo				
-00485850	32	crt	todo				
-00485870	336	crt	todo				.exe
-004859c0	1168	crt	todo				
-00485e50	240	crt	todo				
-00485f40	80	crt	todo				
-00485f90	176	crt	todo				
-00486040	64	crt	todo				
-00486080	256	crt	todo				
-00486180	32	crt	todo				
-004861a0	544	crt	todo				str != NULL
-004863c0	32	crt	todo				
-004863e0	48	crt	todo				
-00486410	96	crt	todo				
-00486470	800	crt	todo				_CrtCheckMemory()
-00486790	32	crt	todo				
+00484c40	179	crt	todo				onexit.c
+00484d00	109	crt	todo				onexit.c
+00484d70	130	crt	todo				stream != NULL
+00484e00	190	crt	todo				str != NULL
+00484ec0	62	crt	todo				
+00484f00	463	crt	todo				
+004850d0	252	crt	todo				file != NULL
+004851d0	23	crt	todo				
+004851f0	62	crt	todo				
+00485230	537	crt	todo				
+00485450	119	crt	todo				
+004854d0	315	crt	todo				
+00485610	297	crt	todo				
+00485740	37	crt	todo				
+00485770	141	crt	todo				
+00485800	65	crt	todo				
+00485850	17	crt	todo				
+00485870	333	crt	todo				.exe
+004859c0	1158	crt	todo				
+00485e50	233	crt	todo				
+00485f40	67	crt	todo				
+00485f90	170	crt	todo				
+00486040	52	crt	todo				
+00486080	255	crt	todo				
+00486180	17	crt	todo				
+004861a0	538	crt	todo				str != NULL
+004863c0	29	crt	todo				
+004863e0	35	crt	todo				
+00486410	94	crt	todo				
+00486470	787	crt	todo				_CrtCheckMemory()
+00486790	27	crt	todo				
 004867b0	96	crt	todo				
 00486810	64	crt	todo				
-00486850	1312	crt	todo				_CrtCheckMemory()
-00486d70	32	crt	todo				
-00486d90	48	crt	todo				
-00486dc0	1008	crt	todo				_CrtCheckMemory()
-004871b0	352	crt	todo				_CrtCheckMemory()
-00487310	144	crt	todo				memory check error at 0x%08X = 0x%02X, should be 0x%02X.\n
-004873a0	880	crt	todo				_heapchk fails with _HEAPBADBEGIN.\n
-00487710	48	crt	todo				
-00487740	80	crt	todo				
+00486850	1297	crt	todo				_CrtCheckMemory()
+00486d70	19	crt	todo				
+00486d90	41	crt	todo				
+00486dc0	1004	crt	todo				_CrtCheckMemory()
+004871b0	342	crt	todo				_CrtCheckMemory()
+00487310	136	crt	todo				memory check error at 0x%08X = 0x%02X, should be 0x%02X.\n
+004873a0	879	crt	todo				_heapchk fails with _HEAPBADBEGIN.\n
+00487710	34	crt	todo				
+00487740	75	crt	todo				
 00487790	144	crt	todo				
-00487820	368	crt	todo				_CrtMemCheckPoint: NULL state pointer.\n
-00487990	704	crt	todo				Dumping objects ->\n
-00487c50	288	crt	todo				 Data: <%s> %s\n
-00487d70	128	crt	todo				Detected memory leaks!\n
+00487820	362	crt	todo				_CrtMemCheckPoint: NULL state pointer.\n
+00487990	697	crt	todo				Dumping objects ->\n
+00487c50	276	crt	todo				 Data: <%s> %s\n
+00487d70	116	crt	todo				Detected memory leaks!\n
 00487df0	117	crt	todo				
-00487e65	59	crt	todo				
+00487e65	47	crt	todo				
 00487ea0	128	crt	todo				
 00487f20	113	crt	todo				
 00487f91	47	crt	todo				
-00487fc0	320	crt	todo				
-00488100	112	crt	todo				
-00488170	80	crt	todo				
+00487fc0	309	crt	todo				
+00488100	110	crt	todo				
+00488170	65	crt	todo				
 004881c0	29	crt	todo				
-004881dd	179	crt	todo				acos
-00488290	272	crt	todo				
-004883a0	160	crt	todo				
-00488440	304	crt	todo				
-00488570	112	crt	todo				stream != NULL
-004885e0	672	crt	todo				str != NULL
-00488880	112	crt	todo				stream != NULL
-004888f0	304	crt	todo				str != NULL
-00488a20	48	crt	todo				
-00488a50	400	crt	todo				
+004881dd	174	crt	todo				acos
+00488290	257	crt	todo				
+004883a0	147	crt	todo				
+00488440	297	crt	todo				
+00488570	98	crt	todo				stream != NULL
+004885e0	666	crt	todo				str != NULL
+00488880	106	crt	todo				stream != NULL
+004888f0	295	crt	todo				str != NULL
+00488a20	35	crt	todo				
+00488a50	385	crt	todo				
 00488be0	96	crt	todo				
 00488c40	608	crt	todo				
-00488ea0	64	crt	todo				
+00488ea0	52	crt	todo				
 00488ee0	288	crt	todo				
-00489000	80	crt	todo				
+00489000	78	crt	todo				
 00489050	192	crt	todo				
 00489110	588	crt	todo				
-0048935c	228	crt	todo				
-00489440	208	crt	todo				thread.c
-00489510	192	crt	todo				
-004895d0	112	crt	todo				
+0048935c	216	crt	todo				
+00489440	201	crt	todo				thread.c
+00489510	191	crt	todo				
+004895d0	111	crt	todo				
 00489640	80	crt	todo				
-00489690	192	crt	todo				
-00489750	160	crt	todo				
-004897f0	304	crt	todo				
-00489920	224	crt	todo				
-00489a00	576	crt	todo				entry
-00489c40	48	crt	todo				
-00489c70	32	crt	todo				
-00489c90	96	crt	todo				
-00489cf0	80	crt	todo				KERNEL32
-00489d40	176	crt	todo				
-00489df0	224	crt	todo				
-00489ed0	48	crt	todo				
-00489f00	80	crt	todo				
-00489f50	128	crt	todo				
-00489fd0	384	crt	todo				e+000
-0048a150	112	crt	todo				
-0048a1c0	336	crt	todo				
-0048a310	240	crt	todo				
-0048a400	96	crt	todo				
-0048a460	48	crt	todo				
-0048a490	144	crt	todo				tidtable.c
-0048a520	32	crt	todo				
-0048a540	160	crt	todo				tidtable.c
-0048a5e0	240	crt	todo				
-0048a6d0	240	crt	todo				
-0048a7c0	672	crt	todo				
-0048aa60	288	crt	todo				
-0048ab80	192	crt	todo				
-0048ac40	256	crt	todo				
-0048ad40	48	crt	todo				
-0048ad70	192	crt	todo				
+00489690	188	crt	todo				
+00489750	147	crt	todo				
+004897f0	297	crt	todo				
+00489920	217	crt	todo				
+00489a00	569	crt	todo				entry
+00489c40	45	crt	todo				
+00489c70	23	crt	todo				
+00489c90	94	crt	todo				
+00489cf0	66	crt	todo				KERNEL32
+00489d40	168	crt	todo				
+00489df0	215	crt	todo				
+00489ed0	45	crt	todo				
+00489f00	72	crt	todo				
+00489f50	118	crt	todo				
+00489fd0	371	crt	todo				e+000
+0048a150	106	crt	todo				
+0048a1c0	321	crt	todo				
+0048a310	229	crt	todo				
+0048a400	95	crt	todo				
+0048a460	46	crt	todo				
+0048a490	130	crt	todo				tidtable.c
+0048a520	25	crt	todo				
+0048a540	152	crt	todo				tidtable.c
+0048a5e0	234	crt	todo				
+0048a6d0	233	crt	todo				
+0048a7c0	659	crt	todo				
+0048aa60	275	crt	todo				
+0048ab80	182	crt	todo				
+0048ac40	247	crt	todo				
+0048ad40	44	crt	todo				
+0048ad70	183	crt	todo				
 0048ae30	221	crt	todo				
-0048af0d	115	crt	todo				
-0048af80	80	crt	todo				
-0048afd0	656	crt	todo				
-0048b260	144	crt	todo				
-0048b2f0	80	crt	todo				
-0048b340	80	crt	todo				
+0048af0d	114	crt	todo				
+0048af80	66	crt	todo				
+0048afd0	642	crt	todo				
+0048b260	141	crt	todo				
+0048b2f0	70	crt	todo				
+0048b340	76	crt	todo				
 0048b390	110	crt	todo				
-0048b3fe	34	crt	todo				
+0048b3fe	23	crt	todo				
 0048b420	106	crt	todo				
-0048b48a	38	crt	todo				
-0048b4b0	64	crt	todo				
-0048b4f0	160	crt	todo				mlock.c
-0048b590	32	crt	todo				
-0048b5b0	64	crt	todo				
-0048b5f0	48	crt	todo				
-0048b620	64	crt	todo				
-0048b660	48	crt	todo				
-0048b690	640	crt	todo				str != NULL
-0048b910	3376	crt	todo				ch != _T('\0')
-0048c640	128	crt	todo				
-0048c6c0	64	crt	todo				
-0048c700	80	crt	todo				
-0048c750	32	crt	todo				
-0048c770	32	crt	todo				
-0048c790	32	crt	todo				
-0048c7b0	16	crt	todo				
+0048b48a	23	crt	todo				
+0048b4b0	55	crt	todo				
+0048b4f0	151	crt	todo				mlock.c
+0048b590	22	crt	todo				
+0048b5b0	61	crt	todo				
+0048b5f0	41	crt	todo				
+0048b620	61	crt	todo				
+0048b660	41	crt	todo				
+0048b690	628	crt	todo				str != NULL
+0048b910	3363	crt	todo				ch != _T('\0')
+0048c640	119	crt	todo				
+0048c6c0	53	crt	todo				
+0048c700	74	crt	todo				
+0048c750	26	crt	todo				
+0048c770	31	crt	todo				
+0048c790	27	crt	todo				
+0048c7b0	11	crt	todo				
 0048c7c0	912	crt	todo				user32.dll
-0048cb50	784	crt	todo				szUserMessage != NULL
-0048ce60	192	crt	todo				
-0048cf20	304	crt	todo				str != NULL
+0048cb50	783	crt	todo				szUserMessage != NULL
+0048ce60	181	crt	todo				
+0048cf20	302	crt	todo				str != NULL
 0048d050	355	crt	todo				flag == 0 || flag == 1
 0048d1b3	7	crt	todo				
 0048d1ba	356	crt	todo				
-0048d31e	66	crt	todo				
+0048d31e	60	crt	todo				
 0048d360	103	crt	todo				
 0048d3c7	338	crt	todo				
-0048d519	23	crt	todo				
+0048d519	17	crt	todo				
 0048d530	1462	crt	todo				
 0048dae6	19	crt	todo				
 0048daf9	573	crt	todo				
 0048dd36	518	crt	todo				
 0048df3c	178	crt	todo				
 0048dfee	518	crt	todo				
-0048e1f4	204	crt	todo				
-0048e2c0	128	crt	todo				
-0048e340	176	crt	todo				
-0048e3f0	160	crt	todo				stream != NULL
-0048e490	80	crt	todo				
-0048e4e0	192	crt	todo				
-0048e5a0	16	crt	todo				
-0048e5b0	320	crt	todo				
-0048e6f0	496	crt	todo				str != NULL
-0048e8e0	144	crt	todo				
-0048e970	1104	crt	todo				
-0048edc0	832	crt	todo				
-0048f100	912	crt	todo				filename != NULL
+0048e1f4	199	crt	todo				
+0048e2c0	122	crt	todo				
+0048e340	170	crt	todo				
+0048e3f0	146	crt	todo				stream != NULL
+0048e490	65	crt	todo				
+0048e4e0	183	crt	todo				
+0048e5a0	15	crt	todo				
+0048e5b0	319	crt	todo				
+0048e6f0	484	crt	todo				str != NULL
+0048e8e0	130	crt	todo				
+0048e970	1093	crt	todo				
+0048edc0	821	crt	todo				
+0048f100	911	crt	todo				filename != NULL
 0048f490	384	crt	todo				stream.c
-0048f610	144	crt	todo				
-0048f6a0	640	crt	todo				
-0048f920	160	crt	todo				
-0048f9c0	16	crt	todo				
-0048f9d0	16	crt	todo				
+0048f610	130	crt	todo				
+0048f6a0	627	crt	todo				
+0048f920	145	crt	todo				
+0048f9c0	13	crt	todo				
+0048f9d0	13	crt	todo				
 0048f9e0	16	crt	todo				
 0048f9f0	224	crt	todo				
-0048fad0	240	crt	todo				
-0048fbc0	672	crt	todo				
-0048fe60	208	crt	todo				
-0048ff30	128	crt	todo				
-0048ffb0	96	crt	todo				
-00490010	208	crt	todo				
-004900e0	320	crt	todo				
-00490220	816	crt	todo				ioinit.c
-00490550	224	crt	todo				
-00490630	48	crt	todo				
-00490660	96	crt	todo				
-004906c0	32	crt	todo				
-004906e0	128	crt	todo				
-00490760	128	crt	todo				
-004907e0	192	crt	todo				
-004908a0	512	crt	todo				
-00490aa0	128	crt	todo				
-00490b20	128	crt	todo				
-00490ba0	80	crt	todo				
-00490bf0	480	crt	todo				
-00490dd0	128	crt	todo				
-00490e50	352	crt	todo				
+0048fad0	238	crt	todo				
+0048fbc0	663	crt	todo				
+0048fe60	207	crt	todo				
+0048ff30	123	crt	todo				
+0048ffb0	89	crt	todo				
+00490010	194	crt	todo				
+004900e0	305	crt	todo				
+00490220	804	crt	todo				ioinit.c
+00490550	218	crt	todo				
+00490630	45	crt	todo				
+00490660	88	crt	todo				
+004906c0	23	crt	todo				
+004906e0	116	crt	todo				
+00490760	122	crt	todo				
+004907e0	190	crt	todo				
+004908a0	505	crt	todo				
+00490aa0	118	crt	todo				
+00490b20	116	crt	todo				
+00490ba0	68	crt	todo				
+00490bf0	478	crt	todo				
+00490dd0	115	crt	todo				
+00490e50	343	crt	todo				
 00490fb0	144	crt	todo				
-00491040	112	crt	todo				
-004910b0	960	crt	todo				
-00491470	688	crt	todo				
-00491720	368	crt	todo				
-00491890	576	crt	todo				
-00491ad0	32	crt	todo				
-00491af0	96	crt	todo				
-00491b50	192	crt	todo				
-00491c10	1232	crt	todo				
-004920e0	896	crt	todo				
-00492460	160	crt	todo				
-00492500	64	crt	todo				
-00492540	64	crt	todo				
-00492580	128	crt	todo				
-00492600	64	crt	todo				
-00492640	128	crt	todo				
-004926c0	320	crt	todo				
-00492800	32	crt	todo				
-00492820	32	crt	todo				
-00492840	64	crt	todo				
-00492880	128	crt	todo				
-00492900	144	crt	todo				
-00492990	176	crt	todo				
+00491040	108	crt	todo				
+004910b0	952	crt	todo				
+00491470	681	crt	todo				
+00491720	356	crt	todo				
+00491890	567	crt	todo				
+00491ad0	27	crt	todo				
+00491af0	85	crt	todo				
+00491b50	178	crt	todo				
+00491c10	1217	crt	todo				
+004920e0	882	crt	todo				
+00492460	155	crt	todo				
+00492500	58	crt	todo				
+00492540	63	crt	todo				
+00492580	113	crt	todo				
+00492600	62	crt	todo				
+00492640	124	crt	todo				
+004926c0	313	crt	todo				
+00492800	22	crt	todo				
+00492820	23	crt	todo				
+00492840	50	crt	todo				
+00492880	117	crt	todo				
+00492900	132	crt	todo				
+00492990	133	crt	todo				
+00492a20	17	crt	todo				
 00492a40	23	crt	todo				
 00492a57	94	crt	todo				
 00492ab5	23	crt	todo				
 00492acc	25	crt	todo				
 00492ae5	67	crt	todo				
-00492b28	280	crt	todo				
-00492c40	704	crt	todo				aw_map.c
+00492b28	260	crt	todo				
+00492c30	7	crt	todo				
+00492c40	696	crt	todo				aw_map.c
 00492f00	80	crt	todo				
-00492f50	144	crt	todo				
-00492fe0	192	crt	todo				
-004930a0	592	crt	todo				
-004932f0	96	crt	todo				
-00493350	80	crt	todo				
-004933a0	512	crt	todo				<program name unknown>
-004935a0	64	crt	todo				
-004935e0	864	crt	todo				tzset.c
-00493940	48	crt	todo				
-00493970	768	crt	todo				
-00493c70	512	crt	todo				
-00493e70	512	crt	todo				gmtime.c
-00494070	208	crt	todo				
-00494140	800	crt	todo				
-00494460	96	crt	todo				
-004944c0	128	crt	todo				
-00494540	112	crt	todo				
-004945b0	16	crt	todo				
-004945c0	304	crt	todo				
-004946f0	448	crt	todo				
-004948b0	96	crt	todo				
-00494910	32	crt	todo				
-00494930	112	crt	todo				
-004949a0	320	crt	todo				stdenvp.c
-00494ae0	208	crt	todo				stdargv.c
-00494bb0	1072	crt	todo				
-00494fe0	544	crt	todo				aw_env.c
-00495200	80	crt	todo				
-00495250	32	crt	todo				
-00495270	384	crt	todo				
-004953f0	352	crt	todo				
-00495550	144	crt	todo				
-004955e0	176	crt	todo				
-00495690	224	crt	todo				
-00495770	80	crt	todo				
-004957c0	48	crt	todo				
-004957f0	64	crt	todo				
-00495830	240	crt	todo				
-00495920	592	crt	todo				
-00495b70	32	crt	todo				
-00495b90	32	crt	todo				
-00495bb0	64	crt	todo				
-00495bf0	64	crt	todo				
-00495c30	240	crt	todo				
-00495d20	128	crt	todo				
-00495da0	368	crt	todo				
-00495f10	848	crt	todo				
-00496260	48	crt	todo				
-00496290	48	crt	todo				
-004962c0	48	crt	todo				
-004962f0	208	crt	todo				str != NULL
-004963c0	64	crt	todo				
-00496400	128	crt	todo				
+00492f50	130	crt	todo				
+00492fe0	178	crt	todo				
+004930a0	578	crt	todo				
+004932f0	91	crt	todo				
+00493350	73	crt	todo				
+004933a0	497	crt	todo				<program name unknown>
+004935a0	61	crt	todo				
+004935e0	862	crt	todo				tzset.c
+00493940	46	crt	todo				
+00493970	762	crt	todo				
+00493c70	504	crt	todo				
+00493e70	511	crt	todo				gmtime.c
+00494070	194	crt	todo				
+00494140	795	crt	todo				
+00494460	89	crt	todo				
+004944c0	119	crt	todo				
+00494540	106	crt	todo				
+004945b0	15	crt	todo				
+004945c0	293	crt	todo				
+004946f0	446	crt	todo				
+004948b0	89	crt	todo				
+00494910	21	crt	todo				
+00494930	98	crt	todo				
+004949a0	305	crt	todo				stdenvp.c
+00494ae0	199	crt	todo				stdargv.c
+00494bb0	1060	crt	todo				
+00494fe0	540	crt	todo				aw_env.c
+00495200	79	crt	todo				
+00495250	26	crt	todo				
+00495270	377	crt	todo				
+004953f0	346	crt	todo				
+00495550	132	crt	todo				
+004955e0	168	crt	todo				
+00495690	218	crt	todo				
+00495770	76	crt	todo				
+004957c0	47	crt	todo				
+004957f0	55	crt	todo				
+00495830	236	crt	todo				
+00495920	578	crt	todo				
+00495b70	26	crt	todo				
+00495b90	26	crt	todo				
+00495bb0	54	crt	todo				
+00495bf0	54	crt	todo				
+00495c30	231	crt	todo				
+00495d20	119	crt	todo				
+00495da0	354	crt	todo				
+00495f10	847	crt	todo				
+00496260	43	crt	todo				
+00496290	43	crt	todo				
+004962c0	39	crt	todo				
+004962f0	199	crt	todo				str != NULL
+004963c0	50	crt	todo				
+00496400	119	crt	todo				
 00496480	160	crt	todo				
-00496520	112	crt	todo				
-00496590	128	crt	todo				
-00496610	80	crt	todo				
-00496660	208	crt	todo				
-00496730	256	crt	todo				string != NULL
-00496830	192	crt	todo				user32.dll
+00496520	104	crt	todo				
+00496590	117	crt	todo				
+00496610	66	crt	todo				
+00496660	194	crt	todo				
+00496730	249	crt	todo				string != NULL
+00496830	187	crt	todo				user32.dll
 004968f0	528	crt	todo				aw_str.c
-00496b00	352	crt	todo				aw_str.c
-00496c60	384	crt	todo				
-00496de0	496	crt	todo				osfinfo.c
-00496fd0	192	crt	todo				
-00497090	224	crt	todo				
-00497170	112	crt	todo				
-004971e0	144	crt	todo				
-00497270	48	crt	todo				
-004972a0	224	crt	todo				
-00497380	1376	crt	todo				
+00496b00	348	crt	todo				aw_str.c
+00496c60	380	crt	todo				
+00496de0	482	crt	todo				osfinfo.c
+00496fd0	183	crt	todo				
+00497090	216	crt	todo				
+00497170	102	crt	todo				
+004971e0	134	crt	todo				
+00497270	38	crt	todo				
+004972a0	210	crt	todo				
+00497380	1374	crt	todo				
 004978e0	208	crt	todo				
-004979b0	48	crt	todo				
-004979e0	64	crt	todo				
-00497a20	240	crt	todo				inittime.c
-00497b10	1424	crt	todo				
-004980a0	784	crt	todo				
-004983b0	1136	crt	todo				inittime.c
+004979b0	39	crt	todo				
+004979e0	58	crt	todo				
+00497a20	235	crt	todo				inittime.c
+00497b10	1410	crt	todo				
+004980a0	779	crt	todo				
+004983b0	1126	crt	todo				inittime.c
 00498820	432	crt	todo				initmon.c
-004989d0	528	crt	todo				
-00498be0	1152	crt	todo				initctyp.c
-00499060	128	crt	todo				
-004990e0	752	crt	todo				pwcs != NULL
-004993d0	112	crt	todo				
-00499440	224	crt	todo				
+004989d0	525	crt	todo				
+00498be0	147	crt	todo				initctyp.c
+00498c80	990	crt	todo				
+00499060	122	crt	todo				
+004990e0	741	crt	todo				pwcs != NULL
+004993d0	97	crt	todo				
+00499440	223	crt	todo				
 00499520	48	crt	todo				
-00499550	64	crt	todo				
-00499590	176	crt	todo				
+00499550	62	crt	todo				
+00499590	173	crt	todo				
 00499640	96	crt	todo				
-004996a0	112	crt	todo				
-00499710	320	crt	todo				
-00499850	2880	crt	todo				
-0049a390	1312	crt	todo				1#SNAN
+004996a0	99	crt	todo				
+00499710	315	crt	todo				
+00499850	2875	crt	todo				
+0049a390	1302	crt	todo				1#SNAN
 0049a8b0	560	crt	todo				size >= 0
-0049aae0	656	crt	todo				inithelp.c
-0049ad70	384	crt	todo				aw_loc.c
-0049aef0	400	crt	todo				aw_loc.c
-0049b080	80	crt	todo				
-0049b0d0	176	crt	todo				wtombenv.c
-0049b180	1104	crt	todo				
-0049b5d0	208	crt	todo				
-0049b6a0	208	crt	todo				
-0049b770	960	crt	todo				cchCount1==0 && cchCount2==1 || cchCount1==1 && cchCount2==0
+0049aae0	650	crt	todo				inithelp.c
+0049ad70	369	crt	todo				aw_loc.c
+0049aef0	388	crt	todo				aw_loc.c
+0049b080	79	crt	todo				
+0049b0d0	174	crt	todo				wtombenv.c
+0049b180	1091	crt	todo				
+0049b5d0	195	crt	todo				
+0049b6a0	207	crt	todo				
+0049b770	954	crt	todo				cchCount1==0 && cchCount2==1 || cchCount1==1 && cchCount2==0
 0049bb30	736	crt	todo				setenv.c
-0049be10	128	crt	todo				
-0049be90	240	crt	todo				setenv.c
-0049bf80	238	crt	todo				
-0049c06e	12	thunk	todo				
-0049c07a	6	thunk	todo				
-0049c080	6	thunk	todo				
-0049c086	6	thunk	todo				
-0049c08c	6	thunk	todo				
-0049c092	6	thunk	todo				
-0049c098	6	thunk	todo				
-0049c09e	6	thunk	todo				
-0049c0a4	6	thunk	todo				
-0049c0aa	6	thunk	todo				
-0049c0b0	640	crt	todo				%c%c%c%c%c%c%c%c%c%c
-0049c330	80	crt	todo				<fd:%d>
-0049c380	352	crt	todo				%c%c%c%c%c%c%c%c%c%c
-0049c4e0	128	crt	todo				
-0049c560	176	crt	todo				
-0049c610	560	crt	todo				
-0049c840	80	crt	todo				
-0049c890	80	crt	todo				
-0049c8e0	80	crt	todo				
-0049c930	288	crt	todo				1.1.3
-0049ca50	1120	crt	todo				unknown compression method
-0049ceb0	576	crt	todo				
-0049d0f0	128	crt	todo				
-0049d170	128	crt	todo				
-0049d1f0	176	crt	todo				
-0049d2a0	512	crt	todo				
-0049d4a0	304	crt	todo				
-0049d5d0	2016	crt	todo				
-0049ddb0	96	crt	todo				
-0049de10	336	crt	todo				
-0049df60	32	crt	todo				
-0049df80	16	crt	todo				
-0049df90	128	crt	todo				
-0049e010	176	crt	todo				
-0049e0c0	3312	crt	todo				invalid block type
-0049edb0	80	crt	todo				
-0049ee00	304	crt	todo				
-0049ef30	112	crt	todo				
-0049efa0	112	crt	todo				
-0049f010	160	crt	todo				
-0049f0b0	512	crt	todo				
-0049f2b0	576	crt	todo				
-0049f4f0	192	crt	todo				
-0049f5b0	560	crt	todo				
-0049f7e0	128	crt	todo				
-0049f860	128	crt	todo				
-0049f8e0	240	crt	todo				
-0049f9d0	624	crt	todo				
-0049fc40	1408	crt	todo				
-004a01c0	1104	crt	todo				
-004a0610	112	crt	todo				
-004a0680	32	crt	todo				
-004a06a0	112	crt	todo				
-004a0710	160	crt	todo				
-004a07b0	112	crt	todo				
-004a0820	336	crt	todo				
-004a0970	64	crt	todo				
+0049be10	124	crt	todo				
+0049be90	238	crt	todo				setenv.c
+0049bf80	237	crt	todo				
+0049c06e	12	crt	todo				
+0049c07a	6	crt	todo				
+0049c080	6	crt	todo				
+0049c086	6	crt	todo				
+0049c08c	6	crt	todo				
+0049c092	6	crt	todo				
+0049c098	6	crt	todo				
+0049c09e	6	crt	todo				
+0049c0a4	6	crt	todo				
+0049c0aa	6	crt	todo				
+0049c0b0	635	crt	todo				%c%c%c%c%c%c%c%c%c%c
+0049c330	66	crt	todo				<fd:%d>
+0049c380	338	crt	todo				%c%c%c%c%c%c%c%c%c%c
+0049c4e0	114	crt	todo				
+0049c560	174	crt	todo				
+0049c610	559	crt	todo				
+0049c840	74	crt	todo				
+0049c890	71	crt	todo				
+0049c8e0	76	crt	todo				
+0049c930	273	crt	todo				1.1.3
+0049ca50	1112	crt	todo				unknown compression method
+0049ceb0	562	crt	todo				
+0049d0f0	122	crt	todo				
+0049d170	114	crt	todo				
+0049d1f0	174	crt	todo				
+0049d2a0	152	crt	todo	failed			
+0049d340	346	crt	todo				
+0049d4a0	294	crt	todo				
+0049d5d0	2001	crt	todo				
+0049ddb0	90	crt	todo				
+0049de10	328	crt	todo				
+0049df60	19	crt	todo				
+0049df80	14	crt	todo				
+0049df90	120	crt	todo	int			
+0049e010	163	crt	todo				
+0049e0c0	3300	crt	todo				invalid block type
+0049edb0	66	crt	todo				
+0049ee00	300	crt	todo				
+0049ef30	110	crt	todo				
+0049efa0	102	crt	todo				
+0049f010	157	crt	todo				
+0049f0b0	508	crt	todo				
+0049f2b0	573	crt	todo				
+0049f4f0	178	crt	todo				
+0049f5b0	559	crt	todo				
+0049f7e0	115	crt	todo				
+0049f860	117	crt	todo				
+0049f8e0	231	crt	todo				
+0049f9d0	616	crt	todo				
+0049fc40	1397	crt	todo				
+004a01c0	1090	crt	todo				
+004a0610	98	crt	todo				
+004a0680	31	crt	todo				
+004a06a0	101	crt	todo				
+004a0710	151	crt	todo				
+004a07b0	106	crt	todo				
+004a0820	335	crt	todo				
+004a0970	57	crt	todo				
 004a09b0	1968	crt	todo				invalid literal/length code
-004a1160	32	crt	todo				
-004a1180	176	crt	todo				oversubscribed dynamic bit lengths tree
-004a1230	1200	crt	todo				
-004a16e0	400	crt	todo				oversubscribed distance tree
-004a1870	48	crt	todo				
-004a18a0	304	crt	todo				
+004a1160	20	crt	todo				
+004a1180	163	crt	todo				oversubscribed dynamic bit lengths tree
+004a1230	1189	crt	todo				
+004a16e0	393	crt	todo				oversubscribed distance tree
+004a1870	46	crt	todo				
+004a18a0	296	crt	todo				
 004a19d0	1249	crt	todo				
 004a1eb1	60	crt	todo				
-004a1eed	499	crt	todo				
-004a20e0	928	crt	todo				invalid distance code
-004a2480	720	thunk	todo				
+004a1eed	492	crt	todo				
+004a20e0	925	crt	todo				invalid distance code
+004a2480	720	crt	todo				
 004a2750	4128	crt	todo				
 004a3770	24	crt	todo				
 004a3788	6	crt	todo				
-004a378e	18	thunk	todo				
+004a378e	6	crt	todo				
 004a37a0	736	crt	todo				mode != NULL
-004a3a80	80	crt	todo				
-004a3ad0	16	crt	todo				
-004a3ae0	16	crt	todo				
-004a3af0	32	crt	todo				
-004a3b10	49	crt	todo				
-004a3b41	26	crt	todo				
-004a3b5b	32	crt	todo				
-004a3b7b	29	crt	todo				
-004a3b98	48	crt	todo				
-004a3bc8	48	crt	todo				
-004a3bf8	98	crt	todo				
-004a3c5a	36	crt	todo				
-004a3c7e	26	crt	todo				
-004a3c98	46	crt	todo				
-004a3cc6	38	crt	todo				
-004a3cec	51	crt	todo				
-004a3d1f	25	crt	todo				
-004a3d38	64	crt	todo				
-004a3d78	40	crt	todo				
-004a3da0	32	crt	todo				
-004a3dc0	38	crt	todo				
-004a3de6	32	crt	todo				
-004a3e06	24	crt	todo				
-004a3e1e	32	crt	todo				
+004a3a80	65	crt	todo				
+004a3ad0	11	crt	todo				
+004a3ae0	10	crt	todo	SEH_406640			
+004a3af0	32	crt	todo	SEH_406A10			
+004a3b10	49	crt	todo	SEH_410600			
+004a3b41	26	crt	todo	SEH_4107F0			
+004a3b5b	32	crt	todo	SEH_410C00			
+004a3b7b	29	crt	todo	SEH_410D60			
+004a3b98	48	crt	todo	SEH_410F20			
+004a3bc8	48	crt	todo	SEH_410FF0			
+004a3bf8	98	crt	todo	SEH_411890			
+004a3c5a	36	crt	todo	SEH_411CB0			
+004a3c7e	26	crt	todo	SEH_411F80			
+004a3c98	46	crt	todo	SEH_411FF0			
+004a3cc6	38	crt	todo	SEH_412420			
+004a3cec	51	crt	todo	SEH_4125D0			
+004a3d1f	25	crt	todo	SEH_412700			
+004a3d38	64	crt	todo	SEH_421980			
+004a3d78	40	crt	todo	SEH_428E10			
+004a3da0	32	crt	todo	SEH_42AB60			
+004a3dc0	10	crt	todo	SEH_42AC70			
+004a3dd0	22	crt	todo				
+004a3de6	10	crt	todo				
+004a3df0	22	crt	todo				
+004a3e06	10	crt	todo				
+004a3e10	14	crt	todo				
+004a3e1e	10	crt	todo				
+004a3e30	14	crt	todo				
 004a3e3e	34	crt	todo				
-004a3e60	60	crt	todo				
+004a3e60	60	crt	todo	SEH_43D4F0			
 004a3e9c	31	crt	todo				
-004a3ebb	21	crt	todo				
-004a3ed0	32	crt	todo				
-004a3ef0	27	crt	todo				
-004a3f0b	32	crt	todo				
-004a3f2b	32	crt	todo				
-004a3f4b	21	crt	todo				
-004a3f60	24	crt	todo				
-004a3f78	35	crt	todo				
-004a3f9b	53	crt	todo				
-004a3fd0	40	crt	todo				
-004a3ff8	32	crt	todo				
-004a4018	56	crt	todo				
-004a4050	27	crt	todo				
-004a406b	29	crt	todo				
-004a4088	40	crt	todo				
-004a40b0	24	crt	todo				
-004a40c8	35	crt	todo				
-004a40eb	32	crt	todo				
-004a410b	29	crt	todo				
-004a4128	32	crt	todo				
-004a4148	46	crt	todo				
-004a4176	26	crt	todo				
-004a4190	38	crt	todo				
-004a41b6	32	crt	todo				
-004a41d6	65	crt	todo				
-004a4217	39	crt	todo				
+004a3ebb	10	crt	todo	SEH_43EDE0			
+004a3ed0	32	crt	todo	SEH_440250			
+004a3ef0	27	crt	todo	SEH_4403B0			
+004a3f0b	32	crt	todo	SEH_442570			
+004a3f2b	32	crt	todo	SEH_444000			
+004a3f4b	10	crt	todo	SEH_444A40			
+004a3f60	24	crt	todo	SEH_445510			
+004a3f78	35	crt	todo	SEH_4462B0			
+004a3f9b	53	crt	todo	SEH_447410			
+004a3fd0	40	crt	todo	SEH_4476F0			
+004a3ff8	32	crt	todo	SEH_447FB0			
+004a4018	56	crt	todo	SEH_4488F0			
+004a4050	27	crt	todo	SEH_449E00			
+004a406b	29	crt	todo	SEH_44CCA0			
+004a4088	40	crt	todo	SEH_44CE60			
+004a40b0	24	crt	todo	SEH_44D360			
+004a40c8	35	crt	todo	SEH_44D8A0			
+004a40eb	32	crt	todo	SEH_44E960			
+004a410b	29	crt	todo	SEH_44FCC0			
+004a4128	32	crt	todo	SEH_450340			
+004a4148	46	crt	todo	SEH_453470			
+004a4176	26	crt	todo	SEH_453D90			
+004a4190	38	crt	todo	SEH_4547E0			
+004a41b6	32	crt	todo	SEH_454B80			
+004a41d6	65	crt	todo	SEH_4551E0			
+004a4217	10	crt	todo	WinMain			
+004a4230	14	crt	todo				
 004a423e	40	crt	todo				
-004a4266	49	crt	todo				
-004a4297	33	crt	todo				
-004a42b8	48	crt	todo				
-004a42e8	32	crt	todo				
-004a4308	32	crt	todo				
-004a4328	72	crt	todo				
-004a4370	24	crt	todo				
-004a4388	56	crt	todo				
-004a43c0	48	crt	todo				
-004a43f0	56	crt	todo				
-004a4428	24	crt	todo				
-004a4440	16	crt	todo				
-004a4450	24	crt	todo				
-004a4468	35	crt	todo				
-004a448b	32	crt	todo				
-004a44ab	32	crt	todo				
+004a4266	49	crt	todo	SEH_465030			
+004a4297	33	crt	todo	SEH_465ED0			
+004a42b8	48	crt	todo	SEH_466190			
+004a42e8	32	crt	todo	SEH_46B1F0			
+004a4308	32	crt	todo	SEH_46B7F0			
+004a4328	72	crt	todo	SEH_46BAA0			
+004a4370	24	crt	todo	SEH_46BBB0			
+004a4388	56	crt	todo	SEH_471FB0			
+004a43c0	48	crt	todo	SEH_472140			
+004a43f0	56	crt	todo	SEH_4722F0			
+004a4428	10	crt	todo	SEH_472560			
+004a4440	10	crt	todo	SEH_475590			
+004a4450	24	crt	todo	SEH_476450			
+004a4468	35	crt	todo	SEH_477EA0			
+004a448b	32	crt	todo	SEH_4797E0			
+004a44ab	32	crt	todo	SEH_479880			
 004a44cb	32	crt	todo				
 004a44eb	35	crt	todo				
-004a450e	29	crt	todo				
+004a450e	29	crt	todo	SEH_47A0F0			
 004a452b	29	crt	todo				
-004a4548	79	crt	todo				
-004a4597	33	crt	todo				
-004a45b8	32	crt	todo				
-004a45d8	55	crt	todo				
-004a460f	25	crt	todo				
-004a4628	57	crt	todo				
-004a4661	10	crt	todo				
+004a4548	79	crt	todo	SEH_47CF60			
+004a4597	33	crt	todo	SEH_47E600			
+004a45b8	32	crt	todo	SEH_47ECE0			
+004a45d8	55	crt	todo	SEH_480790			
+004a460f	25	crt	todo	SEH_481490			
+004a4628	57	crt	todo	SEH_4816A0			
+004a4661	10	crt	todo	SEH_482870			

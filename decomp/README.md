@@ -83,6 +83,21 @@ python3 tools/import_ida.py decomp/ida            # exact boundaries into the li
 python3 tools/progress.py --write
 ```
 
+If `ida_export.py` cannot run, IDA's whole-file dumps work too: File >
+Produce file > Create C file and Create ASM file, saved as `<key>.c` and
+`<key>.asm` (`icb`, `ed`, `gfxlib`). Then:
+
+```
+mkdir -p decomp/ida/dumps && cp <the dumps> decomp/ida/dumps/
+python3 tools/import_ida_dump.py decomp/ida/dumps decomp/ida   # split per function
+python3 tools/import_ida.py decomp/ida
+python3 tools/progress.py --write
+```
+
+The dumps leave out FLIRT library functions, so the seeded runtime starts are
+kept. `SEH_xxxxxx` procs (the `__except` funclets of `sub_xxxxxx`) are not
+listed as functions.
+
 `decomp/ida/` is in `.gitignore`. Pseudocode of the original binaries is
 working material and is not published. Only the function lists are
 committed.
