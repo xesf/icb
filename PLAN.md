@@ -74,7 +74,7 @@ No PDB or symbol information ships with either game.
 |---|---|---|
 | RTTI | **No.** The only type descriptor is the CRT's own `.?AVtype_info@@`. | No class names or hierarchies to recover. |
 | C++ exceptions | **No** (`__CxxFrameHandler`, `_CxxThrowException` absent). | No unwind tables. ED's "Exception in RefreshBackdrop" texts are Win32 SEH `__try` blocks. |
-| Virtual functions | **Barely.** About 13 code-pointer runs in `.rdata`, nearly all 2 entries long. | A few small interfaces. Everything else is a direct call. |
+| Virtual functions | **Practically none.** The 2-entry code-pointer runs in `.rdata` are SEH scope tables (level, filter, handler), not vtables. There is one 5-entry function-pointer table (ICB `0x4a5720`, ED `0x49a728`). | Calls are direct. Function pointers are rare and easy to model. |
 | Classes | **Yes.** `res_man::`, `_game_session::`, `_event_manager::`, `ClusterManager::`, `_vox_image::`, `_remora::`, `_surface_manager::`… | Non-virtual member functions, called `__thiscall` (`this` in `ecx`). |
 
 So the engine is plain structs with methods attached. That suits a C
@@ -195,7 +195,8 @@ Bootstrapping the IDA databases, done once per binary:
 3. Name `Class::Method` functions from the `"Class::Method …"` format strings
    (about 130 per binary). Set `__thiscall` and create a struct per class.
    Grow the field layouts from Hex-Rays usage.
-4. Recover the vtables (~13 per binary) by hand.
+4. Check the few function-pointer tables by hand: the 5-entry table, and the
+   SEH filters/handlers in ED.
 5. Run the ICB↔ED cross-match. The result is the ED backlog.
 
 ---
@@ -207,9 +208,9 @@ nothing:
 
 - `__thiscall` methods become `prefix_method(Type *self, …)`, for example
   `resman_open(ResMan *rm, …)`. This is also how Hex-Rays prints them.
-- The ~13 virtual interfaces become structs of function pointers.
-- There are no exceptions and no RTTI to emulate. SEH `__try` blocks become
-  plain error checks.
+- The few function-pointer tables stay function-pointer tables.
+- There are no exceptions, no RTTI and practically no virtual calls to
+  emulate. SEH `__try` blocks become plain error checks.
 - Constructors of global objects become explicit `*_init()` calls in a fixed
   order. Find the real order in the CRT's `_initterm` table.
 - Templates show up in the binary as duplicated near-identical functions
@@ -237,7 +238,7 @@ src/
   platform/  reused from ecstatica: macos.m, linux.c, windows.c, android.c,
              mixer.c, screen.c, threads.c, touch_controls.c
 tools/       icbtool: list/extract CLU, dump scripts, render cameras/actors
-decomp/      IDA exports, opcode maps, ICB↔ED match table, notes
+decomp/      function records per binary (progress), IDA exports, opcode maps, notes
 docs/formats/ one page per file format
 ```
 
@@ -263,7 +264,9 @@ Each phase ends with something runnable and checked against an oracle.
 - Repo skeleton, CMake/Makefile like ecstatica, `LICENSE`, `.gitignore`.
 - IDA databases for both `engine.exe` files and `gfxlib.dll`. Bootstrap the
   names (section 6). Export the dumps.
-- Produce the ICB↔ED function match table.
+- Function records in `decomp/functions/` (seeded, see `decomp/README.md`).
+  Refresh them from IDA, and confirm the ICB↔ED matches.
+- Progress is tracked with `tools/progress.py` → `docs/PROGRESS.md`.
 
 **P1 — Formats and tools (`icbtool`)**
 - CLU container, the name hash function (recover it from the binary; check it

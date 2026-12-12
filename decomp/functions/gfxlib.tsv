@@ -1,0 +1,160 @@
+# data/icb/engine/linc/gfxlib.dll  md5 a891d746934846c55018361a639cae0b  .text 10001000-10009995
+# Seeded by tools/seed_functions.py (no IDA): starts are approximate, size runs to the next start.
+# runtime (crt) starts at 10007899; tables: 
+# status: todo | named | reversed | verified | skip    kind: game | crt | thunk | lib
+# match (ED only): ICB address of the same function, ~addr = automatic guess, new = ED only
+addr	size	kind	status	name	match	src	hint
+10001000	1024	game	todo	?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10001400	96	game	todo				
+10001460	176	game	todo				
+10001510	2256	game	todo	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10001de0	2160	game	todo	?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
+10002650	208	game	todo				
+10002720	1856	game	todo	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10002e60	96	game	todo				
+10002ec0	288	game	todo				
+10002fe0	2960	game	todo	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10003b70	2880	game	todo	?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
+100046b0	80	game	todo	?SetRenderDevice@@YAHPAURevRenderDevice@@@Z			export:?SetRenderDevice@@YAHPAURevRenderDevice@@@Z
+10004700	224	game	todo	?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z			export:?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z
+100047e0	48	game	todo	?UnregisterTexture@@YAHPAVTextureHandle@@@Z			export:?UnregisterTexture@@YAHPAVTextureHandle@@@Z
+10004810	16	game	todo	?SetTextureState@@YAHPAVTextureHandle@@@Z			export:?SetTextureState@@YAHPAVTextureHandle@@@Z
+10004820	16	game	todo	?ClearProcessorState@@YAXXZ			export:?ClearProcessorState@@YAXXZ
+10004830	16	game	todo	?GfxLibVersion@@YAHXZ			export:?GfxLibVersion@@YAHXZ
+10004840	320	game	todo				
+10004980	32	game	todo				
+100049a0	232	game	todo				
+10004a88	59	game	todo				
+10004ac3	203	game	todo				
+10004b8e	11	game	todo				
+10004b99	14	game	todo				
+10004ba7	52	game	todo				
+10004bdb	7	game	todo				
+10004be2	7	game	todo				
+10004be9	40	game	todo				
+10004c11	93	game	todo				
+10004c6e	84	game	todo				
+10004cc2	37	game	todo				
+10004ce7	136	game	todo				
+10004d6f	46	game	todo				
+10004d9d	117	game	todo				
+10004e12	126	game	todo				
+10004e90	24	game	todo				
+10004ea8	8	game	todo				
+10004eb0	34	game	todo				
+10004ed2	104	game	todo				
+10004f3a	35	game	todo				
+10004f5d	9	game	todo				
+10004f66	24	game	todo				
+10004f7e	18	game	todo				
+10004f90	44	game	todo				
+10004fbc	103	game	todo				
+10005023	95	game	todo				
+10005082	54	game	todo				
+100050b8	106	game	todo				
+10005122	88	game	todo				
+1000517a	39	game	todo				
+100051a1	217	game	todo				
+1000527a	157	game	todo				entry
+10005317	51	game	todo				
+1000534a	155	game	todo				
+100053e5	435	game	todo				
+10005598	170	game	todo				
+10005642	93	game	todo				
+1000569f	158	game	todo				
+1000573d	22	game	todo				
+10005753	123	game	todo				
+100057ce	205	game	todo				
+1000589b	78	game	todo				
+100058e9	42	game	todo				
+10005913	452	game	todo				
+10005ad7	103	game	todo				
+10005b3e	50	game	todo				
+10005b70	76	game	todo				
+10005bbc	84	game	todo				
+10005c10	30	game	todo				
+10005c2e	19	game	todo				
+10005c41	103	game	todo				
+10005ca8	252	game	todo				
+10005da4	5	game	todo				
+10005da9	81	game	todo				
+10005dfa	5	game	todo				
+10005dff	27	game	todo				
+10005e1a	45	game	todo				
+10005e47	328	game	todo				__MSVCRT_HEAP_SELECT
+10005f8f	93	game	todo				
+10005fec	168	game	todo				
+10006094	72	game	todo				
+100060dc	43	game	todo				
+10006107	809	game	todo				
+10006430	777	game	todo				
+10006739	177	game	todo				
+100067ea	251	game	todo				
+100068e5	324	game	todo				
+10006a29	86	game	todo				
+10006a7f	194	game	todo				
+10006b41	87	game	todo				
+10006b98	69	game	todo				
+10006bdd	520	game	todo				
+10006de5	292	game	todo				
+10006f09	41	game	todo				
+10006f32	108	game	todo				
+10006f9e	97	game	todo				
+10006fff	29	game	todo				
+1000701c	216	game	todo				
+100070f4	45	game	todo				
+10007121	17	game	todo				
+10007132	15	game	todo				
+10007141	165	game	todo				
+100071e6	9	game	todo				
+100071ef	9	game	todo				
+100071f8	26	game	todo				
+10007212	444	game	todo				
+100073ce	84	game	todo				
+10007422	185	game	todo				
+100074db	153	game	todo				
+10007574	436	game	todo				
+10007728	306	game	todo				
+1000785a	6	game	todo				
+10007860	57	game	todo				
+10007899	339	crt	todo				<program name unknown>
+100079ec	100	crt	todo				
+10007a50	28	crt	todo				
+10007a6c	28	crt	todo				
+10007a88	24	crt	todo				
+10007aa0	144	crt	todo				
+10007b30	821	crt	todo				
+10007e65	153	crt	todo				
+10007efe	137	crt	todo				
+10007f87	50	crt	todo				
+10007fb9	23	crt	todo				
+10007fd0	544	crt	todo				
+100081f0	192	crt	todo				
+100082b0	128	crt	todo				
+10008330	64	crt	todo				
+10008370	48	crt	todo				
+100083a0	96	crt	todo				
+10008400	16	crt	todo				
+10008410	224	crt	todo				
+100084f0	123	crt	todo				
+1000856b	429	crt	todo				
+10008718	74	crt	todo				
+10008762	51	crt	todo				
+10008795	41	crt	todo				
+100087be	389	crt	todo				
+10008943	29	crt	todo				
+10008960	821	crt	todo				
+10008c95	139	crt	todo				user32.dll
+10008d20	254	crt	todo				
+10008e1e	386	crt	todo				
+10008fa0	61	crt	todo				
+10008fdd	9	crt	todo				
+10008fe6	111	crt	todo				
+10009055	204	crt	todo				
+10009121	117	crt	todo				
+10009196	548	crt	todo				
+100093ba	43	crt	todo				
+100093e5	1168	crt	todo				
+10009875	255	crt	todo				
+10009974	23	thunk	todo				
+1000998b	10	crt	todo				

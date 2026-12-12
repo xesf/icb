@@ -1,0 +1,73 @@
+# decomp: function records for the original binaries
+
+`functions/` holds one list per original binary, with one line for each
+function in it. These lists record what has been reversed and what is left.
+
+| File | Binary | MD5 |
+|---|---|---|
+| `functions/icb_engine.tsv` | In Cold Blood `engine/linc/engine.exe` (GOG) | `d827dadb2052e434f0ee30d2abfa3949` |
+| `functions/ed_engine.tsv` | El Dorado `engine/linc/engine.exe` (CD) | `adba890a29957882d193a6f766343113` |
+| `functions/gfxlib.tsv` | `gfxlib.dll`, the same file in both games | `a891d746934846c55018361a639cae0b` |
+
+## Columns
+
+Tab-separated. Lines starting with `#` are comments.
+
+| Column | Meaning |
+|---|---|
+| `addr` | Start address (hex, image base included). |
+| `size` | Size in bytes. Approximate until IDA boundaries are imported (see below). |
+| `kind` | `game` (counted), `crt` (MSVC runtime), `thunk` (import jump), `lib` (other linked library). Only `game` counts toward progress. |
+| `status` | See below. |
+| `name` | The name we use, normally the one given in IDA. Use `Class_Method` for C++ methods, for example `res_man_Res_open`. |
+| `match` | ED only: the ICB address of the same function. `~addr` is an automatic guess, still unchecked. `new` means the function exists only in ED. |
+| `src` | Where our C code is: `src/core/resman.c:resman_open`. |
+| `hint` | Generated: how the start was found (`optable[n]`, `fntable`, `entry`, `export:`) and the first string it references. |
+
+## Status
+
+| Status | Meaning |
+|---|---|
+| `todo` | Nothing done yet. |
+| `named` | Understood and named in IDA, no C code yet. |
+| `reversed` | Reimplemented in C99. `src` points to it. |
+| `verified` | Reimplemented, and checked against the original running (trace, pixel diff, or behaviour). |
+| `skip` | Not needed in the port: DirectDraw/DirectSound glue, PSX leftovers, debug-only code. Left out of the totals. Give the reason in `hint`. |
+
+Rules:
+- Every C function made from an original function carries the address in a
+  comment, `/* ICB 0x4123a0, ED 0x41f7c0 */`. The list line gets `src`.
+- Update the list in the same commit as the code.
+- When an ED function is checked against its ICB match, drop the `~`. If it
+  differs, it gets its own `src` (or a game switch in the shared code).
+
+## Progress
+
+```
+python3 tools/progress.py          # print
+python3 tools/progress.py --write  # also update docs/PROGRESS.md
+```
+
+"Done" counts `reversed` and `verified`, as a share of all `game` functions
+that are not `skip`, both by count and by bytes. For El Dorado the report also
+gives "covered": ED functions that are done, or whose ICB match is done.
+
+## Where the lists come from
+
+`tools/seed_functions.py` made the first lists without IDA. It does a linear
+disassembly sweep and takes as starts the call targets, the script opcode
+tables (ICB `0x4c69d8` ×419, ED `0x4b3e88` ×357), code addresses used as
+immediates, exports and the entry point. The runtime boundary is the lowest
+function that references an MSVC runtime string, capped at the entry point.
+ED's release runtime has fewer such strings, so some ED runtime functions are
+still marked `game` until FLIRT sorts them out. The ED↔ICB `~` guesses pair
+functions that reference exactly the same set of strings.
+
+Re-running the seed, or importing from IDA later, keeps `kind`, `status`,
+`name`, `match` and `src` for every known address. Addresses that disappear
+are kept, with `gone?` in `hint`, so nothing is lost silently.
+
+```
+python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
+.venv/bin/python tools/seed_functions.py            # all three binaries
+```
