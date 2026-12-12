@@ -40,16 +40,16 @@ addr	size	kind	status	name	match	src	hint
 00407460	362	game	todo				
 004075d0	313	game	todo				ActorView light rgb %d,%d,%d out of range (0-255)
 00407710	78	game	todo				
-00407760	24	game	todo	op_fn_prop_animate			optable[3]@4c69d8
-00407780	24	game	todo	op_fn_prop_set_to_last_frame			optable[36]@4c69d8
-004077a0	24	game	todo	op_fn_prop_set_to_first_frame			optable[37]@4c69d8
-004077c0	24	game	todo	op_fn_test_prop_anim			optable[172]@4c69d8
+00407760	24	game	reversed	op_fn_prop_animate		src/game/opcodes.c:fn_prop_animate	optable[3]@4c69d8
+00407780	24	game	reversed	op_fn_prop_set_to_last_frame		src/game/opcodes.c:fn_prop_set_to_last_frame	optable[36]@4c69d8
+004077a0	24	game	reversed	op_fn_prop_set_to_first_frame		src/game/opcodes.c:fn_prop_set_to_first_frame	optable[37]@4c69d8
+004077c0	24	game	reversed	op_fn_test_prop_anim		src/game/opcodes.c:fn_test_prop_anim	optable[172]@4c69d8
 004077e0	24	game	todo	op_fn_inherit_prop_anim_height			optable[188]@4c69d8
 00407800	24	game	todo	op_fn_inherit_prop_anim_height_id			optable[194]@4c69d8
-00407820	484	game	todo	_game_session_fn_prop_animate			This file is not searchable by name and was created as such (name %s)
-00407a10	343	game	todo	fn_prop_set_to_last_frame			This file is not searchable by name and was created as such (name %s)
-00407b70	333	game	todo	fn_prop_set_to_first_frame			This file is not searchable by name and was created as such (name %s)
-00407cc0	362	game	todo	fn_test_prop_anim			This file is not searchable by name and was created as such (name %s)
+00407820	484	game	reversed	_game_session_fn_prop_animate		src/game/opcodes.c:fn_prop_animate	This file is not searchable by name and was created as such (name %s)
+00407a10	343	game	reversed	_game_session_fn_prop_set_to_last_frame		src/game/opcodes.c:fn_prop_set_to_last_frame	This file is not searchable by name and was created as such (name %s)
+00407b70	333	game	reversed	_game_session_fn_prop_set_to_first_frame		src/game/opcodes.c:fn_prop_set_to_first_frame	This file is not searchable by name and was created as such (name %s)
+00407cc0	362	game	reversed	_game_session_fn_test_prop_anim		src/game/opcodes.c:fn_test_prop_anim	This file is not searchable by name and was created as such (name %s)
 00407e30	304	game	todo				This file is not searchable by name and was created as such (name %s)
 00407f60	681	game	todo	fn_inherit_prop_anim_height_id			fn_inherit_prop_anim_height_id
 00408210	539	game	todo	fn_inherit_prop_anim_height			fn_inherit_prop_anim_height

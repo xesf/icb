@@ -62,6 +62,7 @@ typedef struct {
     float          prop_pan;         /* +160 */
     float          pan;              /* +164 (ED +176) */
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
+    uint32_t       anim_step;        /* +136: step of the prop animation playing */
     uint8_t        off_floor_reported;  /* ours: warn once */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     uint8_t        speech_state;     /* +203 */
@@ -100,10 +101,14 @@ struct Session {
     ObjectLogic *logic;
     ScriptObject *obj;
     ScriptVM     vm;
-    uint8_t     *world_data[3];  /* markers, floors, features */
+    uint8_t     *world_data[4];  /* markers, floors, features, prop anims */
     FloorWorld   floors;
     Markers      markers;
     Linked       features;       /* "nico": prop positions */
+    Linked       prop_anims;     /* pxwgpropanims */
+    /* Per object: the frame its prop shows (the original's array at
+     * session dword 31219). */
+    uint32_t    *prop_state;
     Mega         megas[MEGA_MAX];
     uint32_t     mega_count;
     uint32_t     cur_id;

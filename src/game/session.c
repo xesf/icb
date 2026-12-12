@@ -119,10 +119,10 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
     {
-        static const char *const world[3] = { "markers", "pxwgfloors", "pxwgfeatures" };
-        uint32_t wsize[3] = { 0, 0, 0 };
+        static const char *const world[4] = { "markers", "pxwgfloors", "pxwgfeatures", "pxwgpropanims" };
+        uint32_t wsize[4] = { 0, 0, 0, 0 };
 
-        for (i = 0; i < 3; i++)
+        for (i = 0; i < 4; i++)
             s->world_data[i] = load(f, &clu, world[i], &wsize[i]);
         s->floors.error = world_error;
         s->floors.user = s;
@@ -134,6 +134,8 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
             floors_init(&s->floors, s->world_data[1], wsize[1]);
         if (s->world_data[2] == NULL || linked_parse(&s->features, s->world_data[2], wsize[2]) != LINKED_OK)
             memset(&s->features, 0, sizeof(s->features));
+        if (s->world_data[3] == NULL || linked_parse(&s->prop_anims, s->world_data[3], wsize[3]) != LINKED_OK)
+            memset(&s->prop_anims, 0, sizeof(s->prop_anims));
     }
     clu_free(&clu);
     fclose(f);
@@ -146,7 +148,8 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->count = s->objects.count;
     s->logic = calloc(s->count ? s->count : 1, sizeof(*s->logic));
     s->obj = calloc(s->count ? s->count : 1, sizeof(*s->obj));
-    if (s->logic == NULL || s->obj == NULL) {
+    s->prop_state = calloc(s->count ? s->count : 1, sizeof(*s->prop_state));
+    if (s->logic == NULL || s->obj == NULL || s->prop_state == NULL) {
         session_close(s);
         return 4;
     }
@@ -191,6 +194,8 @@ void session_close(Session *s)
     free(s->world_data[0]);
     free(s->world_data[1]);
     free(s->world_data[2]);
+    free(s->world_data[3]);
+    free(s->prop_state);
     free(s->logic);
     free(s->obj);
     memset(s, 0, sizeof(*s));
@@ -226,6 +231,7 @@ void session_shut_down_object(Session *s, const char *why)
 {
     events_shut_down_object(&s->game->events, s->cur_id);
     s->logic[s->cur_id].status = OBJ_STATUS_HELD;
+    s->prop_state[s->cur_id] = 0;
     if (s->trace == NULL)
         fprintf(stderr, "object %s [%u] shut down %s\n", object_name(&s->obj[s->cur_id]), s->cur_id, why);
 }

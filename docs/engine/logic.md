@@ -114,6 +114,7 @@ yet, so for now only requests and events trigger this.
 | `fn_get_objects_x/y/z(object)` | Its position, in whole units. |
 | `fn_is_mega_within_area(object, x1, z1, x2, z2)` | Is the character strictly inside the rectangle? |
 | `fn_is_object_on_this_floor(object, floor)` | Is it on the floor with that name? |
+| `fn_prop_animate(anim)`, `fn_test_prop_anim`, `fn_prop_set_to_first_frame`, `fn_prop_set_to_last_frame` | Prop animation (`docs/formats/world.md`). |
 | `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
 | `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
 | `fn_kill_me()` | Shut this object down for good. |

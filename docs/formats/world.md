@@ -75,3 +75,38 @@ at floor y under (x, z). A prop with no record or no floor is shut down.
 
 `fn_init_mega_from_nico` (In Cold Blood only) places a character on a nico
 position, standing at floor y.
+
+## `pxwgpropanims`: prop animations
+
+A linked file, version 300. Each item is named after a prop and lists its
+animations. Offsets are from the start of the item; values are
+little-endian.
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 2 | number of animations |
+| 2 | 2 × n | offset of each animation |
+
+An animation:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 2 | offset of its name (for example `opening`) |
+| 2 | 2 | offset of the extra frame lists, or 0 |
+| 4 | 2 | an offset, mostly 0 (1840 of 1955); not read yet |
+| 6 | 1 | number of frames (1 to 121; never 0 in the data) |
+| 7 | 1 | number of extra frame lists (0 to 16) |
+| 8 | n | the frames: one byte each, the prop state to show |
+
+Each extra frame list has one 16-bit value per frame. They are present
+exactly when the count at +7 is not 0, and probably give further parts
+drawn with the prop (a double door has 2). Not read by the functions
+reversed so far.
+
+A prop's current state is one number per object; it is 0 at the start and
+again once the object is shut down. `fn_prop_animate(name)` shows the
+frames one per cycle and holds the script on the call until the last one
+is shown. `fn_prop_set_to_first_frame` and `fn_prop_set_to_last_frame`
+show one frame at once; `fn_test_prop_anim` asks whether the prop has the
+animation. A prop without the animation is shut down (and the two
+set-frame calls then answer "repeat", a quirk of the original).

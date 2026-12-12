@@ -467,6 +467,107 @@ static int fn_is_object_on_this_floor(void *ctx, ScriptValue *result, ScriptValu
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- prop animations (ICB 0x407820..0x407cc0) -------------------------
+ * pxwgpropanims has an item per prop, named after it: a u16 count, then
+ * u16 offsets (from the item start) of its animations. An animation: u16
+ * offset of its name, two u16 not read here, a u8 frame count, a u8 not
+ * read here, then the frames, one byte each. Playing an animation sets
+ * the prop's state to each frame in turn, one per cycle. */
+
+/* The animation of the current prop with that name, or NULL. */
+static const uint8_t *prop_anim(void *ctx, const char *anim)
+{
+    Session *s = ctx;
+    int32_t i = linked_find_hash(&s->prop_anims, hash_string(cur_name(ctx)));
+    uint32_t size, k, n;
+    const uint8_t *p;
+
+    if (i < 0 || (p = linked_item(&s->prop_anims, (uint32_t)i, &size)) == NULL || size < 2)
+        return NULL;
+    n = (uint32_t)p[0] | (uint32_t)p[1] << 8;
+    for (k = 0; k < n && 2 + 2 * k + 1 < size; k++) {
+        uint32_t o = (uint32_t)p[2 + 2 * k] | (uint32_t)p[3 + 2 * k] << 8;
+        uint32_t no;
+
+        if (o + 8 > size)
+            break;
+        no = (uint32_t)p[o] | (uint32_t)p[o + 1] << 8;
+        if (no < size && strcmp((const char *)p + no, anim) == 0)
+            return p + o;
+    }
+    return NULL;
+}
+
+#define ANIM_FRAMES(a)   ((a)[6])
+#define ANIM_FRAME(a, i) ((a)[8 + (i)])
+
+/* ICB 0x407820: fn_prop_animate(anim). Plays the animation through, one
+ * frame per cycle, holding the script on this call until the last frame
+ * is shown. A prop without the animation is shut down. */
+static int fn_prop_animate(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    const uint8_t *a = prop_anim(ctx, STR(params[0]));
+
+    (void)result;
+    if (a == NULL) {
+        session_shut_down_object(s, "by fn_prop_animate");
+        return SCRIPT_FN_PAUSE;
+    }
+    if (!L->looping) {
+        s->prop_state[s->cur_id] = ANIM_FRAME(a, 0);
+        L->anim_step = 0;
+        L->looping = 1;
+        return SCRIPT_FN_REPEAT;
+    }
+    if (L->anim_step == (uint32_t)(ANIM_FRAMES(a) - 1)) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->anim_step++;
+    s->prop_state[s->cur_id] = ANIM_FRAME(a, L->anim_step);
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x407cc0: fn_test_prop_anim(anim). Does the prop have it, with at
+ * least one frame? */
+static int fn_test_prop_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const uint8_t *a = prop_anim(ctx, STR(params[0]));
+
+    *result = a != NULL && ANIM_FRAMES(a) != 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x407b70 and 0x407a10: show the first or last frame at once.
+ * Quirk: a prop without the animation is shut down and the call answers
+ * "repeat". */
+static int prop_set_frame(void *ctx, const char *anim, int last, const char *why)
+{
+    Session *s = ctx;
+    const uint8_t *a = prop_anim(ctx, anim);
+
+    if (a == NULL) {
+        session_shut_down_object(s, why);
+        return SCRIPT_FN_REPEAT;
+    }
+    s->prop_state[s->cur_id] = last ? ANIM_FRAME(a, ANIM_FRAMES(a) - 1) : ANIM_FRAME(a, 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_prop_set_to_first_frame(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return prop_set_frame(ctx, STR(params[0]), 0, "by fn_prop_set_to_first_frame");
+}
+
+static int fn_prop_set_to_last_frame(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return prop_set_frame(ctx, STR(params[0]), 1, "by fn_prop_set_to_last_frame");
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -500,6 +601,10 @@ static const struct {
     { "fn_get_objects_z", fn_get_objects_z },
     { "fn_is_mega_within_area", fn_is_mega_within_area },
     { "fn_is_object_on_this_floor", fn_is_object_on_this_floor },
+    { "fn_prop_animate", fn_prop_animate },
+    { "fn_test_prop_anim", fn_test_prop_anim },
+    { "fn_prop_set_to_first_frame", fn_prop_set_to_first_frame },
+    { "fn_prop_set_to_last_frame", fn_prop_set_to_last_frame },
     { "fn_random",              fn_random },
     { "fn_kill_me",             fn_kill_me },
     { "fn_no_logic",            fn_no_logic },
