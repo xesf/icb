@@ -3,13 +3,36 @@
 #   make           build everything into build/
 #   make test      run the unit tests
 #   make check     parse every cluster of both games (needs data/)
+#   make run       run every session of both games headless (needs data/)
+#   make run-icb   ... of In Cold Blood only
+#   make run-ed    ... of El Dorado only
+#                  CYCLES=n sets the logic cycles per session (default 100).
+#                  SESSION=<path to a .sex file> runs that one session and
+#                  prints its full trace and object list instead.
 #   make progress  update docs/PROGRESS.md from decomp/functions/
 #   make clean     remove build/
 
 BUILD ?= build
 CMAKE ?= cmake
+CYCLES ?= 100
+SESSION ?=
 
-.PHONY: all test check progress clean
+# $(call run_game,<data dir>): run its sessions, one summary per session.
+define run_game
+	@if [ -n "$(SESSION)" ]; then \
+		$(BUILD)/icbtool run "$(SESSION)" $(CYCLES) -o; \
+	elif [ ! -d $(1)/m ]; then \
+		echo "$(1)/m not found: extract the game data first"; exit 1; \
+	else \
+		echo "== $(1): $(CYCLES) cycles per session"; \
+		for f in $$(find $(1)/m -name '*.sex' | sort); do \
+			echo "-- $$f"; \
+			$(BUILD)/icbtool run $$f $(CYCLES) | grep -E '^# (after|running)' || exit 1; \
+		done; \
+	fi
+endef
+
+.PHONY: all test check run run-icb run-ed progress clean
 
 all:
 	$(CMAKE) -S . -B $(BUILD) -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -22,6 +45,14 @@ check: all
 	@for d in data/icb data/eldorado; do \
 		[ -d $$d ] && { echo "== $$d"; $(BUILD)/icbtool check $$d || exit 1; }; \
 	done; true
+
+run: run-icb run-ed
+
+run-icb: all
+	$(call run_game,data/icb)
+
+run-ed: all
+	$(call run_game,data/eldorado)
 
 progress:
 	python3 tools/progress.py --write
