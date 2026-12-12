@@ -47,7 +47,7 @@ Every object has these three scripts first, in this order:
 
 | Index | Name | Purpose |
 |---:|---|---|
-| 0 | `InitScript` | Sets the object up. When it runs is not traced yet; the name suggests once, at session start. |
+| 0 | `InitScript` | Sets the object up. Runs once, when the session starts, followed by `<object>::local_init` if there is one (`docs/engine/logic.md`). |
 | 1 | `LogicContext` | Chooses the script the object should run now. |
 | 2 | `InteractContext` | Chooses the script that runs when the player interacts with the object. |
 
