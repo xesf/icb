@@ -17,6 +17,7 @@ add_library(icbcore STATIC
     src/core/clu.c
     src/core/linked.c
     src/script/vm.c
+    src/script/object.c
     src/script/globals.c
     src/script/disasm.c
     src/script/opnames.c

@@ -10,7 +10,7 @@
 7	00435a70	fn_set_voxel_image_path
 8	00435ab0	fn_init_from_nico_file
 9	00435ad0	fn_init_from_marker_file
-10	00445ea0	
+10	00445ea0	fn_context_chosen_logic
 11	00460520	
 12	00457020	
 13	004460d0	
@@ -50,7 +50,7 @@
 47	0046c250	fn_add_talker
 48	0046c270	fn_issue_speech_request
 49	0046c2d0	fn_confirm_requests
-50	0046c290	fn_anon_speech_invite
+50	0046c290	fn_check_speech_invite
 51	0046c2f0	fn_converse
 52	0046c310	
 53	0046c330	
@@ -72,7 +72,7 @@
 69	00435c70	fn_set_custom
 70	00435c90	
 71	00431a30	
-72	00431a50	
+72	00431a50	fn_is_event_waiting
 73	00431a70	
 74	00431a90	
 75	00435cd0	fn_is_object_dead
@@ -198,7 +198,7 @@
 195	00445940	fn_object_rerun_logic_context
 196	00460580	
 197	00436070	
-198	0045acc0	
+198	0045acc0	fn_start_player_interaction
 199	00436090	
 200	004360b0	
 201	00447830	fn_interact_with_id

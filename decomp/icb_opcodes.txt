@@ -10,7 +10,7 @@
 7	0042b5c0	fn_init_from_nico_file
 8	0042b5e0	fn_init_from_marker_file
 9	0042c7f0	fn_set_pan
-10	00441870	
+10	00441870	fn_context_chosen_logic
 11	00466ed0	
 12	00456110	
 13	00441aa0	
@@ -52,7 +52,7 @@
 49	004728c0	fn_add_talker
 50	004728e0	fn_issue_speech_request
 51	00472940	fn_confirm_requests
-52	00472900	
+52	00472900	fn_check_speech_invite
 53	00472960	fn_converse
 54	00472980	
 55	004729a0	
@@ -79,7 +79,7 @@
 76	0042b800	
 77	00425e40	
 78	0042b840	
-79	00425e60	
+79	00425e60	fn_is_event_waiting
 80	00425e80	
 81	00425ea0	
 82	0042b860	fn_is_object_dead
@@ -267,7 +267,7 @@
 264	0042be40	
 265	00441160	fn_set_shoot_overide
 266	00441140	fn_set_strike_overide
-267	0045b910	
+267	0045b910	fn_start_player_interaction
 268	0042be60	
 269	0042be80	
 270	00442a10	fn_interact_with_id

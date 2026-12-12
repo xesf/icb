@@ -9,6 +9,7 @@
  *   icbtool extract <cluster> <dir>   write every file of a cluster to <dir>
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
+ *   icbtool objects <session>         objects with their scripts and variables
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
@@ -18,6 +19,7 @@
 #include "../script/disasm.h"
 #include "../script/opnames.h"
 #include "../script/globals.h"
+#include "../script/object.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -240,6 +242,124 @@ static int cmd_globals(const char *path)
     return 0;
 }
 
+/* Names for hashes, guessed from the identifiers in some data: the script
+ * names an object files its scripts under appear as strings in scripts. */
+typedef struct {
+    uint32_t hash;
+    char     name[64];
+} NameGuess;
+
+static NameGuess *guesses;
+static size_t n_guesses;
+
+static void guess_names(const uint8_t *data, uint32_t size)
+{
+    /* The three every object has, then names that most sessions use. */
+    static const char *const fixed[] = {
+        "InitScript", "LogicContext", "InteractContext", "logic", "interact", "trigger",
+        "local_init", "converse", "dead", "shot", "give_state", "gun_shot", "lift_ascend",
+        "lift_descend", "ko", "koed", "heard_gunshot", "idle", "player_present", "see_ko",
+        "lost_player", "chi", "see_koed", "lock", "unlock", "set_to_unlocked", "toggle",
+        "open", "close", "toggle_lock", "activate", "deactivate", "non_evil_interact",
+        "mega_interact", "mega_interacts", "kill_frenzy", "mega_ascends", "mega_descends",
+        "tulio_interact", "miguel_interact", "sidekick"
+    };
+    uint32_t i = 0;
+    size_t k;
+
+    for (k = 0; k < sizeof(fixed) / sizeof(fixed[0]); k++) {
+        NameGuess *g = realloc(guesses, (n_guesses + 1) * sizeof(*g));
+
+        if (g == NULL)
+            return;
+        guesses = g;
+        guesses[n_guesses].hash = hash_string(fixed[k]);
+        snprintf(guesses[n_guesses++].name, sizeof(guesses->name), "%s", fixed[k]);
+    }
+    while (i < size) {
+        uint32_t j = i;
+        char word[64];
+
+        while (j < size && (isalnum(data[j]) || data[j] == '_') && j - i < sizeof(word) - 1)
+            j++;
+        if (j - i >= 2) {
+            NameGuess *g = realloc(guesses, (n_guesses + 1) * sizeof(*g));
+
+            if (g == NULL)
+                return;
+            guesses = g;
+            memcpy(word, data + i, j - i);
+            word[j - i] = '\0';
+            guesses[n_guesses].hash = hash_string(word);
+            memcpy(guesses[n_guesses++].name, word, j - i + 1);
+        }
+        i = j + 1;
+    }
+}
+
+static const char *guessed_name(uint32_t hash)
+{
+    size_t k;
+
+    for (k = 0; k < n_guesses; k++)
+        if (guesses[k].hash == hash)
+            return guesses[k].name;
+    return "?";
+}
+
+static int cmd_objects(const char *path)
+{
+    Clu clu;
+    FILE *f;
+    long size;
+    const CluEntry *eo, *es;
+    uint8_t *ob = NULL, *sb = NULL;
+    Linked lo;
+    uint32_t i, k;
+    int bad = 0;
+
+    if (!open_cluster(path, &clu, &f, &size))
+        return 1;
+    eo = clu_find(&clu, hash_string("objects"));
+    es = clu_find(&clu, hash_string("scripts"));
+    if (eo == NULL || es == NULL || (ob = load_entry(f, size, eo)) == NULL ||
+        (sb = load_entry(f, size, es)) == NULL || linked_parse(&lo, ob, eo->size) != LINKED_OK) {
+        fprintf(stderr, "%s: no readable objects or scripts file\n", path);
+        bad = 1;
+        goto done;
+    }
+    guess_names(sb, es->size);
+    for (i = 0; i < lo.count; i++) {
+        uint32_t n;
+        ScriptObject obj;
+
+        obj.data = (uint8_t *)linked_item(&lo, i, &n);
+        obj.size = n;
+        printf("object %u: %s%s\n", i, object_name(&obj), object_check(&obj) ? "  (bad record)" : "");
+        for (k = 0; k < object_script_count(&obj); k++)
+            printf("  script %2u  %08x  %s\n", k, object_script_hash(&obj, k),
+                   guessed_name(object_script_name_hash(&obj, k)));
+        for (k = 0; k < object_var_count(&obj); k++) {
+            const char *vn = object_var_name(&obj, k);
+
+            if (object_var_type(&obj, k) == OBJ_VAR_STRING)
+                printf("  var %2u  %-20s \"%s\"\n", k, vn ? vn : "?",
+                       (const char *)obj.data + object_var_get(&obj, (int32_t)k));
+            else
+                printf("  var %2u  %-20s %d\n", k, vn ? vn : "?", object_var_get(&obj, (int32_t)k));
+        }
+    }
+done:
+    free(ob);
+    free(sb);
+    free(guesses);
+    guesses = NULL;
+    n_guesses = 0;
+    clu_free(&clu);
+    fclose(f);
+    return bad;
+}
+
 static int cmd_extract(const char *path, const char *dir)
 {
     Clu clu;
@@ -285,6 +405,7 @@ static int cmd_extract(const char *path, const char *dir)
 static int linked_files;
 static ScriptStats script_stats;
 static unsigned script_count;
+static unsigned object_files;
 
 /* A linked data file: table in bounds, sorted, names hashing to their
  * entries, and every item found again through the engine's lookup. */
@@ -310,6 +431,21 @@ static void check_linked(const char *path, FILE *f, long size, const CluEntry *e
         if (k < 0 || linked_hash(&l, (uint32_t)k) != linked_hash(&l, i)) {
             printf("%s: %s: item %u not found by its hash\n", path, e->name, i);
             (*problems)++;
+        }
+        if (strcmp(e->name, "objects") == 0) {
+            uint32_t n;
+            ScriptObject obj;
+
+            obj.data = (uint8_t *)linked_item(&l, i, &n);
+            obj.size = n;
+            object_files++;
+            if (object_check(&obj) != 0 || object_script_count(&obj) < 3 ||
+                object_script_name_hash(&obj, OBJ_SCRIPT_INIT) != hash_string("InitScript") ||
+                object_script_name_hash(&obj, OBJ_SCRIPT_LOGIC_CONTEXT) != hash_string("LogicContext") ||
+                object_script_name_hash(&obj, OBJ_SCRIPT_INTERACT_CONTEXT) != hash_string("InteractContext")) {
+                printf("%s: objects: object %u is not a sound record\n", path, i);
+                (*problems)++;
+            }
         }
         if (strcmp(e->name, "scripts") == 0) {
             uint32_t n;
@@ -410,9 +546,9 @@ static int cmd_check(const char *dir)
     int clusters = 0, problems = 0;
 
     check_dir(dir, &clusters, &problems);
-    printf("%d clusters, %d linked data files, %u scripts (%u tokens, %u calls, highest fn %u), %d problems\n",
-           clusters, linked_files, script_count, script_stats.tokens, script_stats.calls,
-           script_stats.max_fn, problems);
+    printf("%d clusters, %d linked data files, %u objects, %u scripts (%u tokens, %u calls, highest fn %u), "
+           "%d problems\n", clusters, linked_files, object_files, script_count, script_stats.tokens,
+           script_stats.calls, script_stats.max_fn, problems);
     return problems != 0 || clusters == 0;
 }
 
@@ -423,6 +559,7 @@ static int usage(void)
           "       icbtool extract <cluster> <dir>\n"
           "       icbtool items <cluster> <file>\n"
           "       icbtool script <cluster> [hash]\n"
+          "       icbtool objects <session>\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
@@ -440,6 +577,8 @@ int main(int argc, char **argv)
         return cmd_items(argv[2], argv[3]);
     if ((argc == 3 || argc == 4) && strcmp(argv[1], "script") == 0)
         return cmd_script(argv[2], argc == 4 ? argv[3] : NULL);
+    if (argc == 3 && strcmp(argv[1], "objects") == 0)
+        return cmd_objects(argv[2]);
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)

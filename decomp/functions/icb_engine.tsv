@@ -273,11 +273,11 @@ addr	size	kind	status	name	match	src	hint
 00421120	151	game	todo	_event_list_DidObjectSendLastEvent			_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
 004211c0	138	game	todo	_event_list_GetIDOfLastObjectToPostEvent			_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
 00421250	63	game	todo				
-00421290	96	game	todo				Object ID %d out of range in _event_manager::HasEventPending()
-004212f0	92	game	todo				Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
+00421290	96	game	todo	_event_manager_HasEventPending			Object ID %d out of range in _event_manager::HasEventPending()
+004212f0	92	game	named	_event_manager_CheckEventWaitingForObject			Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
 00421350	51	game	todo				Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
-00421390	74	game	todo				Object ID %d out of range in _event_manager::RegisterForEvent()
-004213e0	83	game	todo				Object ID %d out of range in _event_manager::UnregisterForEvent()
+00421390	74	game	todo	_event_manager_RegisterForEvent			Object ID %d out of range in _event_manager::RegisterForEvent()
+004213e0	83	game	todo	_event_manager_UnregisterForEvent			Object ID %d out of range in _event_manager::UnregisterForEvent()
 00421440	69	game	todo				Object ID %d out of range in _event_manager::ClearAllEventsForObject()
 00421490	54	game	todo				Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
 004214d0	130	game	todo				Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
@@ -287,7 +287,7 @@ addr	size	kind	status	name	match	src	hint
 004216a0	198	game	todo				
 00421770	85	game	todo				
 004217d0	102	game	todo				
-00421840	185	game	todo				Run out of event timer slots in _event_manager::PostRepeatingEvent()
+00421840	185	game	todo	_event_timer_SetEventName			Run out of event timer slots in _event_manager::PostRepeatingEvent()
 00421900	115	game	todo				
 00421980	305	game	todo				Error restoring event timers from save file
 00421ac0	709	game	todo	_floor_world____init			pxwgfloors
@@ -369,7 +369,7 @@ addr	size	kind	status	name	match	src	hint
 00425e00	24	game	todo				optable[26]@4c69d8
 00425e20	24	game	todo				optable[27]@4c69d8
 00425e40	24	game	todo				optable[77]@4c69d8
-00425e60	24	game	todo				optable[79]@4c69d8
+00425e60	24	game	named	op_fn_is_event_waiting			optable[79]@4c69d8
 00425e80	24	game	todo				optable[80]@4c69d8
 00425ea0	24	game	todo				optable[81]@4c69d8
 00425ec0	24	game	todo				optable[28]@4c69d8
@@ -411,7 +411,7 @@ addr	size	kind	status	name	match	src	hint
 004263a0	32	game	todo				
 004263c0	37	game	todo				
 004263f0	46	game	todo				
-00426420	43	game	todo				
+00426420	43	game	named	_game_session_fn_is_event_waiting			
 00426450	101	game	todo				This file is not searchable by name and was created as such (name %s)
 004264c0	38	game	todo				
 004264f0	90	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -591,8 +591,8 @@ addr	size	kind	status	name	match	src	hint
 0042a230	39	game	todo				
 0042a260	36	game	todo				
 0042a290	20	game	todo				
-0042a2b0	72	game	todo				Zoom %d out of range %d-%d in _remora::SetMaximumZoom()
-0042a300	72	game	todo				Zoom %d out of range %d-%d in _remora::SetMinimumZoom()
+0042a2b0	72	game	todo	_remora_SetMaximumZoom			Zoom %d out of range %d-%d in _remora::SetMaximumZoom()
+0042a300	72	game	todo	_remora_SetMinimumZoom			Zoom %d out of range %d-%d in _remora::SetMinimumZoom()
 0042a350	25	game	todo				
 0042a370	77	game	todo				
 0042a3c0	60	game	todo				
@@ -1002,7 +1002,7 @@ addr	size	kind	status	name	match	src	hint
 0043ab60	932	game	todo				
 0043af10	1201	game	todo				no live player - must stop
 0043b3d0	70	game	todo				
-0043b420	120	game	todo				Empty icon name passed into _icon_list::GetDuplicateCount()
+0043b420	120	game	todo	_icon_list_GetDuplicateCount			Empty icon name passed into _icon_list::GetDuplicateCount()
 0043b4a0	203	game	todo	_icon_list_SetAbsoluteIconCount			SetAbsoluteIconCount() called for list %s which doesn't allow duplicates
 0043b570	364	game	todo	_icon_list_AddItem			_icon_list::AddItem(): Icon list %s full
 0043b6e0	225	game	todo				
@@ -1099,13 +1099,13 @@ addr	size	kind	status	name	match	src	hint
 0043f690	85	game	todo				
 0043f6f0	2136	game	todo				
 0043ff50	332	game	todo				
-004400a0	428	game	todo				pxwglineofsight
+004400a0	428	game	todo	_line_of_sight_Initialise			pxwglineofsight
 00440250	123	game	todo				Exception in line_of_sight::WhatSeesWhat()
 004402d0	100	game	todo				
 00440340	107	game	todo				
 004403b0	1448	game	todo				Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
 00440960	80	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetFieldOfView()
-004409b0	63	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
+004409b0	63	game	todo	_line_of_sight_SetSightRange			ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
 004409f0	85	game	todo				ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
 00440a50	135	game	todo				
 00440ae0	1028	game	todo				no live player - must stop
@@ -1144,9 +1144,9 @@ addr	size	kind	status	name	match	src	hint
 00441780	13	game	todo				
 00441790	13	game	todo				
 004417a0	7	game	todo				
-004417b0	177	game	todo				context check
-00441870	24	game	todo				
-00441890	65	game	todo	fn_context_chosen_logic			fn_context_chosen_logic
+004417b0	177	game	named	_game_session_Context_check			context check
+00441870	24	game	named	op_fn_context_chosen_logic			
+00441890	65	game	named	_game_session_fn_context_chosen_logic			fn_context_chosen_logic
 004418e0	96	game	todo				**OBJECT '%s' [id=%d] has been shut down**
 00441940	15	game	todo	fn_kill_me			fn_kill_me
 00441950	171	game	todo	fn_kill_object			This file is not searchable by name and was created as such (name %s)
@@ -1421,11 +1421,11 @@ addr	size	kind	status	name	match	src	hint
 0045b6a0	33	game	todo				
 0045b6d0	524	game	todo				no live player - must stop
 0045b8e0	38	game	todo				bullets_per_clip
-0045b910	24	game	todo				
+0045b910	24	game	named	op_fn_start_player_interaction			
 0045b930	1355	game	todo				no live player - must stop
 0045be80	344	game	todo				
 0045bfe0	558	game	todo				Object [%s] has no interact script
-0045c210	143	game	todo				fn start PLAYER interaction! [%d]
+0045c210	143	game	named	_game_session_fn_start_player_interaction			fn start PLAYER interaction! [%d]
 0045c2a0	235	game	todo				Engine_start_interaction - named object dont exist
 0045c390	2666	game	todo				
 0045ce00	1405	game	todo				
@@ -1461,11 +1461,11 @@ addr	size	kind	status	name	match	src	hint
 0045ec20	106	game	todo				
 0045ec90	32	game	todo				
 0045ecb0	1172	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
-0045f150	582	game	todo				Run out of adding blank line in Remora text - limit %d
+0045f150	582	game	todo	_remora_SetText			Run out of adding blank line in Remora text - limit %d
 0045f3a0	491	game	todo				You cannot put a picture in the Remora until a heading has been set for the screen.
-0045f590	111	game	todo				Range (%d-%d) greater than maximum %d in _remora::AddFloorRange()
+0045f590	111	game	todo	_remora_AddFloorRange			Range (%d-%d) greater than maximum %d in _remora::AddFloorRange()
 0045f600	29	game	todo				
-0045f620	82	game	todo				Error restoring email ID string in _remora::Restore()
+0045f620	82	game	todo	_remora_Restore			Error restoring email ID string in _remora::Restore()
 0045f680	144	game	todo				
 0045f710	45	game	todo				
 0045f740	93	game	todo				
@@ -1606,7 +1606,7 @@ addr	size	kind	status	name	match	src	hint
 0046aad0	344	game	todo				by One_logic_cycle - logic context failed to choose
 0046ac30	379	game	todo				This file is not searchable by name and was created as such (name %s)
 0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
-0046ae70	124	game	todo				Object %s not found in _game_session::Fetch_named_objects_id()
+0046ae70	124	game	todo	_game_session_Fetch_named_objects_id			Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	todo				no live player - must stop
 0046aff0	311	game	todo				idle
 0046b130	191	game	todo				no live player - must stop
@@ -1728,7 +1728,7 @@ addr	size	kind	status	name	match	src	hint
 004728a0	24	game	todo				optable[48]@4c69d8
 004728c0	24	game	todo	op_fn_add_talker			optable[49]@4c69d8
 004728e0	24	game	todo	op_fn_issue_speech_request			optable[50]@4c69d8
-00472900	24	game	todo				optable[52]@4c69d8
+00472900	24	game	named	op_fn_check_speech_invite			optable[52]@4c69d8
 00472920	24	game	todo	op_fn_speak			optable[47]@4c69d8
 00472940	24	game	todo	op_fn_confirm_requests			optable[51]@4c69d8
 00472960	24	game	todo	op_fn_converse			optable[53]@4c69d8
@@ -1759,7 +1759,7 @@ addr	size	kind	status	name	match	src	hint
 00472f40	247	game	todo	fn_add_talker			fn_add_talker called but in wrong order - see tony
 00473040	208	game	todo	fn_issue_speech_request			issue speech request
 00473110	292	game	todo	fn_confirm_requests			fn-confirm-requests
-00473240	173	game	todo				check speech invite
+00473240	173	game	named	_game_session_fn_check_speech_invite			check speech invite
 004732f0	22	game	todo				
 00473310	804	game	todo	fn_converse			fn_converse [%s] - uid %d
 00473640	408	game	todo				illegal instruction found in conversation
@@ -1878,7 +1878,7 @@ addr	size	kind	status	name	match	src	hint
 0047e530	10	game	todo				
 0047e540	142	game	todo				
 0047e5d0	42	game	todo				
-0047e600	1455	game	todo				No barrier file in _tracer::GetBarrier()
+0047e600	1455	game	todo	_tracer_GetBarrier			No barrier file in _tracer::GetBarrier()
 0047ebb0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name		src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
 0047ec10	199	game	todo				Too many static barriers in cube (found %d)
 0047ece0	437	game	todo				

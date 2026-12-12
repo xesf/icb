@@ -47,7 +47,7 @@ switch offsets are relative to the first byte of the operand.
 | 10 | call | int16 fn, int8 argc | Call an opcode function with the top argc values, pop them. The function's result decides what follows (below). |
 | 11 | pause | | Save the position after this token; pause. |
 | 12 | push_string | int8 len, len bytes | Push the address of the text (zero-terminated, len counts the 0). |
-| 14 | virtual_script | int32 index, uint8 variant | Pop; if non-zero, switch the object to script `index` of its script table, save the position and stop with result 2. |
+| 14 | virtual_script | int32 index, uint8 variant | Pop; if non-zero, choose script `index` of the object's script table, save the position and stop with result 2. Variant 0 chooses the logic script, variant 1 starts a player interaction (`docs/formats/objects.md`). |
 | 15 | save_position | | Save the position after this token; go on. |
 | 16 | push_local | int8 var | Push a local variable. |
 | 17 | pop_local | int8 var | Pop into a local variable. |

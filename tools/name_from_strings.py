@@ -10,7 +10,8 @@ asm dump, and fills the empty `name` cells of decomp/functions/*.tsv.
 
 A name is taken only when it is unambiguous:
 - the function's strings name exactly one fn_xxx (script opcode handler) or
-  one Class::Method, and
+  one Class::Method (at the start of a text, or else written as a call
+  "Class::Method(" anywhere in it), and
 - no other function gets the same name.
 Then each script opcode table entry (hint optable[n]) that only forwards to
 one named fn_xxx function becomes op_fn_xxx.
@@ -30,6 +31,7 @@ REF = re.compile(r"\b(a[A-Z0-9]\w*)\b")
 FN = re.compile(r"^(fn_[a-z0-9_]+)")
 CALL = re.compile(r"\bsub_([0-9A-F]{6,8})\(")
 METHOD = re.compile(r"^(?:[A-Za-z_]\w*\s+)?([A-Za-z_]\w*)::(~?[A-Za-z_]\w*)")
+METHOD_ANYWHERE = re.compile(r"\b([A-Za-z_]\w*)::(~?[A-Za-z_]\w*)\(")
 
 
 def strings(asm):
@@ -48,6 +50,8 @@ def guess(texts):
     if fns:
         return None
     meths = {"%s_%s" % m.groups() for t in texts for m in [METHOD.match(t)] if m}
+    if not meths:   # "... in _event_manager::CheckEventWaitingForObject()"
+        meths = {"%s_%s" % m for t in texts for m in METHOD_ANYWHERE.findall(t)}
     return meths.pop() if len(meths) == 1 else None
 
 

@@ -11,6 +11,8 @@
 
 #include <stdint.h>
 
+#include "object.h"
+
 /* Stack values. The original keeps 32-bit values and 32-bit pointers in the
  * same stack; here a value is wide enough for a host pointer. Numbers are
  * computed as 32-bit signed values. */
@@ -103,16 +105,8 @@ typedef struct {
     int         sp;          /* number of values on the stack */
 } ScriptVM;
 
-/* An object item from the "objects" file. Its local variables live inside
- * the item, so the buffer must be writable. */
-typedef struct {
-    uint8_t *data;
-    uint32_t size;
-} ScriptObject;
-
 void script_vm_init(ScriptVM *vm, const ScriptHost *host);
 int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret, int32_t script_id);
 
-const char *script_object_name(const ScriptObject *obj);
 
 #endif

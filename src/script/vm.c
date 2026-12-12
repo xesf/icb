@@ -34,49 +34,10 @@ static int16_t rd16(const uint8_t *p)
     return (int16_t)(uint16_t)(p[0] | p[1] << 8);
 }
 
-static void wr32(uint8_t *p, int32_t v)
-{
-    uint32_t u = (uint32_t)v;
-
-    p[0] = (uint8_t)u;
-    p[1] = (uint8_t)(u >> 8);
-    p[2] = (uint8_t)(u >> 16);
-    p[3] = (uint8_t)(u >> 24);
-}
-
-/* Object item fields used by the interpreter. */
-#define OBJ_SCRIPTS      12   /* offset of the script table, 8 bytes a script */
-#define OBJ_VARS         16   /* offset of the variables, 4 bytes each */
-#define OBJ_NAME         20   /* offset of the name */
-#define OBJ_VAR_COUNT    24
-#define OBJ_SCRIPT_COUNT 28
-
-static int32_t obj_field(const ScriptObject *obj, uint32_t at)
-{
-    return at + 4 <= obj->size ? rd32(obj->data + at) : 0;
-}
-
-const char *script_object_name(const ScriptObject *obj)
-{
-    uint32_t at = (uint32_t)obj_field(obj, OBJ_NAME);
-
-    if (at >= obj->size || !memchr(obj->data + at, 0, obj->size - at))
-        return "?";
-    return (const char *)obj->data + at;
-}
-
-/* Address of local variable i, or NULL outside the object. */
-static uint8_t *obj_var(const ScriptObject *obj, int32_t i)
-{
-    uint32_t at = (uint32_t)obj_field(obj, OBJ_VARS) + 4u * (uint32_t)i;
-
-    return i >= 0 && at + 4 <= obj->size ? obj->data + at : NULL;
-}
-
 static void error(ScriptVM *vm, const ScriptObject *obj, const char *msg)
 {
     if (vm->host.error)
-        vm->host.error(vm->host.ctx, script_object_name(obj), msg);
+        vm->host.error(vm->host.ctx, object_name(obj), msg);
 }
 
 /* After a push or pop: the original reports a stack outside 0..9 and goes
@@ -175,9 +136,9 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
             int32_t i = (signed char)*p++;
             uint8_t *v;
 
-            if (i < 0 || i >= obj_field(obj, OBJ_VAR_COUNT))
+            if (i < 0 || i >= (int32_t)object_var_count(obj))
                 error(vm, obj, "local variable out of range");
-            v = obj_var(obj, i);
+            v = object_var(obj, i);
             push(vm, obj, (ScriptValue)v);
             break;
         }
@@ -268,15 +229,13 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
             int variant = p[4];
 
             p += 5;
-            if (i < 0 || i >= obj_field(obj, OBJ_SCRIPT_COUNT))
+            if (i < 0 || i >= (int32_t)object_script_count(obj))
                 error(vm, obj, "virtual script call out of range");
             if (!c)
                 break;
             i &= 0xffff;
             if (vm->host.virtual_script)
-                vm->host.virtual_script(vm->host.ctx,
-                                        (uint32_t)obj_field(obj, (uint32_t)obj_field(obj, OBJ_SCRIPTS) + 8u * (uint32_t)i),
-                                        variant ? 1 : 0);
+                vm->host.virtual_script(vm->host.ctx, object_script_hash(obj, (uint32_t)i), variant ? 1 : 0);
             *pc = p;
             return SCRIPT_CHANGED;
         }
@@ -285,34 +244,28 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
             break;
         case SC_PUSH_LOCAL: {
             int32_t i = (signed char)*p++;
-            uint8_t *v;
 
-            if (i < 0 || i >= obj_field(obj, OBJ_VAR_COUNT))
+            if (i < 0 || i >= (int32_t)object_var_count(obj))
                 error(vm, obj, "unknown variable");
-            v = obj_var(obj, i);
-            push(vm, obj, v ? rd32(v) : 0);
+            push(vm, obj, object_var_get(obj, i));
             break;
         }
         case SC_POP_LOCAL: {
             int32_t i = (signed char)*p++;
-            uint8_t *v = obj_var(obj, i);
 
             /* The original's check here can never fire (i < 0 && i < count). */
-            if (v)
-                wr32(v, (int32_t)ST(vm->sp - 1));
+            object_var_set(obj, i, (int32_t)ST(vm->sp - 1));
             vm->sp--;
             check_stack(vm, obj);
             break;
         }
         case SC_PUSH_LOCAL_STRING: {
             int32_t i = (signed char)*p++;
-            uint8_t *v;
             uint32_t at;
 
-            if (i < 0 || i >= obj_field(obj, OBJ_VAR_COUNT))
+            if (i < 0 || i >= (int32_t)object_var_count(obj))
                 error(vm, obj, "unknown variable");
-            v = obj_var(obj, i);
-            at = v ? (uint32_t)rd32(v) : obj->size;
+            at = object_var(obj, i) ? (uint32_t)object_var_get(obj, i) : obj->size;
             push(vm, obj, at < obj->size ? (ScriptValue)(obj->data + at) : (ScriptValue)0);
             break;
         }

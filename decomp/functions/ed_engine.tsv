@@ -294,11 +294,11 @@ addr	size	kind	status	name	match	src	hint
 0042c180	151	game	todo	_event_list_DidObjectSendLastEvent	~00421120		_event_list::DidObjectSendLastEvent( %d, %s ) - event not listed for object.
 0042c220	138	game	todo	_event_list_GetIDOfLastObjectToPostEvent	~004211c0		_event_list::GetIDOfLastObjectToPostEvent( %s ) - event not listed for object.
 0042c2b0	63	game	todo				
-0042c2f0	96	game	todo		~00421290		Object ID %d out of range in _event_manager::HasEventPending()
-0042c350	92	game	todo		~004212f0		Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
+0042c2f0	96	game	todo	_event_manager_HasEventPending	~00421290		Object ID %d out of range in _event_manager::HasEventPending()
+0042c350	92	game	named	_event_manager_CheckEventWaitingForObject	004212f0		Object ID %d out of range in _event_manager::CheckEventWaitingForObject()
 0042c3b0	51	game	todo		~00421350		Object ID %d out of range in _event_manager::ShutDownEventProcessingForObject()
-0042c3f0	74	game	todo		~00421390		Object ID %d out of range in _event_manager::RegisterForEvent()
-0042c440	83	game	todo		~004213e0		Object ID %d out of range in _event_manager::UnregisterForEvent()
+0042c3f0	74	game	todo	_event_manager_RegisterForEvent	~00421390		Object ID %d out of range in _event_manager::RegisterForEvent()
+0042c440	83	game	todo	_event_manager_UnregisterForEvent	~004213e0		Object ID %d out of range in _event_manager::UnregisterForEvent()
 0042c4a0	69	game	todo		~00421440		Object ID %d out of range in _event_manager::ClearAllEventsForObject()
 0042c4f0	54	game	todo		~00421490		Object ID %d out of range in _event_manager::SetSuspendFlagForObject()
 0042c530	130	game	todo		~004214d0		Caller ID %d out of range in _event_manager::DidObjectSendLastEvent()
@@ -308,7 +308,7 @@ addr	size	kind	status	name	match	src	hint
 0042c700	198	game	todo				
 0042c7d0	85	game	todo				
 0042c830	102	game	todo				
-0042c8a0	185	game	todo		~00421840		Run out of event timer slots in _event_manager::PostRepeatingEvent()
+0042c8a0	185	game	todo	_event_timer_SetEventName	~00421840		Run out of event timer slots in _event_manager::PostRepeatingEvent()
 0042c960	115	game	todo				
 0042c9e0	303	game	todo		~00421980		Error restoring event timers from save file
 0042cb10	24	game	todo	op_fn_set_as_player			optable[313]@4b3e88
@@ -392,7 +392,7 @@ addr	size	kind	status	name	match	src	hint
 004319f0	24	game	todo				optable[26]@4b3e88
 00431a10	24	game	todo				optable[27]@4b3e88
 00431a30	24	game	todo				optable[71]@4b3e88
-00431a50	24	game	todo				optable[72]@4b3e88
+00431a50	24	game	named	op_fn_is_event_waiting	00425e60		optable[72]@4b3e88
 00431a70	24	game	todo				optable[73]@4b3e88
 00431a90	24	game	todo				optable[74]@4b3e88
 00431ab0	24	game	todo				optable[28]@4b3e88
@@ -434,7 +434,7 @@ addr	size	kind	status	name	match	src	hint
 00431f90	32	game	todo				
 00431fb0	37	game	todo				
 00431fe0	46	game	todo				
-00432010	43	game	todo				
+00432010	43	game	named	_game_session_fn_is_event_waiting	00426420		
 00432040	101	game	todo				This file is not searchable by name and was created as such (name %s)
 004320b0	38	game	todo				
 004320e0	90	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -840,7 +840,7 @@ addr	size	kind	status	name	match	src	hint
 0043fec0	111	game	todo				
 0043ff30	932	game	todo				
 004402e0	70	game	todo				
-00440330	120	game	todo		~0043b420		Empty icon name passed into _icon_list::GetDuplicateCount()
+00440330	120	game	todo	_icon_list_GetDuplicateCount	~0043b420		Empty icon name passed into _icon_list::GetDuplicateCount()
 004403b0	491	game	todo	_icon_list_AddItem	~0043b570		old : %d
 004405a0	282	game	todo				
 004406c0	133	game	todo				
@@ -928,13 +928,13 @@ addr	size	kind	status	name	match	src	hint
 00443ed0	85	game	todo				
 00443f30	2136	game	todo				
 00444790	332	game	todo				
-004448e0	428	game	todo		~004400a0		pxwglineofsight
+004448e0	428	game	todo	_line_of_sight_Initialise	~004400a0		pxwglineofsight
 00444a90	123	game	todo		~00440250		Exception in line_of_sight::WhatSeesWhat()
 00444b10	100	game	todo				
 00444b80	107	game	todo				
 00444bf0	1448	game	todo		~004403b0		Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
 004451a0	80	game	todo		~00440960		ID %d out-of-range (%d objects) in _line_of_sight::SetFieldOfView()
-004451f0	63	game	todo		~004409b0		ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
+004451f0	63	game	todo	_line_of_sight_SetSightRange	~004409b0		ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
 00445230	85	game	todo		~004409f0		ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
 00445290	135	game	todo				
 00445320	1029	game	todo				no live player - must stop
@@ -966,9 +966,9 @@ addr	size	kind	status	name	match	src	hint
 00445db0	13	game	todo				
 00445dc0	13	game	todo				
 00445dd0	7	game	todo				
-00445de0	177	game	todo		~004417b0		context check
-00445ea0	24	game	todo				
-00445ec0	65	game	todo	fn_context_chosen_logic	~00441890		fn_context_chosen_logic
+00445de0	177	game	named	_game_session_Context_check	004417b0		context check
+00445ea0	24	game	named	op_fn_context_chosen_logic	00441870		
+00445ec0	65	game	named	_game_session_fn_context_chosen_logic	00441890		fn_context_chosen_logic
 00445f10	96	game	todo		~004418e0		**OBJECT '%s' [id=%d] has been shut down**
 00445f70	15	game	todo	fn_kill_me	~00441940		fn_kill_me
 00445f80	171	game	todo	fn_kill_object	~00441950		This file is not searchable by name and was created as such (name %s)
@@ -1197,13 +1197,13 @@ addr	size	kind	status	name	match	src	hint
 0045aad0	21	game	todo	fn_can_hear_players_feet	~0045b630		fn_can_hear_players_feet NOT USED
 0045aaf0	46	game	todo				
 0045ab20	403	game	todo				no live player - must stop
-0045acc0	24	game	todo				
+0045acc0	24	game	named	op_fn_start_player_interaction	0045b910		
 0045ace0	24	game	todo				optable[318]@4b3e88
 0045ad00	1280	game	todo				no live player - must stop
 0045b200	344	game	todo				
 0045b360	501	game	todo		~0045bfe0		Object [%s] has no interact script
 0045b560	166	game	todo				This file is not searchable by name and was created as such (name %s)
-0045b610	143	game	todo		~0045c210		fn start PLAYER interaction! [%d]
+0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210		fn start PLAYER interaction! [%d]
 0045b6a0	74	game	todo				
 0045b6f0	95	game	todo				
 0045b750	2631	game	todo				bibo
@@ -1429,7 +1429,7 @@ addr	size	kind	status	name	match	src	hint
 0046c230	24	game	todo				optable[46]@4b3e88
 0046c250	24	game	todo	op_fn_add_talker	~004728c0		optable[47]@4b3e88
 0046c270	24	game	todo	op_fn_issue_speech_request	~004728e0		optable[48]@4b3e88
-0046c290	24	game	todo	op_fn_anon_speech_invite			optable[50]@4b3e88
+0046c290	24	game	named	op_fn_check_speech_invite	00472900		optable[50]@4b3e88
 0046c2b0	24	game	todo	op_fn_speak	~00472920		optable[45]@4b3e88
 0046c2d0	24	game	todo	op_fn_confirm_requests	~00472940		optable[49]@4b3e88
 0046c2f0	24	game	todo	op_fn_converse	~00472960		optable[51]@4b3e88
@@ -1460,7 +1460,7 @@ addr	size	kind	status	name	match	src	hint
 0046c840	340	game	todo	fn_add_talker	~00472f40		fn_add_talker called but in wrong order - see tony
 0046c9a0	285	game	todo	fn_issue_speech_request	~00473040		issue speech request
 0046cac0	295	game	todo	fn_confirm_requests	~00473110		fn-confirm-requests
-0046cbf0	178	game	todo	fn_anon_speech_invite			check speech invite
+0046cbf0	178	game	named	_game_session_fn_check_speech_invite	00473240		check speech invite
 0046ccb0	22	game	todo				
 0046ccd0	320	game	todo				This file is not searchable by name and was created as such (name %s)
 0046ce10	108	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -1582,7 +1582,7 @@ addr	size	kind	status	name	match	src	hint
 00478240	10	game	todo				
 00478250	142	game	todo				
 004782e0	42	game	todo				
-00478310	1455	game	todo		~0047e600		No barrier file in _tracer::GetBarrier()
+00478310	1455	game	todo	_tracer_GetBarrier	~0047e600		No barrier file in _tracer::GetBarrier()
 004788c0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name	0047ebb0	src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
 00478920	199	game	todo		~0047ec10		Too many static barriers in cube (found %d)
 004789f0	437	game	todo				
