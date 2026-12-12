@@ -1,0 +1,348 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * session.c
+ *
+ * Object set-up and the per-cycle script logic of a game session, the
+ * same in both games (addresses are ICB; see decomp/functions for ED).
+ *
+ * An object's logic has two levels. Level 0 runs its LogicContext script,
+ * which only chooses; level 1 runs the chosen script. Each level keeps its
+ * own resume position. When the level-1 script ends, the logic drops to
+ * level 0 and the context chooses again. A context switches the level-1
+ * script only when it chooses a different script, so a running script is
+ * not restarted by being chosen again.
+ */
+#include "session.h"
+#include "../core/clu.h"
+#include "../core/hash.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#define ONE_CYCLE_LIMIT 1000
+
+static void vm_error(void *ctx, const char *object, const char *message)
+{
+    Session *s = ctx;
+
+    (void)s;
+    fprintf(stderr, "script error in %s: %s\n", object, message);
+}
+
+static int32_t vm_global_get(void *ctx, uint32_t hash)
+{
+    return globals_get(&((Session *)ctx)->game->globals, hash, NULL, 1);
+}
+
+static void vm_global_set(void *ctx, uint32_t hash, int32_t value)
+{
+    globals_set(&((Session *)ctx)->game->globals, hash, value);
+}
+
+/* The virtual_script token calls one of two opcode functions of the
+ * session: ICB 0x441870 (variant 0) or 0x45b910 (variant 1). */
+static void vm_virtual_script(void *ctx, uint32_t hash, int variant)
+{
+    Session *s = ctx;
+
+    if (variant)
+        session_start_player_interaction(s, hash);
+    else
+        session_context_chosen_logic(s, hash);
+}
+
+static void vm_on_call(void *ctx, int fn, int argc, const ScriptValue *params)
+{
+    Session *s = ctx;
+
+    if (s->trace)
+        s->trace(s, fn, argc, params);
+}
+
+static uint8_t *load(FILE *f, const Clu *clu, const char *name, uint32_t *size)
+{
+    const CluEntry *e = clu_find(clu, hash_string(name));
+    uint8_t *buf;
+
+    if (e == NULL || (buf = malloc(e->size ? e->size : 1)) == NULL)
+        return NULL;
+    if (fseek(f, (long)e->offset, SEEK_SET) != 0 || fread(buf, 1, e->size, f) != e->size) {
+        free(buf);
+        return NULL;
+    }
+    *size = e->size;
+    return buf;
+}
+
+/* Loads the objects and scripts of a session cluster (<session>.sex).
+ * Returns 0 on success. */
+int session_open(Session *s, GameState *game, const char *cluster_path)
+{
+    FILE *f = fopen(cluster_path, "rb");
+    Clu clu;
+    ScriptHost host;
+    uint32_t i;
+
+    memset(s, 0, sizeof(*s));
+    s->game = game;
+    if (f == NULL)
+        return 1;
+    if (clu_read(&clu, f) != CLU_OK) {
+        fclose(f);
+        return 2;
+    }
+    s->objects_data = load(f, &clu, "objects", &s->objects_size);
+    s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
+    clu_free(&clu);
+    fclose(f);
+    if (s->objects_data == NULL || s->scripts_data == NULL ||
+        linked_parse(&s->objects, s->objects_data, s->objects_size) != LINKED_OK ||
+        linked_parse(&s->scripts, s->scripts_data, s->scripts_size) != LINKED_OK) {
+        session_close(s);
+        return 3;
+    }
+    s->count = s->objects.count;
+    s->logic = calloc(s->count ? s->count : 1, sizeof(*s->logic));
+    s->obj = calloc(s->count ? s->count : 1, sizeof(*s->obj));
+    if (s->logic == NULL || s->obj == NULL) {
+        session_close(s);
+        return 4;
+    }
+    for (i = 0; i < s->count; i++)
+        s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
+
+    memset(&host, 0, sizeof(host));
+    host.fns = game->fns;
+    host.fn_count = game->fn_count;
+    host.ctx = s;
+    host.global_get = vm_global_get;
+    host.global_set = vm_global_set;
+    host.virtual_script = vm_virtual_script;
+    host.error = vm_error;
+    host.on_call = vm_on_call;
+    script_vm_init(&s->vm, &host);
+    s->vm.stop_runaway = 1;
+    return 0;
+}
+
+void session_close(Session *s)
+{
+    free(s->objects_data);
+    free(s->scripts_data);
+    free(s->logic);
+    free(s->obj);
+    memset(s, 0, sizeof(*s));
+}
+
+/* A script of the session by hash, or NULL. */
+const uint8_t *session_script(const Session *s, uint32_t hash)
+{
+    int32_t i = linked_find_hash(&s->scripts, hash);
+
+    return i < 0 ? NULL : linked_item(&s->scripts, (uint32_t)i, NULL);
+}
+
+static int run(Session *s, const uint8_t **pc, ScriptObject *obj)
+{
+    if (*pc == NULL)
+        return SCRIPT_FINISHED;
+    return script_run(&s->vm, pc, obj, NULL, 0);
+}
+
+/* Not reversed yet: the event manager (ICB 0x421290) and the speech
+ * invitations (ICB 0x471a20). Until then no object has anything pending. */
+static int event_pending(Session *s, uint32_t id)
+{
+    (void)s;
+    (void)id;
+    return 0;
+}
+
+static int speech_pending(Session *s, uint32_t id)
+{
+    (void)s;
+    (void)id;
+    return 0;
+}
+
+/* ICB 0x441a00: Shut_down_object. The object stops running: its events
+ * are dropped (not yet) and it is held from now on. */
+void session_shut_down_object(Session *s, const char *why)
+{
+    s->logic[s->cur_id].status = OBJ_STATUS_HELD;
+    if (s->trace == NULL)
+        fprintf(stderr, "object %s [%u] shut down %s\n", object_name(&s->obj[s->cur_id]), s->cur_id, why);
+}
+
+/* ICB 0x4417b0: Context_check, through fn_context_chosen_logic
+ * (ICB 0x441890). Returns 2, which makes the caller stop its script. */
+int session_context_chosen_logic(Session *s, uint32_t script_hash)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const uint8_t *script = session_script(s, script_hash);
+
+    if (L->chosen != script) {
+        L->pc[1] = script;
+        L->chosen = script;
+        L->level = 1;
+        L->looping = 0;
+        L->loop_counter = 0;
+    }
+    return 2;
+}
+
+/* ICB 0x45c210: fn_start_player_interaction. The interacting character's
+ * logic runs the chosen script of the object it uses, always from the
+ * start. The target id is set by whoever began the interaction (ICB
+ * 0x45c2a0, not yet reversed). */
+int session_start_player_interaction(Session *s, uint32_t script_hash)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const uint8_t *script = session_script(s, script_hash);
+
+    L->interacting = 1;
+    L->pc[1] = script;
+    L->chosen = script;
+    L->level = 1;
+    L->looping = 0;
+    return 2;
+}
+
+/* The LogicContext script of the current object, from the start. */
+static const uint8_t *logic_context(Session *s)
+{
+    const ScriptObject *obj = &s->obj[s->cur_id];
+
+    return session_script(s, object_script_hash(obj, OBJ_SCRIPT_LOGIC_CONTEXT));
+}
+
+/* ICB 0x46a980: before the logic runs, an object with something new for
+ * it (a request, an event, a speech invitation) re-runs its context, so it
+ * can switch script at once. Objects in a conversation (speech states 1
+ * and 2) are left alone. */
+static void pre_logic(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->speech_state == 1 || L->speech_state == 2)
+        return;
+    if (L->speech_state == 3) {
+        /* ICB 0x421440 on the event manager, not yet reversed. */
+        L->speech_state = 0;
+        return;
+    }
+    if (L->context_request || event_pending(s, s->cur_id) || speech_pending(s, s->cur_id)) {
+        if (L->image_type == 1 && L->interacting)
+            return;
+        L->pc[0] = logic_context(s);
+        run(s, &L->pc[0], &s->obj[s->cur_id]);
+        L->context_request = 0;
+    }
+}
+
+/* ICB 0x46aad0: One_logic_cycle. */
+static void one_logic_cycle(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    int r, n = 0;
+
+    do {
+        ScriptObject *obj = &s->obj[s->cur_id];
+
+        /* A character using an object runs that object's script, on that
+         * object's variables. */
+        if (L->image_type == 1 && L->interacting && L->interact_target < s->count)
+            obj = &s->obj[L->interact_target];
+        r = run(s, &L->pc[L->level], obj);
+        if (r == SCRIPT_FINISHED) {
+            if (L->level) {
+                L->level--;
+                if (L->image_type == 1) {
+                    L->interact_target = 0;
+                    L->interacting = 0;
+                    L->looping = L->saved_looping;
+                }
+            }
+            if (L->level == 0) {
+                L->chosen = NULL;
+                L->pc[0] = logic_context(s);
+                run(s, &L->pc[0], &s->obj[s->cur_id]);
+                if (L->level == 0) {
+                    session_shut_down_object(s, "by One_logic_cycle - logic context failed to choose");
+                    r = SCRIPT_PAUSED;
+                }
+            }
+        }
+        if (++n == ONE_CYCLE_LIMIT) {
+            /* The original reports "in an infinite loop" and goes on. */
+            fprintf(stderr, "object %s is in an infinite logic loop\n", object_name(&s->obj[s->cur_id]));
+            break;
+        }
+    } while (r != SCRIPT_PAUSED);
+}
+
+/* ICB 0x469890: Initialise_objects. Runs player::globals once per game,
+ * then each object's InitScript and optional <name>::local_init, and
+ * points the logic at LogicContext. */
+void session_init_objects(Session *s)
+{
+    uint32_t i;
+    const uint8_t *pc;
+
+    s->initialising = 1;
+    if (!s->game->player_globals_done) {
+        int32_t player = linked_find_hash(&s->objects, hash_string("player"));
+
+        pc = session_script(s, hash_string("player::globals"));
+        if (player >= 0 && pc != NULL) {
+            s->cur_id = (uint32_t)player;
+            run(s, &pc, &s->obj[player]);
+        }
+        s->game->player_globals_done = 1;
+    }
+    for (i = 0; i < s->count; i++) {
+        ObjectLogic *L = &s->logic[i];
+        ScriptObject *obj = &s->obj[i];
+
+        s->cur_id = i;
+        pc = session_script(s, object_script_hash(obj, OBJ_SCRIPT_INIT));
+        if (pc == NULL) {
+            session_shut_down_object(s, "by initialise - no init script");
+            continue;
+        }
+        run(s, &pc, obj);
+        {
+            char name[300];
+
+            snprintf(name, sizeof(name), "%s::local_init", object_name(obj));
+            pc = session_script(s, hash_string(name));
+            if (pc != NULL)
+                run(s, &pc, obj);
+        }
+        L->level = 0;
+        L->pc[0] = logic_context(s);
+    }
+    s->initialising = 0;
+}
+
+/* The object part of ICB 0x469fa0 (Process_game_session): every running
+ * object in script mode gets its pre-logic and one logic cycle. The other
+ * modes, and the character, sound and conversation updates around the
+ * loop, are not reversed yet. */
+void session_cycle(Session *s)
+{
+    uint32_t i;
+
+    for (i = 0; i < s->count; i++) {
+        ObjectLogic *L = &s->logic[i];
+
+        if (L->status == OBJ_STATUS_HELD)
+            continue;
+        s->cur_id = i;
+        if (L->mode == LOGIC_MODE_SCRIPT) {
+            pre_logic(s);
+            one_logic_cycle(s);
+        }
+    }
+    s->cycle++;
+}

@@ -10,6 +10,7 @@
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
  *   icbtool objects <session>         objects with their scripts and variables
+ *   icbtool run <session> [cycles]    run a session's object scripts headless, with a trace
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
@@ -20,6 +21,8 @@
 #include "../script/opnames.h"
 #include "../script/globals.h"
 #include "../script/object.h"
+#include "../game/opcodes.h"
+#include "../game/session.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -360,6 +363,117 @@ done:
     return bad;
 }
 
+static unsigned run_counts[ICB_OPCODE_COUNT];
+static int run_quiet;
+
+/* Prints a parameter as text when it points into the session's data. */
+static void print_param(const Session *s, ScriptValue v)
+{
+    const uint8_t *p = (const uint8_t *)v;
+
+    if ((p >= s->scripts_data && p < s->scripts_data + s->scripts_size) ||
+        (p >= s->objects_data && p < s->objects_data + s->objects_size) ||
+        p == (const uint8_t *)script_player_name)
+        printf("\"%s\"", (const char *)p);
+    else
+        printf("%ld", (long)v);
+}
+
+static void run_trace(Session *s, int fn, int argc, const ScriptValue *params)
+{
+    int i;
+
+    if (fn >= 0 && fn < ICB_OPCODE_COUNT)
+        run_counts[fn]++;
+    if (run_quiet)
+        return;
+    printf("%5u %-24s %s%s(", s->cycle, object_name(&s->obj[s->cur_id]),
+           opcodes_is_reversed(s->game->fns[fn]) ? "" : "~", s->game->fn_names[fn]);
+    for (i = 0; i < argc; i++) {
+        if (i)
+            printf(", ");
+        print_param(s, params[i]);
+    }
+    printf(")\n");
+}
+
+static int load_globals(GameState *g, const char *session_path)
+{
+    char root[1024], *p;
+    Clu clu;
+    FILE *f;
+    long size;
+    const CluEntry *e;
+    uint8_t *buf;
+    int k;
+
+    /* <game>/m/<mission>/<session>.sex -> <game>/g/g */
+    snprintf(root, sizeof(root), "%s", session_path);
+    for (k = 0; k < 3 && (p = strrchr(root, '/')) != NULL; k++)
+        *p = '\0';
+    if (k < 3)
+        return 1;
+    strncat(root, "/g/g", sizeof(root) - strlen(root) - 1);
+    if (!open_cluster(root, &clu, &f, &size))
+        return 1;
+    e = clu_find(&clu, hash_string("globals"));
+    if (e != NULL && (buf = load_entry(f, size, e)) != NULL) {
+        globals_load(&g->globals, (const char *)buf, e->size);
+        free(buf);
+    }
+    clu_free(&clu);
+    fclose(f);
+    return 0;
+}
+
+static int cmd_run(const char *path, unsigned cycles)
+{
+    static GameState game;
+    static Session s;
+    static ScriptFn table[ICB_OPCODE_COUNT];
+    unsigned i, held = 0;
+    int err, real, fn;
+
+    memset(&game, 0, sizeof(game));
+    err = session_open(&s, &game, path);
+    if (err) {
+        fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
+        return 1;
+    }
+    /* The scripts file's version tells the games apart. */
+    if (s.scripts.header.version == 800750) {
+        game.fn_names = ed_opnames;
+        game.fn_count = ED_OPCODE_COUNT;
+    } else {
+        game.fn_names = icb_opnames;
+        game.fn_count = ICB_OPCODE_COUNT;
+    }
+    real = opcodes_build(table, game.fn_names, game.fn_count);
+    game.fns = table;
+    s.vm.host.fns = table;
+    s.vm.host.fn_count = game.fn_count;
+    if (load_globals(&game, path) != 0)
+        fprintf(stderr, "%s: no globals file found, globals start empty\n", path);
+    s.trace = run_trace;
+    printf("# %s: %u objects, %u scripts, %u globals, %d of %d opcode functions reversed (~ = not yet)\n",
+           path, s.count, s.scripts.count, game.globals.count, real, game.fn_count);
+    printf("# init\n");
+    session_init_objects(&s);
+    for (i = 0; i < cycles; i++) {
+        printf("# cycle %u\n", i);
+        session_cycle(&s);
+    }
+    for (i = 0; i < s.count; i++)
+        held += s.logic[i].status == OBJ_STATUS_HELD;
+    printf("# after %u cycles: %u of %u objects held\n", cycles, held, s.count);
+    printf("# calls per opcode function:\n");
+    for (fn = 0; fn < game.fn_count; fn++)
+        if (run_counts[fn])
+            printf("#  %6u  %s%s\n", run_counts[fn], opcodes_is_reversed(table[fn]) ? "" : "~", game.fn_names[fn]);
+    session_close(&s);
+    return 0;
+}
+
 static int cmd_extract(const char *path, const char *dir)
 {
     Clu clu;
@@ -560,6 +674,7 @@ static int usage(void)
           "       icbtool items <cluster> <file>\n"
           "       icbtool script <cluster> [hash]\n"
           "       icbtool objects <session>\n"
+          "       icbtool run <session> [cycles]\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
@@ -579,6 +694,8 @@ int main(int argc, char **argv)
         return cmd_script(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 3 && strcmp(argv[1], "objects") == 0)
         return cmd_objects(argv[2]);
+    if ((argc == 3 || argc == 4) && strcmp(argv[1], "run") == 0)
+        return cmd_run(argv[2], argc == 4 ? (unsigned)strtoul(argv[3], NULL, 10) : 10);
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)

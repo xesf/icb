@@ -604,12 +604,12 @@ addr	size	kind	status	name	match	src	hint
 00435d90	24	game	todo	op_fn_call_socket_id	~0042b920		optable[85]@4b3e88
 00435db0	24	game	todo	op_fn_set_watch	~0042b9c0		optable[87]@4b3e88
 00435dd0	24	game	todo	op_fn_three_sixty_interact	~0042b9e0		optable[93]@4b3e88
-00435df0	24	game	todo				optable[102]@4b3e88
+00435df0	24	game	reversed	op_fn_random	0042ba40	src/game/opcodes.c:fn_random	optable[102]@4b3e88
 00435e10	24	game	todo				optable[103]@4b3e88
 00435e30	24	game	todo				optable[119]@4b3e88
-00435e50	24	game	todo	op_fn_get_objects_lvar_value	~0042bae0		optable[120]@4b3e88
+00435e50	24	game	reversed	op_fn_get_objects_lvar_value	0042bae0	src/game/opcodes.c:fn_get_objects_lvar_value	optable[120]@4b3e88
 00435e70	24	game	todo				optable[122]@4b3e88
-00435e90	24	game	todo	op_fn_no_logic	~0042bb60		optable[131]@4b3e88
+00435e90	24	game	reversed	op_fn_no_logic	0042bb60	src/game/opcodes.c:fn_no_logic	optable[131]@4b3e88
 00435eb0	24	game	todo	op_fn_snap_to_nico_y	~0042bc00		optable[151]@4b3e88
 00435ed0	24	game	todo	op_fn_set_interacting	~0042bc40		optable[156]@4b3e88
 00435ef0	24	game	todo				optable[157]@4b3e88
@@ -707,7 +707,7 @@ addr	size	kind	status	name	match	src	hint
 00437f10	238	game	todo	fn_is_object_on_our_floor			This file is not searchable by name and was created as such (name %s)
 00438000	430	game	todo	fn_is_object_on_screen	~0042de00		fn_is_object_on_screen [%s]
 004381b0	310	game	todo	fn_are_we_on_screen	~0042dfb0		fn_are_we_on_screen() - object id = %d
-004382f0	296	game	todo	fn_get_objects_lvar_value	~0042e0f0		fn_get_objects_lvar_value - [%s] [%s]
+004382f0	296	game	reversed	fn_get_objects_lvar_value	0042e0f0	src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 00438420	360	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	todo	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]
 00438690	30	game	todo				
@@ -738,10 +738,10 @@ addr	size	kind	status	name	match	src	hint
 00439840	62	game	todo	fn_three_sixty_interact	~004306d0		fn_three_sixty_interact - object [%s] is not a prop!
 00439880	84	game	todo	fn_radial_interact			fn_radial_interact - object [%s] is not a prop!
 004398e0	29	game	todo				
-00439900	26	game	todo				
+00439900	26	game	reversed	_game_session_fn_random	00430740	src/game/opcodes.c:fn_random	
 00439920	23	game	todo				
 00439940	211	game	todo		~00430c20		fn_is_object_on_this_floor [%s], [%s]
-00439a20	67	game	todo	fn_no_logic	~00430d90		fn_no_logic freezing [%s]
+00439a20	67	game	reversed	_game_session_fn_no_logic	00430d90	src/game/opcodes.c:fn_no_logic	fn_no_logic freezing [%s]
 00439a70	141	game	todo	fn_set_sleep	~00430de0		This file is not searchable by name and was created as such (name %s)
 00439b00	30	game	todo				
 00439b20	67	game	todo	fn_do_not_disturb	~00431140		fn_do_not_disturb( %d ) called by object %d
@@ -941,7 +941,7 @@ addr	size	kind	status	name	match	src	hint
 00445730	299	game	todo				
 00445860	24	game	todo				optable[60]@4b3e88
 00445880	24	game	todo	op_fn_restart_object	~00441040		optable[82]@4b3e88
-004458a0	24	game	todo	op_fn_kill_me	~00441080		optable[88]@4b3e88
+004458a0	24	game	reversed	op_fn_kill_me	00441080	src/game/opcodes.c:fn_kill_me	optable[88]@4b3e88
 004458c0	24	game	todo	op_fn_kill_object	~004410a0		optable[89]@4b3e88
 004458e0	24	game	todo	op_fn_new_script	~004410c0		optable[101]@4b3e88
 00445900	24	game	todo	op_fn_gosub	~004410e0		optable[132]@4b3e88
@@ -966,17 +966,17 @@ addr	size	kind	status	name	match	src	hint
 00445db0	13	game	todo				
 00445dc0	13	game	todo				
 00445dd0	7	game	todo				
-00445de0	177	game	named	_game_session_Context_check	004417b0		context check
+00445de0	177	game	reversed	_game_session_Context_check	004417b0	src/game/session.c:session_context_chosen_logic	context check
 00445ea0	24	game	named	op_fn_context_chosen_logic	00441870		
-00445ec0	65	game	named	_game_session_fn_context_chosen_logic	00441890		fn_context_chosen_logic
+00445ec0	65	game	reversed	_game_session_fn_context_chosen_logic	00441890	src/game/session.c:session_context_chosen_logic	fn_context_chosen_logic
 00445f10	96	game	todo		~004418e0		**OBJECT '%s' [id=%d] has been shut down**
-00445f70	15	game	todo	fn_kill_me	~00441940		fn_kill_me
+00445f70	15	game	reversed	_game_session_fn_kill_me	00441940	src/game/opcodes.c:fn_kill_me	fn_kill_me
 00445f80	171	game	todo	fn_kill_object	~00441950		This file is not searchable by name and was created as such (name %s)
-00446030	103	game	todo		~00441a00		**OBJECT '%s' [id=%d] has been shut down** %s
+00446030	103	game	named	_game_session_Shut_down_object	00441a00	src/game/session.c:session_shut_down_object	**OBJECT '%s' [id=%d] has been shut down** %s
 004460a0	24	game	todo				optable[5]@4b3e88
 004460c0	10	game	todo				
-004460d0	24	game	todo				optable[13]@4b3e88
-004460f0	75	game	todo				
+004460d0	24	game	reversed	op_fn_pause	00441aa0	src/game/opcodes.c:fn_pause	optable[13]@4b3e88
+004460f0	75	game	reversed	_game_session_fn_pause	00441ac0	src/game/opcodes.c:fn_pause	
 00446140	60	game	todo	fn_missing_routine	~00441b10		optable[352]@4b3e88 fn_missing_routine shutting down [%s]
 00446180	37	game	todo		~00441b50		never use fn_pass_flag_to_engine
 004461b0	104	game	todo	fn_object_rerun_logic_context	~00441b80		This file is not searchable by name and was created as such (name %s)
@@ -1203,7 +1203,7 @@ addr	size	kind	status	name	match	src	hint
 0045b200	344	game	todo				
 0045b360	501	game	todo		~0045bfe0		Object [%s] has no interact script
 0045b560	166	game	todo				This file is not searchable by name and was created as such (name %s)
-0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210		fn start PLAYER interaction! [%d]
+0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210	src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045b6a0	74	game	todo				
 0045b6f0	95	game	todo				
 0045b750	2631	game	todo				bibo
@@ -1303,11 +1303,11 @@ addr	size	kind	status	name	match	src	hint
 00463360	139	game	todo		~004696f0		*session destructing*
 004633f0	46	game	todo				
 00463420	136	game	todo				
-004634b0	1135	game	todo				This file is not searchable by name and was created as such (name %s)
+004634b0	1135	game	named	_game_session_Initialise_objects	00469890	src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
 00463920	376	game	todo		~00469e20		\nPre_Initialise_objects
-00463aa0	2508	game	todo				custom button operated door not available
-00464470	324	game	todo		~0046a980		[%s] internal request to rerun logic context
-004645c0	344	game	todo		~0046aad0		by One_logic_cycle - logic context failed to choose
+00463aa0	2508	game	named	_game_session_Process_game_session	00469fa0	src/game/session.c:session_cycle	custom button operated door not available
+00464470	324	game	reversed	_game_session_Pre_logic_event_check	0046a980	src/game/session.c:pre_logic	[%s] internal request to rerun logic context
+004645c0	344	game	reversed	_game_session_One_logic_cycle	0046aad0	src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
 00464720	379	game	todo		~0046ac30		This file is not searchable by name and was created as such (name %s)
 004648a0	191	game	todo				This file is not searchable by name and was created as such (name %s)
 00464960	256	game	todo		~0046aef0		no live player - must stop

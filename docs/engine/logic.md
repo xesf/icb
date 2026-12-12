@@ -1,0 +1,110 @@
+# How objects run
+
+This page describes how a game session sets up its objects and runs their
+scripts each game cycle. Both games work the same way; the addresses are
+In Cold Blood's (El Dorado's are in `decomp/functions/ed_engine.tsv`).
+Code: `src/game/session.c`, `src/game/opcodes.c`. The data formats are in
+`docs/formats/objects.md` and `docs/formats/scripts.md`.
+
+Run a session headless, with a trace of every opcode function call:
+
+```
+icbtool run data/icb/m/fp3ynha/4g0flhb.sex 30
+```
+
+A `~` in the trace marks a function that is not reversed yet. It returns 0
+and pauses the script until the next cycle (during set-up it lets the
+script go on instead). The end of the output counts the calls per
+function, which shows what to reverse next.
+
+## Set-up: `Initialise_objects` (0x469890)
+
+1. The first time in a game only: run the script `player::globals` with the
+   player object.
+2. For each object, in file order: run its `InitScript`, then the script
+   `<object name>::local_init` if the session has one. An object without an
+   init script is shut down.
+3. Point the object's logic at level 0, at the start of its `LogicContext`.
+
+Then it lists the characters (at most 24) and sets up the player. Those
+steps are not reversed yet.
+
+Script names: every script in a session's `scripts` file is hashed from
+`<object name>::<script name>`, for example `keiffer::logic` or
+`keiffer::local_init`. `InitScript` scripts use another name, not found yet.
+
+## Each cycle: `Process_game_session` (0x469fa0)
+
+Before the objects, the session updates sound, conversations, events and
+the Remora (not reversed yet). Then, for each object in file order:
+
+- A shut-down object (status 1) is skipped.
+- Its logic mode decides what runs:
+
+| Mode | Meaning |
+|---:|---|
+| 0 | Scripts: the pre-logic check, then one logic cycle. |
+| 1 | Frozen by `fn_no_logic`: nothing runs. |
+| 2, 3, 4 | Characters far from the player wait (distance on the y axis; not reversed yet). |
+| 5, 6, 7 | Built-in logic instead of scripts: simple animators, button-operated doors, automatic doors (set by `fn_set_custom_*`; not reversed yet). |
+
+After the logic, characters (image type 1) get their animation, movement
+and floor updates (not reversed yet).
+
+## Logic levels
+
+An object's logic record keeps two levels, each with its own resume
+position:
+
+- Level 0 runs `LogicContext`, which only chooses.
+- Level 1 runs the chosen script.
+
+`virtual_script` variant 0 (`fn_context_chosen_logic` → `Context_check`,
+0x4417b0) moves to level 1 with the chosen script, but only if it is not
+the script already chosen. So an object whose context keeps choosing
+`logic` carries on in `logic` where it paused.
+
+## One logic cycle (0x46aad0)
+
+```
+repeat:
+    run the script at the current level, from where it paused
+    if it finished:
+        drop one level (a character that was using an object stops)
+        if at level 0:
+            forget the chosen script, run LogicContext from the start
+            if it chose nothing: shut the object down, stop
+until a script pauses
+```
+
+A script that switches script (`virtual_script`) makes the loop run the new
+script in the same cycle. After 1,000 rounds the original reports "object
+is in an infinite loop" and goes on; this version stops the cycle there.
+
+A character using an object (for example the player at a console) runs
+that object's chosen script on that object's variables, through its own
+logic record.
+
+## Pre-logic check (0x46a980)
+
+Before its logic cycle, an object that has something new re-runs
+`LogicContext` from the start, so it can switch script at once. "New" is
+any of: a context request flag, a new event for it (event manager,
+0x421290), or a speech invitation (0x471a20). Objects in a conversation
+(speech state 1 or 2) are skipped. Events and conversations are not
+reversed yet, so for now only the request flag can trigger this.
+
+## Opcode functions reversed so far
+
+| Function | What it does |
+|---|---|
+| `fn_is_event_waiting(name)` | Is the event waiting for this object? (always no until the event manager is done) |
+| `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
+| `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
+| `fn_kill_me()` | Shut this object down for good. |
+| `fn_no_logic()` | Freeze this object's logic (mode 1). |
+| `fn_pause(n)` | Hold the script on this call for n cycles. Our name. Uses the record's "looping" flag and counter, which a script switch clears. |
+| `fn_get_objects_lvar_value(object, variable)` | Another object's variable, by names. |
+
+Running every session of both games for 100 cycles ends with no script
+errors and no runaway loops.

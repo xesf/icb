@@ -16,11 +16,14 @@ add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
     src/core/linked.c
+    src/core/random.c
     src/script/vm.c
     src/script/object.c
     src/script/globals.c
     src/script/disasm.c
     src/script/opnames.c
+    src/game/session.c
+    src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)
 
