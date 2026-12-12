@@ -16,8 +16,9 @@ static int failures;
 static ScriptValue last_args[4];
 static int calls;
 
-static int fn_record(ScriptValue *result, ScriptValue *params)
+static int fn_record(void *ctx, ScriptValue *result, ScriptValue *params)
 {
+    (void)ctx;
     last_args[0] = params[0];
     last_args[1] = params[1];
     *result = 77;
@@ -25,16 +26,18 @@ static int fn_record(ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
-static int fn_pause(ScriptValue *result, ScriptValue *params)
+static int fn_pause(void *ctx, ScriptValue *result, ScriptValue *params)
 {
+    (void)ctx;
     (void)params;
     *result = 0;
     calls++;
     return SCRIPT_FN_PAUSE;
 }
 
-static int fn_repeat(ScriptValue *result, ScriptValue *params)
+static int fn_repeat(void *ctx, ScriptValue *result, ScriptValue *params)
 {
+    (void)ctx;
     (void)params;
     *result = 0;
     calls++;

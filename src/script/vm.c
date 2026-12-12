@@ -98,6 +98,8 @@ static void binop(ScriptVM *vm, const ScriptObject *obj, int op)
     check_stack(vm, obj);
 }
 
+const char script_player_name[] = "player";
+
 void script_vm_init(ScriptVM *vm, const ScriptHost *host)
 {
     memset(vm, 0, sizeof(*vm));
@@ -124,8 +126,11 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
     do {
         int token, push_result = 0;
 
-        if (++steps > SCRIPT_MAX_STEPS)
+        if (++steps > SCRIPT_MAX_STEPS) {
             error(vm, obj, "internal script loop");
+            if (vm->stop_runaway)
+                return SCRIPT_PAUSED;
+        }
         token = *p++;
         switch (token) {
         case SC_PUSH_INT32:
@@ -192,8 +197,11 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
                 error(vm, obj, "fn_number out of range");
             else if (vm->sp - argc < 0)
                 error(vm, obj, "out of stack");
-            else
-                rc = vm->host.fns[fn](&result, &ST(vm->sp - argc));
+            else {
+                if (vm->host.on_call)
+                    vm->host.on_call(vm->host.ctx, fn, argc, &ST(vm->sp - argc));
+                rc = vm->host.fns[fn](vm->host.ctx, &result, &ST(vm->sp - argc));
+            }
             vm->sp -= argc;
             if (push_result) {
                 push(vm, obj, result);
@@ -327,7 +335,7 @@ int script_run(ScriptVM *vm, const uint8_t **pc, ScriptObject *obj, int32_t *ret
             ST(vm->sp - 1) = (int32_t)(0u - (uint32_t)(int32_t)ST(vm->sp - 1));
             break;
         case SC_PUSH_PLAYER:
-            push(vm, obj, (ScriptValue)"player");
+            push(vm, obj, (ScriptValue)script_player_name);
             break;
         default:
             error(vm, obj, "invalid script token");

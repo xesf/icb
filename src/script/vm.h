@@ -82,7 +82,10 @@ enum {
     SCRIPT_CHANGED  = 2   /* the object switched script */
 };
 
-typedef int (*ScriptFn)(ScriptValue *result, ScriptValue *params);
+/* An opcode function. ctx is ScriptHost.ctx (the original reaches its game
+ * session through a global instead). params points at the arguments, the
+ * first pushed first. */
+typedef int (*ScriptFn)(void *ctx, ScriptValue *result, ScriptValue *params);
 
 typedef struct {
     const ScriptFn *fns;     /* opcode table: 419 entries for ICB, 357 for ED */
@@ -97,12 +100,21 @@ typedef struct {
     /* The original's error calls are empty in the release builds; the
      * interpreter goes on after each. NULL ignores them. */
     void    (*error)(void *ctx, const char *object, const char *message);
+    /* Called before every opcode function call, for tracing. May be NULL. */
+    void    (*on_call)(void *ctx, int fn, int argc, const ScriptValue *params);
 } ScriptHost;
+
+/* The text token push_player pushes. */
+extern const char script_player_name[];
 
 typedef struct {
     ScriptHost  host;
     ScriptValue stack[SCRIPT_STACK_SIZE + 3];  /* 2 slots below, 1 above */
     int         sp;          /* number of values on the stack */
+    /* Not in the original: end a run (as paused) once it passes
+     * SCRIPT_MAX_STEPS tokens, instead of only reporting it. For tools
+     * that must not hang on a script the original would loop in. */
+    int         stop_runaway;
 } ScriptVM;
 
 void script_vm_init(ScriptVM *vm, const ScriptHost *host);
