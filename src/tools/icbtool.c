@@ -15,6 +15,7 @@
 #include "../core/hash.h"
 #include "../core/linked.h"
 #include "../script/disasm.h"
+#include "../script/opnames.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -171,6 +172,8 @@ static int cmd_script(const char *path, const char *only)
     Linked l;
     uint32_t i, want = only ? (uint32_t)strtoul(only, NULL, 16) : 0;
     unsigned problems = 0;
+    const char *const *names = NULL;
+    int count = 0;
 
     if (!open_cluster(path, &clu, &f, &size))
         return 1;
@@ -181,6 +184,14 @@ static int cmd_script(const char *path, const char *only)
         fclose(f);
         return 1;
     }
+    /* The scripts file's version tells the games apart. */
+    if (l.header.version == 963730) {
+        names = icb_opnames;
+        count = ICB_OPCODE_COUNT;
+    } else if (l.header.version == 800750) {
+        names = ed_opnames;
+        count = ED_OPCODE_COUNT;
+    }
     for (i = 0; i < l.count; i++) {
         uint32_t n;
         const uint8_t *code = linked_item(&l, i, &n);
@@ -188,7 +199,7 @@ static int cmd_script(const char *path, const char *only)
         if (only && linked_hash(&l, i) != want)
             continue;
         printf("script %08x, %u bytes\n", linked_hash(&l, i), n);
-        problems += script_disasm(code, n, stdout, NULL, 0, NULL);
+        problems += script_disasm(code, n, stdout, names, count, NULL);
     }
     free(buf);
     clu_free(&clu);

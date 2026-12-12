@@ -18,6 +18,7 @@ add_library(icbcore STATIC
     src/core/linked.c
     src/script/vm.c
     src/script/disasm.c
+    src/script/opnames.c
 )
 target_include_directories(icbcore PUBLIC src)
 
