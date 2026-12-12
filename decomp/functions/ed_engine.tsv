@@ -1622,7 +1622,7 @@ addr	size	kind	status	name	match	src	hint
 0047a020	174	game	todo				
 0047a0d0	86	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash	00480710	src/core/linked.c:linked_find_hash	
 0047a130	106	game	todo				
-0047a1a0	2908	game	todo		~00480790		Internal script loop in object %s
+0047a1a0	2908	game	reversed	RunScript	00480790	src/script/vm.c:script_run	Internal script loop in object %s
 0047ad00	106	game	todo				
 0047ad70	97	game	todo				
 0047ade0	178	game	todo				

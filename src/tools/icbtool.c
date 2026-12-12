@@ -8,11 +8,13 @@
  *   icbtool list <cluster>            files in a CLU cluster
  *   icbtool extract <cluster> <dir>   write every file of a cluster to <dir>
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
+ *   icbtool script <cluster> [hash]   disassemble the scripts of a session
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
 #include "../core/clu.h"
 #include "../core/hash.h"
 #include "../core/linked.h"
+#include "../script/disasm.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -159,6 +161,41 @@ static int cmd_items(const char *path, const char *file)
     return err != LINKED_OK;
 }
 
+static int cmd_script(const char *path, const char *only)
+{
+    Clu clu;
+    FILE *f;
+    long size;
+    const CluEntry *e;
+    uint8_t *buf;
+    Linked l;
+    uint32_t i, want = only ? (uint32_t)strtoul(only, NULL, 16) : 0;
+    unsigned problems = 0;
+
+    if (!open_cluster(path, &clu, &f, &size))
+        return 1;
+    e = clu_find(&clu, hash_string("scripts"));
+    if (e == NULL || (buf = load_entry(f, size, e)) == NULL || linked_parse(&l, buf, e->size) != LINKED_OK) {
+        fprintf(stderr, "%s: no readable scripts file\n", path);
+        clu_free(&clu);
+        fclose(f);
+        return 1;
+    }
+    for (i = 0; i < l.count; i++) {
+        uint32_t n;
+        const uint8_t *code = linked_item(&l, i, &n);
+
+        if (only && linked_hash(&l, i) != want)
+            continue;
+        printf("script %08x, %u bytes\n", linked_hash(&l, i), n);
+        problems += script_disasm(code, n, stdout, NULL, 0, NULL);
+    }
+    free(buf);
+    clu_free(&clu);
+    fclose(f);
+    return problems != 0;
+}
+
 static int cmd_extract(const char *path, const char *dir)
 {
     Clu clu;
@@ -202,6 +239,8 @@ static int cmd_extract(const char *path, const char *dir)
 }
 
 static int linked_files;
+static ScriptStats script_stats;
+static unsigned script_count;
 
 /* A linked data file: table in bounds, sorted, names hashing to their
  * entries, and every item found again through the engine's lookup. */
@@ -227,6 +266,16 @@ static void check_linked(const char *path, FILE *f, long size, const CluEntry *e
         if (k < 0 || linked_hash(&l, (uint32_t)k) != linked_hash(&l, i)) {
             printf("%s: %s: item %u not found by its hash\n", path, e->name, i);
             (*problems)++;
+        }
+        if (strcmp(e->name, "scripts") == 0) {
+            uint32_t n;
+            const uint8_t *code = linked_item(&l, i, &n);
+
+            script_count++;
+            if (script_disasm(code, n, NULL, NULL, 0, &script_stats) != 0) {
+                printf("%s: scripts: script %u (%08x) does not decode\n", path, i, linked_hash(&l, i));
+                (*problems)++;
+            }
         }
         if (name && hash_string(name) != linked_hash(&l, i)) {
             printf("%s: %s: item %u \"%s\" does not hash to %08x\n", path, e->name, i, name,
@@ -317,7 +366,9 @@ static int cmd_check(const char *dir)
     int clusters = 0, problems = 0;
 
     check_dir(dir, &clusters, &problems);
-    printf("%d clusters, %d linked data files, %d problems\n", clusters, linked_files, problems);
+    printf("%d clusters, %d linked data files, %u scripts (%u tokens, %u calls, highest fn %u), %d problems\n",
+           clusters, linked_files, script_count, script_stats.tokens, script_stats.calls,
+           script_stats.max_fn, problems);
     return problems != 0 || clusters == 0;
 }
 
@@ -327,6 +378,7 @@ static int usage(void)
           "       icbtool list <cluster>\n"
           "       icbtool extract <cluster> <dir>\n"
           "       icbtool items <cluster> <file>\n"
+          "       icbtool script <cluster> [hash]\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
 }
@@ -341,6 +393,8 @@ int main(int argc, char **argv)
         return cmd_extract(argv[2], argv[3]);
     if (argc == 4 && strcmp(argv[1], "items") == 0)
         return cmd_items(argv[2], argv[3]);
+    if ((argc == 3 || argc == 4) && strcmp(argv[1], "script") == 0)
+        return cmd_script(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();

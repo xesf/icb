@@ -1916,7 +1916,7 @@ addr	size	kind	status	name	match	src	hint
 004805d0	142	game	todo	GetVariable_Global			GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
 00480660	174	game	todo				
 00480710	122	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash		src/core/linked.c:linked_find_hash	
-00480790	2908	game	todo				Internal script loop in object %s
+00480790	2908	game	reversed	RunScript		src/script/vm.c:script_run	Internal script loop in object %s
 004812f0	106	game	todo				
 00481360	97	game	todo				
 004813d0	178	game	todo				

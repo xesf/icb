@@ -4,6 +4,7 @@ project(icb C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(MSVC)
     add_compile_options(/W4)
@@ -15,8 +16,15 @@ add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
     src/core/linked.c
+    src/script/vm.c
+    src/script/disasm.c
 )
 target_include_directories(icbcore PUBLIC src)
 
 add_executable(icbtool src/tools/icbtool.c)
 target_link_libraries(icbtool PRIVATE icbcore)
+
+enable_testing()
+add_executable(test_vm tests/test_vm.c)
+target_link_libraries(test_vm PRIVATE icbcore)
+add_test(NAME vm COMMAND test_vm)
