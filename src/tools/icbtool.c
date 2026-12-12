@@ -509,6 +509,15 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
                 printf(" at %.0f %.0f %.0f", L->mega->x, L->mega->y, L->mega->z);
             printf("\n");
         }
+    if (list_objects)
+        for (i = 0; i < s.count && i < SIGHT_OBJECT_MAX; i++) {
+            unsigned j;
+
+            for (j = 0; j < s.count && j < SIGHT_OBJECT_MAX; j++)
+                if (sight_bit(s.sight.watches_bits, i, j))
+                    printf("# %s watches %s%s\n", object_name(&s.obj[i]), object_name(&s.obj[j]),
+                           sight_bit(s.sight.sees, i, j) ? " and sees it" : "");
+        }
     printf("# calls per opcode function:\n");
     for (fn = 0; fn < game.fn_count; fn++)
         if (run_counts[fn])

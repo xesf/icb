@@ -153,6 +153,11 @@ yet, so for now only requests and events trigger this.
 | `fn_has_nico()` | Does this object have a nico position? Our name. |
 | `fn_object_name_to_list(object)`, `fn_near_list(distance)` | Build the object's near list (at most 10); is a living character of it within distance (and 200 in height)? |
 | `fn_register_chi()` | This object is Chi, the companion. |
+| `fn_watch_object(o)`, `fn_stop_watching_object(o)`, `fn_object_watches(w, o)`, `fn_object_stops_watching(w, o)` | Start or stop watching: see `sight.md`. Our names. |
+| `fn_can_see(o)`, `fn_can_object_see(w, o)` | Did the last test see it? Our names. |
+| `fn_set_field_of_view(deg)`, `fn_set_sight_range(d)`, `fn_set_sight_height(h)` | The watcher's limits. |
+| `fn_line_of_sight_suspend()`, `fn_line_of_sight_unsuspend()`, `fn_line_of_sight_now(o, stance)` | See `sight.md`. |
+| `fn_can_see_in_dark(flag)`, `fn_mega_never_in_shadow(flag)` | The dark rule. |
 | `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |

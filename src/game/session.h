@@ -16,6 +16,8 @@
 #include "../core/linked.h"
 #include "events.h"
 #include "world.h"
+#include "barriers.h"
+#include "sight.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -45,6 +47,8 @@ typedef struct {
     uint32_t interact_target;  /* +812: object it is using */
     uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
     uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */
+    uint8_t  in_shadow;        /* +1336: set by the renderer from the light
+                                * on the character; 0 without one */
     uint8_t  interacting;      /* +1329 (ED +1274) */
     /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
      * of y to find the floor. Set by functions not reversed yet. */
@@ -120,11 +124,16 @@ struct Session {
     ObjectLogic *logic;
     ScriptObject *obj;
     ScriptVM     vm;
-    uint8_t     *world_data[4];  /* markers, floors, features, prop anims */
+    /* markers, floors, features, prop anims, barrier list, routing, line
+     * of sight */
+    uint8_t     *world_data[7];
     FloorWorld   floors;
     Markers      markers;
     Linked       features;       /* "nico": prop positions */
     Linked       prop_anims;     /* pxwgpropanims */
+    Barriers     barriers;
+    LosMap       los;
+    Sight        sight;          /* a global in the original */
     /* Per object: the frame its prop shows (the original's array at
      * session dword 31219). */
     uint32_t    *prop_state;

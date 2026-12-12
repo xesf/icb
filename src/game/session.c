@@ -107,7 +107,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     FILE *f = fopen(cluster_path, "rb");
     Clu clu;
     ScriptHost host;
-    uint32_t i;
+    uint32_t i, world_size[2] = { 0, 0 };
 
     memset(s, 0, sizeof(*s));
     s->game = game;
@@ -120,10 +120,11 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
     {
-        static const char *const world[4] = { "markers", "pxwgfloors", "pxwgfeatures", "pxwgpropanims" };
-        uint32_t wsize[4] = { 0, 0, 0, 0 };
+        static const char *const world[7] = { "markers",         "pxwgfloors",  "pxwgfeatures",   "pxwgpropanims",
+                                              "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight" };
+        uint32_t wsize[7] = { 0, 0, 0, 0, 0, 0, 0 };
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < 7; i++)
             s->world_data[i] = load(f, &clu, world[i], &wsize[i]);
         s->floors.error = world_error;
         s->floors.user = s;
@@ -137,6 +138,9 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
             memset(&s->features, 0, sizeof(s->features));
         if (s->world_data[3] == NULL || linked_parse(&s->prop_anims, s->world_data[3], wsize[3]) != LINKED_OK)
             memset(&s->prop_anims, 0, sizeof(s->prop_anims));
+        los_map_load(&s->los, s->world_data[6], wsize[6]);
+        world_size[0] = wsize[4];
+        world_size[1] = wsize[5];
     }
     clu_free(&clu);
     fclose(f);
@@ -154,6 +158,9 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         session_close(s);
         return 4;
     }
+    /* ICB 0x40a520, after the floors: barriers. */
+    barriers_init(&s->barriers, s->world_data[4], world_size[0], s->world_data[5], world_size[1], &s->objects,
+                  &s->prop_anims);
     for (i = 0; i < s->count; i++) {
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
         s->logic[i].far_mode = 5;   /* ICB 0x441360; the rest starts at 0 */
@@ -172,6 +179,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         }
         game->events.error = event_error;
         game->events.user = s;
+        sight_init(&s->sight, s->count);   /* ICB 0x4400a0, from 0x4216a0 */
         events_init(&game->events, s->count, names, running);
     }
 
@@ -193,12 +201,12 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
 
 void session_close(Session *s)
 {
+    uint32_t i;
+
     free(s->objects_data);
     free(s->scripts_data);
-    free(s->world_data[0]);
-    free(s->world_data[1]);
-    free(s->world_data[2]);
-    free(s->world_data[3]);
+    for (i = 0; i < 7; i++)
+        free(s->world_data[i]);
     free(s->prop_state);
     free(s->logic);
     free(s->obj);
@@ -428,6 +436,7 @@ void session_cycle(Session *s)
 {
     uint32_t i;
 
+    sight_cycle(s);   /* ICB 0x440250, first in the cycle */
     events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];

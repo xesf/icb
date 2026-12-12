@@ -67,14 +67,14 @@ addr	size	kind	status	name	match	src	hint
 00408960	568	game	todo				async1
 00408ba0	3060	game	todo				Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
 004097a0	627	game	todo				
-00409a20	739	game	todo		~0040a520		_barrier_handler
+00409a20	739	game	reversed	_barrier_handler_Initialise	0040a520	src/game/barriers.c:barriers_init	_barrier_handler
 00409d10	106	game	todo				
 00409d80	3112	game	todo	_barrier_handler_Form_route_barrier_list	~0040a880		_barrier_handler::Form_route_barrier_list start and end not on floor - %s
-0040a9b0	140	game	todo		~0040b4b0		illegal barrier request %d
+0040a9b0	140	game	reversed	_barrier_handler_Fetch_barrier	0040b4b0	src/game/barriers.c:barriers_get	illegal barrier request %d
 0040aa40	312	game	todo	_barrier_handler_Fetch_parent_box_for_xyz	~0040b540		_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
 0040ab80	1216	game	todo		~0040b680		Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
-0040b040	2943	game	todo		~0040bb40		Preparing animating barriers
-0040bbc0	201	game	todo		~0040c6c0		Get_anim_barriers - illegal barrier request %d
+0040b040	2943	game	reversed	_barrier_handler_Prepare_animating_barriers	0040bb40	src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
+0040bbc0	201	game	reversed	_barrier_handler_Get_anim_barriers	0040c6c0	src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
 0040bc90	201	game	todo				
 0040bd60	31	game	todo				
 0040bd80	19	game	todo				optable[99]@4b3e88 don't use breathing any more
@@ -324,7 +324,7 @@ addr	size	kind	status	name	match	src	hint
 0042d350	451	game	reversed	_floor_world_Set_floor_rect_flag	00422130	src/game/world.c:floors_update	[%s]still on %d
 0042d520	168	game	todo		~00422440		\n\nGravitise_y %3.2f
 0042d5d0	58	game	todo				
-0042d610	249	game	todo				
+0042d610	249	game	reversed	_floor_world_Return_floor_level_at	00422530	src/game/sight.c:floor_level_at	
 0042d710	24	game	todo				optable[58]@4b3e88
 0042d730	24	game	todo				optable[63]@4b3e88
 0042d750	24	game	todo				optable[61]@4b3e88
@@ -402,20 +402,20 @@ addr	size	kind	status	name	match	src	hint
 00431b30	24	game	reversed	op_fn_is_object_registered_for_event	00425f40	src/game/opcodes.c:fn_is_object_registered_for_event	optable[126]@4b3e88
 00431b50	24	game	reversed	op_fn_suspend_events	00425f60	src/game/opcodes.c:fn_suspend_events	optable[144]@4b3e88
 00431b70	24	game	reversed	op_fn_unsuspend_events	00425f80	src/game/opcodes.c:fn_unsuspend_events	optable[145]@4b3e88
-00431b90	24	game	todo				optable[29]@4b3e88
-00431bb0	24	game	todo				optable[30]@4b3e88
-00431bd0	24	game	todo				optable[31]@4b3e88
-00431bf0	24	game	todo				optable[32]@4b3e88
-00431c10	24	game	todo				optable[33]@4b3e88
-00431c30	24	game	todo				optable[34]@4b3e88
-00431c50	24	game	todo				optable[40]@4b3e88
-00431c70	24	game	todo				optable[123]@4b3e88
-00431c90	24	game	todo				optable[124]@4b3e88
-00431cb0	24	game	todo	op_fn_line_of_sight_suspend	~004260c0		optable[159]@4b3e88
-00431cd0	24	game	todo	op_fn_line_of_sight_unsuspend	~004260e0		optable[160]@4b3e88
-00431cf0	24	game	todo	op_fn_line_of_sight_now	~00426100		optable[163]@4b3e88
-00431d10	24	game	todo	op_fn_can_see_in_dark	~00426120		optable[128]@4b3e88
-00431d30	24	game	todo	op_fn_mega_never_in_shadow	~00426140		optable[129]@4b3e88
+00431b90	24	game	reversed	op_fn_watch_object	00425fa0	src/game/opcodes.c:fn_watch_object	optable[29]@4b3e88
+00431bb0	24	game	reversed	op_fn_stop_watching_object	00425fc0	src/game/opcodes.c:fn_stop_watching_object	optable[30]@4b3e88
+00431bd0	24	game	reversed	op_fn_object_watches	00425fe0	src/game/opcodes.c:fn_object_watches	optable[31]@4b3e88
+00431bf0	24	game	reversed	op_fn_object_stops_watching	00426000	src/game/opcodes.c:fn_object_stops_watching	optable[32]@4b3e88
+00431c10	24	game	reversed	op_fn_can_see	00426020	src/game/opcodes.c:fn_can_see	optable[33]@4b3e88
+00431c30	24	game	reversed	op_fn_can_object_see	00426040	src/game/opcodes.c:fn_can_object_see	optable[34]@4b3e88
+00431c50	24	game	reversed	op_fn_set_field_of_view	00426060	src/game/opcodes.c:fn_set_field_of_view	optable[40]@4b3e88
+00431c70	24	game	reversed	op_fn_set_sight_range	00426080	src/game/opcodes.c:fn_set_sight_range	optable[123]@4b3e88
+00431c90	24	game	reversed	op_fn_set_sight_height	004260a0	src/game/opcodes.c:fn_set_sight_height	optable[124]@4b3e88
+00431cb0	24	game	reversed	op_fn_line_of_sight_suspend	004260c0	src/game/opcodes.c:fn_line_of_sight_suspend	optable[159]@4b3e88
+00431cd0	24	game	reversed	op_fn_line_of_sight_unsuspend	004260e0	src/game/opcodes.c:fn_line_of_sight_unsuspend	optable[160]@4b3e88
+00431cf0	24	game	reversed	op_fn_line_of_sight_now	00426100	src/game/opcodes.c:fn_line_of_sight_now	optable[163]@4b3e88
+00431d10	24	game	reversed	op_fn_can_see_in_dark	00426120	src/game/opcodes.c:fn_can_see_in_dark	optable[128]@4b3e88
+00431d30	24	game	reversed	op_fn_mega_never_in_shadow	00426140	src/game/opcodes.c:fn_mega_never_in_shadow	optable[129]@4b3e88
 00431d50	24	game	todo	op_fn_sound_set_hearing_sensitivity	~00426160		optable[143]@4b3e88
 00431d70	24	game	todo	op_fn_sound_heard_this	~00426180		optable[127]@4b3e88
 00431d90	24	game	todo	op_fn_sound_heard_something	~004261a0		optable[146]@4b3e88
@@ -444,20 +444,20 @@ addr	size	kind	status	name	match	src	hint
 004321c0	89	game	reversed	_game_session_fn_is_object_registered_for_event	004265d0	src/game/opcodes.c:fn_is_object_registered_for_event	This file is not searchable by name and was created as such (name %s)
 00432220	50	game	reversed	_game_session_fn_suspend_events	00426630	src/game/opcodes.c:fn_suspend_events	
 00432260	50	game	reversed	_game_session_fn_unsuspend_events	00426670	src/game/opcodes.c:fn_unsuspend_events	
-004322a0	83	game	todo				This file is not searchable by name and was created as such (name %s)
-00432300	83	game	todo				This file is not searchable by name and was created as such (name %s)
-00432360	137	game	todo				This file is not searchable by name and was created as such (name %s)
-004323f0	137	game	todo				This file is not searchable by name and was created as such (name %s)
-00432480	154	game	todo				This file is not searchable by name and was created as such (name %s)
-00432520	261	game	todo		~00426930		This file is not searchable by name and was created as such (name %s)
-00432630	32	game	todo				
-00432650	32	game	todo				
-00432670	32	game	todo				
-00432690	42	game	todo	fn_line_of_sight_suspend	~00426aa0		fn_line_of_sight_suspend
-004326c0	38	game	todo	fn_line_of_sight_unsuspend	~00426ad0		fn_line_of_sight_unsuspend()
-004326f0	149	game	todo	fn_line_of_sight_now	~00426b00		fn_line_of_sight_now(%s, %d)
-00432790	53	game	todo	fn_can_see_in_dark	~00426ba0		fn_can_see_in_dark(%d)
-004327d0	53	game	todo	fn_mega_never_in_shadow	~00426be0		fn_mega_never_in_shadow(%d)
+004322a0	83	game	reversed	_game_session_fn_watch_object	004266b0	src/game/opcodes.c:fn_watch_object	This file is not searchable by name and was created as such (name %s)
+00432300	83	game	reversed	_game_session_fn_stop_watching_object	00426710	src/game/opcodes.c:fn_stop_watching_object	This file is not searchable by name and was created as such (name %s)
+00432360	137	game	reversed	_game_session_fn_object_watches	00426770	src/game/opcodes.c:fn_object_watches	This file is not searchable by name and was created as such (name %s)
+004323f0	137	game	reversed	_game_session_fn_object_stops_watching	00426800	src/game/opcodes.c:fn_object_stops_watching	This file is not searchable by name and was created as such (name %s)
+00432480	154	game	reversed	_game_session_fn_can_see	00426890	src/game/opcodes.c:fn_can_see	This file is not searchable by name and was created as such (name %s)
+00432520	261	game	reversed	_game_session_fn_can_object_see	00426930	src/game/opcodes.c:fn_can_object_see	This file is not searchable by name and was created as such (name %s)
+00432630	32	game	reversed	_game_session_fn_set_field_of_view	00426a40	src/game/opcodes.c:fn_set_field_of_view	
+00432650	32	game	reversed	_game_session_fn_set_sight_range	00426a60	src/game/opcodes.c:fn_set_sight_range	
+00432670	32	game	reversed	_game_session_fn_set_sight_height	00426a80	src/game/opcodes.c:fn_set_sight_height	
+00432690	42	game	reversed	_game_session_fn_line_of_sight_suspend	00426aa0	src/game/opcodes.c:fn_line_of_sight_suspend	fn_line_of_sight_suspend
+004326c0	38	game	reversed	_game_session_fn_line_of_sight_unsuspend	00426ad0	src/game/opcodes.c:fn_line_of_sight_unsuspend	fn_line_of_sight_unsuspend()
+004326f0	149	game	reversed	_game_session_fn_line_of_sight_now	00426b00	src/game/opcodes.c:fn_line_of_sight_now	fn_line_of_sight_now(%s, %d)
+00432790	53	game	reversed	_game_session_fn_can_see_in_dark	00426ba0	src/game/opcodes.c:fn_can_see_in_dark	fn_can_see_in_dark(%d)
+004327d0	53	game	reversed	_game_session_fn_mega_never_in_shadow	00426be0	src/game/opcodes.c:fn_mega_never_in_shadow	fn_mega_never_in_shadow(%d)
 00432810	54	game	todo	fn_sound_set_hearing_sensitivity	~00426c20		fn_sound_set_hearing_sensitivity(%d)
 00432850	53	game	todo	fn_sound_heard_something	~00426c60		fn_sound_heard_something()
 00432890	65	game	todo	fn_sound_heard_this	~00426ca0		fn_sound_heard_this(%s)
@@ -796,8 +796,8 @@ addr	size	kind	status	name	match	src	hint
 0043b5a0	1175	game	todo				Thank you for playing Gold and Glory : The Road to El Dorado (c) Revolution Software Ltd 2
 0043ba40	137	game	todo				
 0043bad0	66	game	todo				
-0043bb20	211	game	todo				
-0043bc00	397	game	todo				
+0043bb20	211	game	reversed	_linked_data_file_tracer_SetUpParameters	00432e70	src/game/sight.c:los_map_load	
+0043bc00	397	game	reversed	_tracer_Locate_cube	00432f50	src/game/sight.c:los_locate	
 0043bd90	760	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
 0043c090	286	game	todo		~00433380		no int marker found in %s
 0043c1b0	224	game	todo		~004334a0		Snap:: lad %d %d ang %d
@@ -928,17 +928,17 @@ addr	size	kind	status	name	match	src	hint
 00443ed0	85	game	todo				
 00443f30	2136	game	todo				
 00444790	332	game	todo				
-004448e0	428	game	todo	_line_of_sight_Initialise	~004400a0		pxwglineofsight
-00444a90	123	game	todo		~00440250		Exception in line_of_sight::WhatSeesWhat()
-00444b10	100	game	todo				
-00444b80	107	game	todo				
-00444bf0	1448	game	todo		~004403b0		Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
-004451a0	80	game	todo		~00440960		ID %d out-of-range (%d objects) in _line_of_sight::SetFieldOfView()
-004451f0	63	game	todo	_line_of_sight_SetSightRange	~004409b0		ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
-00445230	85	game	todo		~004409f0		ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
-00445290	135	game	todo				
-00445320	1029	game	todo				no live player - must stop
-00445730	299	game	todo				
+004448e0	428	game	reversed	_line_of_sight_Initialise	004400a0	src/game/sight.c:sight_init	pxwglineofsight
+00444a90	123	game	reversed	_line_of_sight_Cycle	00440250	src/game/sight.c:sight_cycle	Exception in line_of_sight::WhatSeesWhat()
+00444b10	100	game	reversed	_line_of_sight_Subscribe	004402d0	src/game/sight.c:sight_watch	
+00444b80	107	game	reversed	_line_of_sight_UnSubscribe	00440340	src/game/sight.c:sight_unwatch	
+00444bf0	1448	game	reversed	_line_of_sight_ObjectToObject	004403b0	src/game/sight.c:sight_test	Illegal value %d for eEyeMode passed into _line_of_sight::ObjectToObject()
+004451a0	80	game	reversed	_line_of_sight_SetFieldOfView	00440960	src/game/opcodes.c:fn_set_field_of_view	ID %d out-of-range (%d objects) in _line_of_sight::SetFieldOfView()
+004451f0	63	game	reversed	_line_of_sight_SetSightRange	004409b0	src/game/opcodes.c:fn_set_sight_range	ID %d out-of-range (%d objects) in _line_of_sight::SetSightRange()
+00445230	85	game	reversed	_line_of_sight_SetSightHeight	004409f0	src/game/opcodes.c:fn_set_sight_height	ID %d out-of-range (%d objects) in _line_of_sight::SetSightHeight()
+00445290	135	game	reversed	_line_of_sight_Suspend	00440a50	src/game/sight.c:sight_suspend	
+00445320	1029	game	reversed	_line_of_sight_WhatSeesWhat	00440ae0	src/game/sight.c:sight_update	no live player - must stop
+00445730	299	game	reversed	_line_of_sight_InFieldOfView	00440ef0	src/game/sight.c:in_view	
 00445860	24	game	todo				optable[60]@4b3e88
 00445880	24	game	todo	op_fn_restart_object	~00441040		optable[82]@4b3e88
 004458a0	24	game	reversed	op_fn_kill_me	00441080	src/game/opcodes.c:fn_kill_me	optable[88]@4b3e88
@@ -963,7 +963,7 @@ addr	size	kind	status	name	match	src	hint
 00445d40	46	game	todo		~00441710		%d not a mega but called Fetch_cur_megas_custom_type
 00445d70	7	game	todo				
 00445d80	48	game	todo		~00441750		%d not a mega but called Reset_cur_megas_custom_type
-00445db0	13	game	todo				
+00445db0	13	game	reversed	_mega_Is_crouched	00441790	src/game/sight.c:crouched	
 00445dc0	13	game	todo				
 00445dd0	7	game	todo				
 00445de0	177	game	reversed	_game_session_Context_check	004417b0	src/game/session.c:session_context_chosen_logic	context check
@@ -1582,18 +1582,18 @@ addr	size	kind	status	name	match	src	hint
 00478240	10	game	todo				
 00478250	142	game	todo				
 004782e0	42	game	todo				
-00478310	1455	game	todo	_tracer_GetBarrier	~0047e600		No barrier file in _tracer::GetBarrier()
+00478310	1455	game	reversed	_tracer_Trace	0047e600	src/game/sight.c:trace	No barrier file in _tracer::GetBarrier()
 004788c0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name	0047ebb0	src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
-00478920	199	game	todo		~0047ec10		Too many static barriers in cube (found %d)
-004789f0	437	game	todo				
-00478bb0	768	game	todo				
-00478eb0	245	game	todo				
+00478920	199	game	reversed	_tracer_GetBarriers	0047ec10	src/game/sight.c:cell_barriers	Too many static barriers in cube (found %d)
+004789f0	437	game	reversed	_tracer_CalculateEntryWall	0047ece0	src/game/sight.c:step_out	
+00478bb0	768	game	reversed	_tracer_CalculateEntryPoint	0047eea0	src/game/sight.c:step_out	
+00478eb0	245	game	reversed	_tracer_CheckHeight	0047f1a0	src/game/sight.c:height_at	
 00478fb0	974	game	todo		~0047f290		%.1f %.1f %.1f %.1f
 00479380	740	game	todo				
 00479670	58	game	todo				
 004796b0	55	game	todo				
 004796f0	228	game	todo		~0047f9d0		error opening zipped file %s\n
-004797e0	807	game	todo				
+004797e0	807	game	reversed	_lines_intersect	0047fe90	src/game/sight.c:segments_cross	
 00479b10	61	game	todo				
 00479b50	53	game	todo				
 00479b90	5	thunk	todo				

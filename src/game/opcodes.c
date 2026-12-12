@@ -824,6 +824,157 @@ static int fn_register_chi(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- line of sight (ICB 0x4266b0..0x426be0) ---------------------------
+ * Objects watch others; the engine tells a watcher with a
+ * "line_of_sight" event when it starts to see one (src/game/sight.c).
+ * The names of the watch functions are ours. */
+
+#define SIGHT(ctx) (&((Session *)(ctx))->sight)
+
+/* ICB 0x4266b0: fn_watch_object(object), our name. The original does not
+ * check the name; an unknown one corrupts its tables. */
+static int fn_watch_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id >= 0)
+        sight_watch(SIGHT(ctx), CUR(ctx), (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426710: fn_stop_watching_object(object), our name. */
+static int fn_stop_watching_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id >= 0)
+        sight_unwatch(SIGHT(ctx), CUR(ctx), (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426770: fn_object_watches(watcher, object), our name. */
+static int fn_object_watches(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t w = object_id(ctx, params[0]), id = object_id(ctx, params[1]);
+
+    (void)result;
+    if (w >= 0 && id >= 0)
+        sight_watch(SIGHT(ctx), (uint32_t)w, (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426800: fn_object_stops_watching(watcher, object), our name. */
+static int fn_object_stops_watching(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t w = object_id(ctx, params[0]), id = object_id(ctx, params[1]);
+
+    (void)result;
+    if (w >= 0 && id >= 0)
+        sight_unwatch(SIGHT(ctx), (uint32_t)w, (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426890: fn_can_see(object), our name. Did the last test find
+ * that the current object sees it? 0 for an unknown name. */
+static int fn_can_see(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    *result = id >= 0 && sight_bit(SIGHT(ctx)->sees, CUR(ctx), (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426930: fn_can_object_see(watcher, object), our name. */
+static int fn_can_object_see(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t w = object_id(ctx, params[0]), id = object_id(ctx, params[1]);
+
+    *result = w >= 0 && id >= 0 && sight_bit(SIGHT(ctx)->sees, (uint32_t)w, (uint32_t)id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x440960 (SetFieldOfView), from 0x426a40: fn_set_field_of_view(deg),
+ * our name. Megas only; 360 turns the test off. */
+static int fn_set_field_of_view(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX && cur_logic(ctx)->image_type == 1)
+        SIGHT(ctx)->fov[CUR(ctx)] = (uint32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4409b0 (SetSightRange), from 0x426a60: fn_set_sight_range(d). */
+static int fn_set_sight_range(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX)
+        SIGHT(ctx)->range[CUR(ctx)] = (uint32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4409f0 (SetSightHeight), from 0x426a80: fn_set_sight_height(h):
+ * how far above or below its eyes the object looks. */
+static int fn_set_sight_height(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX)
+        SIGHT(ctx)->height[CUR(ctx)] = (float)(uint32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426aa0: fn_line_of_sight_suspend. The current object sees nothing
+ * and nobody sees it, until fn_line_of_sight_unsuspend. */
+static int fn_line_of_sight_suspend(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    sight_suspend(SIGHT(ctx), CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426ad0: fn_line_of_sight_unsuspend. */
+static int fn_line_of_sight_unsuspend(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX)
+        SIGHT(ctx)->suspended[CUR(ctx)] = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426b00: fn_line_of_sight_now(object, stance). A test made now,
+ * whatever the height: stance 0 as the object stands, 1 standing, 2
+ * crouching. */
+static int fn_line_of_sight_now(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    *result = id >= 0 && sight_test(ctx, CUR(ctx), (uint32_t)id, 0, (int)params[1], 1);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426ba0: fn_can_see_in_dark(flag). Characters in shadow do not
+ * hide from this object. */
+static int fn_can_see_in_dark(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX)
+        SIGHT(ctx)->sees_in_dark[CUR(ctx)] = params[0] != 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426be0: fn_mega_never_in_shadow(flag). The dark does not hide
+ * this character. */
+static int fn_mega_never_in_shadow(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (CUR(ctx) < SIGHT_OBJECT_MAX)
+        SIGHT(ctx)->never_in_shadow[CUR(ctx)] = params[0] != 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -866,6 +1017,20 @@ static const struct {
     { "fn_object_name_to_list", fn_object_name_to_list },
     { "fn_near_list", fn_near_list },
     { "fn_register_chi", fn_register_chi },
+    { "fn_watch_object", fn_watch_object },
+    { "fn_stop_watching_object", fn_stop_watching_object },
+    { "fn_object_watches", fn_object_watches },
+    { "fn_object_stops_watching", fn_object_stops_watching },
+    { "fn_can_see", fn_can_see },
+    { "fn_can_object_see", fn_can_object_see },
+    { "fn_set_field_of_view", fn_set_field_of_view },
+    { "fn_set_sight_range", fn_set_sight_range },
+    { "fn_set_sight_height", fn_set_sight_height },
+    { "fn_line_of_sight_suspend", fn_line_of_sight_suspend },
+    { "fn_line_of_sight_unsuspend", fn_line_of_sight_unsuspend },
+    { "fn_line_of_sight_now", fn_line_of_sight_now },
+    { "fn_can_see_in_dark", fn_can_see_in_dark },
+    { "fn_mega_never_in_shadow", fn_mega_never_in_shadow },
     { "fn_stop_interact", fn_stop_interact },
     { "fn_print", fn_print },
     { "fn_set_weapon", fn_set_weapon },

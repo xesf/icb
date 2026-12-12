@@ -29,19 +29,19 @@
 26	00425e00	fn_post_future_event
 27	00425e20	fn_post_repeating_event
 28	00425ec0	fn_post_named_event_to_object
-29	00425fa0	
-30	00425fc0	
-31	00425fe0	
-32	00426000	
-33	00426020	
-34	00426040	
+29	00425fa0	fn_watch_object
+30	00425fc0	fn_stop_watching_object
+31	00425fe0	fn_object_watches
+32	00426000	fn_object_stops_watching
+33	00426020	fn_can_see
+34	00426040	fn_can_object_see
 35	0042b640	fn_call_socket
 36	00407780	fn_prop_set_to_last_frame
 37	004077a0	fn_prop_set_to_first_frame
 38	0042b660	
 39	0042b680	
 40	0042b7c0	fn_set_weapon
-41	00426060	
+41	00426060	fn_set_field_of_view
 42	00422630	
 43	004277e0	
 44	00427800	
@@ -155,8 +155,8 @@
 152	0042bae0	fn_get_objects_lvar_value
 153	004429f0	fn_mega_generic_interact
 154	0042bb00	fn_set_objects_lvar_value
-155	00426080	
-156	004260a0	
+155	00426080	fn_set_sight_range
+156	004260a0	fn_set_sight_height
 157	00425f20	fn_is_registered_for_event
 158	00425f40	fn_is_object_registered_for_event
 159	0042bb20	

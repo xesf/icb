@@ -92,16 +92,17 @@ An animation:
 | Offset | Size | Field |
 |---:|---:|---|
 | 0 | 2 | offset of its name (for example `opening`) |
-| 2 | 2 | offset of the extra frame lists, or 0 |
+| 2 | 2 | offset of its barrier list, or 0 |
 | 4 | 2 | an offset, mostly 0 (1840 of 1955); not read yet |
 | 6 | 1 | number of frames (1 to 121; never 0 in the data) |
-| 7 | 1 | number of extra frame lists (0 to 16) |
+| 7 | 1 | barriers per frame (0 to 16) |
 | 8 | n | the frames: one byte each, the prop state to show |
 
-Each extra frame list has one 16-bit value per frame. They are present
-exactly when the count at +7 is not 0, and probably give further parts
-drawn with the prop (a double door has 2). Not read by the functions
-reversed so far.
+The barrier list holds, for each frame in turn, the 16-bit ids of the
+barriers (`barriers.md`) that the prop has while it shows that frame;
+`ffff` is none. It is there exactly when the count at +7 is not 0. A
+double door has 2 per frame: one per leaf. This is how a closed door
+blocks sight and an open one does not.
 
 A prop's current state is one number per object; it is 0 at the start and
 again once the object is shut down. `fn_prop_animate(name)` shows the
