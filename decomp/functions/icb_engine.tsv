@@ -1879,7 +1879,7 @@ addr	size	kind	status	name	match	src	hint
 0047e540	142	game	todo				
 0047e5d0	42	game	todo				
 0047e600	1455	game	todo				No barrier file in _tracer::GetBarrier()
-0047ebb0	90	game	todo				This file is not searchable by name and was created as such (name %s)
+0047ebb0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name		src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
 0047ec10	199	game	todo				Too many static barriers in cube (found %d)
 0047ece0	437	game	todo				
 0047eea0	768	game	todo				
@@ -1915,7 +1915,7 @@ addr	size	kind	status	name	match	src	hint
 00480590	59	game	todo	SetVariable_Global			SetVariable::Global variable with hash 0x%08x has been accessed before it was initialised
 004805d0	142	game	todo	GetVariable_Global			GetVariable::Global variable '%s' hash 0x%08X value %d accessed before it was set
 00480660	174	game	todo				
-00480710	122	game	todo				
+00480710	122	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash		src/core/linked.c:linked_find_hash	
 00480790	2908	game	todo				Internal script loop in object %s
 004812f0	106	game	todo				
 00481360	97	game	todo				

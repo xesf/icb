@@ -14,6 +14,7 @@ endif()
 add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
+    src/core/linked.c
 )
 target_include_directories(icbcore PUBLIC src)
 

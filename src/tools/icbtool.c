@@ -7,10 +7,12 @@
  *   icbtool hash <name>...            hash and folder name of each name
  *   icbtool list <cluster>            files in a CLU cluster
  *   icbtool extract <cluster> <dir>   write every file of a cluster to <dir>
+ *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
 #include "../core/clu.h"
 #include "../core/hash.h"
+#include "../core/linked.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -48,6 +50,37 @@ static int open_cluster(const char *path, Clu *clu, FILE **out, long *file_size)
     return 1;
 }
 
+/* Files of a session cluster and of the global cluster that are linked data. */
+static int is_linked(const char *name)
+{
+    static const char *const names[] = {
+        "text", "objects", "scripts", "walkarea", "m_sfxlist", "s_sfxlist",
+        "pxwgbarrierlist", "pxwgfeatures", "pxwgfloors", "pxwglineofsight",
+        "pxwgpropanims", "pxwgrouting"
+    };
+    size_t i, n = strlen(name);
+
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+        if (strcmp(name, names[i]) == 0)
+            return 1;
+    return n > 5 && strcmp(name + n - 5, ".ttpc") == 0;
+}
+
+/* Reads one file of a cluster; NULL if it does not fit in the cluster. */
+static uint8_t *load_entry(FILE *f, long file_size, const CluEntry *e)
+{
+    uint8_t *buf;
+
+    if ((long)e->offset + (long)e->size > file_size || (buf = malloc(e->size ? e->size : 1)) == NULL)
+        return NULL;
+    fseek(f, (long)e->offset, SEEK_SET);
+    if (fread(buf, 1, e->size, f) != e->size) {
+        free(buf);
+        return NULL;
+    }
+    return buf;
+}
+
 static int cmd_hash(int argc, char **argv)
 {
     int i;
@@ -82,6 +115,48 @@ static int cmd_list(const char *path)
     clu_free(&clu);
     fclose(f);
     return 0;
+}
+
+static int cmd_items(const char *path, const char *file)
+{
+    Clu clu;
+    FILE *f;
+    long size;
+    const CluEntry *e;
+    uint8_t *buf;
+    Linked l;
+    uint32_t i;
+    int err;
+
+    if (!open_cluster(path, &clu, &f, &size))
+        return 1;
+    e = clu_find(&clu, hash_string(file));
+    if (e == NULL || (buf = load_entry(f, size, e)) == NULL) {
+        fprintf(stderr, "%s: no file %s\n", path, file);
+        clu_free(&clu);
+        fclose(f);
+        return 1;
+    }
+    err = linked_parse(&l, buf, e->size);
+    if (err != LINKED_OK) {
+        fprintf(stderr, "%s: %s: %s\n", path, file, linked_error(err));
+    } else {
+        printf("# %s: \"%s\" version %u, type %08x, %u items, flags %02x\n",
+               file, l.header.desc, l.header.version, l.header.type, l.count, l.flags);
+        for (i = 0; i < l.count; i++) {
+            uint32_t n;
+            const uint8_t *item = linked_item(&l, i, &n);
+            const char *name = linked_name(&l, i);
+            int text = n > 0 && item[n - 1] == 0 && strlen((const char *)item) == n - 1;
+
+            printf("%5u  %08x  %7u  %s%s%s\n", i, linked_hash(&l, i), n, name ? name : "",
+                   text && name ? "  " : "", text ? (const char *)item : "");
+        }
+    }
+    free(buf);
+    clu_free(&clu);
+    fclose(f);
+    return err != LINKED_OK;
 }
 
 static int cmd_extract(const char *path, const char *dir)
@@ -124,6 +199,42 @@ static int cmd_extract(const char *path, const char *dir)
     clu_free(&clu);
     fclose(f);
     return bad;
+}
+
+static int linked_files;
+
+/* A linked data file: table in bounds, sorted, names hashing to their
+ * entries, and every item found again through the engine's lookup. */
+static void check_linked(const char *path, FILE *f, long size, const CluEntry *e, int *problems)
+{
+    uint8_t *buf = load_entry(f, size, e);
+    Linked l;
+    uint32_t i;
+    int err;
+
+    if (buf == NULL)
+        return;
+    linked_files++;
+    err = linked_parse(&l, buf, e->size);
+    if (err != LINKED_OK) {
+        printf("%s: %s: %s\n", path, e->name, linked_error(err));
+        (*problems)++;
+    }
+    for (i = 0; err == LINKED_OK && i < l.count; i++) {
+        const char *name = linked_name(&l, i);
+        int32_t k = linked_find_hash(&l, linked_hash(&l, i));
+
+        if (k < 0 || linked_hash(&l, (uint32_t)k) != linked_hash(&l, i)) {
+            printf("%s: %s: item %u not found by its hash\n", path, e->name, i);
+            (*problems)++;
+        }
+        if (name && hash_string(name) != linked_hash(&l, i)) {
+            printf("%s: %s: item %u \"%s\" does not hash to %08x\n", path, e->name, i, name,
+                   linked_hash(&l, i));
+            (*problems)++;
+        }
+    }
+    free(buf);
 }
 
 /* Checks one file that may be a cluster: header, entry bounds, overlaps, hashes. */
@@ -170,6 +281,8 @@ static void check_file(const char *path, int *clusters, int *problems)
                 printf("%s: entries %u and %u share hash %08x\n", path, j, i, e->hash);
                 (*problems)++;
             }
+        if (e->name && e->size > 0 && is_linked(e->name))
+            check_linked(path, f, size, e, problems);
     }
     clu_free(&clu);
     fclose(f);
@@ -204,7 +317,7 @@ static int cmd_check(const char *dir)
     int clusters = 0, problems = 0;
 
     check_dir(dir, &clusters, &problems);
-    printf("%d clusters, %d problems\n", clusters, problems);
+    printf("%d clusters, %d linked data files, %d problems\n", clusters, linked_files, problems);
     return problems != 0 || clusters == 0;
 }
 
@@ -213,6 +326,7 @@ static int usage(void)
     fputs("usage: icbtool hash <name>...\n"
           "       icbtool list <cluster>\n"
           "       icbtool extract <cluster> <dir>\n"
+          "       icbtool items <cluster> <file>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;
 }
@@ -225,6 +339,8 @@ int main(int argc, char **argv)
         return cmd_list(argv[2]);
     if (argc == 4 && strcmp(argv[1], "extract") == 0)
         return cmd_extract(argv[2], argv[3]);
+    if (argc == 4 && strcmp(argv[1], "items") == 0)
+        return cmd_items(argv[2], argv[3]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();
