@@ -143,7 +143,7 @@ instead.
 |---|---|
 | Events | The 18 event functions, see `events.md`. |
 | `fn_create_mega()` | Take a character record (24 per session). |
-| `fn_set_voxel_image_path(character, outfit)` | Name the character's images; the object is now a character. (The original also loads its animations.) |
+| `fn_set_voxel_image_path(character, outfit)` | Name the character's outfit cluster; the object is now a character, standing. |
 | `fn_init_from_nico_file()`, `fn_init_from_marker_file()`, `fn_init_mega_from_nico()` | Place the object (`docs/formats/world.md`). |
 | `fn_get_objects_x/y/z(object)` | Its position, in whole units. |
 | `fn_is_mega_within_area(object, x1, z1, x2, z2)` | Is the character strictly inside the rectangle? |
@@ -194,7 +194,7 @@ instead.
 | `fn_three_sixty_interact()`, `fn_interact_crouched()` (op 389, our name) | How the player can use this prop: from any side facing it, or crouching. |
 | `fn_lift_process_list`, `fn_register_platform_coords`, `fn_use_lift` and two more | Lifts. See `lift.md`. |
 | `fn_request_speech`, `fn_speak`, `fn_converse` and 29 more | Conversations. See `speech.md`. |
-| `fn_set_last_frame_generic_anim(anim)` (ICB op 62, our name) | Shows a generic animation's last frame. Only the animation type is set for now. |
+| `fn_play_generic_anim`, `fn_face_object`, `fn_set_anim_speed` and 19 more | Character animation and turning. See `animation.md`. |
 
 Running every session of both games for 100 cycles ends with no script
 errors and no runaway loops.

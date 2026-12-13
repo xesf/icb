@@ -532,7 +532,10 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
             }
             if (L->mega)
                 {
-                printf(" at %.0f %.0f %.0f camera %d%s", L->mega->x, L->mega->y, L->mega->z,
+                printf(" at %.0f %.0f %.0f pan %.3f", L->mega->x, L->mega->y, L->mega->z, L->pan);
+                if (L->anim >= 0 && L->anim < anim_slots(game.el_dorado)->count)
+                    printf(" anim %s frame %u", anim_name(game.el_dorado, L->anim), L->anim_step);
+                printf(" barriers %u+%u camera %d%s", L->mega->route.count, L->mega->route.anim_count,
                        cameras_of_floor(&s.cameras, L->floor), cameras_object_in_view(&s, i) ? " in view" : "");
                 if (s.cameras.set.loaded) {
                     float pos[3] = { L->mega->x, L->mega->y, L->mega->z }, film[3];

@@ -14,9 +14,9 @@
 11	00466ed0	
 12	00456110	fn_player
 13	00441aa0	fn_pause
-14	004226f0	
-15	00422710	
-16	00422790	
+14	004226f0	fn_face_coord
+15	00422710	fn_face_object
+16	00422790	fn_play_generic_anim
 17	0042b600	fn_set_interact
 18	0042b620	fn_stop_interact
 19	00427cf0	
@@ -66,9 +66,9 @@
 63	0042a980	fn_play_common_xa_music
 64	00441020	
 65	00429120	
-66	00422690	
+66	00422690	fn_easy_play_generic_anim
 67	0042b6e0	fn_teleport
-68	00422670	
+68	00422670	fn_play_custom_anim
 69	0042b720	fn_get_pan_from_nico
 70	0042b700	fn_teleport_to_nico
 71	0042b740	fn_are_we_on_this_floor
@@ -83,7 +83,7 @@
 80	00425e80	fn_did_object_send_last_event
 81	00425ea0	fn_get_id_of_last_object_to_post_event
 82	0042b860	fn_is_object_near
-83	004226b0	
+83	004226b0	fn_easy_play_custom_anim
 84	004226d0	fn_snap_face_object
 85	0042b880	
 86	0042b8a0	fn_are_we_on_camera
@@ -104,8 +104,8 @@
 101	00441060	fn_get_persons_weapon
 102	00441080	fn_kill_me
 103	004410a0	fn_kill_object
-104	00422730	
-105	00422750	
+104	00422730	fn_set_first_frame_custom_anim
+105	00422750	fn_set_last_frame_custom_anim
 106	00425f00	fn_shut_down_event_processing
 107	0042b9e0	fn_three_sixty_interact
 108	00466e90	fn_route_to_marker
@@ -181,7 +181,7 @@
 178	004276c0	
 179	0042bba0	
 180	00429200	
-181	004227b0	
+181	004227b0	fn_reverse_generic_anim
 182	00427d90	fn_register_for_auto_interaction
 183	00426160	fn_sound_set_hearing_sensitivity
 184	00425f60	fn_suspend_events
@@ -219,8 +219,8 @@
 216	00426100	fn_line_of_sight_now
 217	0042a480	fn_object_sfx
 218	0042a4a0	fn_stop_object_sfx
-219	004227f0	
-220	00422810	
+219	004227f0	fn_set_first_frame_generic_anim
+220	00422810	fn_easy_play_generic_anim_with_pan
 221	00472b20	fn_speak_set_custom
 222	00472b40	fn_speak_play_custom_anim
 223	0040ea90	
@@ -256,7 +256,7 @@
 253	00456170	fn_hold_player
 254	00456190	fn_release_player
 255	00456190	fn_release_player
-256	00422830	
+256	00422830	fn_face_object_speed
 257	004292a0	
 258	004292c0	
 259	004292e0	
@@ -271,13 +271,13 @@
 268	0042be60	
 269	0042be80	
 270	00442a10	fn_interact_with_id
-271	00422850	
+271	00422850	fn_face_nico
 272	00427e10	fn_unregister_for_auto_interaction
 273	0040eb30	fn_register_chi
 274	00422870	fn_add_y
 275	0042a4c0	fn_sfx_at_point
 276	0042bea0	
-277	00422890	
+277	00422890	fn_reverse_custom_anim
 278	0042b540	
 279	004561b0	
 280	004261c0	fn_sound_new_entry
@@ -410,8 +410,8 @@
 407	0042c3e0	
 408	00422930	
 409	00466fb0	
-410	00422950	
-411	00422970	
+410	00422950	fn_preload_generic_anim
+411	00422970	fn_preload_custom_anim
 412	00441200	
 413	00441220	
 414	00441b10	fn_missing_routine

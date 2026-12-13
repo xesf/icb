@@ -1,0 +1,550 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * animate.c
+ *
+ * The script functions that play characters' animations and turn them,
+ * for opcodes.c and the conversation commands. See animate.h and
+ * docs/engine/animation.md.
+ */
+#include "animate.h"
+
+#include <math.h>
+#include <stdio.h>
+
+#include "../core/hash.h"
+#include "motion.h"
+#include "raj.h"
+#include "session.h"
+
+static const char *who(const Session *s)
+{
+    return object_name(&s->obj[s->cur_id]);
+}
+
+/* ICB 0x424350: op 62, fn_set_last_frame_generic_anim (our name)(anim).
+ * The character shows the next-to-last frame of a generic animation, as
+ * after playing it (the last frame repeats the first). The original
+ * holds the script until the file is loaded; ours are always there. */
+int animate_set_last_frame_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t size = 0, frames;
+    const uint8_t *raj;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    L->mega->next_anim = anim_type(s->game->el_dorado, name);
+    LOGIC_AREA(L, 36) = (int32_t)hash_string(name);
+    L->anim = L->mega->next_anim;
+    vox_has(&L->mega->vox, (uint32_t)L->anim);
+    raj = vox_raj(&L->mega->vox, (uint32_t)L->anim, &size);
+    frames = raj_frames(raj, size);
+    if (frames == 0)
+        fprintf(stderr, "engine finds anim [%s] missing for object [%s]\n", name, who(s));
+    L->anim_step = frames >= 2 ? frames - 2 : 0;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Turning to face something (ICB 0x4229c0, 0x422c20): set the turn up
+ * once, then play the turn animation a frame a cycle until it is done,
+ * and stand. Answers nothing. */
+static int face_point(Session *s, ObjectLogic *L, float x, float z)
+{
+    if (L->looping == 0) {
+        if (!motion_face(s, s->cur_id, x, z))
+            return SCRIPT_FN_CONTINUE;
+        L->looping = 1;
+    }
+    if (L->mega->turn_left != 0.0f) {
+        motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, 1);
+        return SCRIPT_FN_REPEAT;
+    }
+    L->looping = 0;
+    L->anim = anim_slots(s->game->el_dorado)->stand;
+    L->anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4229c0: op 14, fn_face_coord (our name)(x, z). */
+int animate_face_coord(Session *s, int32_t x, int32_t z)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    return face_point(s, L, (float)x, (float)z);
+}
+
+/* ICB 0x422c20: op 15, fn_face_object (our name)(object). A character is
+ * faced at its position, a prop at its own. */
+int animate_face_object(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    int32_t id = linked_find_hash(&s->objects, hash_string(name));
+    const ObjectLogic *T;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (id < 0) {
+        fprintf(stderr, "%s: fn_face_object: no object %s\n", who(s), name);
+        return SCRIPT_FN_CONTINUE;
+    }
+    T = &s->logic[id];
+    if (L->looping == 0 && T->image_type == 1 && T->mega)
+        return face_point(s, L, T->mega->x, T->mega->z);
+    return face_point(s, L, T->prop_x, T->prop_z);
+}
+
+/* Frames of animation `anim` of the character, 0 if its file is not
+ * there. */
+static uint32_t anim_frames(Mega *m, uint32_t anim)
+{
+    uint32_t size = 0;
+
+    vox_has(&m->vox, anim);
+    return raj_frames(vox_raj(&m->vox, anim, &size), size);
+}
+
+/* The first call of a generic animation op: ask for the animation (mega
+ * next_anim) and wait for its file (looping 100). `named`: remember the
+ * name's hash (logic +36). */
+static void ask_generic(Session *s, ObjectLogic *L, const char *name, int named)
+{
+    L->mega->next_anim = anim_type(s->game->el_dorado, name);
+    L->looping = 100;
+    if (!vox_has(&L->mega->vox, (uint32_t)L->mega->next_anim))
+        fprintf(stderr, "engine finds anim [%s] missing for object [%s]\n", name, who(s));
+    if (named)
+        LOGIC_AREA(L, 36) = (int32_t)hash_string(name);
+}
+
+/* The first call of a custom animation op: name the custom animation
+ * (from the custom set if the character uses one, ICB 0x408800), and if
+ * `plain` stop using the custom set for the generic ones (0x441750). */
+static void ask_custom(Session *s, ObjectLogic *L, const char *name, int plain, int32_t looping, int named)
+{
+    Mega *m = L->mega;
+
+    vox_init_custom(&m->vox, name, m->custom, m->use_custom);
+    if (plain)
+        m->use_custom = 0;
+    L->looping = looping;
+    if (!vox_has(&m->vox, (uint32_t)anim_slots(s->game->el_dorado)->custom))
+        fprintf(stderr, "engine finds custom anim [%s] missing for object [%s]\n", name, who(s));
+    if (named)
+        LOGIC_AREA(L, 36) = (int32_t)hash_string(name);
+}
+
+/* The custom animation is loaded: play it from its kept slot. */
+static void take_custom(ObjectLogic *L)
+{
+    vox_keep_custom(&L->mega->vox);
+    L->anim = anim_slots(L->mega->vox.ed)->kept;
+}
+
+/* Playing with barriers (ICB 0x423670 after its first frame): on to the
+ * end at the character's speed; a barrier in the way ends it early. */
+static int play_with_barriers(Session *s, ObjectLogic *L)
+{
+    Mega *m = L->mega;
+    uint32_t frames = anim_frames(m, (uint32_t)L->anim);
+
+    if (frames == 0 || m->anim_speed + L->anim_step >= frames - 1 ||
+        !motion_frame_retry(s, s->cur_id, (uint32_t)L->anim, 0, m->anim_speed)) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* Playing through barriers (ICB 0x4239c0 after its first frame). */
+static int play_easy(Session *s, ObjectLogic *L)
+{
+    Mega *m = L->mega;
+    uint32_t frames = anim_frames(m, (uint32_t)L->anim);
+
+    if (frames == 0 || m->anim_speed + L->anim_step >= frames - 1) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    motion_easy_frame(s, s->cur_id, (uint32_t)L->anim, m->anim_speed);
+    return SCRIPT_FN_REPEAT;
+}
+
+/* Playing through barriers, turning with the markers (0x423d80). */
+static int play_easy_pan(Session *s, ObjectLogic *L)
+{
+    uint32_t frames = anim_frames(L->mega, (uint32_t)L->anim);
+
+    if (frames == 0 || L->anim_step + 1 == frames - 1) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    motion_easy_frame_pan(s, s->cur_id, (uint32_t)L->anim);
+    return SCRIPT_FN_REPEAT;
+}
+
+/* Playing backwards with barriers (ICB 0x423400, 0x424f50). */
+static int play_reverse(Session *s, ObjectLogic *L)
+{
+    if (L->anim_step == 0 || !motion_reverse_retry(s, s->cur_id, (uint32_t)L->anim, 0, L->mega->anim_speed)) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* A file that is not there ends the op (the original would stop). */
+static int no_file(ObjectLogic *L)
+{
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x423670: op 16, fn_play_generic_anim (our name)(anim). Plays a
+ * generic animation to its end, moving with it; a barrier in the way ends
+ * it early. Its first cycle only moves the character by the animation's
+ * last step and sets frame 0. */
+int animate_play_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_generic(s, L, name, 1);
+    if (L->looping != 100)
+        return play_with_barriers(s, L);
+    /* The file is there (the original waits for it here). */
+    L->looping = 1;
+    L->anim = L->mega->next_anim;
+    if ((frames = anim_frames(L->mega, (uint32_t)L->anim)) == 0)
+        return no_file(L);
+    L->anim_step = frames - 2;
+    motion_frame_retry(s, s->cur_id, (uint32_t)L->anim, 0, 1);
+    L->anim_step = 0;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x4239c0: op 66, fn_easy_play_generic_anim (our name)(anim). As
+ * fn_play_generic_anim, through barriers. */
+int animate_easy_play_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_generic(s, L, name, 1);
+    if (L->looping != 100)
+        return play_easy(s, L);
+    L->anim = L->mega->next_anim;
+    L->looping = 1;
+    if ((frames = anim_frames(L->mega, (uint32_t)L->anim)) == 0)
+        return no_file(L);
+    L->anim_step = frames - 2;
+    motion_easy_frame(s, s->cur_id, (uint32_t)L->anim, 1);
+    L->anim_step = 0;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x423d80: op 220, fn_easy_play_generic_anim_with_pan (our
+ * name)(anim). Through barriers; the character turns with the markers. */
+int animate_easy_play_generic_anim_with_pan(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_generic(s, L, name, 1);
+    if (L->looping != 100)
+        return play_easy_pan(s, L);
+    L->anim = L->mega->next_anim;
+    L->looping = 1;
+    if ((frames = anim_frames(L->mega, (uint32_t)L->anim)) == 0)
+        return no_file(L);
+    L->anim_step = frames - 2;
+    motion_easy_frame_pan(s, s->cur_id, (uint32_t)L->anim);
+    L->anim_step = 0;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x423400: op 181, fn_reverse_generic_anim (our name)(anim). Plays a
+ * generic animation backwards from its next-to-last frame, with
+ * barriers. */
+int animate_reverse_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_generic(s, L, name, 1);
+    if (L->looping != 100)
+        return play_reverse(s, L);
+    L->anim = L->mega->next_anim;
+    L->looping = 1;
+    if ((frames = anim_frames(L->mega, (uint32_t)L->anim)) == 0)
+        return no_file(L);
+    L->anim_step = frames - 2;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x4245e0: op 219, fn_set_first_frame_generic_anim (our
+ * name)(anim). */
+int animate_set_first_frame_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_generic(s, L, name, 0);
+    L->anim = L->mega->next_anim;
+    L->anim_step = 0;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x424db0: op 68, fn_play_custom_anim (our name)(anim). The custom
+ * animation, with barriers, from frame 0. */
+int animate_play_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_custom(s, L, name, 1, 100, 1);
+    if (L->looping != 100)
+        return play_with_barriers(s, L);
+    take_custom(L);
+    L->anim_step = 0;
+    L->looping = 1;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x425160: op 83, fn_easy_play_custom_anim (our name)(anim). As
+ * fn_play_custom_anim, through barriers; its first cycle is as
+ * fn_easy_play_generic_anim's. */
+int animate_easy_play_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_custom(s, L, name, 1, 100, 1);
+    if (L->looping != 100)
+        return play_easy(s, L);
+    take_custom(L);
+    L->anim_step = 0;
+    L->looping = 1;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x424130: op 331, fn_easy_play_custom_anim_with_pan(anim). */
+int animate_easy_play_custom_anim_with_pan(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_custom(s, L, name, 1, 100, 1);
+    if (L->looping != 100)
+        return play_easy_pan(s, L);
+    take_custom(L);
+    L->anim_step = 0;
+    L->looping = 1;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x424f50: op 277, fn_reverse_custom_anim (our name)(anim). The
+ * custom animation backwards from its next-to-last frame, with
+ * barriers. */
+int animate_reverse_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_custom(s, L, name, 1, 100, 1);
+    if (L->looping != 100)
+        return play_reverse(s, L);
+    take_custom(L);
+    if ((frames = anim_frames(L->mega, (uint32_t)anim_slots(L->mega->vox.ed)->kept)) == 0)
+        return no_file(L);
+    L->anim_step = frames - 2;
+    L->looping = 1;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x424790 and 0x4248e0: ops 104 and 105, fn_set_first_frame_custom_anim
+ * and fn_set_last_frame_custom_anim (our names)(anim): show a frame of a
+ * custom animation. These keep the custom set. */
+static int custom_frame(Session *s, const char *name, int last)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t frames;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0)
+        ask_custom(s, L, name, 0, 1, 0);
+    take_custom(L);
+    frames = anim_frames(L->mega, (uint32_t)anim_slots(L->mega->vox.ed)->kept);
+    L->anim_step = last && frames >= 2 ? frames - 2 : 0;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+int animate_set_first_frame_custom_anim(Session *s, const char *name)
+{
+    return custom_frame(s, name, 0);
+}
+
+int animate_set_last_frame_custom_anim(Session *s, const char *name)
+{
+    return custom_frame(s, name, 1);
+}
+
+/* ICB 0x424a80: op 410, fn_preload_generic_anim (our name)(anim). Loads
+ * the files; nothing for the logic. */
+int animate_preload_generic_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega && !vox_has(&L->mega->vox, (uint32_t)anim_type(s->game->el_dorado, name)))
+        fprintf(stderr, "engine finds anim [%s] missing for object [%s]\n", name, who(s));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x424b80: op 411, fn_preload_custom_anim (our name)(anim). Names
+ * the custom animation, which also stops the custom set. */
+int animate_preload_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega) {
+        vox_init_custom(&L->mega->vox, name, L->mega->custom, L->mega->use_custom);
+        L->mega->use_custom = 0;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x422a70: op 271, fn_face_nico (our name)(nico). Turns to the pan
+ * of a nico position; within 0.1 of a turn it snaps to it at once. */
+int animate_face_nico(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+
+    if (m == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0) {
+        Nico n;
+        double d;
+
+        if (!nico_find(&s->features, name, &n)) {
+            /* The original reads through a null pointer here. */
+            fprintf(stderr, "%s: no nico marker (fn_face_nico) %s\n", who(s), name);
+            return SCRIPT_FN_CONTINUE;
+        }
+        d = (double)n.pan - L->pan;
+        if (fabs(d) <= 0.1) {
+            L->pan = n.pan;
+            return SCRIPT_FN_CONTINUE;
+        }
+        if (d > 0.5)
+            d -= 1.0;
+        else if (d < -0.5)
+            d += 1.0;
+        m->turn_up = d >= 0.0;
+        m->turn_left = (float)fabs(d);
+        m->turn_to = n.pan;
+        L->anim_step = 0;
+        L->looping = 1;
+    }
+    if (m->turn_left == 0.0f) {
+        L->looping = 0;
+        L->anim = anim_slots(s->game->el_dorado)->stand;
+        L->anim_step = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, 1);
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x422d50: op 256, fn_face_object_speed (our name)(object, speed):
+ * fn_face_object, turning `speed` times faster. */
+int animate_face_object_speed(Session *s, const char *name, int32_t speed)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    int32_t id;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping == 0) {
+        const ObjectLogic *T;
+
+        id = linked_find_hash(&s->objects, hash_string(name));
+        if (id < 0) {
+            fprintf(stderr, "%s: fn_face_object_speed: no object %s\n", who(s), name);
+            return SCRIPT_FN_CONTINUE;
+        }
+        T = &s->logic[id];
+        if (!motion_face(s, s->cur_id, T->image_type && T->mega ? T->mega->x : T->prop_x,
+                         T->image_type && T->mega ? T->mega->z : T->prop_z))
+            return SCRIPT_FN_CONTINUE;
+        L->looping = 1;
+    }
+    if (L->mega->turn_left != 0.0f) {
+        motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, speed);
+        return SCRIPT_FN_REPEAT;
+    }
+    L->looping = 0;
+    L->anim = anim_slots(s->game->el_dorado)->stand;
+    L->anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+
+/* ICB 0x4232f0: a talker turns to face object `id` (a conversation's
+ * face command). Returns 1 while turning, 0 once it faces it. */
+int animate_face_id(Session *s, int32_t id)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+
+    if (m == NULL || id < 0 || (uint32_t)id >= s->count)
+        return 0;
+    if (L->looping == 0) {
+        const ObjectLogic *T = &s->logic[id];
+        int turn = T->image_type == 1 && T->mega ? motion_face(s, s->cur_id, T->mega->x, T->mega->z)
+                                                 : motion_face(s, s->cur_id, T->prop_x, T->prop_z);
+
+        if (!turn) {
+            L->anim = anim_slots(s->game->el_dorado)->stand;
+            L->anim_step = 0;
+            return 0;
+        }
+        L->looping = 1;
+    }
+    if (m->turn_left == 0.0f) {
+        L->looping = 0;
+        L->anim = anim_slots(s->game->el_dorado)->stand;
+        L->anim_step = 0;
+        return 0;
+    }
+    motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, 1);
+    return 1;
+}

@@ -43,6 +43,8 @@ int32_t floors_find(const FloorWorld *fw, float x, float z, float y, uint32_t ma
 int floors_is_height(const FloorWorld *fw, float y);
 int floors_holds(const FloorWorld *fw, uint32_t floor, float x, float z, float y, uint32_t margin);
 float floors_level_below(const FloorWorld *fw, float y);
+/* ICB 0x421e40: the floor height y is, or is within 15 of; else y. */
+float floors_height_level(const FloorWorld *fw, float y);
 void floors_update(const FloorWorld *fw, int32_t *floor, float x, float y, float z);
 
 /* A character's start position (52 bytes in the file). */

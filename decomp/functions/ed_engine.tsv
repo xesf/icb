@@ -47,12 +47,12 @@ addr	size	kind	status	name	match	src	hint
 00406fa0	298	game	reversed	_game_session_Validate_prop_anim	00407e30	src/game/opcodes.c:validate_prop_anim	This file is not searchable by name and was created as such (name %s)
 004070d0	683	game	todo	fn_inherit_prop_anim_height_id	~00407f60		fn_inherit_prop_anim_height_id
 00407380	535	game	todo	fn_inherit_prop_anim_height	~00408210		fn_inherit_prop_anim_height
-004075a0	678	game	todo		~00408430		WARNING %s does not have a weapon type
-00407850	336	game	todo		~004086b0		%s%s.rab
-004079a0	619	game	todo		~00408800		Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
+004075a0	678	game	reversed	_vox_image____init	~00408430	src/game/vox.c:vox_init	WARNING %s does not have a weapon type
+00407850	336	game	reversed	vox_init_anim	~004086b0	src/game/vox.c:vox_init_anim	%s%s.rab
+004079a0	619	game	reversed	_vox_image_Init_custom_animation	~00408800	src/game/vox.c:vox_init_custom	Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
 00407c10	73	game	todo				
 00407c60	114	game	todo				walk_left
-00407ce0	186	game	todo				walk_left
+00407ce0	186	game	reversed	_game_session_Fetch_generic_anim_type	~00408b40	src/game/anim.c:anim_type	walk_left
 00407da0	145	game	todo	_vox_image_Set_texture	~00408c00		%s.revtex
 00407e40	165	game	todo		~00408ca0		_vox_image::___init mesh_name [%s] string too long
 00407ef0	185	game	todo	_vox_image_Set_palette	~00408d50		%s.revtex
@@ -65,17 +65,17 @@ addr	size	kind	status	name	match	src	hint
 00408180	156	game	todo				
 00408220	1841	game	todo				no live player - must stop
 00408960	568	game	todo				async1
-00408ba0	3060	game	todo				Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
-004097a0	627	game	todo				
+00408ba0	3060	game	named	motion_test	~00409880	src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
+004097a0	627	game	reversed	barrier_test	~0040a2a0	src/game/motion.c:barrier_test	
 00409a20	739	game	reversed	_barrier_handler_Initialise	0040a520	src/game/barriers.c:barriers_init	_barrier_handler
 00409d10	106	game	todo				
 00409d80	3112	game	todo	_barrier_handler_Form_route_barrier_list	~0040a880		_barrier_handler::Form_route_barrier_list start and end not on floor - %s
 0040a9b0	140	game	reversed	_barrier_handler_Fetch_barrier	0040b4b0	src/game/barriers.c:barriers_get	illegal barrier request %d
 0040aa40	312	game	todo	_barrier_handler_Fetch_parent_box_for_xyz	~0040b540		_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
-0040ab80	1216	game	todo		~0040b680		Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
+0040ab80	1216	game	reversed	_game_session_Prepare_megas_route_barriers	~0040b680	src/game/barriers.c:barriers_prepare_mega	Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
 0040b040	2943	game	reversed	_barrier_handler_Prepare_animating_barriers	0040bb40	src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
 0040bbc0	201	game	reversed	_barrier_handler_Get_anim_barriers	0040c6c0	src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
-0040bc90	201	game	todo				
+0040bc90	201	game	reversed	barriers_mega_props	0040c790	src/game/barriers.c:barriers_mega_props	
 0040bd60	31	game	todo				
 0040bd80	19	game	todo				optable[99]@4b3e88 don't use breathing any more
 0040bda0	791	game	todo				mega %s speaking but has no jaw bone!
@@ -316,7 +316,7 @@ addr	size	kind	status	name	match	src	hint
 0042cc80	709	game	reversed	_floor_world_Initialise	00421ac0	src/game/world.c:floors_init	pxwgfloors
 0042cf50	62	game	reversed	_floor_world_IsFloorHeight	00421d90	src/game/world.c:floors_is_height	
 0042cf90	104	game	reversed	_floor_world_Align_with_floor	00421dd0	src/game/player.c:snap_to_height	
-0042d000	126	game	reversed	_floor_world_Height_level	00421e40	src/game/camera.c:height_level	*_floor_world destructing*
+0042d000	126	game	reversed	_floor_world_Height_level	00421e40	src/game/world.c:floors_height_level	*_floor_world destructing*
 0042d080	50	game	reversed	_floor_world_Floor_by_name	00421ec0	src/game/opcodes.c:floor_named	This file is not searchable by name and was created as such (name %s)
 0042d0c0	224	game	reversed	_floor_world_FindFloor	00421f00	src/game/world.c:floors_find	
 0042d1a0	173	game	reversed	_floor_world_Holds	00421fe0	src/game/world.c:floors_holds	
@@ -803,13 +803,13 @@ addr	size	kind	status	name	match	src	hint
 0043c1b0	224	game	todo		~004334a0		Snap:: lad %d %d ang %d
 0043c290	1211	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0043c750	884	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0043cad0	235	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0043cbc0	884	game	todo				Core_advance finds [%s] has illegal frame in anim [%s] %d %d
+0043cad0	235	game	reversed	motion_frame_retry	00433ce0	src/game/motion.c:motion_frame_retry	engine finds anim [%s] '%s' %X missing for object [%s]
+0043cbc0	884	game	reversed	_game_session_Core_advance	~00433dd0	src/game/motion.c:motion_frame	Core_advance finds [%s] has illegal frame in anim [%s] %d %d
 0043cf40	102	game	todo				
 0043cfb0	197	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0043d080	1012	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0043d480	1104	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0043d8d0	295	game	todo				
+0043d480	1104	game	reversed	_game_session_Animate_turn_to_pan	~004345d0	src/game/motion.c:motion_turn	engine finds anim [%s] '%s' %X missing for object [%s]
+0043d8d0	295	game	reversed	motion_face	00434990	src/game/motion.c:motion_face	
 0043da00	153	game	todo				
 0043daa0	796	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0043ddc0	190	game	todo				
@@ -1047,7 +1047,7 @@ addr	size	kind	status	name	match	src	hint
 0044a6a0	302	game	todo		~00446180		new size %d out of memory alloc %d used %d\n
 0044a7d0	445	game	todo		~004462b0		delete unknown ptr 0x%08x\n
 0044a990	289	game	reversed	world_to_film	00446470	src/game/camera.c:camera_world_to_film	
-0044aac0	67	game	reversed	direction	004465a0	src/game/player.c:direction	
+0044aac0	67	game	reversed	direction	004465a0	src/game/player.c:direction_of	
 0044ab10	58	game	todo				
 0044ab50	58	game	todo				
 0044ab90	517	game	todo				walk_right

@@ -5,6 +5,7 @@
  * Conversations. Addresses are In Cold Blood's.
  */
 #include "speech.h"
+#include "animate.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -140,7 +141,7 @@ int speech_request(Session *s, const char *scene, int32_t *result)
     *result = 0;
     snprintf(sp->scene, sizeof(sp->scene), "%s", scene);
     if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id)) {
-        s->logic[s->cur_id].anim = ANIM_STAND;
+        s->logic[s->cur_id].anim = anim_slots(s->game->el_dorado)->stand;
         s->logic[s->cur_id].anim_step = 0;
     }
     return SCRIPT_FN_CONTINUE;
@@ -223,27 +224,35 @@ int speech_confirm(Session *s, int32_t *result)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* What a talker is told to do. The turns and animations are not
- * reversed yet: each is done at once, as when already facing. */
-static int run_command(Session *s, SpeechCommand *cmd)
+/* What a talker is told to do (in ICB 0x473310): turn to face someone,
+ * or play an animation; done when the turn or the animation ends. A
+ * custom one also stops the custom set (ICB 0x441750). */
+static void run_command(Session *s, SpeechCommand *cmd)
 {
     Mega *m = s->logic[s->cur_id].mega;
 
     switch (cmd->kind) {
-    case SPEECH_FACE:          /* ICB 0x4232f0 */
-    case SPEECH_GENERIC_ANIM:  /* ICB 0x423670 */
+    case SPEECH_FACE:
+        if (!animate_face_id(s, cmd->target))
+            cmd->active = 0;
         break;
-    case SPEECH_CUSTOM_ANIM:          /* ICB 0x425160 */
-    case SPEECH_REVERSE_CUSTOM_ANIM:  /* ICB 0x424f50 */
-        if (m)
-            m->use_custom = 0;   /* ICB 0x441750 */
+    case SPEECH_GENERIC_ANIM:
+        if (animate_play_generic_anim(s, cmd->anim) == SCRIPT_FN_CONTINUE)
+            cmd->active = 0;
+        break;
+    case SPEECH_CUSTOM_ANIM:
+    case SPEECH_REVERSE_CUSTOM_ANIM:
+        if ((cmd->kind == SPEECH_CUSTOM_ANIM ? animate_easy_play_custom_anim(s, cmd->anim)
+                                             : animate_reverse_custom_anim(s, cmd->anim)) == SCRIPT_FN_CONTINUE) {
+            if (m)
+                m->use_custom = 0;
+            cmd->active = 0;
+        }
         break;
     default:
         fprintf(stderr, "illegal speech com instruction\n");
-        return 0;
+        break;
     }
-    cmd->active = 0;
-    return 1;
 }
 
 /* ICB 0x473310: fn_converse, op 53. Each talker calls it every cycle

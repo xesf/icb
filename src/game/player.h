@@ -95,6 +95,9 @@ typedef struct {
 struct Session;
 
 /* ICB 0x45b0a0, the part not yet in session.c: a new player stands. */
+/* ICB 0x4465a0: the direction of (dx, dz) as a fraction of a turn:
+ * atan2(dx, dz), note the order. */
+double direction_of(float dz, float dx);
 void player_reset(Player *p);
 /* ICB 0x456a90 (op 253), ED 0x457470 (op 191): talkers call it before
  * fn_converse. The player stands still as it is (crouched, armed or not)

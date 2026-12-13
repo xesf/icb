@@ -10,6 +10,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 
 static float rdf(const uint8_t *p)
@@ -134,6 +135,20 @@ float floors_level_below(const FloorWorld *fw, float y)
         if (!(y < fw->height[i]))
             return fw->height[i];
     return fw->height[0];
+}
+
+/* ICB 0x421e40: the floor height that y is, or is within 15 of; else y. */
+float floors_height_level(const FloorWorld *fw, float y)
+{
+    uint32_t i;
+
+    for (i = 0; i < fw->height_count; i++)
+        if (y == fw->height[i])
+            return y;
+    for (i = 0; i < fw->height_count; i++)
+        if (fabs(y - fw->height[i]) < 15.0)
+            return fw->height[i];
+    return y;
 }
 
 /* ICB 0x421d90: is y exactly one of the floor heights? */

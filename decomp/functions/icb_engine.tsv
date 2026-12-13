@@ -53,10 +53,10 @@ addr	size	kind	status	name	match	src	hint
 00407e30	304	game	reversed	_game_session_Validate_prop_anim		src/game/opcodes.c:validate_prop_anim	This file is not searchable by name and was created as such (name %s)
 00407f60	681	game	todo	fn_inherit_prop_anim_height_id			fn_inherit_prop_anim_height_id
 00408210	539	game	todo	fn_inherit_prop_anim_height			fn_inherit_prop_anim_height
-00408430	638	game	todo				WARNING %s does not have a weapon type
-004086b0	336	game	todo				%s%s.rab
-00408800	619	game	todo				Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
-00408a70	73	game	todo				
+00408430	638	game	reversed	_vox_image____init		src/game/vox.c:vox_init	WARNING %s does not have a weapon type
+004086b0	336	game	reversed	vox_init_anim		src/game/vox.c:vox_init_anim	%s%s.rab
+00408800	619	game	reversed	_vox_image_Init_custom_animation		src/game/vox.c:vox_init_custom	Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
+00408a70	73	game	reversed	vox_keep_custom		src/game/vox.c:vox_keep_custom	
 00408ac0	114	game	todo				walk
 00408b40	186	game	reversed	_game_session_Fetch_generic_anim_type		src/game/anim.c:anim_type	Fetch_generic_anim_from_ascii cant find %s
 00408c00	145	game	todo	_vox_image_Set_texture			%s.revtex
@@ -67,17 +67,17 @@ addr	size	kind	status	name	match	src	hint
 00408e70	156	game	todo				
 00408f10	1860	game	todo				no live player - must stop
 00409660	531	game	todo				
-00409880	2582	game	todo				Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
-0040a2a0	627	game	todo				
+00409880	2582	game	named	motion_test		src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
+0040a2a0	627	game	reversed	barrier_test		src/game/motion.c:barrier_test	
 0040a520	739	game	reversed	_barrier_handler_Initialise		src/game/barriers.c:barriers_init	_barrier_handler
 0040a810	106	game	todo				
 0040a880	3112	game	todo	_barrier_handler_Form_route_barrier_list			_barrier_handler::Form_route_barrier_list start and end not on floor - %s
 0040b4b0	140	game	reversed	_barrier_handler_Fetch_barrier		src/game/barriers.c:barriers_get	illegal barrier request %d
 0040b540	312	game	todo	_barrier_handler_Fetch_parent_box_for_xyz			_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
-0040b680	1216	game	todo				Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
+0040b680	1216	game	reversed	_game_session_Prepare_megas_route_barriers		src/game/barriers.c:barriers_prepare_mega	Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
 0040bb40	2941	game	reversed	_barrier_handler_Prepare_animating_barriers		src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
 0040c6c0	201	game	reversed	_barrier_handler_Get_anim_barriers		src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
-0040c790	201	game	todo				
+0040c790	201	game	reversed	barriers_mega_props		src/game/barriers.c:barriers_mega_props	
 0040c860	31	game	todo				
 0040c880	75	game	todo				
 0040c8d0	415	game	todo				
@@ -293,7 +293,7 @@ addr	size	kind	status	name	match	src	hint
 00421ac0	709	game	reversed	_floor_world_Initialise		src/game/world.c:floors_init	pxwgfloors
 00421d90	62	game	reversed	_floor_world_IsFloorHeight		src/game/world.c:floors_is_height	
 00421dd0	104	game	reversed	_floor_world_Align_with_floor		src/game/player.c:snap_to_height	
-00421e40	126	game	reversed	_floor_world_Height_level		src/game/camera.c:height_level	*_floor_world destructing*
+00421e40	126	game	reversed	_floor_world_Height_level		src/game/world.c:floors_height_level	*_floor_world destructing*
 00421ec0	50	game	reversed	_floor_world_Floor_by_name		src/game/opcodes.c:floor_named	This file is not searchable by name and was created as such (name %s)
 00421f00	224	game	reversed	_floor_world_FindFloor		src/game/world.c:floors_find	
 00421fe0	173	game	reversed	_floor_world_Holds		src/game/world.c:floors_holds	
@@ -304,58 +304,58 @@ addr	size	kind	status	name	match	src	hint
 004224f0	58	game	reversed	_floor_world_Level_below		src/game/world.c:floors_level_below	
 00422530	249	game	reversed	_floor_world_Return_floor_level_at		src/game/sight.c:floor_level_at	
 00422630	24	game	todo				optable[42]@4c69d8
-00422650	24	game	reversed	op_fn_set_last_frame_generic_anim		src/game/opcodes.c:fn_set_last_frame_generic_anim	optable[62]@4c69d8
-00422670	24	game	todo				optable[68]@4c69d8
-00422690	24	game	todo				optable[66]@4c69d8
-004226b0	24	game	todo				optable[83]@4c69d8
+00422650	24	game	reversed	op_fn_set_last_frame_generic_anim		src/game/animate.c:animate_set_last_frame_generic_anim	optable[62]@4c69d8
+00422670	24	game	reversed	op_fn_play_custom_anim		src/game/animate.c:animate_play_custom_anim	optable[68]@4c69d8
+00422690	24	game	reversed	op_fn_easy_play_generic_anim		src/game/animate.c:animate_easy_play_generic_anim	optable[66]@4c69d8
+004226b0	24	game	reversed	op_fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	optable[83]@4c69d8
 004226d0	24	game	todo	op_fn_snap_face_object			optable[84]@4c69d8
-004226f0	24	game	todo				optable[14]@4c69d8
-00422710	24	game	todo				optable[15]@4c69d8
-00422730	24	game	todo				optable[104]@4c69d8
-00422750	24	game	todo				optable[105]@4c69d8
+004226f0	24	game	reversed	op_fn_face_coord		src/game/animate.c:animate_face_coord	optable[14]@4c69d8
+00422710	24	game	reversed	op_fn_face_object		src/game/animate.c:animate_face_object	optable[15]@4c69d8
+00422730	24	game	reversed	op_fn_set_first_frame_custom_anim		src/game/animate.c:animate_set_first_frame_custom_anim	optable[104]@4c69d8
+00422750	24	game	reversed	op_fn_set_last_frame_custom_anim		src/game/animate.c:animate_set_last_frame_custom_anim	optable[105]@4c69d8
 00422770	24	game	todo				optable[124]@4c69d8
-00422790	24	game	todo				optable[16]@4c69d8
-004227b0	24	game	todo				optable[181]@4c69d8
+00422790	24	game	reversed	op_fn_play_generic_anim		src/game/animate.c:animate_play_generic_anim	optable[16]@4c69d8
+004227b0	24	game	reversed	op_fn_reverse_generic_anim		src/game/animate.c:animate_reverse_generic_anim	optable[181]@4c69d8
 004227d0	24	game	todo	op_fn_apply_anim_y			optable[214]@4c69d8
-004227f0	24	game	todo				optable[219]@4c69d8
-00422810	24	game	todo				optable[220]@4c69d8
-00422830	24	game	todo				optable[256]@4c69d8
-00422850	24	game	todo				optable[271]@4c69d8
+004227f0	24	game	reversed	op_fn_set_first_frame_generic_anim		src/game/animate.c:animate_set_first_frame_generic_anim	optable[219]@4c69d8
+00422810	24	game	reversed	op_fn_easy_play_generic_anim_with_pan		src/game/animate.c:animate_easy_play_generic_anim_with_pan	optable[220]@4c69d8
+00422830	24	game	reversed	op_fn_face_object_speed		src/game/animate.c:animate_face_object_speed	optable[256]@4c69d8
+00422850	24	game	reversed	op_fn_face_nico		src/game/animate.c:animate_face_nico	optable[271]@4c69d8
 00422870	24	game	todo	op_fn_add_y			optable[274]@4c69d8
-00422890	24	game	todo				optable[277]@4c69d8
+00422890	24	game	reversed	op_fn_reverse_custom_anim		src/game/animate.c:animate_reverse_custom_anim	optable[277]@4c69d8
 004228b0	24	game	todo				optable[305]@4c69d8
-004228d0	24	game	todo	op_fn_easy_play_custom_anim_with_pan			optable[331]@4c69d8
+004228d0	24	game	reversed	op_fn_easy_play_custom_anim_with_pan		src/game/animate.c:animate_easy_play_custom_anim_with_pan	optable[331]@4c69d8
 004228f0	24	game	todo				optable[355]@4c69d8
 00422910	24	game	todo				optable[387]@4c69d8
 00422930	24	game	todo				optable[408]@4c69d8
-00422950	24	game	todo				optable[410]@4c69d8
-00422970	24	game	todo				optable[411]@4c69d8
+00422950	24	game	reversed	op_fn_preload_generic_anim		src/game/animate.c:animate_preload_generic_anim	optable[410]@4c69d8
+00422970	24	game	reversed	op_fn_preload_custom_anim		src/game/animate.c:animate_preload_custom_anim	optable[411]@4c69d8
 00422990	47	game	todo				
-004229c0	176	game	todo				
-00422a70	418	game	todo				This file is not searchable by name and was created as such (name %s)
-00422c20	304	game	todo				This file is not searchable by name and was created as such (name %s)
-00422d50	308	game	todo				This file is not searchable by name and was created as such (name %s)
+004229c0	176	game	reversed	fn_face_coord		src/game/animate.c:animate_face_coord	
+00422a70	418	game	reversed	fn_face_nico		src/game/animate.c:animate_face_nico	This file is not searchable by name and was created as such (name %s)
+00422c20	304	game	reversed	fn_face_object		src/game/animate.c:animate_face_object	This file is not searchable by name and was created as such (name %s)
+00422d50	308	game	reversed	fn_face_object_speed		src/game/animate.c:animate_face_object_speed	This file is not searchable by name and was created as such (name %s)
 00422e90	181	game	todo				
 00422f50	98	game	todo				fast_face_object = target must be mega
 00422fc0	216	game	todo				fast_face_object = target must be mega
 004230a0	319	game	todo				
 004231e0	263	game	todo	fn_snap_face_object			fn_snap_face_object [%s]
-004232f0	270	game	todo				 finished
-00423400	620	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00423670	843	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004239c0	959	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00423d80	935	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424130	531	game	todo	fn_easy_play_custom_anim_with_pan			fn_easy_play_custom_anim_with_pan %s %s
-00424350	642	game	named	fn_set_last_frame_generic_anim		src/game/opcodes.c:fn_set_last_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
-004245e0	425	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424790	330	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004248e0	403	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424a80	253	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424b80	232	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004232f0	270	game	reversed	animate_face_id		src/game/animate.c:animate_face_id	 finished
+00423400	620	game	reversed	fn_reverse_generic_anim		src/game/animate.c:animate_reverse_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00423670	843	game	reversed	fn_play_generic_anim		src/game/animate.c:animate_play_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+004239c0	959	game	reversed	fn_easy_play_generic_anim		src/game/animate.c:animate_easy_play_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00423d80	935	game	reversed	fn_easy_play_generic_anim_with_pan		src/game/animate.c:animate_easy_play_generic_anim_with_pan	engine finds anim [%s] '%s' %X missing for object [%s]
+00424130	531	game	reversed	fn_easy_play_custom_anim_with_pan		src/game/animate.c:animate_easy_play_custom_anim_with_pan	fn_easy_play_custom_anim_with_pan %s %s
+00424350	642	game	reversed	fn_set_last_frame_generic_anim		src/game/animate.c:animate_set_last_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+004245e0	425	game	reversed	fn_set_first_frame_generic_anim		src/game/animate.c:animate_set_first_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00424790	330	game	reversed	fn_set_first_frame_custom_anim		src/game/animate.c:animate_set_first_frame_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+004248e0	403	game	reversed	fn_set_last_frame_custom_anim		src/game/animate.c:animate_set_last_frame_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00424a80	253	game	reversed	fn_preload_generic_anim		src/game/animate.c:animate_preload_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00424b80	232	game	reversed	fn_preload_custom_anim		src/game/animate.c:animate_preload_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00424c70	310	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424db0	401	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00424f50	515	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00425160	401	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424db0	401	game	reversed	fn_play_custom_anim		src/game/animate.c:animate_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00424f50	515	game	reversed	fn_reverse_custom_anim		src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
+00425160	401	game	reversed	fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425300	67	game	todo				
 00425350	208	game	todo				This file is not searchable by name and was created as such (name %s)
 00425420	1582	game	todo				gun_effects
@@ -731,7 +731,7 @@ addr	size	kind	status	name	match	src	hint
 0042bf40	24	game	todo				optable[296]@4c69d8
 0042bf60	24	game	todo				optable[297]@4c69d8
 0042bf80	24	game	todo	op_fn_set_player_pose			optable[298]@4c69d8
-0042bfa0	24	game	todo	op_fn_set_anim_speed			optable[302]@4c69d8
+0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
 0042bfc0	24	game	todo				optable[303]@4c69d8
 0042bfe0	24	game	todo				optable[304]@4c69d8
 0042c000	24	game	todo				optable[318]@4c69d8
@@ -869,7 +869,7 @@ addr	size	kind	status	name	match	src	hint
 00431eb0	26	game	todo				
 00431ed0	26	game	todo				
 00431ef0	18	game	todo				
-00431f10	62	game	todo	fn_set_anim_speed			fn_set_anim_speed says people only!
+00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
 00431f50	56	game	todo				
 00431f90	21	game	todo				
 00431fb0	81	game	todo				would you like to...
@@ -900,25 +900,25 @@ addr	size	kind	status	name	match	src	hint
 00432e20	66	game	todo				
 00432e70	211	game	reversed	_linked_data_file_tracer_SetUpParameters		src/game/sight.c:los_map_load	
 00432f50	397	game	reversed	_tracer_Locate_cube		src/game/sight.c:los_locate	
-004330e0	661	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
+004330e0	661	game	reversed	_game_session_Find_interact_marker_in_anim		src/game/raj.c:raj_interact_offset	Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
 00433380	286	game	todo				no int marker found in %s
 004334a0	224	game	todo				Snap:: lad %d %d ang %d
-00433580	1074	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004339c0	792	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00433ce0	235	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00433dd0	788	game	todo				Core_advance finds [%s] has illegal frame in anim [%s] %d %d
-004340f0	102	game	todo				
-00434160	197	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434230	924	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004345d0	960	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434990	295	game	todo				
+00433580	1074	game	reversed	motion_easy_frame_pan		src/game/motion.c:motion_easy_frame_pan	engine finds anim [%s] '%s' %X missing for object [%s]
+004339c0	792	game	reversed	_game_session_Easy_frame_and_motion		src/game/motion.c:motion_easy_frame	engine finds anim [%s] '%s' %X missing for object [%s]
+00433ce0	235	game	reversed	motion_frame_retry		src/game/motion.c:motion_frame_retry	engine finds anim [%s] '%s' %X missing for object [%s]
+00433dd0	788	game	reversed	_game_session_Core_advance		src/game/motion.c:motion_frame	Core_advance finds [%s] has illegal frame in anim [%s] %d %d
+004340f0	102	game	reversed	motion_wrap_frame		src/game/motion.c:motion_wrap_frame	
+00434160	197	game	reversed	motion_reverse_retry		src/game/motion.c:motion_reverse_retry	engine finds anim [%s] '%s' %X missing for object [%s]
+00434230	924	game	reversed	_game_session_Core_reverse		src/game/motion.c:motion_reverse	engine finds anim [%s] '%s' %X missing for object [%s]
+004345d0	960	game	reversed	_game_session_Animate_turn_to_pan		src/game/motion.c:motion_turn	engine finds anim [%s] '%s' %X missing for object [%s]
+00434990	295	game	reversed	motion_face		src/game/motion.c:motion_face	
 00434ac0	153	game	todo				
 00434b60	704	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00434e20	190	game	todo				
+00434e20	190	game	reversed	motion_frame_or_next		src/game/motion.c:motion_frame_or_next	
 00434ee0	153	game	todo				Play_reverse_anim
 00434f80	190	game	todo				
 00435040	19	game	reversed	_game_session_Set_motion		src/game/player.c:stood	
-00435060	13	game	todo				
+00435060	13	game	reversed	mega_motion		src/game/motion.c:motion_test	
 00435070	19	game	reversed	_game_session_Set_weapon		src/game/player.c:stood	
 00435090	76	game	todo				
 004350e0	5	thunk	todo				
@@ -1140,7 +1140,7 @@ addr	size	kind	status	name	match	src	hint
 004416e0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
 00441710	46	game	todo				%d not a mega but called Fetch_cur_megas_custom_type
 00441740	7	game	todo				
-00441750	48	game	todo				%d not a mega but called Reset_cur_megas_custom_type
+00441750	48	game	reversed	mega_stop_custom		src/game/opcodes.c:ask_custom	%d not a mega but called Reset_cur_megas_custom_type
 00441780	13	game	reversed	_mega_Is_armed		src/game/player.c:armed	
 00441790	13	game	reversed	_mega_Is_crouching		src/game/player.c:crouching	
 004417a0	7	game	todo				
@@ -1225,7 +1225,7 @@ addr	size	kind	status	name	match	src	hint
 00446180	302	game	todo				new size %d out of memory alloc %d used %d\n
 004462b0	445	game	todo				delete unknown ptr 0x%08x\n
 00446470	289	game	reversed	world_to_film		src/game/camera.c:camera_world_to_film	
-004465a0	67	game	reversed	direction		src/game/player.c:direction	
+004465a0	67	game	reversed	direction		src/game/player.c:direction_of	
 004465f0	58	game	todo				
 00446630	58	game	todo				
 00446670	11	game	todo				

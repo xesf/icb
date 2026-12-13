@@ -13,6 +13,7 @@
  * not restarted by being chosen again.
  */
 #include "session.h"
+#include "motion.h"
 #include "custom.h"
 #include "../core/clu.h"
 #include "../core/hash.h"
@@ -120,6 +121,17 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
 
         if (dot != NULL && strpbrk(dot, "/\\") == NULL)
             *dot = '\0';
+    }
+    /* The game folder: <root>/m/<mission>/<session>. */
+    snprintf(s->root, sizeof(s->root), "%s", s->dir);
+    for (i = 0; i < 3; i++) {
+        char *slash = strrchr(s->root, '/');
+
+        if (slash == NULL) {
+            snprintf(s->root, sizeof(s->root), ".");
+            break;
+        }
+        *slash = '\0';
     }
     if (f == NULL)
         return 1;
@@ -237,6 +249,7 @@ void session_close(Session *s)
     free(s->objects_data);
     free(s->scripts_data);
     free(s->text_data);
+    vox_outfits_free(&s->outfits);
     for (i = 0; i < 10; i++)
         free(s->world_data[i]);
     free(s->prop_state);
@@ -442,6 +455,13 @@ void session_init_objects(Session *s)
             s->player_id = p;   /* ICB 0x45b0a0 */
             s->player_live = 1;
             player_reset(&s->player);
+            /* The original prepares the current character's barriers
+             * (taken here to be the player's), then forgets the
+             * player's routing box so that its first move looks again. */
+            if (s->logic[p].mega) {
+                motion_prepare_barriers(s, (uint32_t)p, 1);
+                s->logic[p].mega->route.parent = NULL;
+            }
         }
     }
     /* No camera yet: every object counts as in view, as the original's

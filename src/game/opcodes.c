@@ -10,6 +10,7 @@
 #include "opcodes.h"
 #include "session.h"
 #include "custom.h"
+#include "animate.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -314,15 +315,19 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     s->megas[s->mega_count].visible = 1;   /* ICB 0x441420 */
     s->megas[s->mega_count].speech_colour[1] = 230;
     s->megas[s->mega_count].speech_colour[2] = 230;
+    s->megas[s->mega_count].anim_speed = 1;
+    s->megas[s->mega_count].next_anim = anim_slots(s->game->el_dorado)->none;
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
     return SCRIPT_FN_CONTINUE;
 }
 
 /* ICB 0x42c640: fn_set_voxel_image_path(character, outfit). Names the
  * character's images and makes the object a character (image type 1).
- * The original also loads its animations here. */
+ * Its animation set uses the weapon set as it is now. The original also
+ * names the mesh, textures and palette here, for drawing. */
 static int fn_set_voxel_image_path(void *ctx, ScriptValue *result, ScriptValue *params)
 {
+    Session *s = ctx;
     ObjectLogic *L = cur_logic(ctx);
 
     (void)result;
@@ -332,6 +337,9 @@ static int fn_set_voxel_image_path(void *ctx, ScriptValue *result, ScriptValue *
     }
     snprintf(L->mega->character, sizeof(L->mega->character), "%s", STR(params[0]));
     snprintf(L->mega->outfit, sizeof(L->mega->outfit), "%s", STR(params[1]));
+    vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit, L->mega->weapon);
+    L->anim = anim_slots(s->game->el_dorado)->stand;   /* ICB 0x408430, for the current object */
+    L->anim_step = 0;
     L->image_type = 1;
     return SCRIPT_FN_CONTINUE;
 }
@@ -1513,22 +1521,127 @@ static int fn_release_player(void *ctx, ScriptValue *result, ScriptValue *params
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x424350: op 62, fn_set_last_frame_generic_anim (our name)(anim).
- * The character shows the last frame of a generic animation, as after
- * playing it. The original waits for the animation file to load, and
- * takes its frame count: the frame is not known until animation files
- * load, so it stays. */
+/* Animation and turning: animate.c. */
 static int fn_set_last_frame_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    Session *s = ctx;
-    ObjectLogic *L = &s->logic[s->cur_id];
+    (void)result;
+    return animate_set_last_frame_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_face_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_object(ctx, STR(params[0]));
+}
+
+static int fn_play_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_play_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_easy_play_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_easy_play_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_easy_play_generic_anim_with_pan(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_easy_play_generic_anim_with_pan(ctx, STR(params[0]));
+}
+
+static int fn_reverse_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_reverse_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_set_first_frame_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_set_first_frame_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_play_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_play_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_easy_play_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_easy_play_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_easy_play_custom_anim_with_pan(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_easy_play_custom_anim_with_pan(ctx, STR(params[0]));
+}
+
+static int fn_reverse_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_reverse_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_set_first_frame_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_set_first_frame_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_set_last_frame_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_set_last_frame_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_preload_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_preload_generic_anim(ctx, STR(params[0]));
+}
+
+static int fn_preload_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_preload_custom_anim(ctx, STR(params[0]));
+}
+
+static int fn_face_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_nico(ctx, STR(params[0]));
+}
+
+static int fn_face_coord(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_coord(ctx, (int32_t)params[0], (int32_t)params[1]);
+}
+
+static int fn_face_object_speed(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_object_speed(ctx, STR(params[0]), (int32_t)params[1]);
+}
+
+/* ICB 0x431f10: fn_set_anim_speed(frames). How many frames an easy
+ * animation moves on per cycle (mega +1343). */
+static int fn_set_anim_speed(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
 
     (void)result;
-    if (L->mega == NULL)
+    if (L->image_type != 1 || L->mega == NULL) {
+        fprintf(stderr, "%s: fn_set_anim_speed says people only!\n", cur_name(ctx));
         return SCRIPT_FN_CONTINUE;
-    L->mega->next_anim = anim_type(STR(params[0]));
-    L->anim = L->mega->next_anim;
-    L->looping = 0;
+    }
+    L->mega->anim_speed = (uint8_t)params[0];
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1917,6 +2030,24 @@ static const struct {
     { "fn_speak_menu_choices_remain", fn_speak_menu_choices_remain },
     { "fn_speak_clear_menu", fn_speak_clear_menu },
     { "fn_hold_player", fn_hold_player },
+    { "fn_face_coord", fn_face_coord },
+    { "fn_face_object", fn_face_object },
+    { "fn_play_generic_anim", fn_play_generic_anim },
+    { "fn_easy_play_generic_anim", fn_easy_play_generic_anim },
+    { "fn_easy_play_generic_anim_with_pan", fn_easy_play_generic_anim_with_pan },
+    { "fn_reverse_generic_anim", fn_reverse_generic_anim },
+    { "fn_set_first_frame_generic_anim", fn_set_first_frame_generic_anim },
+    { "fn_play_custom_anim", fn_play_custom_anim },
+    { "fn_easy_play_custom_anim", fn_easy_play_custom_anim },
+    { "fn_easy_play_custom_anim_with_pan", fn_easy_play_custom_anim_with_pan },
+    { "fn_reverse_custom_anim", fn_reverse_custom_anim },
+    { "fn_set_first_frame_custom_anim", fn_set_first_frame_custom_anim },
+    { "fn_set_last_frame_custom_anim", fn_set_last_frame_custom_anim },
+    { "fn_preload_generic_anim", fn_preload_generic_anim },
+    { "fn_preload_custom_anim", fn_preload_custom_anim },
+    { "fn_face_object_speed", fn_face_object_speed },
+    { "fn_face_nico", fn_face_nico },
+    { "fn_set_anim_speed", fn_set_anim_speed },
     { "fn_set_last_frame_generic_anim", fn_set_last_frame_generic_anim },
     { "fn_release_player", fn_release_player },
     { "fn_lift_process_list", fn_lift_process_list },

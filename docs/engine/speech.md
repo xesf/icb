@@ -11,7 +11,7 @@ El Dorado's differences at the end.
    or the player is in the Remora, the call waits and runs again next
    cycle. Otherwise the scene script `scenes::<scene>` is looked up in
    the session's scripts, and the conversation starts empty. A player
-   who asks stands (animation type 4).
+   who asks stands (animation type 4, "stand"; 6 in El Dorado).
 2. **Invite.** `fn_add_talker(name)` adds a talker (3 at most), and
    `fn_issue_speech_request` invites them all. Each talker gets the
    conversation id 0 (logic +128) and a context request, then the
@@ -63,8 +63,12 @@ until every command is done. `fn_speak_set_custom(who, set)` (op 221)
 gives a character a custom animation set; a custom animation, once
 played, turns it off.
 
-Animations are not reversed yet: for now, every command is done in its
-first `fn_converse`, as when the talker already faces the right way.
+A command takes as many cycles as its turn or animation
+(`animation.md`). Facing (ICB `0x4232f0`) turns the talker towards the
+other character, or towards a prop's position, and makes it stand when
+it faces it. A generic animation is played with barriers
+(`fn_play_generic_anim`); a custom one is played through barriers,
+forwards or backwards.
 
 ## Menus of choices
 
@@ -115,8 +119,9 @@ whose names come from their debug messages.
 - The conversation is 856 bytes, with room for 4 talkers.
 - A request does not wait for the Remora, and a player who asks does
   not stand.
-- `fn_converse` has no line skipping. It also plays poses to start and
-  end a conversation, which wait for animations (not reversed).
+- `fn_converse` has no line skipping. Before a command, it can play a
+  pose to start a conversation (mega +1270; not reversed, never set
+  here).
 - `fn_hold_player` and `fn_release_player` act only when the player
   calls them. A player whose stance is 1 is kept crouched (state 4).
 - The voice-overs `vo_tulio` and `vo_miguel` speak in Tulio's and

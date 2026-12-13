@@ -169,6 +169,9 @@ int main(void)
     CHECK(!s.speech.c.command[0].active && s.speech.c.command[1].active);
     me.use_custom = 1;
     s.cur_id = (uint32_t)P;
+    /* The custom animation loads, then plays (here it has no file). */
+    speech_converse(&s);
+    CHECK(speech_commands_pending(&s) == SCRIPT_FN_REPEAT && !me.use_custom);
     speech_converse(&s);
     CHECK(speech_commands_pending(&s) == SCRIPT_FN_CONTINUE && !me.use_custom);
 

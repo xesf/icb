@@ -96,7 +96,7 @@ static double wrap_turn(double a)
 
 /* ICB 0x4465a0: the direction of (dx, dz) as a fraction of a turn. Note
  * the argument order: atan2(dx, dz). */
-static double direction(float dz, float dx)
+double direction_of(float dz, float dx)
 {
     if (fabs(dz) > (double)0.0001f)
         return atan2(dx, dz) * (double)0.15915494f;
@@ -134,7 +134,7 @@ void player_find_target(Session *s)
             if (L->interact_flags & 2) {
                 /* fn_three_sixty_interact: we must face it, within a
                  * tenth of a turn. */
-                if (fabs(wrap_turn(direction(dz, dx) - me->pan)) < 0.1) {
+                if (fabs(wrap_turn(direction_of(dz, dx) - me->pan)) < 0.1) {
                     best_prop = d;
                     p->target_dist = d;
                     prop = (int32_t)i + 1;
@@ -295,7 +295,7 @@ static int stood(Session *s)
     Mega *m = L->mega;
 
     p->step_count = 0;
-    L->anim = ANIM_STAND;
+    L->anim = anim_slots(s->game->el_dorado)->stand;
     m->motion = 0;          /* ICB 0x435040 */
     p->moved = 1;
     snap_to_height(&s->floors, m);

@@ -213,20 +213,6 @@ static int walkarea_holds(const Walkarea *w, float px, float pz)
     return inside;
 }
 
-/* ICB 0x421e40: the floor height that y is, or is within 15 of; else y. */
-static float height_level(const FloorWorld *fw, float y)
-{
-    uint32_t i;
-
-    for (i = 0; i < fw->height_count; i++)
-        if (y == fw->height[i])
-            return y;
-    for (i = 0; i < fw->height_count; i++)
-        if (fabs(y - fw->height[i]) < 15.0)
-            return fw->height[i];
-    return y;
-}
-
 /* ICB 0x422300: the floor holding a character, trying `hint` first. The
  * first test uses the ceiling of the floor the character has now, not
  * that of the hint: a quirk kept. */
@@ -255,7 +241,7 @@ static int32_t floor_of_mega(const FloorWorld *fw, const ObjectLogic *L, int32_t
 static int walkarea_on_floor(const Session *s, const Walkarea *w)
 {
     const Cameras *c = &s->cameras;
-    float y = height_level(&s->floors, (float)w->y);
+    float y = floors_height_level(&s->floors, (float)w->y);
 
     if (c->player_floor < 0 || (uint32_t)c->player_floor >= s->floors.count)
         return 0;

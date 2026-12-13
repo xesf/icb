@@ -24,6 +24,7 @@
 #include "lift.h"
 #include "speech.h"
 #include "anim.h"
+#include "vox.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -73,6 +74,18 @@ typedef struct {
      * of y to find the floor. Set by functions not reversed yet. */
     uint8_t  floor_y_set;
     float    floor_y;
+    /* The logic's +140 in the original: its animation set, made by
+     * fn_set_voxel_image_path and remade by weapon changes. */
+    VoxImage vox;
+    MegaBarriers route;        /* +0..+788: the barriers near it */
+    uint8_t  anim_speed;       /* +1343: frames an easy animation moves per cycle; 1 at start */
+    /* Turning on the spot (ICB 0x434990): what is left to turn (+796,
+     * turns), the pan to end at (+800), which way (+1330: 1 clockwise
+     * in pan terms, the pan going up) and the pan aimed at (+808). */
+    float    turn_left;
+    float    turn_to;
+    uint8_t  turn_up;
+    float    face_pan;
 } Mega;
 
 /* What the engine keeps per object while it runs (its _logic record; the
@@ -94,7 +107,9 @@ typedef struct {
      * default. */
     uint32_t       sfx[3];
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
-    uint32_t       anim_step;        /* +136: step of the prop animation playing */
+    /* +136: the frame of the animation playing: a prop's step, or a
+     * character's frame of anim (+132). */
+    uint32_t       anim_step;
     /* +32..+76: an area the original uses for two things at once: the
      * near list of fn_object_name_to_list (count at +32, up to 10 object
      * ids from +36, the one found at +76) and the parameters of the
@@ -112,6 +127,7 @@ typedef struct {
      * (fn_three_sixty_interact). */
     uint8_t        interact_flags;
     int32_t        anim;             /* +132: the animation type playing */
+    float          anim_pan;         /* +168: the pan of the ORG marker of the frame shown */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     /* +203: how deep in a conversation: raised on accepting an invite
      * or confirming one's own, lowered by fn_converse once it ends.
@@ -186,6 +202,14 @@ struct Session {
     Lifts        lifts;                 /* +24684 */
     Speech       speech;                /* +19304 */
     Linked       text;                  /* +135112: the session's "text": lines by name */
+    char         root[512];             /* the game folder: the session's, three up */
+    VoxOutfits   outfits;               /* outfit clusters read so far */
+    /* +20192..+20200: what the last motion test found (ICB 0x40a2a0): a
+     * barrier met at a shallow angle (bump), the pan to slide along, and
+     * the pan to be pushed along, or 3 for none. */
+    float        bump_pan;
+    uint8_t      bump;
+    float        bump_push;
     uint8_t     *text_data;
     /* Called for each line spoken, for tracing; may be NULL. */
     void       (*speech_line)(struct Session *s, int32_t who, const char *line, const char *text);
