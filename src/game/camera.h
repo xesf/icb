@@ -9,7 +9,7 @@
  * off camera sleep, characters coming into view get "on_floor". Each
  * camera has a file (<camera>.cam) with its projection and the props it
  * shows; the logic uses those for "is it on screen?" and to wake props.
- * The pictures themselves are not drawn. See docs/engine/camera.md.
+ * The props' pictures are drawn by gfx/props.c. See docs/engine/camera.md.
  */
 #ifndef ICB_GAME_CAMERA_H
 #define ICB_GAME_CAMERA_H
@@ -65,6 +65,7 @@ typedef struct {
     const uint8_t *picture;        /* the background picture (backdrop.md) */
     uint32_t       picture_size;
     const uint8_t *props;          /* the "Prop" section */
+    uint32_t       props_size;     /* from there to the end of the set */
     uint32_t       prop_count;
     Weather        weather;
 } CameraSet;
@@ -143,6 +144,10 @@ int  camera_set_has_prop(const CameraSet *c, const char *name);
 /* ICB 0x4697b0: props in view wake; props held by fn_set_camera_hold
  * sleep out of it. */
 void camera_update_props(struct Session *s);
+/* ICB 0x46ac30, ED 0x464720: the state a prop is drawn in, by its name:
+ * the object's prop state, or 0 for a name with no object. ctx is the
+ * Session (the signature of PropStateFn, gfx/props.h). */
+uint32_t camera_prop_state(void *ctx, const char *name);
 /* ICB 0x446470 (the PSX GTE's world to film): out = screen x, y and
  * depth (negative in front). Returns 1 if x and y are on the screen. */
 int  camera_world_to_film(const CameraSet *c, const float pos[3], float out[3]);

@@ -526,6 +526,7 @@ int camera_set_read(CameraSet *c, const char *path)
      * props' addresses. A prop starts with its name. */
     if ((off = section(c, 12, 16)) != 0 && rd32(c->set + off) == 0x706f7250 && rd32(c->set + off + 4) == 3) {
         c->props = c->set + off;
+        c->props_size = c->set_size - off;
         c->prop_count = rd32(c->props + 12);
         if (c->prop_count > (c->set_size - off - 16) / 4)
             c->prop_count = 0;
@@ -571,6 +572,18 @@ void camera_update_props(Session *s)
             L->asleep = 0;
         }
     }
+}
+
+/* ICB 0x46ac30, ED 0x464720. The original keeps a list of names it found no object for, each with
+ * state 0, and logs them ("Missing objects"); only the 0 matters. */
+uint32_t camera_prop_state(void *ctx, const char *name)
+{
+    Session *s = ctx;
+    int32_t id = linked_find_hash(&s->objects, hash_string(name));
+
+    if (id < 0 || (uint32_t)id >= s->count || s->prop_state == NULL)
+        return 0;
+    return s->prop_state[id];
 }
 
 int camera_set_load(Session *s, const char *path, const char *name)

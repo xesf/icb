@@ -16,6 +16,7 @@ add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
     src/gfx/backdrop.c
+    src/gfx/props.c
     src/game/start.c
     src/core/linked.c
     src/core/random.c
@@ -89,3 +90,6 @@ add_test(NAME motion COMMAND test_motion)
 add_executable(test_backdrop tests/test_backdrop.c)
 target_link_libraries(test_backdrop PRIVATE icbcore)
 add_test(NAME backdrop COMMAND test_backdrop)
+add_executable(test_props tests/test_props.c)
+target_link_libraries(test_props PRIVATE icbcore)
+add_test(NAME props COMMAND test_props)

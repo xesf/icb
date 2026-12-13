@@ -2,9 +2,9 @@
 /**
  * main.c
  *
- * The game: runs a session and shows the camera's background in a
- * window. Only the backgrounds are drawn so far; characters, props and
- * text are not.
+ * The game: runs a session and shows the camera's background with its
+ * props (in their current states) in a window. Characters and text are
+ * not drawn yet.
  *
  *   icb <game>/m/<mission>/<session>.sex
  *
@@ -21,6 +21,7 @@
 #include "game/session.h"
 #include "game/start.h"
 #include "gfx/backdrop.h"
+#include "gfx/props.h"
 #include "platform.h"
 #include "script/opnames.h"
 
@@ -32,22 +33,30 @@
 static GameState game;
 static Session s;
 static ScriptFn table[ICB_OPCODE_COUNT];
+static uint32_t background[BACKDROP_W * BACKDROP_H];
 static uint32_t screen[BACKDROP_W * BACKDROP_H];
+static CameraSet browsed;
 static char cameras[CAMERAS_MAX][600];
 static int camera_count;
 
-/* Draws a camera file's background, or black. */
+/* Loads a camera file to look at, and decodes its background (or black). */
 static void show_camera(const char *path)
 {
-    CameraSet c;
-
-    memset(screen, 0, sizeof(screen));
-    memset(&c, 0, sizeof(c));
-    if (camera_set_read(&c, path) && c.picture != NULL)
-        backdrop_decode(c.picture, c.picture_size, screen);
+    camera_set_free(&browsed);
+    memset(&browsed, 0, sizeof(browsed));
+    memset(background, 0, sizeof(background));
+    if (camera_set_read(&browsed, path) && browsed.picture != NULL)
+        backdrop_decode(browsed.picture, browsed.picture_size, background);
     else
         fprintf(stderr, "%s: no camera picture\n", path);
-    camera_set_free(&c);
+}
+
+/* The frame: the background, then the props in their current states. */
+static void draw(const CameraSet *c)
+{
+    memcpy(screen, background, sizeof(screen));
+    if (c->loaded)
+        props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
 }
 
 static int by_name(const void *a, const void *b)
@@ -130,14 +139,16 @@ int main(int argc, char **argv)
         if (browse < 0 && s.cameras.changes != shown) {
             shown = s.cameras.changes;
             if (s.cameras.set.loaded && s.cameras.set.picture != NULL)
-                backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, screen);
+                backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, background);
             else
-                memset(screen, 0, sizeof(screen));
+                memset(background, 0, sizeof(background));
         }
+        draw(browse < 0 ? &s.cameras.set : &browsed);
         platform_blit_rgba(p, (const uint8_t *)screen);
         platform_delay(5);
     }
     platform_shutdown(p);
+    camera_set_free(&browsed);
     session_close(&s);
     return 0;
 }

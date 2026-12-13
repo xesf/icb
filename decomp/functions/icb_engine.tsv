@@ -1604,7 +1604,7 @@ addr	size	kind	status	name	match	src	hint
 00469fa0	2520	game	named	_game_session_Process_game_session		src/game/session.c:session_cycle	no live player - must stop
 0046a980	324	game	reversed	_game_session_Pre_logic_event_check		src/game/session.c:pre_logic	[%s] internal request to rerun logic context
 0046aad0	344	game	reversed	_game_session_One_logic_cycle		src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
-0046ac30	379	game	todo				This file is not searchable by name and was created as such (name %s)
+0046ac30	379	game	reversed	camera_prop_state		src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
 0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
 0046ae70	124	game	todo	_game_session_Fetch_named_objects_id			Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	reversed	_game_session_Check_on_floor		src/game/session.c:check_on_floor	no live player - must stop
@@ -1613,11 +1613,11 @@ addr	size	kind	status	name	match	src	hint
 0046b1f0	409	game	todo				%s\data\%s%s.ttrans
 0046b390	64	game	todo				
 0046b3d0	214	game	todo				
-0046b4b0	64	game	todo				
+0046b4b0	64	game	named	highlight_target			
 0046b4f0	131	game	todo				
-0046b580	82	game	todo				This file is not searchable by name and was created as such (name %s)
-0046b5e0	92	game	todo				
-0046b640	211	game	todo				
+0046b580	82	game	named	is_prop_highlighted			This file is not searchable by name and was created as such (name %s)
+0046b5e0	92	game	named	shake_background_rects			
+0046b640	211	game	reversed	clip_to_screen		src/gfx/props.c:clip	
 0046b720	60	game	todo				
 0046b760	5	thunk	todo				
 0046b770	114	game	todo				
@@ -1625,11 +1625,11 @@ addr	size	kind	status	name	match	src	hint
 0046b990	141	game	reversed	_set_Reset		src/game/camera.c:camera_set_free	None
 0046ba20	123	game	reversed	_set_DoesPropExist		src/game/camera.c:camera_set_has_prop	
 0046baa0	263	game	named	_set_Init_background			Camera %s is out of date.
-0046bbb0	2696	game	todo	Set_Load_props			Set::Load_props called but there are still props using surfaces !
-0046c640	159	game	todo				
-0046c6e0	119	game	todo				
-0046c760	2072	game	todo				[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
-0046cf80	120	game	todo				
+0046bbb0	2696	game	reversed	Set_Load_props		src/gfx/props.c:unpack	Set::Load_props called but there are still props using surfaces !
+0046c640	159	game	reversed	relocate_prop		src/gfx/props.c:at	
+0046c6e0	119	game	named	draw_background			
+0046c760	2072	game	reversed	draw_props		src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
+0046cf80	120	game	reversed	relocate_prop_state		src/gfx/props.c:at	
 0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
 0046d140	501	game	todo				
 0046d340	2898	game	todo				

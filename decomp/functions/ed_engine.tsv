@@ -1308,7 +1308,7 @@ addr	size	kind	status	name	match	src	hint
 00463aa0	2508	game	named	_game_session_Process_game_session	00469fa0	src/game/session.c:session_cycle	custom button operated door not available
 00464470	324	game	reversed	_game_session_Pre_logic_event_check	0046a980	src/game/session.c:pre_logic	[%s] internal request to rerun logic context
 004645c0	344	game	reversed	_game_session_One_logic_cycle	0046aad0	src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
-00464720	379	game	todo		~0046ac30		This file is not searchable by name and was created as such (name %s)
+00464720	379	game	reversed	camera_prop_state	~0046ac30	src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
 004648a0	191	game	todo				This file is not searchable by name and was created as such (name %s)
 00464960	256	game	reversed	_game_session_Check_on_floor	0046aef0	src/game/session.c:check_on_floor	no live player - must stop
 00464a60	354	game	todo				no live player - must stop
@@ -1328,11 +1328,11 @@ addr	size	kind	status	name	match	src	hint
 00465370	177	game	reversed	_set_Reset	0046b990	src/game/camera.c:camera_set_free	None
 00465430	123	game	reversed	_set_DoesPropExist	0046ba20	src/game/camera.c:camera_set_has_prop	
 004654b0	263	game	named	_set_Init_background	0046baa0		Camera %s is out of date.
-004655c0	2696	game	todo	Set_Load_props	~0046bbb0		Set::Load_props called but there are still props using surfaces !
+004655c0	2696	game	reversed	Set_Load_props	~0046bbb0	src/gfx/props.c:unpack	Set::Load_props called but there are still props using surfaces !
 00466050	159	game	todo				
 004660f0	131	game	todo				
 00466180	498	game	todo				
-00466380	2072	game	todo		~0046c760		[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
+00466380	2072	game	reversed	draw_props	~0046c760	src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 00466ba0	120	game	todo				
 00466c20	315	game	reversed	_set_Init_weather	0046d000	src/game/camera.c:start_weather	
 00466d60	2896	game	todo				

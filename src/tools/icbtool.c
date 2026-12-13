@@ -26,6 +26,7 @@
 #include "../game/session.h"
 #include "../game/start.h"
 #include "../gfx/backdrop.h"
+#include "../gfx/props.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -864,6 +865,37 @@ static int cmd_backdrop(const char *cam, const char *out)
     return write_png(out, px, BACKDROP_W, BACKDROP_H) || !ok;
 }
 
+/* Runs a session for some logic cycles and writes what the camera shows:
+ * its background and its props in their states. */
+static int cmd_scene(const char *path, unsigned cycles, const char *out)
+{
+    static GameState game;
+    static Session s;
+    static ScriptFn table[ICB_OPCODE_COUNT];
+    static uint32_t px[BACKDROP_W * BACKDROP_H];
+    unsigned i;
+    int err;
+
+    err = game_start_session(&game, &s, table, path, NULL, NULL);
+    if (err) {
+        fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
+        return 1;
+    }
+    session_init_objects(&s);
+    for (i = 0; i < cycles; i++)
+        session_frame(&s);
+    memset(px, 0, sizeof(px));
+    if (s.cameras.set.loaded && s.cameras.set.picture != NULL) {
+        backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
+        props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
+        printf("%s\n", s.cameras.set.path);
+    } else {
+        fprintf(stderr, "%s: no camera after %u cycles\n", path, cycles);
+    }
+    session_close(&s);
+    return write_png(out, px, BACKDROP_W, BACKDROP_H);
+}
+
 static int usage(void)
 {
     fputs("usage: icbtool hash <name>...\n"
@@ -875,7 +907,8 @@ static int usage(void)
           "       icbtool run <session> [frames] [-o]\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n"
-          "       icbtool backdrop <camera file> <out.png>\n", stderr);
+          "       icbtool backdrop <camera file> <out.png>\n"
+          "       icbtool scene <session> <cycles> <out.png>\n", stderr);
     return 2;
 }
 
@@ -903,6 +936,8 @@ int main(int argc, char **argv)
         return cmd_globals(argv[2]);
     if (argc == 4 && strcmp(argv[1], "backdrop") == 0)
         return cmd_backdrop(argv[2], argv[3]);
+    if (argc == 5 && strcmp(argv[1], "scene") == 0)
+        return cmd_scene(argv[2], (unsigned)strtoul(argv[3], NULL, 10), argv[4]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();

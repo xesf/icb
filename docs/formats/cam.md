@@ -10,7 +10,7 @@ are in lower case. In Cold Blood has 490 files and El Dorado 99.
 Code: `src/game/camera.c` (`load_set`). The loader is ICB `0x46b7f0`,
 ED `0x4651d0`. The logic needs only part of the file: the projection, the
 names of the props in the picture, and the weather's settings. The
-background picture is drawn (`backdrop.md`); the props' pictures, the
+background picture (`backdrop.md`) and the props' pictures are drawn; the
 depth layers and the lights are not used yet.
 
 ## Container
@@ -67,10 +67,58 @@ ICB `0x46dea0` turns this into the fixed-point form the projection uses
 | 16 | 4·n | Addresses of the props. |
 
 A prop starts with its name (32 bytes). A count of states follows at +32,
-then the addresses of the states. A state holds the prop's pictures for
-the background and foreground, in low and high resolution: their sizes
-are at +800.., their run-length data and palette at +808... A prop that a
-camera's picture shows is *on camera* for the logic (see `camera.md`).
+then the addresses of the states. A prop that a camera's picture shows is
+*on camera* for the logic (see `camera.md`).
+
+#### A prop's state
+
+A state holds the prop's pictures in that state (a door a little more
+open, say). Each state has four pictures: background and foreground, at
+low and high resolution. The low-resolution pictures are half size and
+are drawn stretched twice as large.
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 400 | 100 addresses, 0 when unused. Not read yet: by their place, the depth data characters are drawn against. |
+| 400 | 400 | 100 more such addresses. |
+| 800 | 2 × 4 | Number of rectangles of each picture: low bg, low fg, high bg, high fg. |
+| 808 | 4 | Address of the palette: 256 colours, `0x..RRGGBB`. The top byte varies and is dropped. |
+| 812 | 4 × 4 | Width and height (2 bytes each) of each picture, in the same order. |
+| 828 | 4 × 4 | Address of each picture's run-length data, in the same order. |
+| 844 | 32 × n | The rectangles, all four pictures' in that order. |
+
+A picture is `height` rows. A row is pairs of bytes, a number of pixels
+to skip and a number to draw. The pair is followed by that many palette
+indexes. Pairs follow until the row's width is used up.
+
+A rectangle is eight 32-bit values: a source rectangle in the picture
+(x0, y0, x1, y1, ends excluded) and where it goes on the screen. The
+high-resolution rectangles are all 1:1; the low-resolution ones double
+the size.
+
+The original makes a surface for each picture when it loads the camera
+(ICB `0x46bbb0`, ED `0x4655c0`). It fills the surface with the colour key
+`0xff00ff`, then writes the rows into it. It loads the high-resolution
+pictures, and the low-resolution ones only if video memory runs out.
+Each frame (ICB `0x46c760`, ED `0x466380`) it blits, with the colour key:
+
+1. the high bg rectangles of every prop, in the state that prop is in;
+2. then the high fg rectangles of every prop.
+
+A palette colour equal to the key (161 entries across both games) is
+transparent too. The state comes from the prop's object, found by name
+(ICB `0x46ac30`, ED `0x464720`). A name with no object is drawn in
+state 0. Each destination rectangle is clipped to the 640 × 480 screen,
+and the source rectangle loses as much (ICB `0x46b640`). The 51,036
+pictures of both games all decode.
+
+The highlight of the prop the player can use is not drawn yet. The
+original draws that prop's foreground with a tinted palette (ICB
+`0x46b580`) instead.
+
+Code: `src/gfx/props.c` (`props_draw`), `camera_prop_state` in
+`src/game/camera.c`. To check a scene: `icbtool scene <session> <cycles>
+<out.png>` runs the logic and writes the background with its props.
 
 ### Background (version 7)
 
