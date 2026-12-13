@@ -398,6 +398,17 @@ static void run_trace(Session *s, int fn, int argc, const ScriptValue *params)
     printf(")");
 }
 
+/* A line of a conversation: who says it and its text. */
+static void run_speech_line(Session *s, int32_t who, const char *line, const char *text)
+{
+    /* Inside the trace of fn_speak, which ends the line. */
+    printf("%s%5u %-24s says [%s] \"", run_quiet ? "" : "\n", s->cycle, who >= 0 ? object_name(&s->obj[who]) : "?",
+           line);
+    for (; *text; text++)
+        putchar((unsigned char)*text >= 32 && *text != 127 ? *text : '.');
+    printf(run_quiet ? "\"\n" : "\"");
+}
+
 static void run_trace_return(Session *s, int fn, int rc, ScriptValue result, int has_result)
 {
     (void)rc;
@@ -468,6 +479,7 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
         fprintf(stderr, "%s: no globals file found, globals start empty\n", path);
     s.trace = run_trace;
     s.trace_return = run_trace_return;
+    s.speech_line = run_speech_line;
     printf("# %s: %u objects, %u scripts, %u globals, %d of %d opcode functions reversed (~ = not yet)\n",
            path, s.count, s.scripts.count, game.globals.count, real, game.fn_count);
     printf("# init\n");

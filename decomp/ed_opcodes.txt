@@ -46,15 +46,15 @@
 43	004333a0	
 44	00435b90	
 45	0046c2b0	fn_speak
-46	0046c230	
+46	0046c230	fn_request_speech
 47	0046c250	fn_add_talker
 48	0046c270	fn_issue_speech_request
 49	0046c2d0	fn_confirm_requests
 50	0046c290	fn_check_speech_invite
 51	0046c2f0	fn_converse
-52	0046c310	
-53	0046c330	
-54	0046c350	
+52	0046c310	fn_speak_face_object
+53	0046c330	fn_speak_play_generic_anim
+54	0046c350	fn_speak_wait_for_everyone
 55	00433340	
 56	00433380	
 57	00433360	
@@ -107,17 +107,17 @@
 104	00433790	
 105	004337b0	
 106	004337d0	fn_is_object_interact_object
-107	0046c3b0	
-108	0046c390	
-109	0046c370	
+107	0046c3b0	fn_speak_user_chose
+108	0046c390	fn_speak_user_chooser
+109	0046c370	fn_speak_add_chooser_icon
 110	0040d470	
-111	0046c410	
-112	0046c430	
-113	0046c3f0	
-114	0046c3d0	
-115	0046c450	
-116	0046c470	
-117	0046c490	
+111	0046c410	fn_speak_true
+112	0046c430	fn_speak_menu_choices_remain
+113	0046c3f0	fn_speak_close_menu
+114	0046c3d0	fn_speak_new_menu
+115	0046c450	fn_speak_end_conversation
+116	0046c470	fn_speak_clear_menu
+117	0046c490	fn_speak_add_special_chooser_icon
 118	0040cad0	fn_floor_and_floor_camera_linked
 119	00435e30	fn_is_object_on_this_floor
 120	00435e50	fn_get_objects_lvar_value
@@ -168,8 +168,8 @@
 165	004349f0	
 166	0042d890	
 167	0042d8b0	
-168	0046c4b0	
-169	0046c4d0	
+168	0046c4b0	fn_speak_set_custom
+169	0046c4d0	fn_speak_play_custom_anim
 170	0040d4f0	
 171	0040d510	
 172	0040d530	
@@ -191,9 +191,9 @@
 188	0040d570	
 189	00436030	fn_set_weapon
 190	00436050	
-191	00457080	
-192	004570a0	
-193	004570a0	
+191	00457080	fn_hold_player
+192	004570a0	fn_release_player
+193	004570a0	fn_release_player
 194	0042d8d0	
 195	00445940	fn_object_rerun_logic_context
 196	00460580	
@@ -223,7 +223,7 @@
 220	00434a30	fn_sfx_from_object
 221	00434a50	fn_object_sfx_restart
 222	00436170	fn_set_player_pose
-223	0046c510	
+223	0046c510	fn_end_conversation
 224	00445960	
 225	00445980	
 226	00436190	fn_set_anim_speed
@@ -280,7 +280,7 @@
 277	004352f0	
 278	00435310	
 279	00435330	
-280	0046c550	
+280	0046c550	fn_speak_reverse_custom_anim
 281	0046c570	
 282	00434a70	fn_sfx_from_object_restart
 283	00436330	
@@ -292,8 +292,8 @@
 289	0040d5d0	
 290	004363f0	fn_set_to_dead
 291	00431e70	fn_sound_link_floors
-292	0046c590	
-293	0046c5b0	
+292	0046c590	fn_set_default_speech_colour
+293	0046c5b0	fn_reset_default_speech_colour
 294	00436410	fn_set_camera_hold
 295	00436430	fn_set_mega_wait_for_player
 296	00436450	fn_set_mega_off_camera_hold

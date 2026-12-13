@@ -48,21 +48,21 @@
 45	004276a0	
 46	0042b6a0	
 47	00472920	fn_speak
-48	004728a0	
+48	004728a0	fn_request_speech
 49	004728c0	fn_add_talker
 50	004728e0	fn_issue_speech_request
 51	00472940	fn_confirm_requests
 52	00472900	fn_check_speech_invite
 53	00472960	fn_converse
-54	00472980	
-55	004729a0	
-56	004729c0	
+54	00472980	fn_speak_face_object
+55	004729a0	fn_speak_play_generic_anim
+56	004729c0	fn_speak_wait_for_everyone
 57	0042be20	
 58	0042b6c0	
 59	004276e0	
 60	00427720	
 61	00427700	
-62	00422650	
+62	00422650	fn_set_last_frame_generic_anim
 63	0042a980	fn_play_common_xa_music
 64	00441020	
 65	00429120	
@@ -133,22 +133,22 @@
 130	00427d30	
 131	00427d50	
 132	00427d70	fn_is_object_interact_object
-133	00472a20	
-134	00472a00	
-135	004729e0	
+133	00472a20	fn_speak_user_chose
+134	00472a00	fn_speak_user_chooser
+135	004729e0	fn_speak_add_chooser_icon
 136	00429180	
 137	004291a0	
 138	004291c0	
 139	004291e0	fn_remora_choose
 140	0040e9f0	fn_simple_chi
 141	0040ea10	
-142	00472a80	
-143	00472aa0	
-144	00472a60	
-145	00472a40	
-146	00472ac0	
-147	00472ae0	
-148	00472b00	
+142	00472a80	fn_speak_true
+143	00472aa0	fn_speak_menu_choices_remain
+144	00472a60	fn_speak_close_menu
+145	00472a40	fn_speak_new_menu
+146	00472ac0	fn_speak_end_conversation
+147	00472ae0	fn_speak_clear_menu
+148	00472b00	fn_speak_add_special_chooser_icon
 149	0040d9f0	fn_floor_and_floor_camera_linked
 150	0042baa0	
 151	0042bac0	fn_is_object_on_this_floor
@@ -221,8 +221,8 @@
 218	0042a4a0	fn_stop_object_sfx
 219	004227f0	
 220	00422810	
-221	00472b20	
-222	00472b40	
+221	00472b20	fn_speak_set_custom
+222	00472b40	fn_speak_play_custom_anim
 223	0040ea90	
 224	0040eab0	
 225	0040ead0	
@@ -253,9 +253,9 @@
 250	0042bde0	
 251	0042be00	
 252	0042be20	
-253	00456170	
-254	00456190	
-255	00456190	
+253	00456170	fn_hold_player
+254	00456190	fn_release_player
+255	00456190	fn_release_player
 256	00422830	
 257	004292a0	
 258	004292c0	
@@ -283,8 +283,8 @@
 280	004261c0	fn_sound_new_entry
 281	004261e0	fn_sound_remove_entry
 282	0042b540	
-283	00472550	
-284	00472550	
+283	00472550	speech_cycles_per_tick
+284	00472550	speech_cycles_per_tick
 285	0042bec0	
 286	0042bee0	
 287	00428d80	
@@ -299,7 +299,7 @@
 296	0042bf40	
 297	0042bf60	
 298	0042bf80	fn_set_player_pose
-299	00472b80	
+299	00472b80	fn_end_conversation
 300	00441180	
 301	004411a0	
 302	0042bfa0	fn_set_anim_speed
@@ -364,8 +364,8 @@
 361	0042af70	
 362	0042af90	
 363	0042afb0	
-364	00472bc0	
-365	00472be0	
+364	00472bc0	fn_speak_reverse_custom_anim
+365	00472be0	fn_speak_end_custom
 366	0042c180	fn_register_platform_coords
 367	00429560	
 368	0042a520	fn_sfx_from_object_restart
@@ -379,8 +379,8 @@
 376	0040eb90	
 377	0042c260	fn_set_to_dead
 378	00426280	fn_sound_link_floors
-379	00472c00	
-380	00472c20	
+379	00472c00	fn_set_default_speech_colour
+380	00472c20	fn_reset_default_speech_colour
 381	00429340	
 382	0042c280	fn_set_camera_hold
 383	0042c2a0	fn_set_mega_wait_for_player

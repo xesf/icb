@@ -97,3 +97,12 @@ running. For each character other than the player:
   engine drops another crumb there.
 
 Other code reads these points; it is not reversed yet.
+
+## In conversations
+
+Talkers bracket `fn_converse` with `fn_hold_player` and
+`fn_release_player` (`speech.md`). The first stands the player still as
+it is: crouched (state 7), armed (8) or not (0). It keeps that state as
+the previous one (+16). The second goes back to it. When a
+conversation ends, a talking player also goes back to its previous
+state.

@@ -29,6 +29,33 @@ static Mega *player_mega(Session *s)
     return s->player_id >= 0 ? s->logic[s->player_id].mega : NULL;
 }
 
+void player_hold(Session *s)
+{
+    static const uint8_t ed_crouched[4] = { 0, 1, 0, 0 };   /* ED 0x4a22f8 */
+    const Mega *m = player_mega(s);
+    Player *p = &s->player;
+
+    if (s->game->el_dorado) {
+        if ((int32_t)s->cur_id != s->player_id)
+            return;
+        p->state = m && m->weapon < 4 && ed_crouched[m->weapon] ? 4 : PLAYER_STOOD;
+    } else if (m && crouching(m)) {
+        p->state = PLAYER_CROUCHED;
+    } else if (m && armed(m)) {
+        p->state = PLAYER_ARMED;
+    } else {
+        p->state = PLAYER_STOOD;
+    }
+    p->previous = p->state;   /* ICB 0x457700 */
+}
+
+void player_release(Session *s)
+{
+    if (s->game->el_dorado && (int32_t)s->cur_id != s->player_id)
+        return;
+    s->player.state = s->player.previous;   /* ICB 0x457710 */
+}
+
 void player_reset(Player *p)
 {
     p->latch_590 = p->latch_591 = p->latch_interact = 0;
@@ -268,7 +295,7 @@ static int stood(Session *s)
     Mega *m = L->mega;
 
     p->step_count = 0;
-    L->anim = 4;            /* standing */
+    L->anim = ANIM_STAND;
     m->motion = 0;          /* ICB 0x435040 */
     p->moved = 1;
     snap_to_height(&s->floors, m);

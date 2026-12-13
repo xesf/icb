@@ -36,7 +36,8 @@ Script names: every script in a session's `scripts` file is hashed from
 ## Each cycle: `Process_game_session` (0x469fa0)
 
 Before the objects, the session ticks the event timers (`events.md`) and
-updates sound, conversations and the Remora (not reversed yet). Then, for each object in file order:
+runs the conversation (`speech.md`), and updates sound and the Remora
+(not reversed yet). Then, for each object in file order:
 
 - A shut-down object (status 1) is skipped.
 - Its logic mode decides what runs:
@@ -180,7 +181,6 @@ instead.
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |
 | `fn_is_object_near(object, distance)` | Our name. Less than distance away on the ground and less than 200 in height. The original's error message says `fn_is_object_dead`, copied from elsewhere. |
-| `fn_check_speech_invite()` | Has someone invited this object to talk? (always no for now) |
 | `fn_random(n)` | `rand() % n`, with the Microsoft C library generator. ICB never seeds it, so its sequence is the same every run; ED seeds it with the time. |
 | `fn_kill_me()` | Shut this object down for good. |
 | `fn_no_logic()` | Freeze this object's logic (mode 1). |
@@ -193,6 +193,8 @@ instead.
 | `fn_set_evil(flag)` | An armed player targets evil characters first. |
 | `fn_three_sixty_interact()`, `fn_interact_crouched()` (op 389, our name) | How the player can use this prop: from any side facing it, or crouching. |
 | `fn_lift_process_list`, `fn_register_platform_coords`, `fn_use_lift` and two more | Lifts. See `lift.md`. |
+| `fn_request_speech`, `fn_speak`, `fn_converse` and 29 more | Conversations. See `speech.md`. |
+| `fn_set_last_frame_generic_anim(anim)` (ICB op 62, our name) | Shows a generic animation's last frame. Only the animation type is set for now. |
 
 Running every session of both games for 100 cycles ends with no script
 errors and no runaway loops.

@@ -58,7 +58,7 @@ addr	size	kind	status	name	match	src	hint
 00408800	619	game	todo				Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
 00408a70	73	game	todo				
 00408ac0	114	game	todo				walk
-00408b40	186	game	todo				Fetch_generic_anim_from_ascii cant find %s
+00408b40	186	game	reversed	_game_session_Fetch_generic_anim_type		src/game/anim.c:anim_type	Fetch_generic_anim_from_ascii cant find %s
 00408c00	145	game	todo	_vox_image_Set_texture			%s.revtex
 00408ca0	165	game	todo				_vox_image::___init mesh_name [%s] string too long
 00408d50	185	game	todo	_vox_image_Set_palette			%s.revtex
@@ -304,7 +304,7 @@ addr	size	kind	status	name	match	src	hint
 004224f0	58	game	reversed	_floor_world_Level_below		src/game/world.c:floors_level_below	
 00422530	249	game	reversed	_floor_world_Return_floor_level_at		src/game/sight.c:floor_level_at	
 00422630	24	game	todo				optable[42]@4c69d8
-00422650	24	game	todo				optable[62]@4c69d8
+00422650	24	game	reversed	op_fn_set_last_frame_generic_anim		src/game/opcodes.c:fn_set_last_frame_generic_anim	optable[62]@4c69d8
 00422670	24	game	todo				optable[68]@4c69d8
 00422690	24	game	todo				optable[66]@4c69d8
 004226b0	24	game	todo				optable[83]@4c69d8
@@ -346,7 +346,7 @@ addr	size	kind	status	name	match	src	hint
 004239c0	959	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00423d80	935	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00424130	531	game	todo	fn_easy_play_custom_anim_with_pan			fn_easy_play_custom_anim_with_pan %s %s
-00424350	642	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00424350	642	game	named	fn_set_last_frame_generic_anim		src/game/opcodes.c:fn_set_last_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 004245e0	425	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00424790	330	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004248e0	403	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
@@ -1142,7 +1142,7 @@ addr	size	kind	status	name	match	src	hint
 00441740	7	game	todo				
 00441750	48	game	todo				%d not a mega but called Reset_cur_megas_custom_type
 00441780	13	game	reversed	_mega_Is_armed		src/game/player.c:armed	
-00441790	13	game	reversed	_mega_Is_crouched		src/game/sight.c:crouched	
+00441790	13	game	reversed	_mega_Is_crouching		src/game/player.c:crouching	
 004417a0	7	game	todo				
 004417b0	177	game	reversed	_game_session_Context_check		src/game/session.c:session_context_chosen_logic	context check
 00441870	24	game	named	op_fn_context_chosen_logic			
@@ -1348,8 +1348,8 @@ addr	size	kind	status	name	match	src	hint
 00456110	24	game	reversed	op_fn_player		src/game/opcodes.c:fn_player	optable[12]@4c69d8
 00456130	24	game	reversed	op_fn_prime_player_history		src/game/opcodes.c:fn_prime_player_history	optable[187]@4c69d8
 00456150	24	game	todo				optable[228]@4c69d8
-00456170	24	game	todo				optable[253]@4c69d8
-00456190	24	game	todo				optable[254]@4c69d8
+00456170	24	game	reversed	op_fn_hold_player		src/game/opcodes.c:fn_hold_player	optable[253]@4c69d8
+00456190	24	game	reversed	op_fn_release_player		src/game/opcodes.c:fn_release_player	optable[254]@4c69d8
 004561b0	24	game	todo				optable[279]@4c69d8
 004561d0	24	game	reversed	op_fn_can_hear_players_feet		src/game/opcodes.c:fn_can_hear_players_feet	optable[348]@4c69d8
 004561f0	24	game	todo				optable[351]@4c69d8
@@ -1360,15 +1360,15 @@ addr	size	kind	status	name	match	src	hint
 00456760	414	game	named	_player_Attack			strike script missing
 00456900	305	game	reversed	fn_prime_player_history		src/game/player.c:player_prime_history	fn_prime_player_history hasnt got a legal coordinate from player?
 00456a40	80	game	todo				no live player - must stop
-00456a90	138	game	todo				no live player - must stop
-00456b20	19	game	todo				
+00456a90	138	game	reversed	fn_hold_player		src/game/player.c:player_hold	no live player - must stop
+00456b20	19	game	reversed	fn_release_player		src/game/player.c:player_release	
 00456b40	20	game	todo				
 00456b60	809	game	reversed	fn_player		src/game/player.c:player_logic	no live player - must stop
 00456e90	2112	game	named	_player_Gateway			health_pack
-004576d0	10	game	named	_player_Set_state			
+004576d0	10	game	reversed	_player_Set_state		src/game/player.c:player_hold	
 004576e0	23	game	todo				
-00457700	7	game	todo				
-00457710	7	game	named	_player_Return_to_previous_state			
+00457700	7	game	reversed	_player_Push_state		src/game/player.c:player_hold	
+00457710	7	game	reversed	_player_Return_to_previous_state		src/game/speech.c:speech_end	
 00457720	494	game	todo				Soft_start_new_mode_no_link missing anim caps %s
 00457910	533	game	todo				start_new_mode missing anim caps %s
 00457b30	129	game	named	_player_Start_new_mode			start_new_mode missing anim caps %s
@@ -1723,72 +1723,72 @@ addr	size	kind	status	name	match	src	hint
 004724a0	21	game	todo				
 004724c0	70	game	todo				Setting channel %d vol=%d pan=%d
 00472510	50	game	todo				Setting channel %d pitch=%d
-00472550	6	game	todo				
+00472550	6	game	reversed	speech_cycles_per_tick		src/game/speech.c:speech_cycle	
 00472560	832	game	todo				%s\speech\%s.wav
-004728a0	24	game	todo				optable[48]@4c69d8
-004728c0	24	game	todo	op_fn_add_talker			optable[49]@4c69d8
-004728e0	24	game	todo	op_fn_issue_speech_request			optable[50]@4c69d8
-00472900	24	game	named	op_fn_check_speech_invite			optable[52]@4c69d8
-00472920	24	game	todo	op_fn_speak			optable[47]@4c69d8
-00472940	24	game	todo	op_fn_confirm_requests			optable[51]@4c69d8
-00472960	24	game	todo	op_fn_converse			optable[53]@4c69d8
-00472980	24	game	todo				optable[54]@4c69d8
-004729a0	24	game	todo				optable[55]@4c69d8
-004729c0	24	game	todo				optable[56]@4c69d8
-004729e0	24	game	todo				optable[135]@4c69d8
-00472a00	24	game	todo				optable[134]@4c69d8
-00472a20	24	game	todo				optable[133]@4c69d8
-00472a40	24	game	todo				optable[145]@4c69d8
-00472a60	24	game	todo				optable[144]@4c69d8
-00472a80	24	game	todo				optable[142]@4c69d8
-00472aa0	24	game	todo				optable[143]@4c69d8
-00472ac0	24	game	todo				optable[146]@4c69d8
-00472ae0	24	game	todo				optable[147]@4c69d8
-00472b00	24	game	todo				optable[148]@4c69d8
-00472b20	24	game	todo				optable[221]@4c69d8
-00472b40	24	game	todo				optable[222]@4c69d8
-00472b60	24	game	todo	op_fn_get_speech_status			optable[241]@4c69d8
-00472b80	24	game	todo				optable[299]@4c69d8
-00472ba0	24	game	todo	op_fn_speech_colour			optable[328]@4c69d8
-00472bc0	24	game	todo				optable[364]@4c69d8
-00472be0	24	game	todo				optable[365]@4c69d8
-00472c00	24	game	todo				optable[379]@4c69d8
-00472c20	24	game	todo				optable[380]@4c69d8
-00472c40	231	game	todo	fn_get_speech_status			no live player - must stop
-00472d30	524	game	todo				[%s] fn_request_speech [%s]
-00472f40	247	game	todo	fn_add_talker			fn_add_talker called but in wrong order - see tony
-00473040	208	game	todo	fn_issue_speech_request			issue speech request
-00473110	292	game	todo	fn_confirm_requests			fn-confirm-requests
-00473240	173	game	named	_game_session_fn_check_speech_invite			check speech invite
-004732f0	22	game	todo				
-00473310	804	game	todo	fn_converse			fn_converse [%s] - uid %d
-00473640	408	game	todo				illegal instruction found in conversation
-004737e0	978	game	todo	fn_speak			text file out of date!
-00473bc0	169	game	todo	fn_speech_colour			fn_speech_colour( %d, %d, %d ) called by object ID %d
-00473c70	37	game	todo				
-00473ca0	29	game	todo				
+004728a0	24	game	reversed	op_fn_request_speech		src/game/opcodes.c:fn_request_speech	optable[48]@4c69d8
+004728c0	24	game	reversed	op_fn_add_talker		src/game/opcodes.c:fn_add_talker	optable[49]@4c69d8
+004728e0	24	game	reversed	op_fn_issue_speech_request		src/game/opcodes.c:fn_issue_speech_request	optable[50]@4c69d8
+00472900	24	game	reversed	op_fn_check_speech_invite		src/game/opcodes.c:fn_check_speech_invite	optable[52]@4c69d8
+00472920	24	game	reversed	op_fn_speak		src/game/opcodes.c:fn_speak	optable[47]@4c69d8
+00472940	24	game	reversed	op_fn_confirm_requests		src/game/opcodes.c:fn_confirm_requests	optable[51]@4c69d8
+00472960	24	game	reversed	op_fn_converse		src/game/opcodes.c:fn_converse	optable[53]@4c69d8
+00472980	24	game	reversed	op_fn_speak_face_object		src/game/opcodes.c:fn_speak_face_object	optable[54]@4c69d8
+004729a0	24	game	reversed	op_fn_speak_play_generic_anim		src/game/opcodes.c:fn_speak_play_generic_anim	optable[55]@4c69d8
+004729c0	24	game	reversed	op_fn_speak_wait_for_everyone		src/game/opcodes.c:fn_speak_wait_for_everyone	optable[56]@4c69d8
+004729e0	24	game	reversed	op_fn_speak_add_chooser_icon		src/game/opcodes.c:fn_speak_add_chooser_icon	optable[135]@4c69d8
+00472a00	24	game	reversed	op_fn_speak_user_chooser		src/game/opcodes.c:fn_speak_user_chooser	optable[134]@4c69d8
+00472a20	24	game	reversed	op_fn_speak_user_chose		src/game/opcodes.c:fn_speak_user_chose	optable[133]@4c69d8
+00472a40	24	game	reversed	op_fn_speak_new_menu		src/game/opcodes.c:fn_speak_new_menu	optable[145]@4c69d8
+00472a60	24	game	reversed	op_fn_speak_close_menu		src/game/opcodes.c:fn_speak_close_menu	optable[144]@4c69d8
+00472a80	24	game	reversed	op_fn_speak_true		src/game/opcodes.c:fn_speak_true	optable[142]@4c69d8
+00472aa0	24	game	reversed	op_fn_speak_menu_choices_remain		src/game/opcodes.c:fn_speak_menu_choices_remain	optable[143]@4c69d8
+00472ac0	24	game	reversed	op_fn_speak_end_conversation		src/game/opcodes.c:fn_speak_end_conversation	optable[146]@4c69d8
+00472ae0	24	game	reversed	op_fn_speak_clear_menu		src/game/opcodes.c:fn_speak_clear_menu	optable[147]@4c69d8
+00472b00	24	game	reversed	op_fn_speak_add_special_chooser_icon		src/game/opcodes.c:fn_speak_add_special_chooser_icon	optable[148]@4c69d8
+00472b20	24	game	reversed	op_fn_speak_set_custom		src/game/opcodes.c:fn_speak_set_custom	optable[221]@4c69d8
+00472b40	24	game	reversed	op_fn_speak_play_custom_anim		src/game/opcodes.c:fn_speak_play_custom_anim	optable[222]@4c69d8
+00472b60	24	game	reversed	op_fn_get_speech_status		src/game/opcodes.c:fn_get_speech_status	optable[241]@4c69d8
+00472b80	24	game	reversed	op_fn_end_conversation		src/game/opcodes.c:fn_end_conversation	optable[299]@4c69d8
+00472ba0	24	game	reversed	op_fn_speech_colour		src/game/opcodes.c:fn_speech_colour	optable[328]@4c69d8
+00472bc0	24	game	reversed	op_fn_speak_reverse_custom_anim		src/game/opcodes.c:fn_speak_reverse_custom_anim	optable[364]@4c69d8
+00472be0	24	game	reversed	op_fn_speak_end_custom		src/game/opcodes.c:fn_speak_end_custom	optable[365]@4c69d8
+00472c00	24	game	reversed	op_fn_set_default_speech_colour		src/game/opcodes.c:fn_set_default_speech_colour	optable[379]@4c69d8
+00472c20	24	game	reversed	op_fn_reset_default_speech_colour		src/game/opcodes.c:fn_reset_default_speech_colour	optable[380]@4c69d8
+00472c40	231	game	reversed	fn_get_speech_status		src/game/speech.c:speech_status	no live player - must stop
+00472d30	524	game	reversed	fn_request_speech		src/game/speech.c:speech_request	[%s] fn_request_speech [%s]
+00472f40	247	game	reversed	fn_add_talker		src/game/speech.c:speech_add_talker	fn_add_talker called but in wrong order - see tony
+00473040	208	game	reversed	fn_issue_speech_request		src/game/speech.c:speech_issue_request	issue speech request
+00473110	292	game	reversed	fn_confirm_requests		src/game/speech.c:speech_confirm	fn-confirm-requests
+00473240	173	game	reversed	fn_check_speech_invite		src/game/speech.c:speech_check_invite	check speech invite
+004732f0	22	game	reversed	fn_end_conversation		src/game/opcodes.c:fn_end_conversation	
+00473310	804	game	reversed	fn_converse		src/game/speech.c:speech_converse	fn_converse [%s] - uid %d
+00473640	408	game	reversed	_game_session_Service_speech		src/game/speech.c:speech_cycle	illegal instruction found in conversation
+004737e0	978	game	reversed	fn_speak		src/game/speech.c:speech_speak	text file out of date!
+00473bc0	169	game	reversed	fn_speech_colour		src/game/opcodes.c:fn_speech_colour	fn_speech_colour( %d, %d, %d ) called by object ID %d
+00473c70	37	game	reversed	fn_set_default_speech_colour		src/game/opcodes.c:fn_set_default_speech_colour	
+00473ca0	29	game	reversed	fn_reset_default_speech_colour		src/game/opcodes.c:fn_reset_default_speech_colour	
 00473cc0	108	game	todo	text_sprite_AnalyseSentence			text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
 00473d30	215	game	todo				Create_remora_text %d,%d [%s]
 00473e10	47	game	todo				Kill_remora_text - no text block exists!
-00473e40	218	game	todo				This file is not searchable by name and was created as such (name %s)
-00473f20	215	game	todo				speak_play_generic_anim [%s] to face [%s]
-00474000	158	game	todo				This file is not searchable by name and was created as such (name %s)
-004740a0	184	game	todo				This file is not searchable by name and was created as such (name %s)
-00474160	185	game	todo				This file is not searchable by name and was created as such (name %s)
-00474220	188	game	todo				This file is not searchable by name and was created as such (name %s)
+00473e40	218	game	reversed	fn_speak_face_object		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
+00473f20	215	game	reversed	fn_speak_play_generic_anim		src/game/speech.c:speech_command	speak_play_generic_anim [%s] to face [%s]
+00474000	158	game	reversed	fn_speak_set_custom		src/game/opcodes.c:fn_speak_set_custom	This file is not searchable by name and was created as such (name %s)
+004740a0	184	game	reversed	fn_speak_end_custom		src/game/opcodes.c:fn_speak_end_custom	This file is not searchable by name and was created as such (name %s)
+00474160	185	game	reversed	fn_speak_play_custom_anim		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
+00474220	188	game	reversed	fn_speak_reverse_custom_anim		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
 004742e0	62	game	todo				
-00474320	351	game	todo				no live player - must stop
-00474480	41	game	todo				
-004744b0	126	game	todo				too many menus MAX %d
-00474530	21	game	todo				
-00474550	64	game	todo				
-00474590	61	game	todo				speak_add_special_chooser_icon [%s]
-004745d0	200	game	todo				user chooser
-004746a0	120	game	todo				
-00474720	18	game	todo				
-00474740	41	game	todo				speak_menu_choices_remain reports %d options remain
-00474770	12	game	todo				
-00474780	65	game	todo				
+00474320	351	game	reversed	_game_session_End_conversation		src/game/speech.c:speech_end	no live player - must stop
+00474480	41	game	reversed	fn_speak_wait_for_everyone		src/game/speech.c:speech_commands_pending	
+004744b0	126	game	reversed	fn_speak_new_menu		src/game/speech.c:speech_menu_new	too many menus MAX %d
+00474530	21	game	reversed	fn_speak_close_menu		src/game/speech.c:speech_menu_close	
+00474550	64	game	reversed	fn_speak_add_chooser_icon		src/game/speech.c:speech_menu_add	
+00474590	61	game	reversed	fn_speak_add_special_chooser_icon		src/game/speech.c:speech_menu_add	speak_add_special_chooser_icon [%s]
+004745d0	200	game	reversed	fn_speak_user_chooser		src/game/speech.c:speech_menu_choose	user chooser
+004746a0	120	game	reversed	fn_speak_user_chose		src/game/speech.c:speech_menu_chosen	
+00474720	18	game	reversed	fn_speak_true		src/game/opcodes.c:fn_speak_true	
+00474740	41	game	reversed	fn_speak_menu_choices_remain		src/game/speech.c:speech_menu_choices	speak_menu_choices_remain reports %d options remain
+00474770	12	game	reversed	fn_speak_end_conversation		src/game/opcodes.c:fn_speak_end_conversation	
+00474780	65	game	reversed	fn_speak_clear_menu		src/game/speech.c:speech_menu_clear	
 004747d0	23	game	todo				
 004747f0	215	game	todo				
 004748d0	40	game	todo				

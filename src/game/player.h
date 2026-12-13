@@ -23,6 +23,8 @@
 #define PLAYER_STOOD        0
 #define PLAYER_WALKING      1
 #define PLAYER_RUNNING      3
+#define PLAYER_CROUCHED     7    /* still, crouching */
+#define PLAYER_ARMED        8    /* still, gun out */
 #define PLAYER_NEW_ANIM     12   /* plays an animation, then goes to +12 */
 #define PLAYER_INVENTORY    19
 #define PLAYER_REMORA       20
@@ -94,6 +96,13 @@ struct Session;
 
 /* ICB 0x45b0a0, the part not yet in session.c: a new player stands. */
 void player_reset(Player *p);
+/* ICB 0x456a90 (op 253), ED 0x457470 (op 191): talkers call it before
+ * fn_converse. The player stands still as it is (crouched, armed or not)
+ * and that state is kept for player_release. ED does it only when the
+ * player is the caller. */
+void player_hold(struct Session *s);
+/* ICB 0x456b20 (op 255), ED 0x4574f0 (op 193). */
+void player_release(struct Session *s);
 /* Before a frame's logic (part of ICB 0x4433b0). */
 void player_new_frame(Player *p);
 /* ICB 0x456b60: fn_player. Returns a SCRIPT_FN_* code. */

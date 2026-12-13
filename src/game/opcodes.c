@@ -26,15 +26,6 @@ static int fn_not_reversed(void *ctx, ScriptValue *result, ScriptValue *params)
     return s->initialising ? SCRIPT_FN_CONTINUE : SCRIPT_FN_PAUSE;
 }
 
-/* ICB 0x473240: has another object invited this one to a conversation?
- * Conversations are not reversed yet: never. */
-static int fn_check_speech_invite(void *ctx, ScriptValue *result, ScriptValue *params)
-{
-    (void)ctx;
-    (void)params;
-    *result = 0;
-    return SCRIPT_FN_CONTINUE;
-}
 
 /* ICB 0x430740, ED 0x439900: fn_random(n), a number from 0 to n - 1. */
 static int fn_random(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -321,6 +312,8 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     }
     memset(&s->megas[s->mega_count], 0, sizeof(Mega));
     s->megas[s->mega_count].visible = 1;   /* ICB 0x441420 */
+    s->megas[s->mega_count].speech_colour[1] = 230;
+    s->megas[s->mega_count].speech_colour[2] = 230;
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
     return SCRIPT_FN_CONTINUE;
 }
@@ -1302,6 +1295,313 @@ static int fn_interact_crouched(void *ctx, ScriptValue *result, ScriptValue *par
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- conversations (src/game/speech.c) ------------------------------- */
+
+/* Calls f(s, &r) and puts r into *result. */
+#define SPEECH_RESULT(call)          \
+    do {                             \
+        int32_t r_ = (int32_t)*result; \
+        int rc_ = (call);            \
+        *result = r_;                \
+        return rc_;                  \
+    } while (0)
+
+/* ICB 0x472d30, ED 0x46c630: fn_request_speech(scene), ICB op 48. */
+static int fn_request_speech(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    SPEECH_RESULT(speech_request(ctx, STR(params[0]), &r_));
+}
+
+/* ICB 0x472f40, ED 0x46c840: fn_add_talker(name). */
+static int fn_add_talker(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_add_talker(ctx, STR(params[0]));
+}
+
+/* ICB 0x473040, ED 0x46c9a0: fn_issue_speech_request. */
+static int fn_issue_speech_request(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return speech_issue_request(ctx);
+}
+
+/* ICB 0x473110, ED 0x46cac0: fn_confirm_requests. */
+static int fn_confirm_requests(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    SPEECH_RESULT(speech_confirm(ctx, &r_));
+}
+
+/* ICB 0x473240, ED 0x46cbf0: fn_check_speech_invite. */
+static int fn_check_speech_invite(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    SPEECH_RESULT(speech_check_invite(ctx, &r_));
+}
+
+/* ICB 0x473310, ED 0x46d310: fn_converse. */
+static int fn_converse(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return speech_converse(ctx);
+}
+
+/* ICB 0x472c40: fn_get_speech_status. */
+static int fn_get_speech_status(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    SPEECH_RESULT(speech_status(ctx, &r_));
+}
+
+/* ICB 0x4737e0, ED 0x46d940: fn_speak(who, line). */
+static int fn_speak(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_speak(ctx, STR(params[0]), STR(params[1]));
+}
+
+/* ICB 0x473e40: op 54, fn_speak_face_object (our name)(who, target). */
+static int fn_speak_face_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_command(ctx, STR(params[0]), SPEECH_FACE, STR(params[1]));
+}
+
+/* ICB 0x473f20: op 55, fn_speak_play_generic_anim(who, anim). */
+static int fn_speak_play_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_command(ctx, STR(params[0]), SPEECH_GENERIC_ANIM, STR(params[1]));
+}
+
+/* ICB 0x474160: op 222, fn_speak_play_custom_anim (our name)(who, anim). */
+static int fn_speak_play_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_command(ctx, STR(params[0]), SPEECH_CUSTOM_ANIM, STR(params[1]));
+}
+
+/* ICB 0x474220: op 364, fn_speak_reverse_custom_anim (our name). */
+static int fn_speak_reverse_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return speech_command(ctx, STR(params[0]), SPEECH_REVERSE_CUSTOM_ANIM, STR(params[1]));
+}
+
+/* ICB 0x474480: op 56, fn_speak_wait_for_everyone (our name). */
+static int fn_speak_wait_for_everyone(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return speech_commands_pending(ctx);
+}
+
+/* ICB 0x474000: op 221, fn_speak_set_custom(who, set). The character's
+ * animations come from this set until a custom animation ends. */
+static int fn_speak_set_custom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+    Mega *m;
+
+    (void)result;
+    if (id < 0 || (m = s->logic[id].mega) == NULL) {
+        fprintf(stderr, "speak_set_custom cant find object [%s]\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    snprintf(m->custom, sizeof(m->custom), "%s", STR(params[1]));
+    m->use_custom = 1;
+    s->logic[id].looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4740a0: op 365, fn_speak_end_custom (our name)(who). Back to
+ * the character's own animation set. */
+static int fn_speak_end_custom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id >= 0 && s->logic[id].mega)
+        s->logic[id].mega->use_custom = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4732f0: op 299, fn_end_conversation (our name). */
+static int fn_end_conversation(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    if (s->speech.active)
+        speech_end(s);
+    return SCRIPT_FN_PAUSE;
+}
+
+/* ICB 0x474770: op 147, fn_speak_end_conversation (our name). */
+static int fn_speak_end_conversation(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    speech_end(ctx);
+    return SCRIPT_FN_PAUSE;
+}
+
+/* ICB 0x473bc0: fn_speech_colour(r, g, b) of the current character. */
+static int fn_speech_colour(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Mega *m = s->logic[s->cur_id].mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "non mega %u called fn_speech_colour\n", s->cur_id);
+        return SCRIPT_FN_CONTINUE;
+    }
+    m->speech_colour[0] = (uint8_t)params[0];
+    m->speech_colour[1] = (uint8_t)params[1];
+    m->speech_colour[2] = (uint8_t)params[2];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x473c70: op 379, fn_set_default_speech_colour (our name)(r, g, b),
+ * for lines of objects that are not characters. */
+static int fn_set_default_speech_colour(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    speech_default_colour[0] = (uint8_t)params[0];
+    speech_default_colour[1] = (uint8_t)params[1];
+    speech_default_colour[2] = (uint8_t)params[2];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x473ca0: op 380, fn_reset_default_speech_colour (our name). */
+static int fn_reset_default_speech_colour(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    speech_default_colour[0] = 255;
+    speech_default_colour[1] = 245;
+    speech_default_colour[2] = 100;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x456a90 (op 253), ED 0x457470 (op 191): fn_hold_player (our
+ * name). */
+static int fn_hold_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    player_hold(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x456b20 (op 255), ED 0x4574f0 (op 193): fn_release_player (our
+ * name). */
+static int fn_release_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    player_release(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x424350: op 62, fn_set_last_frame_generic_anim (our name)(anim).
+ * The character shows the last frame of a generic animation, as after
+ * playing it. The original waits for the animation file to load, and
+ * takes its frame count: the frame is not known until animation files
+ * load, so it stays. */
+static int fn_set_last_frame_generic_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    (void)result;
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    L->mega->next_anim = anim_type(STR(params[0]));
+    L->anim = L->mega->next_anim;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Menus of choices: ICB 0x4744b0 (op 145), 0x474530 (144), 0x474550
+ * (135), 0x474590 (146), 0x4745d0 (134), 0x4746a0 (133), 0x474720 (142),
+ * 0x474740 (143), 0x474780 (148). All names but 146's and 143's are ours. */
+static int fn_speak_new_menu(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    speech_menu_new(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_close_menu(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    speech_menu_close(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_add_chooser_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    speech_menu_add(ctx, STR(params[0]), 1);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_add_special_chooser_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    speech_menu_add(ctx, STR(params[0]), 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_user_chooser(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return speech_menu_choose(ctx);
+}
+
+static int fn_speak_user_chose(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = speech_menu_chosen(ctx, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x474720: answers 1; no script calls it. */
+static int fn_speak_true(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)params;
+    *result = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_menu_choices_remain(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = speech_menu_choices(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_clear_menu(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    speech_menu_clear(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* --- lifts (src/game/lift.c) ---------------------------------------- */
 
 /* ICB 0x42f730: fn_lift_process_list(feature, radius, up). */
@@ -1526,7 +1826,6 @@ static const struct {
     const char *name;
     ScriptFn    fn;
 } reversed[] = {
-    { "fn_check_speech_invite", fn_check_speech_invite },
     { "fn_register_for_event", fn_register_for_event },
     { "fn_unregister_for_event", fn_unregister_for_event },
     { "fn_register_object_for_event", fn_register_object_for_event },
@@ -1588,6 +1887,38 @@ static const struct {
     { "fn_are_we_on_screen", fn_are_we_on_screen },
     { "fn_is_object_on_screen", fn_is_object_on_screen },
     { "fn_player", fn_player },
+    { "fn_request_speech", fn_request_speech },
+    { "fn_add_talker", fn_add_talker },
+    { "fn_issue_speech_request", fn_issue_speech_request },
+    { "fn_confirm_requests", fn_confirm_requests },
+    { "fn_check_speech_invite", fn_check_speech_invite },
+    { "fn_converse", fn_converse },
+    { "fn_get_speech_status", fn_get_speech_status },
+    { "fn_speak", fn_speak },
+    { "fn_speak_face_object", fn_speak_face_object },
+    { "fn_speak_play_generic_anim", fn_speak_play_generic_anim },
+    { "fn_speak_play_custom_anim", fn_speak_play_custom_anim },
+    { "fn_speak_reverse_custom_anim", fn_speak_reverse_custom_anim },
+    { "fn_speak_wait_for_everyone", fn_speak_wait_for_everyone },
+    { "fn_speak_set_custom", fn_speak_set_custom },
+    { "fn_speak_end_custom", fn_speak_end_custom },
+    { "fn_end_conversation", fn_end_conversation },
+    { "fn_speak_end_conversation", fn_speak_end_conversation },
+    { "fn_speech_colour", fn_speech_colour },
+    { "fn_set_default_speech_colour", fn_set_default_speech_colour },
+    { "fn_reset_default_speech_colour", fn_reset_default_speech_colour },
+    { "fn_speak_new_menu", fn_speak_new_menu },
+    { "fn_speak_close_menu", fn_speak_close_menu },
+    { "fn_speak_add_chooser_icon", fn_speak_add_chooser_icon },
+    { "fn_speak_add_special_chooser_icon", fn_speak_add_special_chooser_icon },
+    { "fn_speak_user_chooser", fn_speak_user_chooser },
+    { "fn_speak_user_chose", fn_speak_user_chose },
+    { "fn_speak_true", fn_speak_true },
+    { "fn_speak_menu_choices_remain", fn_speak_menu_choices_remain },
+    { "fn_speak_clear_menu", fn_speak_clear_menu },
+    { "fn_hold_player", fn_hold_player },
+    { "fn_set_last_frame_generic_anim", fn_set_last_frame_generic_anim },
+    { "fn_release_player", fn_release_player },
     { "fn_lift_process_list", fn_lift_process_list },
     { "fn_lift_process_list_megas", fn_lift_process_list_megas },
     { "fn_lift_platform_list", fn_lift_platform_list },

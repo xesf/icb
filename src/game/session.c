@@ -130,6 +130,14 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
     {
+        uint32_t size = 0;
+
+        s->text_data = load(f, &clu, "text", &size);
+        if (s->text_data == NULL || linked_parse(&s->text, s->text_data, size) != LINKED_OK)
+            memset(&s->text, 0, sizeof(s->text));
+    }
+    speech_reset(s);
+    {
         static const char *const world[10] = { "markers",         "pxwgfloors",  "pxwgfeatures",    "pxwgpropanims",
                                                "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight", "walkarea",
                                                "m_sfxlist",       "s_sfxlist" };
@@ -184,6 +192,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     for (i = 0; i < s->count; i++) {
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
         s->logic[i].far_mode = 5;   /* ICB 0x441360; the rest starts at 0 */
+        s->logic[i].conversation = SPEECH_NO_CONVERSATION;
     }
 
     /* ICB 0x469e20 (pre-initialise): fresh logic records, then the event
@@ -227,6 +236,7 @@ void session_close(Session *s)
     camera_set_free(&s->cameras.set);
     free(s->objects_data);
     free(s->scripts_data);
+    free(s->text_data);
     for (i = 0; i < 10; i++)
         free(s->world_data[i]);
     free(s->prop_state);
@@ -512,6 +522,7 @@ void session_cycle(Session *s)
 
     sight_cycle(s);   /* ICB 0x440250, first in the cycle */
     hearing_cycle(&s->game->hearing);   /* ICB 0x4716a0 */
+    speech_cycle(s);                    /* ICB 0x473640 */
     events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];

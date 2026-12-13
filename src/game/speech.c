@@ -1,0 +1,454 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * speech.c
+ *
+ * Conversations. Addresses are In Cold Blood's.
+ */
+#include "speech.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "../core/hash.h"
+#include "session.h"
+
+uint8_t speech_default_colour[3] = { 255, 245, 100 };
+
+/* Room for talkers: 3 in ICB, 4 in El Dorado (its conversation is 856
+ * bytes). */
+static uint32_t talkers_max(const Session *s)
+{
+    return s->game->el_dorado ? 4 : 3;
+}
+
+void speech_reset(Session *s)
+{
+    memset(&s->speech, 0, sizeof(s->speech));
+    s->speech.c.speaker = -1;
+    /* ICB 0x468e20 sets the default colour again for each session. */
+    speech_default_colour[0] = 255;
+    speech_default_colour[1] = 245;
+    speech_default_colour[2] = 100;
+}
+
+static int is_player(const Session *s, int32_t id)
+{
+    return s->player_id >= 0 && id == s->player_id;
+}
+
+/* ICB 0x474320: End_conversation. Every talker leaves; the player goes
+ * back to what it did before. */
+void speech_end(Session *s)
+{
+    Speech *sp = &s->speech;
+    uint32_t i;
+
+    sp->active--;
+    for (i = 0; i < sp->c.count && i < talkers_max(s); i++) {
+        int32_t id = sp->c.talker[i];
+
+        if (id < 0 || (uint32_t)id >= s->count) {
+            fprintf(stderr, "End_conversation find illegal id %d - total = %u\n", id, sp->c.count);
+            continue;
+        }
+        if (is_player(s, id) && s->logic[id].conversation != SPEECH_NO_CONVERSATION)
+            s->player.state = s->player.previous;   /* ICB 0x457710 */
+        s->logic[id].conversation = SPEECH_NO_CONVERSATION;
+    }
+    sp->keep_text = 0;
+    sp->text_shown = 0;   /* "removing text bloc" */
+    sp->c.count = 0;
+}
+
+void speech_cycle(Session *s)
+{
+    Speech *sp = &s->speech;
+    Conversation *c = &sp->c;
+    int32_t scenes;
+
+    if (!sp->active || c->state == SPEECH_WAITING)
+        return;
+    if (c->count > c->replies) {
+        /* A talker left without a word (killed, or its script moved on). */
+        speech_end(s);
+        return;
+    }
+    c->replies = 0;
+    switch (c->state) {
+    case SPEECH_SCRIPT:
+        scenes = linked_find_hash(&s->objects, hash_string("scenes"));
+        if (scenes < 0) {
+            fprintf(stderr, "pxLinked_data_file::Fetch_item_by_name cannot find [scenes]\n");
+            speech_end(s);
+            return;
+        }
+        s->cur_id = (uint32_t)scenes;
+        if (c->script == NULL ||
+            script_run(&s->vm, &c->script, &s->obj[scenes], NULL, 0) == SCRIPT_FINISHED)
+            speech_end(s);
+        break;
+    case SPEECH_SPEAKING:
+    case SPEECH_LINE:
+        c->state = SPEECH_LINE;
+        if (c->timer) {
+            c->timer--;
+            break;
+        }
+        c->speaker = -1;
+        c->state = SPEECH_SCRIPT;
+        if (!sp->keep_text)
+            sp->text_shown = 0;
+        break;
+    default:
+        fprintf(stderr, "illegal instruction found in conversation\n");
+    }
+}
+
+/* ICB 0x472c40: fn_get_speech_status. 1 while a conversation is under
+ * way, or while the player is in the remora. (The original also closes
+ * the player's icon menu.) */
+int speech_status(Session *s, int32_t *result)
+{
+    *result = (int32_t)s->speech.active;
+    if (s->player.state == PLAYER_REMORA)
+        *result = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x472d30: fn_request_speech(scene), op 48. Waits while another
+ * conversation goes on or the player is in the remora. */
+int speech_request(Session *s, const char *scene, int32_t *result)
+{
+    Speech *sp = &s->speech;
+    Conversation *c = &sp->c;
+    char name[300];
+    uint32_t i;
+
+    if (sp->active || (!s->game->el_dorado && s->player.state == PLAYER_REMORA))
+        return SCRIPT_FN_REPEAT;
+    c->state = SPEECH_WAITING;
+    sp->active++;
+    snprintf(name, sizeof(name), "scenes::%s", scene);
+    c->script = session_script(s, hash_string(name));
+    if (c->script == NULL)
+        fprintf(stderr, "object %u tried to use non existent scene script %s\n", s->cur_id, name);
+    c->count = 0;
+    c->replies = 0;
+    for (i = 0; i < SPEECH_COMMANDS; i++)
+        c->command[i].active = 0;
+    sp->menu = 0;
+    *result = 0;
+    snprintf(sp->scene, sizeof(sp->scene), "%s", scene);
+    if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id)) {
+        s->logic[s->cur_id].anim = ANIM_STAND;
+        s->logic[s->cur_id].anim_step = 0;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x472f40: fn_add_talker(name). */
+int speech_add_talker(Session *s, const char *name)
+{
+    Conversation *c = &s->speech.c;
+    int32_t id = linked_find_hash(&s->objects, hash_string(name));
+
+    if (id < 0) {
+        fprintf(stderr, "tried to add non existent object [%s] to conversation\n", name);
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (c->count >= talkers_max(s)) {
+        fprintf(stderr, "fn_add_talker [%s] too many talkers\n", name);
+        return SCRIPT_FN_CONTINUE;   /* the original writes past the list */
+    }
+    c->talker[c->count++] = id;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x473040: fn_issue_speech_request. Each talker re-runs its
+ * context next, where it finds the invitation. */
+int speech_issue_request(Session *s)
+{
+    Conversation *c = &s->speech.c;
+    uint32_t i;
+
+    for (i = 0; i < c->count; i++) {
+        s->logic[c->talker[i]].context_request = 1;
+        s->logic[c->talker[i]].conversation = 0;
+    }
+    return SCRIPT_FN_PAUSE;
+}
+
+/* ICB 0x473240: fn_check_speech_invite. Accepts unless invited by no one,
+ * or standing off the floor heights (on stairs, say). */
+int speech_check_invite(Session *s, int32_t *result)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->conversation == SPEECH_NO_CONVERSATION) {
+        *result = 0;
+    } else if (L->mega == NULL || floors_is_height(&s->floors, L->mega->y)) {
+        L->speech_state++;
+        *result = 1;
+    } else {
+        L->conversation = SPEECH_NO_CONVERSATION;
+        *result = 0;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x473110: fn_confirm_requests. Did every invited talker answer?
+ * Then the requester joins and the scene starts. */
+int speech_confirm(Session *s, int32_t *result)
+{
+    Speech *sp = &s->speech;
+    Conversation *c = &sp->c;
+
+    if (c->count != c->replies) {
+        /* " conversation not fully subscribed" */
+        speech_end(s);
+        *result = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    c->state = SPEECH_SCRIPT;
+    if (c->count < talkers_max(s))
+        c->talker[c->count] = (int32_t)s->cur_id;
+    else
+        fprintf(stderr, "fn_confirm_requests too many talkers\n");
+    c->count++;
+    s->logic[s->cur_id].conversation = 0;
+    s->logic[s->cur_id].speech_state++;
+    sp->keep_text = 0;
+    *result = 1;
+    /* ICB 0x42ade0 holds the script while a speech sample plays. */
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* What a talker is told to do. The turns and animations are not
+ * reversed yet: each is done at once, as when already facing. */
+static int run_command(Session *s, SpeechCommand *cmd)
+{
+    Mega *m = s->logic[s->cur_id].mega;
+
+    switch (cmd->kind) {
+    case SPEECH_FACE:          /* ICB 0x4232f0 */
+    case SPEECH_GENERIC_ANIM:  /* ICB 0x423670 */
+        break;
+    case SPEECH_CUSTOM_ANIM:          /* ICB 0x425160 */
+    case SPEECH_REVERSE_CUSTOM_ANIM:  /* ICB 0x424f50 */
+        if (m)
+            m->use_custom = 0;   /* ICB 0x441750 */
+        break;
+    default:
+        fprintf(stderr, "illegal speech com instruction\n");
+        return 0;
+    }
+    cmd->active = 0;
+    return 1;
+}
+
+/* ICB 0x473310: fn_converse, op 53. Each talker calls it every cycle
+ * while the conversation lasts; it carries out the scene's commands for
+ * the talker. The player can skip a line with interact after 2 cycles. */
+int speech_converse(Session *s)
+{
+    Speech *sp = &s->speech;
+    ObjectLogic *L = &s->logic[s->cur_id];
+    uint32_t i;
+
+    if (L->conversation == SPEECH_NO_CONVERSATION) {
+        L->speech_state--;
+        return SCRIPT_FN_CONTINUE;
+    }
+    sp->c.replies++;
+    if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id)) {
+        Player *p = &s->player;
+
+        if (++sp->line_cycles > 2) {
+            if ((p->buttons & PLAYER_BUTTON_INTERACT) && !p->latch_interact && sp->c.state == SPEECH_LINE) {
+                p->latch_interact = 1;
+                sp->c.timer = 0;   /* and the speech sample stops */
+            } else if (!(p->buttons & PLAYER_BUTTON_INTERACT)) {
+                p->latch_interact = 0;
+            }
+        }
+    }
+    for (i = 0; i < SPEECH_COMMANDS; i++)
+        if (sp->c.command[i].active == 1 && sp->c.command[i].id == (int32_t)s->cur_id) {
+            run_command(s, &sp->c.command[i]);
+            break;
+        }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x4737e0: fn_speak(who, line), op 47. The line's text is in the
+ * session's "text" file; it lasts SPEECH_LINE_CYCLES. */
+int speech_speak(Session *s, const char *who, const char *line)
+{
+    Speech *sp = &s->speech;
+    int32_t id = linked_find_hash(&s->objects, hash_string(who));
+    const char *text = NULL;
+    const Mega *m;
+
+    if (sp->text_shown)
+        fprintf(stderr, "fn_speak - text block already exists!\n");
+    if (id < 0)
+        fprintf(stderr, "unable to find object [%s]\n", who);
+    if (s->text.count)
+        text = (const char *)linked_find_name(&s->text, line);
+    if (text == NULL || *text == '\0')
+        text = "text file out of date!";
+    sp->text_shown = 1;
+    sp->text = text;
+    m = id >= 0 ? s->logic[id].mega : NULL;
+    if (m == NULL && s->game->el_dorado && (!strcmp(who, "vo_tulio") || !strcmp(who, "vo_miguel"))) {
+        /* El Dorado's voice-overs speak in the colour of their character. */
+        int32_t c = linked_find_hash(&s->objects, hash_string(who + 3));
+
+        m = c >= 0 ? s->logic[c].mega : NULL;
+    }
+    if (m)
+        memcpy(sp->colour, m->speech_colour, 3);
+    else
+        memcpy(sp->colour, speech_default_colour, 3);
+    sp->c.timer = SPEECH_LINE_CYCLES;
+    sp->c.speaker = id;
+    sp->line_cycles = 0;
+    sp->c.state = SPEECH_SPEAKING;
+    if (s->speech_line)
+        s->speech_line(s, id, line, text);
+    return SCRIPT_FN_PAUSE;
+}
+
+/* The slot for a talker's command: its own if it has one active, or the
+ * first free one after the active ones. */
+static int command_slot(const Conversation *c, int32_t id)
+{
+    int i = 0;
+
+    if (c->command[0].active == 1)
+        do {
+            if (c->command[i].id == id)
+                break;
+        } while (++i < SPEECH_COMMANDS && c->command[i].active == 1);
+    return i;
+}
+
+/* ICB 0x473e40 (face, op 54), 0x473f20 (generic animation, op 55),
+ * 0x474160 (custom animation, op 222), 0x474220 (reverse custom
+ * animation, op 364). */
+int speech_command(Session *s, const char *who, int kind, const char *what)
+{
+    Conversation *c = &s->speech.c;
+    int32_t id = linked_find_hash(&s->objects, hash_string(who));
+    SpeechCommand *cmd;
+    int i = command_slot(c, id);
+
+    if (i == SPEECH_COMMANDS) {
+        fprintf(stderr, "too many speech commands\n");
+        return SCRIPT_FN_CONTINUE;   /* the original writes past them */
+    }
+    cmd = &c->command[i];
+    cmd->active = 1;
+    cmd->id = id;
+    cmd->kind = kind;
+    if (kind == SPEECH_FACE)
+        cmd->target = linked_find_hash(&s->objects, hash_string(what));
+    else
+        snprintf(cmd->anim, sizeof(cmd->anim), "%s", what);
+    return kind == SPEECH_CUSTOM_ANIM ? SCRIPT_FN_PAUSE : SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x474480: op 56. Holds the scene until every command is done. */
+int speech_commands_pending(Session *s)
+{
+    uint32_t i;
+
+    for (i = 0; i < SPEECH_COMMANDS; i++)
+        if (s->speech.c.command[i].active == 1)
+            return SCRIPT_FN_REPEAT;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- menus of choices ------------------------------------------------ */
+
+static SpeechMenu *menu(Session *s)
+{
+    return &s->speech.menus[s->speech.menu < SPEECH_MENUS ? s->speech.menu : SPEECH_MENUS - 1];
+}
+
+/* ICB 0x4744b0: op 145. A new, empty menu ("m%02d") one level deeper. */
+void speech_menu_new(Session *s)
+{
+    if (++s->speech.menu >= SPEECH_MENUS)
+        fprintf(stderr, "too many menus MAX %d\n", SPEECH_MENUS);
+    memset(menu(s), 0, sizeof(SpeechMenu));
+}
+
+/* ICB 0x474530: op 144. */
+void speech_menu_close(Session *s)
+{
+    s->speech.menu--;
+}
+
+/* ICB 0x474550 (op 135, a choice) and 0x474590 (op 146, a special icon
+ * that is not counted as a choice). */
+void speech_menu_add(Session *s, const char *icon, int counts)
+{
+    SpeechMenu *m = menu(s);
+
+    if (m->icons < SPEECH_MENU_ICONS)
+        snprintf(m->icon[m->icons++], sizeof(m->icon[0]), "%s", icon);
+    if (counts)
+        m->choices++;
+}
+
+/* ICB 0x4745d0: op 134. Shows the menu and waits for the player's
+ * choice. */
+int speech_menu_choose(Session *s)
+{
+    SpeechMenu *m = menu(s);
+
+    if (!m->shown)
+        m->shown = 1;
+    if (!s->speech.selected)
+        return SCRIPT_FN_REPEAT;
+    m->shown = 0;
+    s->player.latch_interact = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4746a0: op 133. Was this icon the choice? It is then taken off
+ * the menu. */
+int speech_menu_chosen(Session *s, const char *icon)
+{
+    SpeechMenu *m = menu(s);
+    uint32_t i;
+
+    if (hash_string(icon) != s->speech.chosen)
+        return 0;
+    m->choices--;
+    for (i = 0; i < m->icons; i++)
+        if (hash_string(m->icon[i]) == s->speech.chosen) {
+            memmove(m->icon[i], m->icon[i + 1], (m->icons - i - 1) * sizeof(m->icon[0]));
+            m->icons--;
+            break;
+        }
+    s->speech.selected = 0;
+    return 1;
+}
+
+/* ICB 0x474740: op 143. */
+int32_t speech_menu_choices(Session *s)
+{
+    return menu(s)->choices;
+}
+
+/* ICB 0x474780: op 148. */
+void speech_menu_clear(Session *s)
+{
+    SpeechMenu *m = menu(s);
+
+    if (m->choices)
+        m->icons = 0;
+    m->choices = 0;
+}

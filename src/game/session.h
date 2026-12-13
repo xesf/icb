@@ -22,6 +22,8 @@
 #include "hearing.h"
 #include "player.h"
 #include "lift.h"
+#include "speech.h"
+#include "anim.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -56,6 +58,10 @@ typedef struct {
     uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
     uint32_t motion;           /* +832: 0 when standing (ICB 0x435040) */
     uint8_t  evil;             /* +1333: fn_set_evil; the armed player targets it first */
+    char     custom[16];       /* +884: animation set of fn_speak_set_custom */
+    uint8_t  use_custom;       /* +1331: plays the custom set */
+    int32_t  next_anim;        /* +792: the animation type asked for */
+    uint8_t  speech_colour[3]; /* +1340: of its lines; (0, 230, 230) at start */
     uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */
     uint8_t  visible;          /* +1359: 1 at start; hidden ones are never in view */
     uint8_t  on_camera_floor;  /* +1339: on a floor of the player's view */
@@ -107,7 +113,13 @@ typedef struct {
     uint8_t        interact_flags;
     int32_t        anim;             /* +132: the animation type playing */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
-    uint8_t        speech_state;     /* +203 */
+    /* +203: how deep in a conversation: raised on accepting an invite
+     * or confirming one's own, lowered by fn_converse once it ends.
+     * The logic does not re-run the context at 1 or 2. */
+    uint8_t        speech_state;
+    /* +128: the conversation it talks in, always 0; or
+     * SPEECH_NO_CONVERSATION. */
+    int32_t        conversation;
     /* +4: set while an opcode function that spans cycles (fn_pause, ...)
      * is in progress; +12 is its counter. +8 keeps +4 across an
      * interaction. A context switch clears +4 and +12. */
@@ -172,6 +184,11 @@ struct Session {
     uint8_t      player_live;           /* +133368 */
     Player       player;                /* +132768 */
     Lifts        lifts;                 /* +24684 */
+    Speech       speech;                /* +19304 */
+    Linked       text;                  /* +135112: the session's "text": lines by name */
+    uint8_t     *text_data;
+    /* Called for each line spoken, for tracing; may be NULL. */
+    void       (*speech_line)(struct Session *s, int32_t who, const char *line, const char *text);
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;

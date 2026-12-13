@@ -86,7 +86,7 @@ after the manager method each one calls. Object arguments are names.
 | 185 | 145 | `fn_unsuspend_events()` | SetSuspendFlagForObject (and speech) |
 
 The speech parts of `fn_clear_all_events` and the suspend functions call
-the conversation manager, which is not reversed yet.
+the conversation manager. Those parts are not reversed yet (`speech.md`).
 
 ## Data layout
 
