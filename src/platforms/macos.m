@@ -317,6 +317,10 @@ platform_t *platform_init(const char *title, int fb_width, int fb_height, int sc
                                                 styleMask:style
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
+        /* We own the window (ARC): AppKit must not free it as well when
+         * the close button is clicked, or platform_shutdown's close
+         * message goes to a freed object. */
+        [p->window setReleasedWhenClosed:NO];
         [p->window setTitle:[NSString stringWithUTF8String:title]];
         [p->window setAcceptsMouseMovedEvents:YES];
         [p->window setDelegate:delegate];
