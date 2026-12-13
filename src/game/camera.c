@@ -451,12 +451,6 @@ static uint32_t section(const CameraSet *c, uint32_t field, uint32_t need)
 static int load_set(Session *s, const char *path, const char *name)
 {
     CameraSet *c = &s->cameras.set;
-    const CluEntry *e;
-    FILE *f;
-    Clu clu;
-    long size;
-    uint32_t off, magic;
-    int32_t weather[6];
     int i;
 
     camera_set_free(c);
@@ -466,7 +460,22 @@ static int load_set(Session *s, const char *path, const char *name)
     for (i = (int)strlen(s->dir); c->path[i] != '\0'; i++)
         if (c->path[i] >= 'A' && c->path[i] <= 'Z')
             c->path[i] = (char)(c->path[i] - 'A' + 'a');
-    f = fopen(c->path, "rb");
+    return camera_set_read(c, c->path);
+}
+
+int camera_set_read(CameraSet *c, const char *path)
+{
+    const CluEntry *e;
+    FILE *f;
+    Clu clu;
+    long size;
+    uint32_t off, magic;
+    int32_t weather[6];
+    int i;
+
+    if (c->path != path)
+        snprintf(c->path, sizeof(c->path), "%s", path);
+    f = fopen(path, "rb");
     if (f == NULL)
         return 0;
     if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) <= 0 || fseek(f, 0, SEEK_SET) != 0 ||
@@ -498,6 +507,13 @@ static int load_set(Session *s, const char *path, const char *name)
      * weather. */
     if ((off = section(c, 20, 12)) != 0) {
         uint32_t w = rd32(c->set + off + 8);
+        uint32_t pic = rd32(c->set + off + 4);
+
+        /* The picture runs from +4 to the weather (backdrop.md). */
+        if (pic < w && w <= c->set_size - off) {
+            c->picture = c->set + off + pic;
+            c->picture_size = w - pic;
+        }
 
         if (w <= c->set_size - off && c->set_size - off - w >= 24) {
             for (i = 0; i < 6; i++)

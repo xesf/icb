@@ -10,7 +10,8 @@ are in lower case. In Cold Blood has 490 files and El Dorado 99.
 Code: `src/game/camera.c` (`load_set`). The loader is ICB `0x46b7f0`,
 ED `0x4651d0`. The logic needs only part of the file: the projection, the
 names of the props in the picture, and the weather's settings. The
-pictures and lights are for the renderer, which is not written yet.
+background picture is drawn (`backdrop.md`); the props' pictures, the
+depth layers and the lights are not used yet.
 
 ## Container
 
@@ -76,7 +77,7 @@ camera's picture shows is *on camera* for the logic (see `camera.md`).
 | Offset | Size | Field |
 |---|---|---|
 | 0 | 4 | Version: 7 ("Camera %s is out of date"). |
-| 4 | 4 | Offset of the picture, from this section. |
+| 4 | 4 | Offset of the picture, from this section (`backdrop.md`). |
 | 8 | 4 | Offset of the weather, from this section. |
 
 The weather is six 32-bit values: a kind (0 none, 1 and 2 two kinds of

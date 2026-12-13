@@ -62,6 +62,8 @@ typedef struct {
     int32_t        t[3];           /* +4732: the camera's position, rotated */
     int32_t        facing;         /* +4744: its pan, 4096 a turn */
     uint16_t       focal;          /* +4748: four times the file's zoom */
+    const uint8_t *picture;        /* the background picture (backdrop.md) */
+    uint32_t       picture_size;
     const uint8_t *props;          /* the "Prop" section */
     uint32_t       prop_count;
     Weather        weather;
@@ -133,6 +135,8 @@ int  cameras_object_in_view(struct Session *s, uint32_t id);
 /* ICB 0x469780: loads the camera's file and finds which props it shows.
  * Returns 0 if the file cannot be read (the original stops there). */
 int  camera_set_load(struct Session *s, const char *path, const char *name);
+/* Reads a camera file into an empty CameraSet (camera_set_free first). */
+int  camera_set_read(CameraSet *c, const char *path);
 void camera_set_free(CameraSet *c);
 /* ICB 0x46ba20: does the camera's picture show the prop? */
 int  camera_set_has_prop(const CameraSet *c, const char *name);

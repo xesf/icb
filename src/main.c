@@ -1,0 +1,143 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * main.c
+ *
+ * The game: runs a session and shows the camera's background in a
+ * window. Only the backgrounds are drawn so far; characters, props and
+ * text are not.
+ *
+ *   icb <game>/m/<mission>/<session>.sex
+ *
+ * Keys: Escape quits, P pauses, Space runs one cycle while paused,
+ * Left and Right show the session's other cameras (the logic keeps its
+ * own), Return goes back to the logic's camera.
+ */
+#include <dirent.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "game/camera.h"
+#include "game/session.h"
+#include "game/start.h"
+#include "gfx/backdrop.h"
+#include "platform.h"
+#include "script/opnames.h"
+
+/* Logic cycles a second: our choice for now, not traced in the
+ * original's main loop yet. */
+#define CYCLES_PER_SECOND 12
+#define CAMERAS_MAX 64
+
+static GameState game;
+static Session s;
+static ScriptFn table[ICB_OPCODE_COUNT];
+static uint32_t screen[BACKDROP_W * BACKDROP_H];
+static char cameras[CAMERAS_MAX][600];
+static int camera_count;
+
+/* Draws a camera file's background, or black. */
+static void show_camera(const char *path)
+{
+    CameraSet c;
+
+    memset(screen, 0, sizeof(screen));
+    memset(&c, 0, sizeof(c));
+    if (camera_set_read(&c, path) && c.picture != NULL)
+        backdrop_decode(c.picture, c.picture_size, screen);
+    else
+        fprintf(stderr, "%s: no camera picture\n", path);
+    camera_set_free(&c);
+}
+
+static int by_name(const void *a, const void *b)
+{
+    return strcmp((const char *)a, (const char *)b);
+}
+
+/* The session's camera files, sorted, for looking around. */
+static void list_cameras(const char *dir)
+{
+    struct dirent *e;
+    DIR *d = opendir(dir);
+
+    camera_count = 0;
+    if (d == NULL)
+        return;
+    while ((e = readdir(d)) != NULL && camera_count < CAMERAS_MAX) {
+        size_t n = strlen(e->d_name);
+
+        if (n > 4 && strcmp(e->d_name + n - 4, ".cam") == 0)
+            snprintf(cameras[camera_count++], sizeof(cameras[0]), "%s/%s", dir, e->d_name);
+    }
+    closedir(d);
+    qsort(cameras, (size_t)camera_count, sizeof(cameras[0]), by_name);
+}
+
+int main(int argc, char **argv)
+{
+    platform_t *p;
+    uint32_t next, shown = (uint32_t)-1;
+    int err, paused = 0, browse = -1;
+
+    if (argc != 2) {
+        fprintf(stderr, "usage: icb <game>/m/<mission>/<session>.sex\n");
+        return 2;
+    }
+    err = game_start_session(&game, &s, table, argv[1], NULL, NULL);
+    if (err) {
+        fprintf(stderr, "%s: cannot open session (%d)\n", argv[1], err);
+        return 1;
+    }
+    list_cameras(s.dir);
+    p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
+    if (p == NULL) {
+        fprintf(stderr, "cannot open a window\n");
+        session_close(&s);
+        return 1;
+    }
+    session_init_objects(&s);
+    next = platform_ticks(p);
+    while (platform_pump_events(p)) {
+        uint32_t now = platform_ticks(p);
+        int step = 0;
+
+        if (platform_key_hit(p, PKEY_ESCAPE))
+            break;
+        if (platform_key_hit(p, PKEY_P))
+            paused = !paused;
+        if (paused && platform_key_hit(p, PKEY_SPACE))
+            step = 1;
+        if (camera_count > 0 && platform_key_hit(p, PKEY_RIGHT)) {
+            browse = (browse + 1) % camera_count;
+            show_camera(cameras[browse]);
+        }
+        if (camera_count > 0 && platform_key_hit(p, PKEY_LEFT)) {
+            browse = browse <= 0 ? camera_count - 1 : browse - 1;
+            show_camera(cameras[browse]);
+        }
+        if (browse >= 0 && platform_key_hit(p, PKEY_RETURN)) {
+            browse = -1;
+            shown = s.cameras.changes - 1;
+        }
+        if ((!paused && (int32_t)(now - next) >= 0) || step) {
+            session_frame(&s);
+            next += 1000 / CYCLES_PER_SECOND;
+            if ((int32_t)(now - next) > 1000)
+                next = now;   /* fell far behind: do not catch up */
+        }
+        /* Follow the logic's camera unless the player is looking around. */
+        if (browse < 0 && s.cameras.changes != shown) {
+            shown = s.cameras.changes;
+            if (s.cameras.set.loaded && s.cameras.set.picture != NULL)
+                backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, screen);
+            else
+                memset(screen, 0, sizeof(screen));
+        }
+        platform_blit_rgba(p, (const uint8_t *)screen);
+        platform_delay(5);
+    }
+    platform_shutdown(p);
+    session_close(&s);
+    return 0;
+}

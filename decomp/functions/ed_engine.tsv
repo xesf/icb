@@ -874,7 +874,7 @@ addr	size	kind	status	name	match	src	hint
 004422b0	160	game	todo				
 00442350	372	game	todo				
 004424d0	77	game	todo				fntable[3]@49a728
-00442520	468	game	todo		~0043dd00		Read %d(%d,%d)\n
+00442520	468	game	reversed	backdrop_segment	~0043dd00	src/gfx/backdrop.c:backdrop_decode	Read %d(%d,%d)\n
 00442700	17	game	todo				
 00442720	117	game	todo				
 004427a0	129	game	todo				
@@ -891,11 +891,11 @@ addr	size	kind	status	name	match	src	hint
 00442cd0	40	game	todo				
 00442d00	9	game	todo				
 00442d10	129	game	todo				
-00442da0	256	game	todo				
-00442ea0	125	game	todo				
+00442da0	256	game	reversed	huffman_build	~0043e560	src/gfx/backdrop.c:huffman_build	
+00442ea0	125	game	reversed	huffman_decode	~0043e660	src/gfx/backdrop.c:huffman_decode	
 00442f20	18	game	todo				
 00442f40	60	game	todo				
-00442f80	165	game	todo				
+00442f80	165	game	reversed	backdrop_quant_scale	~0043e740	src/gfx/backdrop.c:backdrop_decode	
 00443030	5	thunk	todo				
 00443040	18	game	todo				
 00443060	5	thunk	todo				
@@ -910,7 +910,7 @@ addr	size	kind	status	name	match	src	hint
 00443130	27	game	todo				
 00443150	5	thunk	todo				
 00443160	27	game	todo				
-00443180	1108	game	todo				
+00443180	1108	game	reversed	idct	~0043e940	src/gfx/backdrop.c:idct	
 004435e0	40	game	todo				
 00443610	10	game	todo				
 00443620	214	game	todo				
@@ -919,9 +919,9 @@ addr	size	kind	status	name	match	src	hint
 00443720	74	game	todo				fntable[4]@49a728
 00443770	44	game	todo				
 004437a0	17	game	todo				
-004437c0	257	game	todo				
+004437c0	257	game	reversed	decode_block	~0043ef80	src/gfx/backdrop.c:decode_block	
 004438d0	856	game	todo				
-00443c30	551	game	todo				
+00443c30	551	game	reversed	backdrop_ycbcr_to_surface	~0043f3f0	src/gfx/backdrop.c:backdrop_decode	
 00443e60	68	game	todo				
 00443eb0	13	game	todo				
 00443ec0	14	game	todo				

@@ -15,6 +15,8 @@ endif()
 add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
+    src/gfx/backdrop.c
+    src/game/start.c
     src/core/linked.c
     src/core/random.c
     src/script/vm.c
@@ -40,6 +42,16 @@ endif()
 
 add_executable(icbtool src/tools/icbtool.c)
 target_link_libraries(icbtool PRIVATE icbcore)
+
+# The game, with a window. The platform layer comes from ../ecstatica.
+if(APPLE)
+    enable_language(OBJC)
+    add_executable(icb src/main.c src/platforms/macos.m)
+    set_source_files_properties(src/platforms/macos.m PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-pedantic;-Wno-deprecated-declarations")
+    target_link_libraries(icb PRIVATE icbcore
+        "-framework Cocoa" "-framework QuartzCore" "-framework AudioUnit" "-framework AudioToolbox"
+        "-framework CoreAudio" "-framework AVFoundation" "-framework GameController")
+endif()
 
 enable_testing()
 add_executable(test_vm tests/test_vm.c)
@@ -73,3 +85,7 @@ add_test(NAME speech COMMAND test_speech)
 add_executable(test_motion tests/test_motion.c)
 target_link_libraries(test_motion PRIVATE icbcore)
 add_test(NAME motion COMMAND test_motion)
+
+add_executable(test_backdrop tests/test_backdrop.c)
+target_link_libraries(test_backdrop PRIVATE icbcore)
+add_test(NAME backdrop COMMAND test_backdrop)

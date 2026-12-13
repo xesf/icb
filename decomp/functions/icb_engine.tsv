@@ -1046,53 +1046,53 @@ addr	size	kind	status	name	match	src	hint
 0043db20	372	game	todo				
 0043dca0	7	game	todo				
 0043dcb0	77	game	todo				fntable[3]@4a5720
-0043dd00	468	game	todo				Read %d(%d,%d)\n
-0043dee0	117	game	todo				
-0043df60	129	game	todo				
-0043dff0	301	game	todo				
-0043e120	264	game	todo				
-0043e230	49	game	todo				
-0043e270	67	game	todo				
-0043e2c0	32	game	todo				
-0043e2e0	145	game	todo				
-0043e380	135	game	todo				fntable[2]@4a5720
-0043e410	48	game	todo				
-0043e440	51	game	todo				
-0043e480	5	thunk	todo				
-0043e490	40	game	todo				
+0043dd00	468	game	reversed	backdrop_segment		src/gfx/backdrop.c:backdrop_decode	Read %d(%d,%d)\n
+0043dee0	117	game	reversed	backdrop_read_dht		src/gfx/backdrop.c:backdrop_decode	
+0043df60	129	game	reversed	backdrop_read_dqt		src/gfx/backdrop.c:backdrop_decode	
+0043dff0	301	game	reversed	backdrop_read_sof		src/gfx/backdrop.c:backdrop_decode	
+0043e120	264	game	reversed	backdrop_read_sos		src/gfx/backdrop.c:backdrop_decode	
+0043e230	49	game	reversed	backdrop_mcu_count		src/gfx/backdrop.c:backdrop_decode	
+0043e270	67	game	reversed	backdrop_scan		src/gfx/backdrop.c:backdrop_decode	
+0043e2c0	32	game	reversed	backdrop_reset_dc		src/gfx/backdrop.c:backdrop_decode	
+0043e2e0	145	game	reversed	backdrop_decode		src/gfx/backdrop.c:backdrop_decode	
+0043e380	135	game	reversed	backdrop_output		src/gfx/backdrop.c:backdrop_decode	fntable[2]@4a5720
+0043e410	48	game	reversed	backdrop_free		src/gfx/backdrop.c:backdrop_decode	
+0043e440	51	game	reversed	bit		src/gfx/backdrop.c:bit	
+0043e480	5	thunk	reversed	bit_thunk		src/gfx/backdrop.c:bit	
+0043e490	40	game	reversed	get_bits		src/gfx/backdrop.c:get_bits	
 0043e4c0	9	game	todo				
-0043e4d0	129	game	todo				
-0043e560	256	game	todo				
-0043e660	125	game	todo				
+0043e4d0	129	game	reversed	backdrop_huffman_read		src/gfx/backdrop.c:backdrop_decode	
+0043e560	256	game	reversed	huffman_build		src/gfx/backdrop.c:huffman_build	
+0043e660	125	game	reversed	huffman_decode		src/gfx/backdrop.c:huffman_decode	
 0043e6e0	18	game	todo				
-0043e700	60	game	todo				
-0043e740	165	game	todo				
+0043e700	60	game	reversed	backdrop_quant_read		src/gfx/backdrop.c:backdrop_decode	
+0043e740	165	game	reversed	backdrop_quant_scale		src/gfx/backdrop.c:backdrop_decode	
 0043e7f0	5	thunk	todo				
-0043e800	18	game	todo				
+0043e800	18	game	reversed	init_pi		src/gfx/backdrop.c:backdrop_decode	
 0043e820	5	thunk	todo				
-0043e830	31	game	todo				
+0043e830	31	game	reversed	idct_init_c4		src/gfx/backdrop.c:backdrop_decode	
 0043e850	5	thunk	todo				
-0043e860	31	game	todo				
+0043e860	31	game	reversed	idct_init_c2		src/gfx/backdrop.c:backdrop_decode	
 0043e880	5	thunk	todo				
-0043e890	31	game	todo				
+0043e890	31	game	reversed	idct_init_c6		src/gfx/backdrop.c:backdrop_decode	
 0043e8b0	5	thunk	todo				
 0043e8c0	21	game	todo				
 0043e8e0	5	thunk	todo				
 0043e8f0	27	game	todo				
 0043e910	5	thunk	todo				
 0043e920	27	game	todo				
-0043e940	1108	game	todo				
+0043e940	1108	game	reversed	idct		src/gfx/backdrop.c:idct	
 0043eda0	40	game	todo				
 0043edd0	10	game	todo				
-0043ede0	214	game	todo				
+0043ede0	214	game	reversed	backdrop_component_blocks		src/gfx/backdrop.c:backdrop_decode	
 0043eec0	9	game	todo				
 0043eed0	7	game	todo				
 0043eee0	74	game	todo				fntable[4]@4a5720
 0043ef30	44	game	todo				
 0043ef60	17	game	todo				
-0043ef80	257	game	todo				
-0043f090	856	game	todo				
-0043f3f0	551	game	todo				
+0043ef80	257	game	reversed	decode_block		src/gfx/backdrop.c:decode_block	
+0043f090	856	game	reversed	backdrop_component_raster		src/gfx/backdrop.c:backdrop_decode	
+0043f3f0	551	game	reversed	backdrop_ycbcr_to_surface		src/gfx/backdrop.c:backdrop_decode	
 0043f620	68	game	todo				
 0043f670	13	game	todo				
 0043f680	14	game	todo				

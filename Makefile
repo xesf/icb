@@ -10,6 +10,10 @@
 #                  is a logic cycle, two when the camera changes.
 #                  SESSION=<path to a .sex file> runs that one session and
 #                  prints its full trace and object list instead.
+#   make play-icb  open In Cold Blood in a window (macOS for now); only the
+#                  camera backgrounds are drawn so far
+#   make play-ed   ... El Dorado
+#                  SESSION=<path to a .sex file> picks the session.
 #   make progress  update docs/PROGRESS.md from decomp/functions/
 #   make clean     remove build/
 
@@ -33,7 +37,12 @@ define run_game
 	fi
 endef
 
-.PHONY: all test check run run-icb run-ed progress clean
+# The sessions play-icb and play-ed open: In Cold Blood at a lift (camera
+# lift_start), El Dorado in the ship's hold.
+PLAY_ICB ?= data/icb/m/1qyuoaa/1ekojwc.sex
+PLAY_ED  ?= data/eldorado/m/nla1awa/wly1f4b.sex
+
+.PHONY: all test check run run-icb run-ed play-icb play-ed progress clean
 
 all:
 	$(CMAKE) -S . -B $(BUILD) -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -54,6 +63,12 @@ run-icb: all
 
 run-ed: all
 	$(call run_game,data/eldorado)
+
+play-icb: all
+	$(BUILD)/icb "$(if $(SESSION),$(SESSION),$(PLAY_ICB))"
+
+play-ed: all
+	$(BUILD)/icb "$(if $(SESSION),$(SESSION),$(PLAY_ED))"
 
 progress:
 	python3 tools/progress.py --write

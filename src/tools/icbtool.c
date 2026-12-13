@@ -24,6 +24,8 @@
 #include "../script/object.h"
 #include "../game/opcodes.h"
 #include "../game/session.h"
+#include "../game/start.h"
+#include "../gfx/backdrop.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -419,63 +421,20 @@ static void run_trace_return(Session *s, int fn, int rc, ScriptValue result, int
     printf("\n");
 }
 
-static int load_globals(GameState *g, const char *session_path)
-{
-    char root[1024], *p;
-    Clu clu;
-    FILE *f;
-    long size;
-    const CluEntry *e;
-    uint8_t *buf;
-    int k;
-
-    /* <game>/m/<mission>/<session>.sex -> <game>/g/g */
-    snprintf(root, sizeof(root), "%s", session_path);
-    for (k = 0; k < 3 && (p = strrchr(root, '/')) != NULL; k++)
-        *p = '\0';
-    if (k < 3)
-        return 1;
-    strncat(root, "/g/g", sizeof(root) - strlen(root) - 1);
-    if (!open_cluster(root, &clu, &f, &size))
-        return 1;
-    e = clu_find(&clu, hash_string("globals"));
-    if (e != NULL && (buf = load_entry(f, size, e)) != NULL) {
-        globals_load(&g->globals, (const char *)buf, e->size);
-        free(buf);
-    }
-    clu_free(&clu);
-    fclose(f);
-    return 0;
-}
-
 static int cmd_run(const char *path, unsigned cycles, int list_objects)
 {
     static GameState game;
     static Session s;
     static ScriptFn table[ICB_OPCODE_COUNT];
     unsigned i, held = 0;
-    int err, real, fn;
+    int err, real, fn, no_globals;
 
-    memset(&game, 0, sizeof(game));
-    err = session_open(&s, &game, path);
+    err = game_start_session(&game, &s, table, path, &real, &no_globals);
     if (err) {
         fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
         return 1;
     }
-    /* The scripts file's version tells the games apart. */
-    if (s.scripts.header.version == 800750) {
-        game.el_dorado = 1;
-        game.fn_names = ed_opnames;
-        game.fn_count = ED_OPCODE_COUNT;
-    } else {
-        game.fn_names = icb_opnames;
-        game.fn_count = ICB_OPCODE_COUNT;
-    }
-    real = opcodes_build(table, game.fn_names, game.fn_count);
-    game.fns = table;
-    s.vm.host.fns = table;
-    s.vm.host.fn_count = game.fn_count;
-    if (load_globals(&game, path) != 0)
+    if (no_globals)
         fprintf(stderr, "%s: no globals file found, globals start empty\n", path);
     s.trace = run_trace;
     s.trace_return = run_trace_return;
@@ -788,6 +747,123 @@ static int cmd_check(const char *dir)
     return problems != 0 || clusters == 0;
 }
 
+/* A PNG without compression (stored deflate blocks), for looking at
+ * pictures. */
+static uint32_t png_crc(uint32_t crc, const uint8_t *p, size_t n)
+{
+    size_t i;
+    int k;
+
+    for (i = 0; i < n; i++) {
+        crc ^= p[i];
+        for (k = 0; k < 8; k++)
+            crc = (crc >> 1) ^ (0xedb88320u & (0u - (crc & 1)));
+    }
+    return crc;
+}
+
+static void png_chunk(FILE *f, const char *type, const uint8_t *data, uint32_t n)
+{
+    uint8_t b[4] = { (uint8_t)(n >> 24), (uint8_t)(n >> 16), (uint8_t)(n >> 8), (uint8_t)n };
+    uint32_t crc;
+
+    fwrite(b, 1, 4, f);
+    fwrite(type, 1, 4, f);
+    if (n)
+        fwrite(data, 1, n, f);
+    crc = png_crc(0xffffffffu, (const uint8_t *)type, 4);
+    crc = ~png_crc(crc, data, n);
+    b[0] = (uint8_t)(crc >> 24);
+    b[1] = (uint8_t)(crc >> 16);
+    b[2] = (uint8_t)(crc >> 8);
+    b[3] = (uint8_t)crc;
+    fwrite(b, 1, 4, f);
+}
+
+static int write_png(const char *path, const uint32_t *px, int w, int h)
+{
+    size_t raw_n = (size_t)h * (size_t)(1 + 3 * w), blocks = (raw_n + 65534) / 65535, i, at = 0;
+    uint8_t *raw = malloc(raw_n), *z = malloc(2 + raw_n + 5 * blocks + 4), hdr[13];
+    uint32_t a = 1, b = 0;
+    size_t zn = 0;
+    FILE *f;
+    int x, y;
+
+    if (raw == NULL || z == NULL) {
+        free(raw);
+        free(z);
+        return 1;
+    }
+    for (y = 0; y < h; y++) {
+        raw[at++] = 0;
+        for (x = 0; x < w; x++) {
+            uint32_t c = px[y * w + x];
+
+            raw[at++] = (uint8_t)(c >> 16);
+            raw[at++] = (uint8_t)(c >> 8);
+            raw[at++] = (uint8_t)c;
+        }
+    }
+    z[zn++] = 0x78;
+    z[zn++] = 0x01;
+    for (i = 0; i < raw_n; i += 65535) {
+        size_t n = raw_n - i < 65535 ? raw_n - i : 65535;
+
+        z[zn++] = i + n == raw_n;
+        z[zn++] = (uint8_t)n;
+        z[zn++] = (uint8_t)(n >> 8);
+        z[zn++] = (uint8_t)~n;
+        z[zn++] = (uint8_t)(~n >> 8);
+        memcpy(z + zn, raw + i, n);
+        zn += n;
+    }
+    for (i = 0; i < raw_n; i++) {
+        a = (a + raw[i]) % 65521;
+        b = (b + a) % 65521;
+    }
+    a |= b << 16;
+    z[zn++] = (uint8_t)(a >> 24);
+    z[zn++] = (uint8_t)(a >> 16);
+    z[zn++] = (uint8_t)(a >> 8);
+    z[zn++] = (uint8_t)a;
+    if ((f = fopen(path, "wb")) == NULL) {
+        free(raw);
+        free(z);
+        return 1;
+    }
+    fwrite("\x89PNG\r\n\x1a\n", 1, 8, f);
+    hdr[0] = 0; hdr[1] = 0; hdr[2] = (uint8_t)(w >> 8); hdr[3] = (uint8_t)w;
+    hdr[4] = 0; hdr[5] = 0; hdr[6] = (uint8_t)(h >> 8); hdr[7] = (uint8_t)h;
+    hdr[8] = 8; hdr[9] = 2; hdr[10] = 0; hdr[11] = 0; hdr[12] = 0;
+    png_chunk(f, "IHDR", hdr, 13);
+    png_chunk(f, "IDAT", z, (uint32_t)zn);
+    png_chunk(f, "IEND", NULL, 0);
+    fclose(f);
+    free(raw);
+    free(z);
+    return 0;
+}
+
+/* Decodes a camera file's background to a PNG. */
+static int cmd_backdrop(const char *cam, const char *out)
+{
+    static uint32_t px[BACKDROP_W * BACKDROP_H];
+    CameraSet c;
+    int ok;
+
+    memset(&c, 0, sizeof(c));
+    if (!camera_set_read(&c, cam) || c.picture == NULL) {
+        fprintf(stderr, "%s: no camera picture\n", cam);
+        camera_set_free(&c);
+        return 1;
+    }
+    ok = backdrop_decode(c.picture, c.picture_size, px);
+    camera_set_free(&c);
+    if (!ok)
+        fprintf(stderr, "%s: picture ends early\n", cam);
+    return write_png(out, px, BACKDROP_W, BACKDROP_H) || !ok;
+}
+
 static int usage(void)
 {
     fputs("usage: icbtool hash <name>...\n"
@@ -798,7 +874,8 @@ static int usage(void)
           "       icbtool objects <session>\n"
           "       icbtool run <session> [frames] [-o]\n"
           "       icbtool globals <g cluster>\n"
-          "       icbtool check <game dir>\n", stderr);
+          "       icbtool check <game dir>\n"
+          "       icbtool backdrop <camera file> <out.png>\n", stderr);
     return 2;
 }
 
@@ -824,6 +901,8 @@ int main(int argc, char **argv)
     }
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
+    if (argc == 4 && strcmp(argv[1], "backdrop") == 0)
+        return cmd_backdrop(argv[2], argv[3]);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();
