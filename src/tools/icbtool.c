@@ -538,6 +538,17 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
             printf("# player floor %d (camera %d), %s\n", s.logic[s.player_id].floor,
                    cameras_of_floor(&s.cameras, s.logic[s.player_id].floor),
                    s.logic[s.player_id].mega ? "a character" : "not a character");
+        if (s.player_id >= 0) {
+            const Player *p = &s.player;
+            unsigned k;
+
+            printf("# player state %d, target %s%s, last floor %d, %u crumbs\n", p->state,
+                   p->has_target ? object_name(&s.obj[p->target]) : "none", p->target_body ? " (a body)" : "",
+                   p->last_floor, p->crumb_count);
+            for (k = 0; k < s.mega_list_count && k < 24; k++)
+                if (p->feet[k])
+                    printf("# %s hears the player's feet\n", object_name(&s.obj[s.mega_list[k]]));
+        }
     }
     if (list_objects)
         for (i = 0; i < s.count && i < SIGHT_OBJECT_MAX; i++) {

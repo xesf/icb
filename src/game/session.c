@@ -216,7 +216,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     host.on_return = vm_on_return;
     script_vm_init(&s->vm, &host);
     s->vm.stop_runaway = 1;
-    s->player_id = s->chi_id = s->player_target = -1;
+    s->player_id = s->chi_id = s->player.target = -1;
     return 0;
 }
 
@@ -431,6 +431,7 @@ void session_init_objects(Session *s)
         if (p >= 0 && s->logic[p].status != OBJ_STATUS_HELD) {
             s->player_id = p;   /* ICB 0x45b0a0 */
             s->player_live = 1;
+            player_reset(&s->player);
         }
     }
     /* No camera yet: every object counts as in view, as the original's
@@ -561,6 +562,7 @@ void session_cycle(Session *s)
 
 void session_frame(Session *s)
 {
+    player_new_frame(&s->player);
     session_cycle(s);
     if (cameras_direct(s))
         session_cycle(s);

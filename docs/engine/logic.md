@@ -186,6 +186,12 @@ instead.
 | `fn_no_logic()` | Freeze this object's logic (mode 1). |
 | `fn_pause(n)` | Hold the script on this call for n cycles. Our name. Uses the record's "looping" flag and counter, which a script switch clears. |
 | `fn_get_objects_lvar_value(object, variable)` | Another object's variable, by names. |
+| `fn_player()` (ICB op 12, our name) | The player's control, every cycle. See `player.md`. |
+| `fn_prime_player_history()` | Start the player's floor history at its floor. |
+| `fn_can_hear_players_feet()` | Does the current character hear the player's feet? Always 0 in El Dorado, which leaves the result alone. |
+| `fn_is_mega_near_mega(a, b, range)` | Within 200 in height, and nearer than range across. |
+| `fn_set_evil(flag)` | An armed player targets evil characters first. |
+| `fn_three_sixty_interact()`, `fn_interact_crouched()` (op 389, our name) | How the player can use this prop: from any side facing it, or crouching. |
 
 Running every session of both games for 100 cycles ends with no script
 errors and no runaway loops.

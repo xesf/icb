@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * player.h
+ *
+ * The player character's logic: the script function the player's script
+ * calls every cycle (fn_player, ICB op 12), the state machine it runs
+ * ("gateway"), the object the player would interact with, the floors
+ * the player has been on, and whether characters near the player hear
+ * its feet. There is no input yet: the player stands. In Cold Blood only;
+ * El Dorado's player is different and not reversed. See
+ * docs/engine/player.md.
+ */
+#ifndef ICB_GAME_PLAYER_H
+#define ICB_GAME_PLAYER_H
+
+#include <stdint.h>
+
+#define PLAYER_HISTORY   10     /* floors remembered */
+#define PLAYER_CRUMBS    3      /* points on the floor the player is on */
+#define PLAYER_FLOOR_MAX 48
+
+/* Player states (+8). Only those met so far are named. */
+#define PLAYER_STOOD        0
+#define PLAYER_WALKING      1
+#define PLAYER_RUNNING      3
+#define PLAYER_NEW_ANIM     12   /* plays an animation, then goes to +12 */
+#define PLAYER_INVENTORY    19
+#define PLAYER_REMORA       20
+
+/* Input bits (+28), from the keyboard or joystick (ICB 0x45c390). The
+ * names are ours, from what the states do with them. */
+#define PLAYER_BUTTON_INTERACT  0x01
+#define PLAYER_BUTTON_ATTACK    0x02
+#define PLAYER_BUTTON_INVENTORY 0x04
+#define PLAYER_BUTTON_ARM       0x08
+#define PLAYER_BUTTON_REMORA    0x10
+#define PLAYER_BUTTON_CROUCH    0x20
+#define PLAYER_BUTTON_SIDESTEP  0x40
+
+/* One floor the player went onto (session +23688, 16 bytes each). */
+typedef struct {
+    int32_t floor;
+    float   x, z;              /* where the player stepped onto it */
+    uint8_t used;              /* +12: cleared when written */
+} PlayerHistory;
+
+/* The original's _player, at session +132768 in ICB. */
+typedef struct {
+    int32_t  state;            /* +8 */
+    int32_t  after_anim;       /* +12: the state after PLAYER_NEW_ANIM */
+    int32_t  previous;         /* +16: the state to go back to (0x457710) */
+    int32_t  menu;             /* +20: the icon menu's result; 0 none */
+    int32_t  turn;             /* +24: from input: 1..4 turn or step */
+    uint32_t buttons;          /* +28: PLAYER_BUTTON_* held */
+    int32_t  target;           /* +36: the object to interact with */
+    int32_t  held_44, held_48; /* +44, +48: input kept across cycles */
+    /* Set when a held button has been acted on, cleared when released,
+     * so holding a button acts once. */
+    uint8_t  latch_590, latch_591;
+    uint8_t  latch_remora;     /* +592 */
+    uint8_t  latch_interact;   /* +593 */
+    uint8_t  latch_attack;     /* +594 */
+    uint8_t  latch_inventory;  /* +595 */
+    uint8_t  has_gun;          /* +596 */
+    uint8_t  has_target;       /* +597: target is valid */
+    uint8_t  target_low;       /* +598 */
+    uint8_t  target_body;      /* +599: the target is a dead body, searched crouching */
+    uint8_t  step_count;       /* +612: steps taken creeping */
+    uint8_t  unknown_613;      /* cleared by fn_player every cycle */
+    float    target_dist;      /* session +133384: the prop target's squared distance */
+
+    /* Floor history (session +23688..+24324). */
+    PlayerHistory history[PLAYER_HISTORY];
+    int32_t  history_at;       /* +23848: the newest entry */
+    int32_t  last_floor;       /* +23856 */
+    float    crumb[PLAYER_CRUMBS][2];  /* +23876: x, z */
+    uint32_t crumb_count;      /* +23900: up to 3 */
+    int32_t  crumb_next;       /* +23904 */
+    int32_t  crumb_timer;      /* +23908: cycles before the next crumb */
+    float    crumb_last[3];    /* +23912: x, y, z of the last crumb */
+    float    floor_exit[PLAYER_FLOOR_MAX][2]; /* +23940: where each floor was left */
+
+    uint8_t  moved;            /* session +0: a player state ran this frame */
+    uint8_t  moved_before;     /* session +1: ... last frame */
+    /* Session +24932, per entry of the character list: it hears the
+     * player's feet (fn_can_hear_players_feet). */
+    uint8_t  feet[24];
+    uint8_t  feet_cleared;     /* ICB 0x935724 */
+} Player;
+
+struct Session;
+
+/* ICB 0x45b0a0, the part not yet in session.c: a new player stands. */
+void player_reset(Player *p);
+/* Before a frame's logic (part of ICB 0x4433b0). */
+void player_new_frame(Player *p);
+/* ICB 0x456b60: fn_player. Returns a SCRIPT_FN_* code. */
+int  player_logic(struct Session *s);
+/* ICB 0x456900: fn_prime_player_history. */
+void player_prime_history(struct Session *s);
+/* ICB 0x45b930: picks the object the player would interact with. */
+void player_find_target(struct Session *s);
+/* ICB 0x45b260: characters near the player hear its feet. kind: 0 still
+ * (standing, turning), 1 running, 2 walking, 3 not met yet; noise: how
+ * loud the sounds playing are, 0..100 (ICB 0x939f08). */
+void player_footsteps(struct Session *s, int kind, int32_t noise);
+/* ICB 0x45b630: does the current character hear the player's feet? */
+int  player_feet_heard(const struct Session *s, uint32_t id);
+
+#endif

@@ -21,7 +21,7 @@ int main(void)
     s.game = &g;
     s.count = 3;
     s.logic = logic;
-    s.player_target = -1;
+    s.player.target = -1;
     cameras_reset(&s.cameras);
     hearing_reset(h, 0);
     CHECK(h->max_hearers == 24 && h->max_links == 10 && h->recent[0].age == 0xFFFFFFFFu);

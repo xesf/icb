@@ -20,6 +20,7 @@
 #include "sight.h"
 #include "camera.h"
 #include "hearing.h"
+#include "player.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -52,6 +53,8 @@ typedef struct {
     float    x, y, z;          /* +900, +904, +908: position */
     uint32_t interact_target;  /* +812: object it is using */
     uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
+    uint32_t motion;           /* +832: 0 when standing (ICB 0x435040) */
+    uint8_t  evil;             /* +1333: fn_set_evil; the armed player targets it first */
     uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */
     uint8_t  visible;          /* +1359: 1 at start; hidden ones are never in view */
     uint8_t  on_camera_floor;  /* +1339: on a floor of the player's view */
@@ -97,6 +100,11 @@ typedef struct {
     uint8_t        on_camera;        /* +205: in the current camera's view */
     int32_t        unknown_180;      /* +180: cleared on sleep and fn_no_logic */
     uint8_t        interact;         /* +198: fn_set_interact/fn_stop_interact */
+    /* +201: how the player can interact with this prop. 1: only when
+     * crouching (ICB op 389); 2: from any side, facing it
+     * (fn_three_sixty_interact). */
+    uint8_t        interact_flags;
+    int32_t        anim;             /* +132: the animation type playing */
     uint8_t        context_request;  /* +199: rerun the context next cycle */
     uint8_t        speech_state;     /* +203 */
     /* +4: set while an opcode function that spans cycles (fn_pause, ...)
@@ -161,10 +169,7 @@ struct Session {
     uint32_t     mega_list_count;       /* +136640 */
     int32_t      player_id;             /* -1 if none */
     uint8_t      player_live;           /* +133368 */
-    /* +132804, +133365: the object the player is about to interact
-     * with. Never set yet (no player control). */
-    int32_t      player_target;
-    uint8_t      player_has_target;
+    Player       player;                /* +132768 */
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;

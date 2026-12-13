@@ -1209,6 +1209,99 @@ static int fn_set_as_player(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- the player (src/game/player.c) ---------------------------------- */
+
+/* ICB 0x456b60: fn_player, our name (op 12). The player's script calls
+ * it in a loop: one cycle of the player's control. */
+static int fn_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return player_logic(ctx);
+}
+
+/* ICB 0x456900: fn_prime_player_history(). The floor history starts at
+ * the player's floor. */
+static int fn_prime_player_history(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    player_prime_history(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x45b630: fn_can_hear_players_feet(). El Dorado's (ED 0x45aad0)
+ * leaves the result alone. */
+static int fn_can_hear_players_feet(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)params;
+    if (!s->game->el_dorado)
+        *result = player_feet_heard(s, s->cur_id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42f0b0: fn_is_mega_near_mega(a, b, range). Within 200 in height
+ * and nearer than range across. */
+static int fn_is_mega_near_mega(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t a = object_id(ctx, params[0]), b = object_id(ctx, params[1]), r = (int32_t)params[2];
+    const Mega *ma, *mb;
+    double dx, dz;
+    float dxf;
+
+    *result = 0;
+    if (a < 0 || b < 0 || (ma = s->logic[a].mega) == NULL || (mb = s->logic[b].mega) == NULL) {
+        fprintf(stderr, "fn_is_mega_near_mega: %s or %s is not a character\n", STR(params[0]), STR(params[1]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (fabs((double)ma->y - mb->y) < 200.0) {
+        dx = (double)ma->x - mb->x;
+        dxf = (float)dx;   /* the original multiplies by dx stored as a float */
+        dz = (double)ma->z - mb->z;
+        *result = dx * dxf + dz * dz < (double)(int32_t)((uint32_t)r * (uint32_t)r);
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x431050: fn_set_evil(flag). An armed player targets evil
+ * characters first. */
+static int fn_set_evil(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "fn_set_evil - object %s is not a person! what is this?\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (params[0] == 0 || params[0] == 1)
+        m->evil = (uint8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4306d0: fn_three_sixty_interact(). The player can use this prop
+ * from any side, facing it. */
+static int fn_three_sixty_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->interact_flags |= 2;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430720: op 389, fn_interact_crouched (our name). The player uses
+ * this prop crouching. */
+static int fn_interact_crouched(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->interact_flags |= 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* --- hearing and sound effects (src/game/hearing.c) ----------------- */
 
 /* ICB 0x426cf0: fn_sound_new_entry(name): listen for this sound too. */
@@ -1442,6 +1535,13 @@ static const struct {
     { "fn_hold_if_off_screen", fn_hold_if_off_screen },
     { "fn_are_we_on_screen", fn_are_we_on_screen },
     { "fn_is_object_on_screen", fn_is_object_on_screen },
+    { "fn_player", fn_player },
+    { "fn_prime_player_history", fn_prime_player_history },
+    { "fn_can_hear_players_feet", fn_can_hear_players_feet },
+    { "fn_is_mega_near_mega", fn_is_mega_near_mega },
+    { "fn_set_evil", fn_set_evil },
+    { "fn_three_sixty_interact", fn_three_sixty_interact },
+    { "fn_interact_crouched", fn_interact_crouched },
     { "fn_set_camera_hold", fn_set_camera_hold },
     { "fn_set_mega_off_camera_hold", fn_set_mega_off_camera_hold },
     { "fn_set_mega_slice_hold", fn_set_mega_slice_hold },

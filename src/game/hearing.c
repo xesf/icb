@@ -308,7 +308,7 @@ static void hear(const Session *s, Hearer *r, uint32_t name, int vol)
 
     if (r->suspended)
         return;
-    if (s->player_has_target && s->player_target == r->id && name == hash_string("gunshot"))
+    if (s->player.has_target && s->player.target == r->id && name == hash_string("gunshot"))
         return;
     for (i = 0; i < HEARING_LISTEN_MAX; i++)
         if (r->listen[i] == name)
