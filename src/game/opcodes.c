@@ -1302,6 +1302,58 @@ static int fn_interact_crouched(void *ctx, ScriptValue *result, ScriptValue *par
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- lifts (src/game/lift.c) ---------------------------------------- */
+
+/* ICB 0x42f730: fn_lift_process_list(feature, radius, up). */
+static int fn_lift_process_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = lift_player(ctx, STR(params[0]), (int32_t)params[1], (int32_t)params[2]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42f570: op 96, fn_lift_process_list_megas (our name). */
+static int fn_lift_process_list_megas(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = lift_list(ctx, STR(params[0]), (int32_t)params[1], (int32_t)params[2]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42fb10: op 173, fn_lift_platform_list (our name)(feature,
+ * radius, unused, too_near). */
+static int fn_lift_platform_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t r = (int32_t)*result;
+    int rc = lift_list_on(ctx, STR(params[0]), (int32_t)params[1], (int32_t)params[2], (int32_t)params[3], &r);
+
+    *result = r;
+    return rc;
+}
+
+/* ICB 0x4300d0: op 366, fn_register_platform_coords (our name)(x1, z1,
+ * x2, z2). */
+static int fn_register_platform_coords(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    lift_register(ctx, (int32_t)params[0], (int32_t)params[1], (int32_t)params[2], (int32_t)params[3]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430e70: fn_use_lift(lift). Sets the lift's "request" variable to
+ * 2. */
+static int fn_use_lift(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]), v;
+
+    (void)result;
+    if (id < 0 || (v = object_var_find(&s->obj[id], "request")) < 0) {
+        fprintf(stderr, "fn_use_lift: object %s has no request variable\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    object_var_set(&s->obj[id], v, 2);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* --- hearing and sound effects (src/game/hearing.c) ----------------- */
 
 /* ICB 0x426cf0: fn_sound_new_entry(name): listen for this sound too. */
@@ -1536,6 +1588,11 @@ static const struct {
     { "fn_are_we_on_screen", fn_are_we_on_screen },
     { "fn_is_object_on_screen", fn_is_object_on_screen },
     { "fn_player", fn_player },
+    { "fn_lift_process_list", fn_lift_process_list },
+    { "fn_lift_process_list_megas", fn_lift_process_list_megas },
+    { "fn_lift_platform_list", fn_lift_platform_list },
+    { "fn_register_platform_coords", fn_register_platform_coords },
+    { "fn_use_lift", fn_use_lift },
     { "fn_prime_player_history", fn_prime_player_history },
     { "fn_can_hear_players_feet", fn_can_hear_players_feet },
     { "fn_is_mega_near_mega", fn_is_mega_near_mega },

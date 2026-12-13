@@ -66,7 +66,9 @@ typedef struct {
     uint8_t  target_low;       /* +598 */
     uint8_t  target_body;      /* +599: the target is a dead body, searched crouching */
     uint8_t  step_count;       /* +612: steps taken creeping */
-    uint8_t  unknown_613;      /* cleared by fn_player every cycle */
+    /* +613: the player stands at a lift's controls (lift.c); interact
+     * then works the lift, not the target. Cleared by fn_player. */
+    uint8_t  at_lift;
     float    target_dist;      /* session +133384: the prop target's squared distance */
 
     /* Floor history (session +23688..+24324). */

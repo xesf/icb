@@ -192,6 +192,7 @@ instead.
 | `fn_is_mega_near_mega(a, b, range)` | Within 200 in height, and nearer than range across. |
 | `fn_set_evil(flag)` | An armed player targets evil characters first. |
 | `fn_three_sixty_interact()`, `fn_interact_crouched()` (op 389, our name) | How the player can use this prop: from any side facing it, or crouching. |
+| `fn_lift_process_list`, `fn_register_platform_coords`, `fn_use_lift` and two more | Lifts. See `lift.md`. |
 
 Running every session of both games for 100 cycles ends with no script
 errors and no runaway loops.

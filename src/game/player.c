@@ -239,7 +239,8 @@ int player_feet_heard(const Session *s, uint32_t id)
 }
 
 /* ICB 0x45bfe0: with a target and the interact button, the target's
- * interaction script runs. Without input: nothing. */
+ * interaction script runs; not at a lift, whose own script takes the
+ * button. Without input: nothing. */
 static int interact(Session *s)
 {
     Player *p = &s->player;
@@ -382,7 +383,7 @@ int player_logic(Session *s)
         }
         p->crumb_timer = 12;
     }
-    p->unknown_613 = 0;
+    p->at_lift = 0;
     return rc;
 }
 

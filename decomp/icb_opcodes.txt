@@ -96,7 +96,7 @@
 93	0042b900	fn_teleport_y_to_id
 94	0042b920	fn_call_socket_id
 95	00466eb0	
-96	0042b940	
+96	0042b940	fn_lift_process_list_megas
 97	0042b980	fn_object_name_to_list
 98	0042b960	fn_object_id_to_list
 99	0042b9a0	
@@ -173,7 +173,7 @@
 170	00466ef0	
 171	004127f0	fn_set_custom_button_operated_door
 172	004077c0	fn_test_prop_anim
-173	0042bb80	
+173	0042bb80	fn_lift_platform_list
 174	00425ee0	fn_post_named_event_to_object_id
 175	00412810	fn_set_custom_auto_door
 176	0040da10	fn_switch_to_manual_camera
@@ -366,7 +366,7 @@
 363	0042afb0	
 364	00472bc0	
 365	00472be0	
-366	0042c180	
+366	0042c180	fn_register_platform_coords
 367	00429560	
 368	0042a520	fn_sfx_from_object_restart
 369	0042c1a0	

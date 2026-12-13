@@ -18,6 +18,8 @@ report that they are not reversed.
 4. It updates the player's floor (as for any character, with 20 units of
    slack).
 5. It keeps the floor history (below).
+6. It clears the "at a lift" mark (+613). Lifts set it while the
+   player stands at them (`lift.md`).
 
 ## Standing (state 0, ICB `0x459f50`)
 

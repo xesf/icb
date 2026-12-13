@@ -680,7 +680,7 @@ addr	size	kind	status	name	match	src	hint
 0042b8e0	24	game	todo	op_fn_object_near_nico			optable[90]@4c69d8
 0042b900	24	game	todo	op_fn_teleport_y_to_id			optable[93]@4c69d8
 0042b920	24	game	todo	op_fn_call_socket_id			optable[94]@4c69d8
-0042b940	24	game	todo				optable[96]@4c69d8
+0042b940	24	game	reversed	op_fn_lift_process_list_megas		src/game/opcodes.c:fn_lift_process_list_megas	optable[96]@4c69d8
 0042b960	24	game	todo	op_fn_object_id_to_list			optable[98]@4c69d8
 0042b980	24	game	reversed	op_fn_object_name_to_list		src/game/opcodes.c:fn_object_name_to_list	optable[97]@4c69d8
 0042b9a0	24	game	todo				optable[99]@4c69d8
@@ -698,12 +698,12 @@ addr	size	kind	status	name	match	src	hint
 0042bb20	24	game	todo				optable[159]@4c69d8
 0042bb40	24	game	todo				optable[160]@4c69d8
 0042bb60	24	game	reversed	op_fn_no_logic		src/game/opcodes.c:fn_no_logic	optable[167]@4c69d8
-0042bb80	24	game	todo				optable[173]@4c69d8
+0042bb80	24	game	reversed	op_fn_lift_platform_list		src/game/opcodes.c:fn_lift_platform_list	optable[173]@4c69d8
 0042bba0	24	game	todo				optable[179]@4c69d8
 0042bbc0	24	game	reversed	op_fn_init_mega_from_nico		src/game/opcodes.c:fn_init_mega_from_nico	optable[190]@4c69d8
-0042bbe0	24	game	todo	op_fn_use_lift			optable[192]@4c69d8
+0042bbe0	24	game	reversed	op_fn_use_lift		src/game/opcodes.c:fn_use_lift	optable[192]@4c69d8
 0042bc00	24	game	todo	op_fn_snap_to_nico_y			optable[193]@4c69d8
-0042bc20	24	game	named	op_fn_lift_process_list			optable[198]@4c69d8
+0042bc20	24	game	reversed	op_fn_lift_process_list		src/game/opcodes.c:fn_lift_process_list	optable[198]@4c69d8
 0042bc40	24	game	todo	op_fn_set_interacting			optable[199]@4c69d8
 0042bc60	24	game	todo				optable[200]@4c69d8
 0042bc80	24	game	reversed	op_fn_has_nico		src/game/opcodes.c:fn_has_nico	optable[212]@4c69d8
@@ -746,7 +746,7 @@ addr	size	kind	status	name	match	src	hint
 0042c120	24	game	todo	op_fn_set_shade_percentage			optable[347]@4c69d8
 0042c140	24	game	todo	op_fn_do_not_disturb			optable[352]@4c69d8
 0042c160	24	game	todo	op_fn_has_mega_our_height			optable[353]@4c69d8
-0042c180	24	game	todo				optable[366]@4c69d8
+0042c180	24	game	reversed	op_fn_register_platform_coords		src/game/opcodes.c:fn_register_platform_coords	optable[366]@4c69d8
 0042c1a0	24	game	todo				optable[369]@4c69d8
 0042c1c0	24	game	todo				optable[370]@4c69d8
 0042c1e0	24	game	todo	op_fn_set_door_width			optable[371]@4c69d8
@@ -826,11 +826,11 @@ addr	size	kind	status	name	match	src	hint
 0042f2e0	378	game	todo	fn_object_near_nico			This file is not searchable by name and was created as such (name %s)
 0042f460	170	game	reversed	_game_session_fn_object_name_to_list		src/game/opcodes.c:fn_object_name_to_list	fn_object_name_to_list [%s] has exceeded list size of %d
 0042f510	83	game	todo	fn_object_id_to_list			fn_object_id_to_list [%s] has exceeded list size of %d
-0042f570	446	game	todo				This file is not searchable by name and was created as such (name %s)
-0042f730	989	game	named	_game_session_fn_lift_process_list			This file is not searchable by name and was created as such (name %s)
-0042fb10	1329	game	todo				%s param 0 changed from %d to %d
+0042f570	446	game	reversed	fn_lift_process_list_megas		src/game/lift.c:lift_list	This file is not searchable by name and was created as such (name %s)
+0042f730	989	game	reversed	_game_session_fn_lift_process_list		src/game/lift.c:lift_player	This file is not searchable by name and was created as such (name %s)
+0042fb10	1329	game	reversed	fn_lift_platform_list		src/game/lift.c:lift_list_on	%s param 0 changed from %d to %d
 00430050	125	game	todo				
-004300d0	162	game	todo				too many lifts - max = %d
+004300d0	162	game	reversed	fn_register_platform_coords		src/game/lift.c:lift_register	too many lifts - max = %d
 00430180	409	game	reversed	_game_session_fn_near_list		src/game/opcodes.c:fn_near_list	fn_near_list finds [%s] is not a mega
 00430320	23	game	todo				
 00430340	428	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -848,7 +848,7 @@ addr	size	kind	status	name	match	src	hint
 00430d70	18	game	todo				
 00430d90	67	game	reversed	_game_session_fn_no_logic		src/game/opcodes.c:fn_no_logic	fn_no_logic freezing [%s]
 00430de0	141	game	todo	fn_set_sleep			This file is not searchable by name and was created as such (name %s)
-00430e70	264	game	todo	fn_use_lift			This file is not searchable by name and was created as such (name %s)
+00430e70	264	game	reversed	fn_use_lift		src/game/opcodes.c:fn_use_lift	This file is not searchable by name and was created as such (name %s)
 00430f80	201	game	todo	fn_make_remora_beep			fn_make_remora_beep - object %s is not a person! what is this?
 00431050	201	game	reversed	fn_set_evil		src/game/opcodes.c:fn_set_evil	fn_set_evil - object %s is not a person! what is this?
 00431120	30	game	todo				

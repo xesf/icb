@@ -21,6 +21,7 @@
 #include "camera.h"
 #include "hearing.h"
 #include "player.h"
+#include "lift.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -170,6 +171,7 @@ struct Session {
     int32_t      player_id;             /* -1 if none */
     uint8_t      player_live;           /* +133368 */
     Player       player;                /* +132768 */
+    Lifts        lifts;                 /* +24684 */
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;
