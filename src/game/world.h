@@ -41,6 +41,8 @@ int floors_init(FloorWorld *fw, const uint8_t *data, uint32_t size);
 FloorRect floors_rect(const FloorWorld *fw, uint32_t floor);
 int32_t floors_find(const FloorWorld *fw, float x, float z, float y, uint32_t margin);
 int floors_is_height(const FloorWorld *fw, float y);
+int floors_holds(const FloorWorld *fw, uint32_t floor, float x, float z, float y, uint32_t margin);
+float floors_level_below(const FloorWorld *fw, float y);
 void floors_update(const FloorWorld *fw, int32_t *floor, float x, float y, float z);
 
 /* A character's start position (52 bytes in the file). */

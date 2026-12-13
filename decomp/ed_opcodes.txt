@@ -3,7 +3,7 @@
 0	00435a50	
 1	004109d0	fn_set_custom_button_operated_door
 2	00410990	
-3	004109b0	
+3	004109b0	fn_is_door_open
 4	00435a90	fn_create_mega
 5	004460a0	
 6	004068c0	fn_prop_animate
@@ -164,7 +164,7 @@
 161	00435f10	fn_has_nico
 162	0042d870	fn_apply_anim_y
 163	00431cf0	fn_line_of_sight_now
-164	004349d0	
+164	004349d0	fn_object_sfx
 165	004349f0	
 166	0042d890	
 167	0042d8b0	
@@ -206,7 +206,7 @@
 203	00433850	fn_unregister_for_auto_interaction
 204	0040d590	
 205	0042d910	fn_add_y
-206	00434a10	
+206	00434a10	fn_sfx_at_point
 207	004360d0	
 208	0042d930	
 209	004349b0	
@@ -220,8 +220,8 @@
 217	00434650	
 218	00436130	fn_get_persons_weapon
 219	00436150	
-220	00434a30	
-221	00434a50	
+220	00434a30	fn_sfx_from_object
+221	00434a50	fn_object_sfx_restart
 222	00436170	fn_set_player_pose
 223	0046c510	
 224	00445960	
@@ -250,7 +250,7 @@
 247	00432e50	
 248	00432e90	
 249	0046c530	fn_speech_colour
-250	0040cb30	
+250	0040cb30	fn_is_current_camera
 251	00436250	fn_is_mega_near_mega
 252	0042d970	fn_easy_play_custom_anim_with_pan
 253	00436270	fn_shadows_on
@@ -275,14 +275,14 @@
 272	004080a0	fn_preload_basics
 273	004781e0	
 274	004781d0	
-275	00434a90	
+275	00434a90	fn_sfx_volume_pan
 276	004352d0	
 277	004352f0	
 278	00435310	
 279	00435330	
 280	0046c550	
 281	0046c570	
-282	00434a70	
+282	00434a70	fn_sfx_from_object_restart
 283	00436330	
 284	00436350	
 285	00436370	fn_set_door_width
@@ -311,7 +311,7 @@
 308	004349b0	
 309	004349b0	
 310	004349b0	
-311	00434ab0	
+311	00434ab0	fn_set_sfx
 312	004364f0	
 313	0042cb10	fn_set_as_player
 314	00436510	fn_lock_y

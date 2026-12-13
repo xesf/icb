@@ -19,6 +19,7 @@
 #include "barriers.h"
 #include "sight.h"
 #include "camera.h"
+#include "hearing.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -78,6 +79,10 @@ typedef struct {
     float          prop_x, prop_y, prop_z;   /* +148..+156: props only */
     float          prop_pan;         /* +160 */
     float          pan;              /* +164 (ED +176) */
+    /* +80..+88: hashes of its own sfx for "gunshot", "ricochet" and
+     * "tinkle" (fn_set_sfx); a door's for "open" and "close". 0: the
+     * default. */
+    uint32_t       sfx[3];
     uint8_t        position_set;     /* +200 (ED +458): placed from a file */
     uint32_t       anim_step;        /* +136: step of the prop animation playing */
     /* +32..+76: an area the original uses for two things at once: the
@@ -110,6 +115,7 @@ typedef struct {
     int              player_globals_done;   /* "player::globals" ran */
     /* Global in the original, so it lasts from one session to the next. */
     EventManager     events;
+    Hearing          hearing;               /* ICB 0x8bd060 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;
@@ -134,7 +140,7 @@ struct Session {
     ScriptVM     vm;
     /* markers, floors, features, prop anims, barrier list, routing, line
      * of sight */
-    uint8_t     *world_data[8];   /* ... and walkarea */
+    uint8_t     *world_data[10];  /* ... walkarea, m_sfxlist, s_sfxlist */
     FloorWorld   floors;
     Markers      markers;
     Linked       features;       /* "nico": prop positions */
@@ -143,6 +149,7 @@ struct Session {
     LosMap       los;
     Sight        sight;          /* a global in the original */
     Cameras      cameras;
+    Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     /* Per object: the frame its prop shows (the original's array at
      * session dword 31219). */
@@ -153,6 +160,10 @@ struct Session {
     uint32_t     mega_list_count;       /* +136640 */
     int32_t      player_id;             /* -1 if none */
     uint8_t      player_live;           /* +133368 */
+    /* +132804, +133365: the object the player is about to interact
+     * with. Never set yet (no player control). */
+    int32_t      player_target;
+    uint8_t      player_has_target;
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;

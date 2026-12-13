@@ -118,6 +118,13 @@ int custom_near_list(Session *s, int32_t distance)
     return 0;
 }
 
+/* ICB 0x471300 as the doors call it: the door makes the sound "open" or
+ * "close", with its own sfx (fn_set_sfx) or "door_test". */
+static void door_sound(Session *s, ObjectLogic *L, int close)
+{
+    hearing_object_sound(s, (int32_t)s->cur_id, L->sfx[close], "door_test", close ? "close" : "open");
+}
+
 /* Button-operated door states (+60). */
 enum { BD_CLOSED, BD_OPENING, BD_CLOSING, BD_OPEN };
 
@@ -175,6 +182,7 @@ static void button_door(Session *s, ObjectLogic *L)
             L->anim_step = 0;
             LOGIC_AREA(L, 60) = BD_OPENING;
             LOGIC_AREA(L, 56) = 0;
+            door_sound(s, L, 0);
         } else {
             if (get_state(s) == 0) {
                 LOGIC_AREA(L, 60) = BD_OPEN;
@@ -184,6 +192,7 @@ static void button_door(Session *s, ObjectLogic *L)
             L->anim_step = 0;
             LOGIC_AREA(L, 60) = BD_CLOSING;
             LOGIC_AREA(L, 56) = 1;
+            door_sound(s, L, 1);
         }
     }
     /* opening */
@@ -251,6 +260,7 @@ static void auto_door(Session *s, ObjectLogic *L)
                 return;
             }
             LOGIC_AREA(L, 36) = AD_CLOSING;
+            door_sound(s, L, 1);
         }
         LOGIC_AREA(L, 60) = 48;
         break;
@@ -276,6 +286,7 @@ static void auto_door(Session *s, ObjectLogic *L)
         if (!LOGIC_AREA(L, 56) && near) {
             LOGIC_AREA(L, 36) = AD_OPENING;
             L->anim_step = 0;
+            door_sound(s, L, 0);
         }
         sleep_if_unseen(L);
         break;

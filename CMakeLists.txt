@@ -28,7 +28,7 @@ add_library(icbcore STATIC
     src/game/custom.c
     src/game/barriers.c
     src/game/sight.c
-    src/game/camera.c
+    src/game/camera.c src/game/hearing.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)
@@ -53,3 +53,6 @@ add_test(NAME events COMMAND test_events)
 add_executable(test_sight tests/test_sight.c)
 target_link_libraries(test_sight PRIVATE icbcore)
 add_test(NAME sight COMMAND test_sight)
+add_executable(test_hearing tests/test_hearing.c)
+target_link_libraries(test_hearing PRIVATE icbcore)
+add_test(NAME hearing COMMAND test_hearing)

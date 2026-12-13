@@ -532,6 +532,20 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
                     printf("# %s watches %s%s\n", object_name(&s.obj[i]), object_name(&s.obj[j]),
                            sight_bit(s.sight.sees, i, j) ? " and sees it" : "");
         }
+    for (i = 0; i < game.hearing.count; i++) {
+        const Hearer *r = &game.hearing.hearer[i];
+        unsigned k, n = 0;
+
+        for (k = 0; k < HEARING_LISTEN_MAX; k++)
+            n += r->listen[k] != 0;
+        if (r->id >= 0 && (uint32_t)r->id < s.count)
+            printf("# %s listens for %u sounds, threshold %u%s%s\n", object_name(&s.obj[r->id]), n, r->threshold,
+                   r->suspended ? ", suspended" : "", r->has_heard ? ", has heard one" : "");
+    }
+    for (i = 0; i < HEARING_RECENT; i++)
+        if (game.hearing.recent[i].name)
+            printf("# sound %08x made at %d %d, %u cycles ago\n", game.hearing.recent[i].name,
+                   game.hearing.recent[i].x, game.hearing.recent[i].z, game.hearing.recent[i].age);
     printf("# calls per opcode function:\n");
     for (fn = 0; fn < game.fn_count; fn++)
         if (run_counts[fn])

@@ -126,6 +126,7 @@ static int fn_get_objects_lvar_value(void *ctx, ScriptValue *result, ScriptValue
 #define EVENTS(ctx) (&((Session *)(ctx))->game->events)
 #define CUR(ctx)    (((Session *)(ctx))->cur_id)
 #define STR(v)      ((const char *)(v))
+#define HEARING(ctx) (&((Session *)(ctx))->game->hearing)
 
 /* An object of the session by name; -1 if there is none, which the
  * manager then reports as out of range. */
@@ -191,13 +192,13 @@ static int fn_post_repeating_event(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x4263f0. The original also clears the object's speech invitations
- * (ICB 0x471680, not yet reversed). */
+/* ICB 0x4263f0: also forgets any sound heard. */
 static int fn_clear_all_events(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
     (void)params;
     events_clear_all(EVENTS(ctx), CUR(ctx));
+    hearing_clear_heard(HEARING(ctx), (int32_t)CUR(ctx));
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -261,13 +262,13 @@ static int fn_is_object_registered_for_event(void *ctx, ScriptValue *result, Scr
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x426630 and 0x426670. The original also (un)suspends the object's
- * speech (ICB 0x471650, not yet reversed). */
+/* ICB 0x426630 and 0x426670: its hearing too. */
 static int fn_suspend_events(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
     (void)params;
     events_set_suspended(EVENTS(ctx), CUR(ctx), 1);
+    hearing_suspend(HEARING(ctx), (int32_t)CUR(ctx), 1);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -276,6 +277,7 @@ static int fn_unsuspend_events(void *ctx, ScriptValue *result, ScriptValue *para
     (void)result;
     (void)params;
     events_set_suspended(EVENTS(ctx), CUR(ctx), 0);
+    hearing_suspend(HEARING(ctx), (int32_t)CUR(ctx), 0);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1153,6 +1155,174 @@ static int fn_set_as_player(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- hearing and sound effects (src/game/hearing.c) ----------------- */
+
+/* ICB 0x426cf0: fn_sound_new_entry(name): listen for this sound too. */
+static int fn_sound_new_entry(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (!hearing_listen(HEARING(ctx), (int32_t)CUR(ctx), STR(params[0])))
+        fprintf(stderr, "fn_sound_new_entry: no room for %s\n", STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426d30: fn_sound_remove_entry(name) */
+static int fn_sound_remove_entry(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    hearing_unlisten(HEARING(ctx), (int32_t)CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426c20: fn_sound_set_hearing_sensitivity(0..9), 9 the keenest. */
+static int fn_sound_set_hearing_sensitivity(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    hearing_set_sensitivity(HEARING(ctx), (int32_t)CUR(ctx), (uint32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426c60: fn_sound_heard_something() */
+static int fn_sound_heard_something(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = hearing_heard_something(HEARING(ctx), (int32_t)CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426ca0: fn_sound_heard_this(name) */
+static int fn_sound_heard_this(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = hearing_heard_this(HEARING(ctx), (int32_t)CUR(ctx), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x426d70 and 0x426db0: fn_sound_suspend(), fn_sound_unsuspend() */
+static int fn_sound_suspend(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    hearing_suspend(HEARING(ctx), (int32_t)CUR(ctx), 1);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_sound_unsuspend(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    hearing_suspend(HEARING(ctx), (int32_t)CUR(ctx), 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427050: fn_sound_link_floors(floor, floor) */
+static int fn_sound_link_floors(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    hearing_link_floors(ctx, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a580: fn_set_sfx(kind, sfx), our name: the object's own sfx for
+ * "gunshot", "ricochet" or "tinkle", or a door's for "open" and "close".
+ * The original writes an unknown kind to +76. */
+static int fn_set_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    static const char *const kinds[5] = { "gunshot", "ricochet", "tinkle", "open", "close" };
+    static const int slot[5] = { 0, 1, 2, 0, 1 };
+    int k;
+
+    (void)result;
+    for (k = 4; k >= 0; k--)
+        if (strcmp(STR(params[0]), kinds[k]) == 0)
+            break;
+    if (k < 0) {
+        fprintf(stderr, "fn_set_sfx: unknown kind %s\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    cur_logic(ctx)->sfx[slot[k]] = hash_string(STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a6f0 (our name fn_object_sfx(sfx, sound)) and 0x42a7b0
+ * (fn_object_sfx_restart(sfx, sound, restart)): the object starts an sfx
+ * as the sound named. Characters near enough may hear it. Nothing is
+ * played yet. */
+static int fn_object_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    hearing_object_sound(ctx, (int32_t)CUR(ctx), 0, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a760 (our name fn_sfx_from_object(object, sfx, sound, x, y, z,
+ * relative)) and 0x42a7e0 (the same, with a restart time). With no
+ * object, or placed relative to the object's prop position, the sound is
+ * only played: only a sound made at an object can be heard. */
+static int fn_sfx_from_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id;
+
+    (void)result;
+    if (params[0] == 0 || STR(params[0])[0] == '\0' || params[6])
+        return SCRIPT_FN_CONTINUE;
+    id = object_id(ctx, params[0]);
+    if (id < 0) {
+        fprintf(stderr, "fn_sfx_from_object: no object %s\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    hearing_object_sound(ctx, id, 0, STR(params[1]), STR(params[2]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Sounds that are only played, not heard by anyone: ICB 0x42a890
+ * fn_stop_object_sfx(sound), 0x42a720 fn_sfx_at_point(sfx, sound, x, y, z)
+ * and 0x42a830 fn_sfx_volume_pan(sfx, sound, volume, pan). Our names.
+ * Nothing is played yet. */
+static int fn_sfx_only_played(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42e470: fn_get_object_state_flag(object), our name: the value of
+ * the object's variable "state" (a door's: 0 open). */
+static int fn_get_object_state_flag(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]), v;
+
+    *result = 0;
+    if (id < 0 || (v = object_var_find(&s->obj[id], "state")) < 0) {
+        fprintf(stderr, "fn_get_object_state_flag: %s has no state\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    *result = object_var_get(&s->obj[id], v);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x413530: fn_is_door_open(door), our name: is the automatic door's
+ * state (+36) 0, open? */
+static int fn_is_door_open(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    *result = id >= 0 && LOGIC_AREA(&s->logic[id], 36) == 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40e7b0: fn_is_current_camera(name), our name: does the path of
+ * the camera in use contain the name? 0 before any camera. */
+static int fn_is_current_camera(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const Cameras *c = CAMS(ctx);
+
+    *result = c->shown_path && strstr(c->shown_path, STR(params[0])) != NULL;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -1221,6 +1391,25 @@ static const struct {
     { "fn_set_mega_off_camera_hold", fn_set_mega_off_camera_hold },
     { "fn_set_mega_slice_hold", fn_set_mega_slice_hold },
     { "fn_set_as_player", fn_set_as_player },
+    { "fn_sound_new_entry", fn_sound_new_entry },
+    { "fn_sound_remove_entry", fn_sound_remove_entry },
+    { "fn_sound_set_hearing_sensitivity", fn_sound_set_hearing_sensitivity },
+    { "fn_sound_heard_something", fn_sound_heard_something },
+    { "fn_sound_heard_this", fn_sound_heard_this },
+    { "fn_sound_suspend", fn_sound_suspend },
+    { "fn_sound_unsuspend", fn_sound_unsuspend },
+    { "fn_sound_link_floors", fn_sound_link_floors },
+    { "fn_set_sfx", fn_set_sfx },
+    { "fn_object_sfx", fn_object_sfx },
+    { "fn_object_sfx_restart", fn_object_sfx },
+    { "fn_sfx_from_object", fn_sfx_from_object },
+    { "fn_sfx_from_object_restart", fn_sfx_from_object },
+    { "fn_stop_object_sfx", fn_sfx_only_played },
+    { "fn_sfx_at_point", fn_sfx_only_played },
+    { "fn_sfx_volume_pan", fn_sfx_only_played },
+    { "fn_get_object_state_flag", fn_get_object_state_flag },
+    { "fn_is_door_open", fn_is_door_open },
+    { "fn_is_current_camera", fn_is_current_camera },
     { "fn_stop_interact", fn_stop_interact },
     { "fn_print", fn_print },
     { "fn_set_weapon", fn_set_weapon },

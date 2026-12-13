@@ -78,7 +78,7 @@
 75	0042b7e0	fn_set_custom
 76	0042b800	fn_print
 77	00425e40	fn_clear_all_events
-78	0042b840	
+78	0042b840	fn_get_object_state_flag
 79	00425e60	fn_is_event_waiting
 80	00425e80	fn_did_object_send_last_event
 81	00425ea0	fn_get_id_of_last_object_to_post_event
@@ -217,8 +217,8 @@
 214	004227d0	fn_apply_anim_y
 215	004294c0	
 216	00426100	fn_line_of_sight_now
-217	0042a480	
-218	0042a4a0	
+217	0042a480	fn_object_sfx
+218	0042a4a0	fn_stop_object_sfx
 219	004227f0	
 220	00422810	
 221	00472b20	
@@ -244,7 +244,7 @@
 241	00472b60	fn_get_speech_status
 242	004277a0	fn_interact_choose
 243	0042bda0	fn_is_mega_within_area
-244	00412850	
+244	00412850	fn_is_door_open
 245	0042bdc0	
 246	004293a0	
 247	004293c0	
@@ -275,7 +275,7 @@
 272	00427e10	fn_unregister_for_auto_interaction
 273	0040eb30	fn_register_chi
 274	00422870	fn_add_y
-275	0042a4c0	
+275	0042a4c0	fn_sfx_at_point
 276	0042bea0	
 277	00422890	
 278	0042b540	
@@ -290,8 +290,8 @@
 287	00428d80	
 288	0042bf00	fn_is_an_object_crouching
 289	0042bf20	
-290	0042a4e0	
-291	0042a500	
+290	0042a4e0	fn_sfx_from_object
+291	0042a500	fn_object_sfx_restart
 292	00427820	
 293	00427840	
 294	00427860	
@@ -329,7 +329,7 @@
 326	00427260	
 327	00427290	
 328	00472ba0	fn_speech_colour
-329	0040da50	
+329	0040da50	fn_is_current_camera
 330	0042c060	fn_is_mega_near_mega
 331	004228d0	fn_easy_play_custom_anim_with_pan
 332	0042c080	fn_make_remora_beep
@@ -359,7 +359,7 @@
 356	00408e10	
 357	0047e4d0	
 358	0047e4c0	
-359	0042a540	
+359	0042a540	fn_sfx_volume_pan
 360	0042af50	
 361	0042af70	
 362	0042af90	
@@ -368,7 +368,7 @@
 365	00472be0	
 366	0042c180	
 367	00429560	
-368	0042a520	
+368	0042a520	fn_sfx_from_object_restart
 369	0042c1a0	
 370	0042c1c0	
 371	0042c1e0	fn_set_door_width
@@ -399,7 +399,7 @@
 396	0042ab00	
 397	0042ab20	
 398	0042ab40	
-399	0042a560	
+399	0042a560	fn_set_sfx
 400	0042c360	
 401	0042b540	
 402	0042c380	fn_lock_y

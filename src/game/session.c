@@ -121,11 +121,12 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
     {
-        static const char *const world[8] = { "markers",         "pxwgfloors",  "pxwgfeatures",    "pxwgpropanims",
-                                              "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight", "walkarea" };
-        uint32_t wsize[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+        static const char *const world[10] = { "markers",         "pxwgfloors",  "pxwgfeatures",    "pxwgpropanims",
+                                               "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight", "walkarea",
+                                               "m_sfxlist",       "s_sfxlist" };
+        uint32_t wsize[10] = { 0 };
 
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < 10; i++)
             s->world_data[i] = load(f, &clu, world[i], &wsize[i]);
         s->floors.error = world_error;
         s->floors.user = s;
@@ -140,6 +141,9 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         if (s->world_data[3] == NULL || linked_parse(&s->prop_anims, s->world_data[3], wsize[3]) != LINKED_OK)
             memset(&s->prop_anims, 0, sizeof(s->prop_anims));
         los_map_load(&s->los, s->world_data[6], wsize[6]);
+        for (i = 0; i < 2; i++)
+            if (s->world_data[8 + i] == NULL || linked_parse(&s->sfx[i], s->world_data[8 + i], wsize[8 + i]) != LINKED_OK)
+                memset(&s->sfx[i], 0, sizeof(s->sfx[i]));
         /* ICB 0x468e20, the session's constructor: walkareas, no camera
          * yet, and the first-cycle flag. */
         cameras_load_walkareas(&s->cameras, s->world_data[7], wsize[7]);
@@ -187,6 +191,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         game->events.error = event_error;
         game->events.user = s;
         sight_init(&s->sight, s->count);   /* ICB 0x4400a0, from 0x4216a0 */
+        hearing_reset(&game->hearing, game->el_dorado);   /* ICB 0x4715a0 */
         events_init(&game->events, s->count, names, running);
     }
 
@@ -202,7 +207,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     host.on_return = vm_on_return;
     script_vm_init(&s->vm, &host);
     s->vm.stop_runaway = 1;
-    s->player_id = s->chi_id = -1;
+    s->player_id = s->chi_id = s->player_target = -1;
     return 0;
 }
 
@@ -212,7 +217,7 @@ void session_close(Session *s)
 
     free(s->objects_data);
     free(s->scripts_data);
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < 10; i++)
         free(s->world_data[i]);
     free(s->prop_state);
     free(s->logic);
@@ -233,15 +238,6 @@ static int run(Session *s, const uint8_t **pc, ScriptObject *obj)
     if (*pc == NULL)
         return SCRIPT_FINISHED;
     return script_run(&s->vm, pc, obj, NULL, 0);
-}
-
-/* Not reversed yet: the speech invitations (ICB 0x471a20). Until then
- * nobody invites anyone. */
-static int speech_pending(Session *s, uint32_t id)
-{
-    (void)s;
-    (void)id;
-    return 0;
 }
 
 /* ICB 0x441a00: Shut_down_object. The object stops running: its events
@@ -299,7 +295,7 @@ static const uint8_t *logic_context(Session *s)
 }
 
 /* ICB 0x46a980: before the logic runs, an object with something new for
- * it (a request, an event, a speech invitation) re-runs its context, so it
+ * it (a request, an event, a sound it heard) re-runs its context, so it
  * can switch script at once. Objects in a conversation (speech states 1
  * and 2) are left alone. */
 static void pre_logic(Session *s)
@@ -309,13 +305,13 @@ static void pre_logic(Session *s)
     if (L->speech_state == 1 || L->speech_state == 2)
         return;
     if (L->speech_state == 3) {
-        /* Leaving a conversation drops what was posted meanwhile. The
-         * speech manager is cleared as well (ICB 0x471680, not yet). */
+        /* Leaving a conversation drops what was posted meanwhile. */
         events_clear_all(&s->game->events, s->cur_id);
         L->speech_state = 0;
         return;
     }
-    if (L->context_request || events_has_pending(&s->game->events, s->cur_id) || speech_pending(s, s->cur_id)) {
+    if (L->context_request || events_has_pending(&s->game->events, s->cur_id) ||
+        hearing_heard_something(&s->game->hearing, (int32_t)s->cur_id)) {
         if (L->image_type == 1 && L->mega && L->mega->interacting)
             return;
         L->pc[0] = logic_context(s);
@@ -494,6 +490,7 @@ static void wake(Session *s)
 {
     s->logic[s->cur_id].mode = LOGIC_MODE_SCRIPT;
     events_clear_all(&s->game->events, s->cur_id);
+    hearing_clear_heard(&s->game->hearing, (int32_t)s->cur_id);
 }
 
 /* ICB 0x469fa0. Not reversed yet: the sound and conversation updates
@@ -503,6 +500,7 @@ void session_cycle(Session *s)
     uint32_t i;
 
     sight_cycle(s);   /* ICB 0x440250, first in the cycle */
+    hearing_cycle(&s->game->hearing);   /* ICB 0x4716a0 */
     events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];

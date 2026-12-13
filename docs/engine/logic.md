@@ -131,10 +131,10 @@ logic record.
 Before its logic cycle, an object that has something new re-runs
 `LogicContext` from the start, so it can switch script at once. "New" is
 any of: a context request flag, a new event for it (event manager,
-0x421290, see `events.md`), or a speech invitation (0x471a20). Objects in
-a conversation (speech state 1 or 2) are skipped; an object leaving one
-(state 3) drops its pending events instead. Conversations are not reversed
-yet, so for now only requests and events trigger this.
+0x421290, see `events.md`), or a sound it heard (0x471a20, see
+`hearing.md`). Objects in a conversation (speech state 1 or 2) are
+skipped; an object leaving one (state 3) drops its pending events
+instead.
 
 ## Opcode functions reversed so far
 
@@ -166,6 +166,15 @@ yet, so for now only requests and events trigger this.
 | `fn_switch_to_manual_camera(set, camera, floor)`, `fn_release_manual_camera()` | A fixed camera, until released (second name ours). |
 | `fn_set_camera_hold(flag)`, `fn_set_mega_off_camera_hold()`, `fn_set_mega_slice_hold(h)` | Sleep out of view: props (far mode 1) and characters (modes 3 and 2). |
 | `fn_set_as_player(o)` | El Dorado: o is the player. |
+| `fn_sound_new_entry(n)`, `fn_sound_remove_entry(n)`, `fn_sound_set_hearing_sensitivity(0..9)` | What we listen for, and how keenly (`hearing.md`). |
+| `fn_sound_heard_this(n)`, `fn_sound_heard_something()` | Did we hear it? The first forgets what was heard, even another sound. |
+| `fn_sound_suspend()`, `fn_sound_unsuspend()`, `fn_sound_link_floors(f1, f2)` | Deaf for a while; floors that hear each other. |
+| `fn_set_sfx(kind, sfx)` | Our own sfx for gunshot, ricochet, tinkle, or a door's open and close. Our name. |
+| `fn_object_sfx(sfx, n)`, `fn_object_sfx_restart(sfx, n, t)`, `fn_sfx_from_object(o, sfx, n, x, y, z, rel)`, `fn_sfx_from_object_restart(...)` | A sound made at an object: heard by those near. Nothing is played. Our names. |
+| `fn_sfx_at_point`, `fn_sfx_volume_pan`, `fn_stop_object_sfx` | Sounds only played, heard by nobody; nothing done. Our names. |
+| `fn_get_object_state_flag(o)` | o's variable `state` (a door's: 0 open). Our name. |
+| `fn_is_door_open(d)` | Is the automatic door's state (+36) 0? Our name. |
+| `fn_is_current_camera(n)` | Is n part of the path of the camera in use? Our name. |
 | `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |

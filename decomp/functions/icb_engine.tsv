@@ -102,7 +102,7 @@ addr	size	kind	status	name	match	src	hint
 0040d9f0	24	game	reversed	op_fn_floor_and_floor_camera_linked		src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[149]@4c69d8
 0040da10	24	game	reversed	op_fn_switch_to_manual_camera		src/game/opcodes.c:fn_switch_to_manual_camera	optable[176]@4c69d8
 0040da30	24	game	reversed	op_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	optable[177]@4c69d8
-0040da50	24	game	todo				optable[329]@4c69d8
+0040da50	24	game	reversed	op_fn_is_current_camera		src/game/opcodes.c:fn_is_current_camera	optable[329]@4c69d8
 0040da70	24	game	todo	op_fn_is_current_location			optable[404]@4c69d8
 0040da90	239	game	reversed	_game_session_fn_floor_and_floor_camera_linked		src/game/opcodes.c:fn_floor_and_floor_camera_linked	fn_floor_and_floor_camera_linked cant find floor [%s]
 0040db80	437	game	reversed	_game_session_Build_camera_table		src/game/camera.c:cameras_build	\n***********building camera table**************
@@ -113,7 +113,7 @@ addr	size	kind	status	name	match	src	hint
 0040e380	262	game	reversed	_game_session_Director_player_floor		src/game/camera.c:cameras_direct	camera director cant choose a scene as player object has been shut down
 0040e490	614	game	reversed	_game_session_Enter_walkarea		src/game/camera.c:enter_walkarea	 WA camera name %s cluster %s
 0040e700	163	game	reversed	_game_session_fn_switch_to_manual_camera		src/game/opcodes.c:fn_switch_to_manual_camera	%s\pc\%s
-0040e7b0	70	game	todo				
+0040e7b0	70	game	reversed	_game_session_fn_is_current_camera		src/game/opcodes.c:fn_is_current_camera	
 0040e800	146	game	todo	fn_is_current_location			no live player - must stop
 0040e8a0	47	game	reversed	_game_session_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
 0040e8d0	274	game	todo				
@@ -193,7 +193,7 @@ addr	size	kind	status	name	match	src	hint
 004127f0	24	game	reversed	op_fn_set_custom_button_operated_door		src/game/opcodes.c:fn_set_custom_button_operated_door	optable[171]@4c69d8
 00412810	24	game	reversed	op_fn_set_custom_auto_door		src/game/opcodes.c:fn_set_custom_auto_door	optable[175]@4c69d8
 00412830	24	game	todo				optable[238]@4c69d8
-00412850	24	game	todo				optable[244]@4c69d8
+00412850	24	game	reversed	op_fn_is_door_open		src/game/opcodes.c:fn_is_door_open	optable[244]@4c69d8
 00412870	294	game	reversed	_game_session_fn_set_custom_simple_animator		src/game/opcodes.c:fn_set_custom_simple_animator	This file is not searchable by name and was created as such (name %s)
 004129a0	106	game	reversed	_game_session_Custom_simple_animator		src/game/custom.c:simple_animator	
 00412a10	230	game	reversed	_game_session_fn_set_custom_button_operated_door		src/game/opcodes.c:fn_set_custom_button_operated_door	This file is not searchable by name and was created as such (name %s)
@@ -201,7 +201,7 @@ addr	size	kind	status	name	match	src	hint
 004130d0	229	game	reversed	_game_session_fn_set_custom_auto_door		src/game/opcodes.c:fn_set_custom_auto_door	This file is not searchable by name and was created as such (name %s)
 004131c0	772	game	reversed	_game_session_Custom_auto_door		src/game/custom.c:auto_door	
 004134d0	81	game	todo				This file is not searchable by name and was created as such (name %s)
-00413530	142	game	todo				This file is not searchable by name and was created as such (name %s)
+00413530	142	game	reversed	_game_session_fn_is_door_open		src/game/opcodes.c:fn_is_door_open	This file is not searchable by name and was created as such (name %s)
 004135c0	23	game	todo				
 004135e0	158	game	todo				too many debug lines wrapping to zero MAX:%d
 00413680	1361	game	todo				%d Lamps
@@ -296,12 +296,12 @@ addr	size	kind	status	name	match	src	hint
 00421e40	126	game	reversed	_floor_world_Height_level		src/game/camera.c:height_level	*_floor_world destructing*
 00421ec0	50	game	reversed	_floor_world_Floor_by_name		src/game/opcodes.c:floor_named	This file is not searchable by name and was created as such (name %s)
 00421f00	224	game	reversed	_floor_world_FindFloor		src/game/world.c:floors_find	
-00421fe0	173	game	todo				
+00421fe0	173	game	reversed	_floor_world_Holds		src/game/world.c:floors_holds	
 00422090	158	game	todo				no floor
 00422130	451	game	reversed	_floor_world_Set_floor_rect_flag		src/game/world.c:floors_update	[%s]still on %d
 00422300	315	game	reversed	_floor_world_Floor_of_character		src/game/camera.c:floor_of_mega	
 00422440	168	game	todo				\n\nGravitise_y %3.2f
-004224f0	58	game	todo				
+004224f0	58	game	reversed	_floor_world_Level_below		src/game/world.c:floors_level_below	
 00422530	249	game	reversed	_floor_world_Return_floor_level_at		src/game/sight.c:floor_level_at	
 00422630	24	game	todo				optable[42]@4c69d8
 00422650	24	game	todo				optable[62]@4c69d8
@@ -393,16 +393,16 @@ addr	size	kind	status	name	match	src	hint
 00426100	24	game	reversed	op_fn_line_of_sight_now		src/game/opcodes.c:fn_line_of_sight_now	optable[216]@4c69d8
 00426120	24	game	reversed	op_fn_can_see_in_dark		src/game/opcodes.c:fn_can_see_in_dark	optable[162]@4c69d8
 00426140	24	game	reversed	op_fn_mega_never_in_shadow		src/game/opcodes.c:fn_mega_never_in_shadow	optable[163]@4c69d8
-00426160	24	game	todo	op_fn_sound_set_hearing_sensitivity			optable[183]@4c69d8
-00426180	24	game	todo	op_fn_sound_heard_this			optable[161]@4c69d8
-004261a0	24	game	todo	op_fn_sound_heard_something			optable[186]@4c69d8
-004261c0	24	game	todo	op_fn_sound_new_entry			optable[280]@4c69d8
-004261e0	24	game	todo	op_fn_sound_remove_entry			optable[281]@4c69d8
+00426160	24	game	reversed	op_fn_sound_set_hearing_sensitivity		src/game/opcodes.c:fn_sound_set_hearing_sensitivity	optable[183]@4c69d8
+00426180	24	game	reversed	op_fn_sound_heard_this		src/game/opcodes.c:fn_sound_heard_this	optable[161]@4c69d8
+004261a0	24	game	reversed	op_fn_sound_heard_something		src/game/opcodes.c:fn_sound_heard_something	optable[186]@4c69d8
+004261c0	24	game	reversed	op_fn_sound_new_entry		src/game/opcodes.c:fn_sound_new_entry	optable[280]@4c69d8
+004261e0	24	game	reversed	op_fn_sound_remove_entry		src/game/opcodes.c:fn_sound_remove_entry	optable[281]@4c69d8
 00426200	24	game	todo				optable[306]@4c69d8
 00426220	24	game	todo				optable[313]@4c69d8
-00426240	24	game	todo	op_fn_sound_suspend			optable[314]@4c69d8
-00426260	24	game	todo	op_fn_sound_unsuspend			optable[315]@4c69d8
-00426280	24	game	todo	op_fn_sound_link_floors			optable[378]@4c69d8
+00426240	24	game	reversed	op_fn_sound_suspend		src/game/opcodes.c:fn_sound_suspend	optable[314]@4c69d8
+00426260	24	game	reversed	op_fn_sound_unsuspend		src/game/opcodes.c:fn_sound_unsuspend	optable[315]@4c69d8
+00426280	24	game	reversed	op_fn_sound_link_floors		src/game/opcodes.c:fn_sound_link_floors	optable[378]@4c69d8
 004262a0	32	game	reversed	_game_session_fn_register_for_event		src/game/opcodes.c:fn_register_for_event	
 004262c0	32	game	reversed	_game_session_fn_unregister_for_event		src/game/opcodes.c:fn_unregister_for_event	
 004262e0	78	game	reversed	_game_session_fn_register_object_for_event		src/game/opcodes.c:fn_register_object_for_event	This file is not searchable by name and was created as such (name %s)
@@ -435,16 +435,16 @@ addr	size	kind	status	name	match	src	hint
 00426b00	149	game	reversed	_game_session_fn_line_of_sight_now		src/game/opcodes.c:fn_line_of_sight_now	fn_line_of_sight_now(%s, %d)
 00426ba0	53	game	reversed	_game_session_fn_can_see_in_dark		src/game/opcodes.c:fn_can_see_in_dark	fn_can_see_in_dark(%d)
 00426be0	53	game	reversed	_game_session_fn_mega_never_in_shadow		src/game/opcodes.c:fn_mega_never_in_shadow	fn_mega_never_in_shadow(%d)
-00426c20	54	game	todo	fn_sound_set_hearing_sensitivity			fn_sound_set_hearing_sensitivity(%d)
-00426c60	53	game	todo	fn_sound_heard_something			fn_sound_heard_something()
-00426ca0	65	game	todo	fn_sound_heard_this			fn_sound_heard_this(%s)
-00426cf0	54	game	todo	fn_sound_new_entry			fn_sound_new_entry(%s)
-00426d30	54	game	todo	fn_sound_remove_entry			fn_sound_remove_entry(%s)
-00426d70	51	game	todo	fn_sound_suspend			fn_sound_suspend() called by mega %d
-00426db0	51	game	todo	fn_sound_unsuspend			fn_sound_unsuspend() called by mega %d
+00426c20	54	game	reversed	_game_session_fn_sound_set_hearing_sensitivity		src/game/opcodes.c:fn_sound_set_hearing_sensitivity	fn_sound_set_hearing_sensitivity(%d)
+00426c60	53	game	reversed	_game_session_fn_sound_heard_something		src/game/opcodes.c:fn_sound_heard_something	fn_sound_heard_something()
+00426ca0	65	game	reversed	_game_session_fn_sound_heard_this		src/game/opcodes.c:fn_sound_heard_this	fn_sound_heard_this(%s)
+00426cf0	54	game	reversed	_game_session_fn_sound_new_entry		src/game/opcodes.c:fn_sound_new_entry	fn_sound_new_entry(%s)
+00426d30	54	game	reversed	_game_session_fn_sound_remove_entry		src/game/opcodes.c:fn_sound_remove_entry	fn_sound_remove_entry(%s)
+00426d70	51	game	reversed	_game_session_fn_sound_suspend		src/game/opcodes.c:fn_sound_suspend	fn_sound_suspend() called by mega %d
+00426db0	51	game	reversed	_game_session_fn_sound_unsuspend		src/game/opcodes.c:fn_sound_unsuspend	fn_sound_unsuspend() called by mega %d
 00426df0	260	game	todo				
 00426f00	336	game	todo				
-00427050	56	game	todo	fn_sound_link_floors			fn_sound_link_floors( %s, %s )
+00427050	56	game	reversed	_game_session_fn_sound_link_floors		src/game/opcodes.c:fn_sound_link_floors	fn_sound_link_floors( %s, %s )
 00427090	8	game	todo				
 004270a0	89	game	todo				optable[203]@4c69d8
 00427100	102	game	todo				
@@ -597,22 +597,22 @@ addr	size	kind	status	name	match	src	hint
 0042a370	77	game	todo				
 0042a3c0	60	game	todo				
 0042a400	118	game	todo				Failed to find the end of the line number in [%s]
-0042a480	24	game	todo				optable[217]@4c69d8
-0042a4a0	24	game	todo				optable[218]@4c69d8
-0042a4c0	24	game	todo				optable[275]@4c69d8
-0042a4e0	24	game	todo				optable[290]@4c69d8
-0042a500	24	game	todo				optable[291]@4c69d8
-0042a520	24	game	todo				optable[368]@4c69d8
-0042a540	24	game	todo				optable[359]@4c69d8
-0042a560	24	game	todo				optable[399]@4c69d8
-0042a580	368	game	todo				ricochet
-0042a6f0	38	game	todo				
-0042a720	59	game	todo				
-0042a760	69	game	todo				
-0042a7b0	42	game	todo				
-0042a7e0	71	game	todo				
-0042a830	92	game	todo				volume out of range in fn_play_sfx_special (you did %d max is 127)
-0042a890	231	game	todo				This file is not searchable by name and was created as such (name %s)
+0042a480	24	game	reversed	op_fn_object_sfx		src/game/opcodes.c:fn_object_sfx	optable[217]@4c69d8
+0042a4a0	24	game	reversed	op_fn_stop_object_sfx		src/game/opcodes.c:fn_sfx_only_played	optable[218]@4c69d8
+0042a4c0	24	game	reversed	op_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_only_played	optable[275]@4c69d8
+0042a4e0	24	game	reversed	op_fn_sfx_from_object		src/game/opcodes.c:fn_sfx_from_object	optable[290]@4c69d8
+0042a500	24	game	reversed	op_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx	optable[291]@4c69d8
+0042a520	24	game	reversed	op_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object	optable[368]@4c69d8
+0042a540	24	game	reversed	op_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_only_played	optable[359]@4c69d8
+0042a560	24	game	reversed	op_fn_set_sfx		src/game/opcodes.c:fn_set_sfx	optable[399]@4c69d8
+0042a580	368	game	reversed	_game_session_fn_set_sfx		src/game/opcodes.c:fn_set_sfx	ricochet
+0042a6f0	38	game	reversed	_game_session_fn_object_sfx		src/game/opcodes.c:fn_object_sfx	
+0042a720	59	game	reversed	_game_session_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_only_played	
+0042a760	69	game	reversed	_game_session_fn_sfx_from_object		src/game/opcodes.c:fn_sfx_from_object	
+0042a7b0	42	game	reversed	_game_session_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx	
+0042a7e0	71	game	reversed	_game_session_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object	
+0042a830	92	game	reversed	_game_session_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_only_played	volume out of range in fn_play_sfx_special (you did %d max is 127)
+0042a890	231	game	reversed	_game_session_fn_stop_object_sfx		src/game/opcodes.c:fn_sfx_only_played	This file is not searchable by name and was created as such (name %s)
 0042a980	32	game	todo	fn_play_common_xa_music			optable[63]@4c69d8 fn_play_common_xa_music(%s,%d) no longer supported
 0042a9a0	32	game	todo	fn_play_common_vag_music			optable[110]@4c69d8 fn_play_common_vag_music(%s,%d) no longer supported
 0042a9c0	32	game	todo	fn_play_mission_xa_music			optable[109]@4c69d8 fn_play_mission_xa_music(%s,%d) no longer supported
@@ -672,7 +672,7 @@ addr	size	kind	status	name	match	src	hint
 0042b7e0	24	game	todo	op_fn_set_custom			optable[75]@4c69d8
 0042b800	24	game	reversed	op_fn_print		src/game/opcodes.c:fn_print	optable[76]@4c69d8
 0042b820	24	game	todo	op_fn_message_var			optable[164]@4c69d8
-0042b840	24	game	todo				optable[78]@4c69d8
+0042b840	24	game	reversed	op_fn_get_object_state_flag		src/game/opcodes.c:fn_get_object_state_flag	optable[78]@4c69d8
 0042b860	24	game	reversed	op_fn_is_object_near		src/game/opcodes.c:fn_is_object_near	optable[82]@4c69d8
 0042b880	24	game	todo				optable[85]@4c69d8
 0042b8a0	24	game	reversed	op_fn_are_we_on_camera		src/game/opcodes.c:fn_are_we_on_camera	optable[86]@4c69d8
@@ -801,7 +801,7 @@ addr	size	kind	status	name	match	src	hint
 0042e0f0	284	game	reversed	fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 0042e210	344	game	todo	fn_set_objects_lvar_value			[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 0042e370	245	game	todo	fn_set_ids_lvar_value			fn_set_ids_lvar_value - [%s] [%s]
-0042e470	266	game	todo				This file is not searchable by name and was created as such (name %s)
+0042e470	266	game	reversed	_game_session_fn_get_object_state_flag		src/game/opcodes.c:fn_get_object_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e580	131	game	reversed	_game_session_fn_get_state_flag		src/game/opcodes.c:fn_get_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e610	205	game	reversed	_game_session_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
 0042e6e0	30	game	todo				
@@ -977,7 +977,7 @@ addr	size	kind	status	name	match	src	hint
 00438a90	46	game	todo				
 00438ac0	98	game	todo				
 00438b30	10	game	todo				
-00438b40	62	game	todo				
+00438b40	62	game	named	_sound_logic_Static_init			
 00438b80	5	thunk	todo				
 00438b90	244	game	todo				
 00438c90	5	thunk	todo				
@@ -1656,8 +1656,8 @@ addr	size	kind	status	name	match	src	hint
 004700b0	147	game	todo				s_sfxlist
 00470150	23	game	todo				
 00470170	23	game	todo				
-00470190	30	game	todo				
-004701b0	30	game	todo				
+00470190	30	game	reversed	_sfx_Find_mission		src/game/hearing.c:hearing_find_sfx	
+004701b0	30	game	reversed	_sfx_Find_session		src/game/hearing.c:hearing_find_sfx	
 004701d0	38	game	todo				
 00470200	87	game	todo				sfx is not found in session or mission
 00470260	234	game	todo				Finally turning off %d!
@@ -1668,7 +1668,7 @@ addr	size	kind	status	name	match	src	hint
 00470740	22	game	todo				
 00470760	54	game	todo				
 004707a0	249	game	todo				sfx %s(%08x) is not found in session or mission
-004708a0	266	game	todo				sound creator is an actor
+004708a0	266	game	reversed	_sfx_Start_at_object		src/game/hearing.c:hearing_object_sound	sound creator is an actor
 004709b0	65	game	todo				
 00470a00	153	game	todo				
 00470aa0	374	game	todo				no live player - must stop
@@ -1681,8 +1681,8 @@ addr	size	kind	status	name	match	src	hint
 00470e40	450	game	todo				replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g)
 00471010	84	game	todo				No free sounds! %s
 00471070	75	game	todo				
-004710c0	569	game	todo				Registering sound whilst sound paused!\n
-00471300	81	game	todo				
+004710c0	569	game	named	_sfx_Register			Registering sound whilst sound paused!\n
+00471300	81	game	named	_sfx_Register_at_object			
 00471360	55	game	todo				
 004713a0	84	game	todo				
 00471400	58	game	todo				
@@ -1690,31 +1690,31 @@ addr	size	kind	status	name	match	src	hint
 004714c0	182	game	todo				stopping
 00471580	12	game	todo				
 00471590	8	game	todo				
-004715a0	43	game	todo				
+004715a0	43	game	reversed	_sound_logic_Reset		src/game/hearing.c:hearing_reset	
 004715d0	122	game	todo				
-00471650	42	game	todo				
-00471680	32	game	todo				
-004716a0	36	game	todo				
-004716d0	92	game	todo				Unable to register mega %d to listen for [%s] - mega already registered for maximum %d sou
-00471730	64	game	todo				Unable to unsubscribe object %d for sound [%s] because object is not listed in the sound l
-00471770	102	game	todo				Attempt to set mega hearing sensitivity at %d out of range %d-%d.
-004717e0	37	game	todo				
-00471810	47	game	todo				
-00471840	339	game	todo				Volume %d heard by mega %d from (%d, %d, %d)
-004719a0	53	game	todo				
-004719e0	53	game	todo				
-00471a20	58	game	todo				
-00471a60	117	game	todo				
-00471ae0	32	game	todo				
-00471b00	361	game	todo				Non-mega [%s] is subscribed to sound logic engine - only works for megas
-00471c70	269	game	todo				
-00471d80	81	game	todo				
-00471de0	55	game	todo				
-00471e20	54	game	todo				
-00471e60	83	game	todo				
-00471ec0	51	game	todo				
-00471f00	18	game	todo				
-00471f20	130	game	todo				Ignoring gunshot sound event for mega %d because it is the current interact object
+00471650	42	game	reversed	_sound_logic_Suspend		src/game/hearing.c:hearing_suspend	
+00471680	32	game	reversed	_sound_logic_Clear_heard		src/game/hearing.c:hearing_clear_heard	
+004716a0	36	game	reversed	_sound_logic_Cycle		src/game/hearing.c:hearing_cycle	
+004716d0	92	game	reversed	_sound_logic_Listen		src/game/hearing.c:hearing_listen	Unable to register mega %d to listen for [%s] - mega already registered for maximum %d sou
+00471730	64	game	reversed	_sound_logic_Unlisten		src/game/hearing.c:hearing_unlisten	Unable to unsubscribe object %d for sound [%s] because object is not listed in the sound l
+00471770	102	game	reversed	_sound_logic_Set_sensitivity		src/game/hearing.c:hearing_set_sensitivity	Attempt to set mega hearing sensitivity at %d out of range %d-%d.
+004717e0	37	game	reversed	_sound_logic_Heard_something		src/game/hearing.c:hearing_heard_something	
+00471810	47	game	reversed	_sound_logic_Heard_this		src/game/hearing.c:hearing_heard_this	
+00471840	339	game	reversed	_sound_logic_Sound_made		src/game/hearing.c:sound_made	Volume %d heard by mega %d from (%d, %d, %d)
+004719a0	53	game	reversed	_sound_logic_Last_x		src/game/hearing.c:hearing_last_place	
+004719e0	53	game	reversed	_sound_logic_Last_z		src/game/hearing.c:hearing_last_place	
+00471a20	58	game	reversed	_sound_logic_Has_heard		src/game/hearing.c:hearing_heard_something	
+00471a60	117	game	reversed	_sound_logic_Link_floors		src/game/hearing.c:hearing_link_floors	
+00471ae0	32	game	reversed	_sound_logic_Find		src/game/hearing.c:find	
+00471b00	361	game	reversed	_sound_logic_Volume		src/game/hearing.c:volume	Non-mega [%s] is subscribed to sound logic engine - only works for megas
+00471c70	269	game	reversed	_sound_logic_Same_area		src/game/hearing.c:same_area	
+00471d80	81	game	reversed	_sound_logic_Floors_linked		src/game/hearing.c:floors_linked	
+00471de0	55	game	reversed	_hearer_Create		src/game/hearing.c:create	
+00471e20	54	game	reversed	_hearer_Heard_this		src/game/hearing.c:hearing_heard_this	
+00471e60	83	game	reversed	_hearer_Listen		src/game/hearing.c:hearing_listen	
+00471ec0	51	game	reversed	_hearer_Unlisten		src/game/hearing.c:hearing_unlisten	
+00471f00	18	game	reversed	_hearer_Set_threshold		src/game/hearing.c:set_threshold	
+00471f20	130	game	reversed	_hearer_Hear		src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
 00471fb0	321	game	todo				Failed to open cluster: %s
 00472100	24	game	todo				Setting up session sfx data cluster "%s"
 00472120	24	game	todo				Setting up mission sfx data cluster "%s"

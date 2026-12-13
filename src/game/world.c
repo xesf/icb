@@ -113,6 +113,29 @@ int32_t floors_find(const FloorWorld *fw, float x, float z, float y, uint32_t ma
     return -1;
 }
 
+/* ICB 0x421fe0: is the point on this floor, as floors_find tests it? */
+int floors_holds(const FloorWorld *fw, uint32_t floor, float x, float z, float y, uint32_t margin)
+{
+    FloorRect r = floors_rect(fw, floor);
+    float m = (float)margin;
+
+    return r.y == (float)(int32_t)y && x >= r.x1 - m && x <= r.x2 + m && z >= r.z1 - m && z <= r.z2 + m;
+}
+
+/* ICB 0x4224f0: the highest floor height at or below y; the lowest one
+ * if y is below them all. */
+float floors_level_below(const FloorWorld *fw, float y)
+{
+    uint32_t i = fw->height_count;
+
+    if (i == 0)
+        return fw->height[0];
+    while (i-- > 0)
+        if (!(y < fw->height[i]))
+            return fw->height[i];
+    return fw->height[0];
+}
+
 /* ICB 0x421d90: is y exactly one of the floor heights? */
 int floors_is_height(const FloorWorld *fw, float y)
 {
