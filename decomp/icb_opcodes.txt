@@ -72,7 +72,7 @@
 69	0042b720	fn_get_pan_from_nico
 70	0042b700	fn_teleport_to_nico
 71	0042b740	fn_are_we_on_this_floor
-72	0042b760	
+72	0042b760	fn_is_object_on_our_floor
 73	0042b780	fn_is_object_on_screen
 74	0042b7a0	fn_get_state_flag
 75	0042b7e0	fn_set_custom
@@ -86,7 +86,7 @@
 83	004226b0	
 84	004226d0	fn_snap_face_object
 85	0042b880	
-86	0042b8a0	
+86	0042b8a0	fn_are_we_on_camera
 87	0042b8c0	fn_hold_if_off_screen
 88	004429d0	fn_mega_interacts
 89	00441040	fn_restart_object
@@ -177,7 +177,7 @@
 174	00425ee0	fn_post_named_event_to_object_id
 175	00412810	fn_set_custom_auto_door
 176	0040da10	fn_switch_to_manual_camera
-177	0040da30	
+177	0040da30	fn_release_manual_camera
 178	004276c0	
 179	0042bba0	
 180	00429200	
@@ -341,7 +341,7 @@
 338	0040d330	
 339	0040d350	
 340	0042c0e0	
-341	0042c100	
+341	0042c100	fn_is_dead_body_on_our_floor
 342	0040d7e0	
 343	004411c0	
 344	004411e0	

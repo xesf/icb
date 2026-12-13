@@ -19,7 +19,9 @@ rectangle at one height, named like `#floor5001#rect5001_01`.
 | 8 | 4 | z1 |
 | 12 | 4 | x2 (x1 ≤ x2 in every file) |
 | 16 | 4 | z2 (z1 ≤ z2 in every file) |
-| 20 | … | the 7-character name of the floor's camera, the camera's path (for example `cavern01\pc\camera01`) and more; not read yet |
+| 20 | 8 | the camera's short name (7 characters and a zero) |
+| 28 | 4 | offset of the camera's path, from the item (for example `cavern01\pc\camera01`); 0: no camera |
+| 32 | … | more, then the path and a `NOT_USED` string; not read yet |
 
 At most 48 floors and 9 distinct heights (the most in the data: 25 floors,
 8 heights).
@@ -111,3 +113,22 @@ is shown. `fn_prop_set_to_first_frame` and `fn_prop_set_to_last_frame`
 show one frame at once; `fn_test_prop_anim` asks whether the prop has the
 animation. A prop without the animation is shut down (and the two
 set-frame calls then answer "repeat", a quirk of the original).
+
+## `walkarea`: cameras for parts of a floor
+
+A linked file (In Cold Blood only; El Dorado's are empty, and so are 3 of
+In Cold Blood's 26). Each item holds a u32 at +8, the number of walkareas
+in it, then their u32 offsets from the item. A walkarea, with 32-bit
+integers:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 32 | unused (left-over text) |
+| 32 | 8 | the camera's short name |
+| 40 | 12 | x, y, z: a corner of the bounding box; y is the height |
+| 52 | 8 | its size along x and along z |
+| 60 | 4 | number of points, n |
+| 64 | 12 × n | the polygon's points (x, y, z); the last repeats the first |
+| 64 + 12n | … | the camera's path, zero-terminated |
+
+158 walkareas in all, at most 16 in a session (the engine takes 32).

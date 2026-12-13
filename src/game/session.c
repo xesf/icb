@@ -17,6 +17,7 @@
 #include "../core/clu.h"
 #include "../core/hash.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -120,11 +121,11 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     s->objects_data = load(f, &clu, "objects", &s->objects_size);
     s->scripts_data = load(f, &clu, "scripts", &s->scripts_size);
     {
-        static const char *const world[7] = { "markers",         "pxwgfloors",  "pxwgfeatures",   "pxwgpropanims",
-                                              "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight" };
-        uint32_t wsize[7] = { 0, 0, 0, 0, 0, 0, 0 };
+        static const char *const world[8] = { "markers",         "pxwgfloors",  "pxwgfeatures",    "pxwgpropanims",
+                                              "pxwgbarrierlist", "pxwgrouting", "pxwglineofsight", "walkarea" };
+        uint32_t wsize[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < 8; i++)
             s->world_data[i] = load(f, &clu, world[i], &wsize[i]);
         s->floors.error = world_error;
         s->floors.user = s;
@@ -139,6 +140,11 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         if (s->world_data[3] == NULL || linked_parse(&s->prop_anims, s->world_data[3], wsize[3]) != LINKED_OK)
             memset(&s->prop_anims, 0, sizeof(s->prop_anims));
         los_map_load(&s->los, s->world_data[6], wsize[6]);
+        /* ICB 0x468e20, the session's constructor: walkareas, no camera
+         * yet, and the first-cycle flag. */
+        cameras_load_walkareas(&s->cameras, s->world_data[7], wsize[7]);
+        cameras_reset(&s->cameras);
+        s->first_cycle = 1;
         world_size[0] = wsize[4];
         world_size[1] = wsize[5];
     }
@@ -161,6 +167,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     /* ICB 0x40a520, after the floors: barriers. */
     barriers_init(&s->barriers, s->world_data[4], world_size[0], s->world_data[5], world_size[1], &s->objects,
                   &s->prop_anims);
+    cameras_build(s);   /* ICB 0x40db80, after the markers */
     for (i = 0; i < s->count; i++) {
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
         s->logic[i].far_mode = 5;   /* ICB 0x441360; the rest starts at 0 */
@@ -205,7 +212,7 @@ void session_close(Session *s)
 
     free(s->objects_data);
     free(s->scripts_data);
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < 8; i++)
         free(s->world_data[i]);
     free(s->prop_state);
     free(s->logic);
@@ -413,8 +420,8 @@ void session_init_objects(Session *s)
     {
         int32_t p = linked_find_hash(&s->objects, hash_string("player"));
 
-        s->player_id = -1;
-        s->player_live = 0;
+        /* Without one (El Dorado) the player is whoever a script named
+         * with fn_set_as_player. */
         if (p >= 0 && s->logic[p].status != OBJ_STATUS_HELD) {
             s->player_id = p;   /* ICB 0x45b0a0 */
             s->player_live = 1;
@@ -432,6 +439,65 @@ void session_init_objects(Session *s)
  * object in script mode gets its pre-logic and one logic cycle. The other
  * modes, and the character, sound and conversation updates around the
  * loop, are not reversed yet. */
+/* ICB 0x46aef0: is the current character on a floor of the player's
+ * view? When it comes into view it gets "on_floor" from the player. The
+ * view is the camera in use, plus the floors linked to the player's
+ * floor's camera. The player itself is skipped. */
+static void check_on_floor(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+    int in;
+
+    if (s->player_id < 0 || (int32_t)s->cur_id == s->player_id)
+        return;
+    in = cameras_of_floor(&s->cameras, L->floor) == s->cameras.current ||
+         cameras_shows_floor(&s->cameras, cameras_of_floor(&s->cameras, s->logic[s->player_id].floor), L->floor);
+    if (!m->on_camera_floor && in)
+        events_post_to_object(&s->game->events, "on_floor", (int32_t)s->cur_id, s->player_id);
+    m->on_camera_floor = (uint8_t)in;
+}
+
+/* How far the current character is from the player in height. */
+static double player_height_gap(const Session *s)
+{
+    const ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (s->player_id < 0 || s->logic[s->player_id].mega == NULL)
+        return 0.0;   /* the original logs "no live player" */
+    return fabs(L->mega->y - s->logic[s->player_id].mega->y);
+}
+
+/* After its logic, or instead of it while asleep, a running character
+ * moves (not yet), finds its floor, checks whether it is in view, and
+ * goes to sleep if it is held off camera. Part of ICB 0x469fa0. Not done
+ * yet here: footsteps, idle animations (0x46aff0) and the per-character
+ * animation update (0x408f10). */
+static void mega_update(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+
+    if (L->image_type != 1 || L->status == OBJ_STATUS_HELD || m == NULL)
+        return;
+    floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
+    if (!s->first_cycle)
+        check_on_floor(s);
+    if (L->far_mode == 2 && !m->on_camera_floor)
+        L->mode = LOGIC_MODE_OFF_CAMERA_HOLD;
+    if (L->far_mode == 4 && !m->on_camera_floor && (double)m->slice_hold < player_height_gap(s))
+        L->mode = LOGIC_MODE_SLICE_HOLD;
+}
+
+/* A sleeping character wakes: its pending events go, then its logic. */
+static void wake(Session *s)
+{
+    s->logic[s->cur_id].mode = LOGIC_MODE_SCRIPT;
+    events_clear_all(&s->game->events, s->cur_id);
+}
+
+/* ICB 0x469fa0. Not reversed yet: the sound and conversation updates
+ * around the loop. */
 void session_cycle(Session *s)
 {
     uint32_t i;
@@ -444,19 +510,50 @@ void session_cycle(Session *s)
         if (L->status == OBJ_STATUS_HELD || L->asleep)
             continue;
         s->cur_id = i;
-        if (L->mode >= LOGIC_MODE_SIMPLE_ANIMATOR && L->mode <= LOGIC_MODE_AUTO_DOOR)
-            custom_logic(s);
-        if (L->mode == LOGIC_MODE_SCRIPT) {
+        switch (L->mode) {
+        case LOGIC_MODE_SCRIPT:
             pre_logic(s);
             one_logic_cycle(s);
-            /* After its logic a running character moves (not yet) and
-             * then finds its floor again. */
-            if (L->image_type == 1 && L->status != OBJ_STATUS_HELD && L->mega) {
-                const Mega *m = L->mega;
-
-                floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
+            mega_update(s);
+            break;
+        case LOGIC_MODE_SLICE_HOLD:
+            if (L->mega == NULL)
+                break;
+            /* Both can happen in one cycle, and the logic then runs twice. */
+            if (L->mega->on_camera_floor) {
+                wake(s);
+                one_logic_cycle(s);
             }
+            if ((double)L->mega->slice_hold > player_height_gap(s)) {
+                wake(s);
+                one_logic_cycle(s);
+            }
+            mega_update(s);
+            break;
+        case LOGIC_MODE_OFF_CAMERA_HOLD:
+        case LOGIC_MODE_HOLD_4:
+            if (L->mega && L->mega->on_camera_floor) {
+                wake(s);
+                one_logic_cycle(s);
+            } else if (s->first_cycle) {
+                one_logic_cycle(s);   /* nobody sleeps in the first cycle */
+            }
+            mega_update(s);
+            break;
+        case LOGIC_MODE_SIMPLE_ANIMATOR:
+        case LOGIC_MODE_BUTTON_DOOR:
+        case LOGIC_MODE_AUTO_DOOR:
+            custom_logic(s);
+            break;
         }
     }
+    s->first_cycle = 0;
     s->cycle++;
+}
+
+void session_frame(Session *s)
+{
+    session_cycle(s);
+    if (cameras_direct(s))
+        session_cycle(s);
 }

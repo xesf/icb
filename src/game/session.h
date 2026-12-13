@@ -18,6 +18,7 @@
 #include "world.h"
 #include "barriers.h"
 #include "sight.h"
+#include "camera.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -29,6 +30,10 @@
 /* Object logic modes. */
 #define LOGIC_MODE_SCRIPT 0    /* the object's scripts run */
 #define LOGIC_MODE_NONE   1    /* frozen by fn_no_logic: nothing runs */
+/* Characters asleep away from the player (camera.md): */
+#define LOGIC_MODE_SLICE_HOLD      2   /* wakes in view or near in height */
+#define LOGIC_MODE_OFF_CAMERA_HOLD 3   /* wakes in view */
+#define LOGIC_MODE_HOLD_4          4   /* as 3; nothing reversed sets it */
 #define LOGIC_MODE_SIMPLE_ANIMATOR 5
 #define LOGIC_MODE_BUTTON_DOOR     6
 #define LOGIC_MODE_AUTO_DOOR       7
@@ -47,6 +52,9 @@ typedef struct {
     uint32_t interact_target;  /* +812: object it is using */
     uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
     uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */
+    uint8_t  visible;          /* +1359: 1 at start; hidden ones are never in view */
+    uint8_t  on_camera_floor;  /* +1339: on a floor of the player's view */
+    int32_t  slice_hold;       /* +1388: fn_set_mega_slice_hold's height */
     uint8_t  in_shadow;        /* +1336: set by the renderer from the light
                                 * on the character; 0 without one */
     uint8_t  interacting;      /* +1329 (ED +1274) */
@@ -126,7 +134,7 @@ struct Session {
     ScriptVM     vm;
     /* markers, floors, features, prop anims, barrier list, routing, line
      * of sight */
-    uint8_t     *world_data[7];
+    uint8_t     *world_data[8];   /* ... and walkarea */
     FloorWorld   floors;
     Markers      markers;
     Linked       features;       /* "nico": prop positions */
@@ -134,6 +142,8 @@ struct Session {
     Barriers     barriers;
     LosMap       los;
     Sight        sight;          /* a global in the original */
+    Cameras      cameras;
+    uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     /* Per object: the frame its prop shows (the original's array at
      * session dword 31219). */
     uint32_t    *prop_state;
@@ -158,6 +168,9 @@ int session_open(Session *s, GameState *game, const char *cluster_path);
 void session_close(Session *s);
 void session_init_objects(Session *s);
 void session_cycle(Session *s);
+/* One frame: a logic cycle, then the camera director; a camera change
+ * runs another cycle at once, as the original does. */
+void session_frame(Session *s);
 void session_shut_down_object(Session *s, const char *why);
 const uint8_t *session_script(const Session *s, uint32_t hash);
 

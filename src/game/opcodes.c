@@ -318,6 +318,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
         return SCRIPT_FN_CONTINUE;
     }
     memset(&s->megas[s->mega_count], 0, sizeof(Mega));
+    s->megas[s->mega_count].visible = 1;   /* ICB 0x441420 */
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
     return SCRIPT_FN_CONTINUE;
 }
@@ -975,6 +976,183 @@ static int fn_mega_never_in_shadow(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- cameras (ICB 0x40da90.., 0x42dc30.., 0x432290..) ------------------
+ * src/game/camera.c. */
+
+#define CAMS(ctx) (&((Session *)(ctx))->cameras)
+
+static int32_t floor_named(void *ctx, ScriptValue name)
+{
+    return linked_find_hash(&((Session *)ctx)->floors.file, hash_string(STR(name)));
+}
+
+/* ICB 0x40da90: fn_floor_and_floor_camera_linked(floor, floor). Each
+ * floor shows in the other's camera view too. */
+static int fn_floor_and_floor_camera_linked(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (!cameras_link(CAMS(ctx), floor_named(ctx, params[0]), floor_named(ctx, params[1])))
+        fprintf(stderr, "%s: fn_floor_and_floor_camera_linked: bad floors %s, %s\n", cur_name(ctx),
+                STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40e700: fn_switch_to_manual_camera(set, camera, floor). Shows the
+ * camera "set\pc\camera" and treats the floor's camera as the one in
+ * view, until fn_release_manual_camera. */
+static int fn_switch_to_manual_camera(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Cameras *c = CAMS(ctx);
+    static char path[257];
+
+    (void)result;
+    c->current = cameras_of_floor(c, floor_named(ctx, params[2]));
+    c->manual = 1;
+    snprintf(path, sizeof(path), "%s\\pc\\%s", STR(params[0]), STR(params[1]));
+    c->shown_path = path;
+    c->shown_name = path;
+    c->changes++;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40e8a0: fn_release_manual_camera, our name ("Releasing manual
+ * camera"). The director picks the camera again. */
+static int fn_release_manual_camera(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (CAMS(ctx)->manual)
+        cameras_reset(CAMS(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42dc30: fn_is_object_on_our_floor(object). Is it in the view of
+ * our floor's camera? Always 0 in a session's first cycle. */
+static int fn_is_object_on_our_floor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    *result = 0;
+    if (s->first_cycle)
+        return SCRIPT_FN_CONTINUE;
+    if (id < 0) {
+        fprintf(stderr, "fn_is_object_on_our_floor - illegal object [%s]\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    *result = cameras_shows_floor(&s->cameras, cameras_of_floor(&s->cameras, cur_logic(ctx)->floor),
+                                  s->logic[id].floor);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42dd20: fn_is_dead_body_on_our_floor, our name. Is a dead
+ * character (not held) in the view of our floor's camera? */
+static int fn_is_dead_body_on_our_floor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t cam = cameras_of_floor(&s->cameras, cur_logic(ctx)->floor);
+    uint32_t i;
+
+    (void)params;
+    *result = 0;
+    for (i = 0; i < s->mega_list_count; i++) {
+        const ObjectLogic *o = &s->logic[s->mega_list[i]];
+
+        if (s->mega_list[i] != CUR(ctx) && o->mega && o->mega->dead && o->status != OBJ_STATUS_HELD &&
+            cameras_shows_floor(&s->cameras, cam, o->floor)) {
+            *result = 1;
+            break;
+        }
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42f270: fn_are_we_on_camera, our name. Is the current object in
+ * the view of the camera in use? */
+static int fn_are_we_on_camera(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = cameras_object_in_view(ctx, CUR(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42f290: fn_hold_if_off_screen. Holds the script on this call
+ * while the character is out of view. */
+static int fn_hold_if_off_screen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return cameras_object_in_view(ctx, CUR(ctx)) ? SCRIPT_FN_CONTINUE : SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x42dfb0: fn_are_we_on_screen. Projects the character with the
+ * camera's matrices, which come with the camera's file; with no camera
+ * loaded the original answers 0, and so does this. */
+static int fn_are_we_on_screen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)params;
+    *result = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432290: fn_set_camera_hold(flag). A prop with animations then
+ * sleeps while its camera is not in use (far mode 1; 5 is the default). */
+static int fn_set_camera_hold(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    if (linked_find_hash(&s->prop_anims, hash_string(cur_name(ctx))) >= 0)
+        cur_logic(ctx)->far_mode = params[0] ? 1 : 5;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432390: fn_set_mega_off_camera_hold. The character sleeps while
+ * it is out of the player's view. */
+static int fn_set_mega_off_camera_hold(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->mode = LOGIC_MODE_OFF_CAMERA_HOLD;
+    cur_logic(ctx)->far_mode = 2;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4323e0: fn_set_mega_slice_hold(height). The same, but it also
+ * wakes within that height of the player. */
+static int fn_set_mega_slice_hold(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    L->mode = LOGIC_MODE_SLICE_HOLD;
+    L->far_mode = 4;
+    if (L->mega)
+        L->mega->slice_hold = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x42cb30: fn_set_as_player(object). El Dorado's sessions have no
+ * object named "player"; a script picks the character to play. The
+ * original also clears two flags of the old and new players' character
+ * records (+1289, +1290) and sets a byte of their logic records (+457);
+ * their meaning is not known yet. */
+static int fn_set_as_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id < 0) {
+        fprintf(stderr, "fn_set_as_player: no object %s\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    s->player_id = id;   /* ED 0x45aa60, Set_player_id */
+    s->player_live = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
@@ -1031,6 +1209,18 @@ static const struct {
     { "fn_line_of_sight_now", fn_line_of_sight_now },
     { "fn_can_see_in_dark", fn_can_see_in_dark },
     { "fn_mega_never_in_shadow", fn_mega_never_in_shadow },
+    { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },
+    { "fn_switch_to_manual_camera", fn_switch_to_manual_camera },
+    { "fn_release_manual_camera", fn_release_manual_camera },
+    { "fn_is_object_on_our_floor", fn_is_object_on_our_floor },
+    { "fn_is_dead_body_on_our_floor", fn_is_dead_body_on_our_floor },
+    { "fn_are_we_on_camera", fn_are_we_on_camera },
+    { "fn_hold_if_off_screen", fn_hold_if_off_screen },
+    { "fn_are_we_on_screen", fn_are_we_on_screen },
+    { "fn_set_camera_hold", fn_set_camera_hold },
+    { "fn_set_mega_off_camera_hold", fn_set_mega_off_camera_hold },
+    { "fn_set_mega_slice_hold", fn_set_mega_slice_hold },
+    { "fn_set_as_player", fn_set_as_player },
     { "fn_stop_interact", fn_stop_interact },
     { "fn_print", fn_print },
     { "fn_set_weapon", fn_set_weapon },

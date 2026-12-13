@@ -79,7 +79,7 @@
 76	0042d770	
 77	0042d790	fn_snap_face_object
 78	00435cf0	
-79	00435d10	
+79	00435d10	fn_are_we_on_camera
 80	00435d30	fn_hold_if_off_screen
 81	004477f0	fn_mega_interacts
 82	00445880	fn_restart_object
@@ -138,8 +138,8 @@
 135	00406920	fn_test_prop_anim
 136	00431ad0	fn_post_named_event_to_object_id
 137	00410970	fn_set_custom_auto_door
-138	0040caf0	
-139	0040cb10	
+138	0040caf0	fn_switch_to_manual_camera
+139	0040cb10	fn_release_manual_camera
 140	004333c0	
 141	0042d850	
 142	004337f0	fn_register_for_auto_interaction

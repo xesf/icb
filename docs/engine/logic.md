@@ -45,7 +45,7 @@ updates sound, conversations and the Remora (not reversed yet). Then, for each o
 |---:|---|
 | 0 | Scripts: the pre-logic check, then one logic cycle. |
 | 1 | Frozen by `fn_no_logic`: nothing runs. |
-| 2, 3, 4 | Characters far from the player wait (distance on the y axis; not reversed yet). |
+| 2, 3, 4 | Characters asleep out of the player's view (`camera.md`): mode 3 (`fn_set_mega_off_camera_hold`; 4 is the same) wakes when it comes into view, mode 2 (`fn_set_mega_slice_hold(h)`) also within h of the player's height. Their floor and view are still updated. |
 | 5, 6, 7 | Built-in logic instead of scripts, set by `fn_set_custom_simple_animator`, `fn_set_custom_button_operated_door` and `fn_set_custom_auto_door`. See below. |
 
 After the logic, characters (image type 1) get their animation and
@@ -158,6 +158,14 @@ yet, so for now only requests and events trigger this.
 | `fn_set_field_of_view(deg)`, `fn_set_sight_range(d)`, `fn_set_sight_height(h)` | The watcher's limits. |
 | `fn_line_of_sight_suspend()`, `fn_line_of_sight_unsuspend()`, `fn_line_of_sight_now(o, stance)` | See `sight.md`. |
 | `fn_can_see_in_dark(flag)`, `fn_mega_never_in_shadow(flag)` | The dark rule. |
+| `fn_is_object_on_our_floor(o)` | Is o in the view of our floor's camera? 0 in the first cycle. |
+| `fn_is_dead_body_on_our_floor()` | Is a dead character in that view? Our name. |
+| `fn_are_we_on_camera()`, `fn_hold_if_off_screen()` | Are we in the view of the camera in use? The second holds the script until we are. The first name is ours. |
+| `fn_are_we_on_screen()` | Projects with the camera file's matrices; 0 without a camera loaded, as here. |
+| `fn_floor_and_floor_camera_linked(f1, f2)` | Each floor shows in the other's camera view too. |
+| `fn_switch_to_manual_camera(set, camera, floor)`, `fn_release_manual_camera()` | A fixed camera, until released (second name ours). |
+| `fn_set_camera_hold(flag)`, `fn_set_mega_off_camera_hold()`, `fn_set_mega_slice_hold(h)` | Sleep out of view: props (far mode 1) and characters (modes 3 and 2). |
+| `fn_set_as_player(o)` | El Dorado: o is the player. |
 | `fn_set_weapon(name)` | `unarmed`, `gun`, `crouched` or `crouched_gun`. An unknown name pauses the script. |
 | `fn_get_persons_weapon(object)` | 1 if the character holds a gun (`gun`, `crouched_gun`). |
 | `fn_set_to_dead()`, `fn_get_state_flag(object)` | Mark the character dead; ask whether it is. A dead character is not animated. |

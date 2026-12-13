@@ -10,7 +10,7 @@
  *   icbtool items <cluster> <file>    items of a linked data file in a cluster
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
  *   icbtool objects <session>         objects with their scripts and variables
- *   icbtool run <session> [cycles] [-o]  run a session's objects headless, with a trace
+ *   icbtool run <session> [frames] [-o]  run a session's objects headless, with a trace
  *                                       (-o: the state of each object at the end)
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
@@ -473,12 +473,17 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
     printf("# init\n");
     session_init_objects(&s);
     for (i = 0; i < cycles; i++) {
-        printf("# cycle %u\n", i);
-        session_cycle(&s);
+        unsigned changes = s.cameras.changes;
+
+        printf("# frame %u (cycle %u)\n", i, s.cycle);
+        session_frame(&s);
+        if (s.cameras.changes != changes)
+            printf("# camera %s (%s)\n", s.cameras.shown_name ? s.cameras.shown_name : "?",
+                   s.cameras.shown_path ? s.cameras.shown_path : "?");
     }
     for (i = 0; i < s.count; i++)
         held += s.logic[i].status == OBJ_STATUS_HELD;
-    printf("# after %u cycles: %u of %u objects held\n", cycles, held, s.count);
+    printf("# after %u frames (%u logic cycles): %u of %u objects held\n", cycles, s.cycle, held, s.count);
     {
         unsigned modes[8] = { 0 }, asleep = 0, shown = 0;
 
@@ -506,9 +511,18 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
                     printf(" %d", L->area[k]);
             }
             if (L->mega)
-                printf(" at %.0f %.0f %.0f", L->mega->x, L->mega->y, L->mega->z);
+                printf(" at %.0f %.0f %.0f camera %d%s", L->mega->x, L->mega->y, L->mega->z,
+                       cameras_of_floor(&s.cameras, L->floor), cameras_object_in_view(&s, i) ? " in view" : "");
             printf("\n");
         }
+    if (list_objects) {
+        printf("# player %d, %u cameras, camera in view %d, %u walkareas%s\n", s.player_id, s.cameras.count,
+               s.cameras.current, s.cameras.walkarea_count, s.cameras.in_walkarea ? " (in one)" : "");
+        if (s.player_id >= 0)
+            printf("# player floor %d (camera %d), %s\n", s.logic[s.player_id].floor,
+                   cameras_of_floor(&s.cameras, s.logic[s.player_id].floor),
+                   s.logic[s.player_id].mega ? "a character" : "not a character");
+    }
     if (list_objects)
         for (i = 0; i < s.count && i < SIGHT_OBJECT_MAX; i++) {
             unsigned j;
@@ -726,7 +740,7 @@ static int usage(void)
           "       icbtool items <cluster> <file>\n"
           "       icbtool script <cluster> [hash]\n"
           "       icbtool objects <session>\n"
-          "       icbtool run <session> [cycles] [-o]\n"
+          "       icbtool run <session> [frames] [-o]\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n", stderr);
     return 2;

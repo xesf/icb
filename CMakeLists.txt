@@ -28,6 +28,7 @@ add_library(icbcore STATIC
     src/game/custom.c
     src/game/barriers.c
     src/game/sight.c
+    src/game/camera.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)

@@ -95,21 +95,21 @@ addr	size	kind	status	name	match	src	hint
 0040c8e0	8	game	todo				
 0040c8f0	139	game	todo				fn_set_neck_vector called by non mega %s
 0040c980	336	game	todo				This file is not searchable by name and was created as such (name %s)
-0040cad0	24	game	todo	op_fn_floor_and_floor_camera_linked	~0040d9f0		optable[118]@4b3e88
-0040caf0	24	game	todo				optable[138]@4b3e88
-0040cb10	24	game	todo				optable[139]@4b3e88
+0040cad0	24	game	reversed	op_fn_floor_and_floor_camera_linked	0040d9f0	src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[118]@4b3e88
+0040caf0	24	game	reversed	op_fn_switch_to_manual_camera	0040da10	src/game/opcodes.c:fn_switch_to_manual_camera	optable[138]@4b3e88
+0040cb10	24	game	reversed	op_fn_release_manual_camera	0040da30	src/game/opcodes.c:fn_release_manual_camera	optable[139]@4b3e88
 0040cb30	24	game	todo				optable[250]@4b3e88
 0040cb50	24	game	todo	op_fn_is_current_location	~0040da70		optable[316]@4b3e88
-0040cb70	239	game	todo	fn_floor_and_floor_camera_linked	~0040da90		fn_floor_and_floor_camera_linked cant find floor [%s]
-0040cc60	437	game	todo		~0040db80		\n***********building camera table**************
-0040ce20	205	game	todo				no live player - must stop
-0040cef0	30	game	todo				
-0040cf10	384	game	todo				no named camera! - entering TEMP_NETHACK
-0040d090	262	game	todo		~0040e380		camera director cant choose a scene as player object has been shut down
-0040d1a0	143	game	todo				%s\pc\%s
+0040cb70	239	game	reversed	_game_session_fn_floor_and_floor_camera_linked	0040da90	src/game/opcodes.c:fn_floor_and_floor_camera_linked	fn_floor_and_floor_camera_linked cant find floor [%s]
+0040cc60	437	game	reversed	_game_session_Build_camera_table	0040db80	src/game/camera.c:cameras_build	\n***********building camera table**************
+0040ce20	205	game	reversed	_game_session_Object_in_view	0040dd40	src/game/camera.c:cameras_object_in_view	no live player - must stop
+0040cef0	30	game	reversed	_game_session_Reset_camera_director	0040de10	src/game/camera.c:cameras_reset	
+0040cf10	384	game	reversed	_game_session_Camera_director	0040ded0	src/game/camera.c:cameras_direct	no named camera! - entering TEMP_NETHACK
+0040d090	262	game	reversed	_game_session_Director_player_floor	0040e380	src/game/camera.c:cameras_direct	camera director cant choose a scene as player object has been shut down
+0040d1a0	143	game	reversed	_game_session_fn_switch_to_manual_camera	0040e700	src/game/opcodes.c:fn_switch_to_manual_camera	%s\pc\%s
 0040d230	70	game	todo				
 0040d280	146	game	todo	fn_is_current_location	~0040e800		no live player - must stop
-0040d320	47	game	todo		~0040e8a0		Releasing manual camera
+0040d320	47	game	reversed	_game_session_fn_release_manual_camera	0040e8a0	src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
 0040d350	274	game	todo				
 0040d470	24	game	todo				optable[110]@4b3e88
 0040d490	24	game	todo				optable[149]@4b3e88
@@ -311,13 +311,13 @@ addr	size	kind	status	name	match	src	hint
 0042c8a0	185	game	reversed	_event_manager_PostRepeatingEvent	00421840	src/game/events.c:events_post_repeating	Run out of event timer slots in _event_manager::PostRepeatingEvent()
 0042c960	115	game	todo				
 0042c9e0	303	game	todo		~00421980		Error restoring event timers from save file
-0042cb10	24	game	todo	op_fn_set_as_player			optable[313]@4b3e88
-0042cb30	324	game	todo	fn_set_as_player			This file is not searchable by name and was created as such (name %s)
+0042cb10	24	game	reversed	op_fn_set_as_player		src/game/opcodes.c:fn_set_as_player	optable[313]@4b3e88
+0042cb30	324	game	reversed	_game_session_fn_set_as_player		src/game/opcodes.c:fn_set_as_player	This file is not searchable by name and was created as such (name %s)
 0042cc80	709	game	reversed	_floor_world_Initialise	00421ac0	src/game/world.c:floors_init	pxwgfloors
 0042cf50	62	game	reversed	_floor_world_IsFloorHeight	00421d90	src/game/world.c:floors_is_height	
 0042cf90	104	game	todo				
-0042d000	126	game	todo		~00421e40		*_floor_world destructing*
-0042d080	50	game	todo				This file is not searchable by name and was created as such (name %s)
+0042d000	126	game	reversed	_floor_world_Height_level	00421e40	src/game/camera.c:height_level	*_floor_world destructing*
+0042d080	50	game	reversed	_floor_world_Floor_by_name	00421ec0	src/game/opcodes.c:floor_named	This file is not searchable by name and was created as such (name %s)
 0042d0c0	224	game	reversed	_floor_world_FindFloor	00421f00	src/game/world.c:floors_find	
 0042d1a0	173	game	todo				
 0042d250	255	game	todo				x : %d    y : %d    z : %d    
@@ -590,15 +590,15 @@ addr	size	kind	status	name	match	src	hint
 00435bd0	24	game	todo	op_fn_teleport_to_nico	~0042b700		optable[65]@4b3e88
 00435bf0	24	game	todo	op_fn_get_pan_from_nico	~0042b720		optable[64]@4b3e88
 00435c10	24	game	todo	op_fn_are_we_on_this_floor	~0042b740		optable[66]@4b3e88
-00435c30	24	game	todo	op_fn_is_object_on_our_floor			optable[67]@4b3e88
+00435c30	24	game	reversed	op_fn_is_object_on_our_floor	0042b760	src/game/opcodes.c:fn_is_object_on_our_floor	optable[67]@4b3e88
 00435c50	24	game	todo	op_fn_is_object_on_screen	~0042b780		optable[68]@4b3e88
 00435c70	24	game	todo	op_fn_set_custom	~0042b7e0		optable[69]@4b3e88
 00435c90	24	game	reversed	op_fn_print	0042b800	src/game/opcodes.c:fn_print	optable[70]@4b3e88
 00435cb0	24	game	todo	op_fn_message_var	~0042b820		optable[130]@4b3e88
 00435cd0	24	game	reversed	op_fn_is_object_near	0042b860	src/game/opcodes.c:fn_is_object_near	optable[75]@4b3e88
 00435cf0	24	game	todo				optable[78]@4b3e88
-00435d10	24	game	todo				optable[79]@4b3e88
-00435d30	24	game	todo	op_fn_hold_if_off_screen	~0042b8c0		optable[80]@4b3e88
+00435d10	24	game	reversed	op_fn_are_we_on_camera	0042b8a0	src/game/opcodes.c:fn_are_we_on_camera	optable[79]@4b3e88
+00435d30	24	game	reversed	op_fn_hold_if_off_screen	0042b8c0	src/game/opcodes.c:fn_hold_if_off_screen	optable[80]@4b3e88
 00435d50	24	game	todo	op_fn_object_near_nico	~0042b8e0		optable[83]@4b3e88
 00435d70	24	game	todo	op_fn_teleport_y_to_id	~0042b900		optable[84]@4b3e88
 00435d90	24	game	todo	op_fn_call_socket_id	~0042b920		optable[85]@4b3e88
@@ -619,7 +619,7 @@ addr	size	kind	status	name	match	src	hint
 00435f70	24	game	reversed	op_fn_get_objects_x	0042bd20	src/game/opcodes.c:fn_get_objects_x	optable[178]@4b3e88
 00435f90	24	game	reversed	op_fn_get_objects_y	0042bd40	src/game/opcodes.c:fn_get_objects_y	optable[179]@4b3e88
 00435fb0	24	game	reversed	op_fn_get_objects_z	0042bd60	src/game/opcodes.c:fn_get_objects_z	optable[180]@4b3e88
-00435fd0	24	game	todo	op_fn_are_we_on_screen	~0042bd80		optable[181]@4b3e88
+00435fd0	24	game	reversed	op_fn_are_we_on_screen	0042bd80	src/game/opcodes.c:fn_are_we_on_screen	optable[181]@4b3e88
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	todo				optable[186]@4b3e88
 00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
@@ -653,10 +653,10 @@ addr	size	kind	status	name	match	src	hint
 004363b0	24	game	todo				optable[287]@4b3e88
 004363d0	24	game	todo	op_fn_set_object_visible	~0042c240		optable[288]@4b3e88
 004363f0	24	game	reversed	op_fn_set_to_dead	0042c260	src/game/opcodes.c:fn_set_to_dead	optable[290]@4b3e88
-00436410	24	game	todo	op_fn_set_camera_hold	~0042c280		optable[294]@4b3e88
+00436410	24	game	reversed	op_fn_set_camera_hold	0042c280	src/game/opcodes.c:fn_set_camera_hold	optable[294]@4b3e88
 00436430	24	game	todo	op_fn_set_mega_wait_for_player	~0042c2a0		optable[295]@4b3e88
-00436450	24	game	todo	op_fn_set_mega_off_camera_hold	~0042c2c0		optable[296]@4b3e88
-00436470	24	game	todo	op_fn_set_mega_slice_hold	~0042c2e0		optable[297]@4b3e88
+00436450	24	game	reversed	op_fn_set_mega_off_camera_hold	0042c2c0	src/game/opcodes.c:fn_set_mega_off_camera_hold	optable[296]@4b3e88
+00436470	24	game	reversed	op_fn_set_mega_slice_hold	0042c2e0	src/game/opcodes.c:fn_set_mega_slice_hold	optable[297]@4b3e88
 00436490	24	game	todo				optable[298]@4b3e88
 004364b0	24	game	todo				optable[301]@4b3e88
 004364d0	24	game	todo	op_fn_set_sleep	~0042c340		optable[305]@4b3e88
@@ -704,9 +704,9 @@ addr	size	kind	status	name	match	src	hint
 00437d20	150	game	todo	fn_teleport_y_to_id	~0042db10		fn_teleport_y_to_id to %d
 00437dc0	119	game	todo	fn_are_we_on_this_floor	~0042dbb0		fn_are_we_on_this_floor cant locate floor [%s]
 00437e40	205	game	todo		~0042e610		fn-set-weapon [%s]
-00437f10	238	game	todo	fn_is_object_on_our_floor			This file is not searchable by name and was created as such (name %s)
+00437f10	238	game	reversed	_game_session_fn_is_object_on_our_floor	0042dc30	src/game/opcodes.c:fn_is_object_on_our_floor	This file is not searchable by name and was created as such (name %s)
 00438000	430	game	todo	fn_is_object_on_screen	~0042de00		fn_is_object_on_screen [%s]
-004381b0	310	game	todo	fn_are_we_on_screen	~0042dfb0		fn_are_we_on_screen() - object id = %d
+004381b0	310	game	reversed	_game_session_fn_are_we_on_screen	0042dfb0	src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 004382f0	296	game	reversed	fn_get_objects_lvar_value	0042e0f0	src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 00438420	360	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	todo	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]
@@ -730,8 +730,8 @@ addr	size	kind	status	name	match	src	hint
 00438fd0	193	game	todo	fn_has_mega_our_height	~0042ee50		This file is not searchable by name and was created as such (name %s)
 004390a0	387	game	reversed	_game_session_fn_is_object_near	0042ef20	src/game/opcodes.c:fn_is_object_near	This file is not searchable by name and was created as such (name %s)
 00439230	447	game	todo	fn_is_mega_near_mega	~0042f0b0		This file is not searchable by name and was created as such (name %s)
-004393f0	31	game	todo				
-00439410	67	game	todo	fn_hold_if_off_screen	~0042f290		fn_hold_if_off_screen only works with megas [%s]
+004393f0	31	game	reversed	_game_session_fn_are_we_on_camera	0042f270	src/game/opcodes.c:fn_are_we_on_camera	
+00439410	67	game	reversed	_game_session_fn_hold_if_off_screen	0042f290	src/game/opcodes.c:fn_hold_if_off_screen	fn_hold_if_off_screen only works with megas [%s]
 00439460	378	game	todo	fn_object_near_nico	~0042f2e0		This file is not searchable by name and was created as such (name %s)
 004395e0	414	game	todo				
 00439780	183	game	todo	fn_set_watch	~004304f0		This file is not searchable by name and was created as such (name %s)
@@ -772,10 +772,10 @@ addr	size	kind	status	name	match	src	hint
 0043aad0	127	game	todo	fn_set_object_visible	~004321a0		This file is not searchable by name and was created as such (name %s)
 0043ab50	26	game	todo				
 0043ab70	71	game	reversed	_game_session_fn_set_to_dead	00432240	src/game/opcodes.c:fn_set_to_dead	fn_set_to_dead called for [%s] but not a mega
-0043abc0	182	game	todo	fn_set_camera_hold	~00432290		fn_set_camera_hold called for [%s] but this is for props only
+0043abc0	182	game	reversed	_game_session_fn_set_camera_hold	00432290	src/game/opcodes.c:fn_set_camera_hold	fn_set_camera_hold called for [%s] but this is for props only
 0043ac80	60	game	todo	fn_set_mega_wait_for_player	~00432350		fn_set_mega_wait_for_player called for [%s] but not a mega
-0043acc0	76	game	todo	fn_set_mega_off_camera_hold	~00432390		fn_set_mega_off_camera_hold called for [%s] but not a mega
-0043ad10	94	game	todo	fn_set_mega_slice_hold	~004323e0		fn_set_mega_slice_hold called for [%s] but not a mega
+0043acc0	76	game	reversed	_game_session_fn_set_mega_off_camera_hold	00432390	src/game/opcodes.c:fn_set_mega_off_camera_hold	fn_set_mega_off_camera_hold called for [%s] but not a mega
+0043ad10	94	game	reversed	_game_session_fn_set_mega_slice_hold	004323e0	src/game/opcodes.c:fn_set_mega_slice_hold	fn_set_mega_slice_hold called for [%s] but not a mega
 0043ad70	147	game	todo	fn_lock_y	~00432440		This file is not searchable by name and was created as such (name %s)
 0043ae10	21	game	todo				
 0043ae30	98	game	todo	fn_set_manual_interact_object			This file is not searchable by name and was created as such (name %s)
@@ -1193,7 +1193,7 @@ addr	size	kind	status	name	match	src	hint
 00459f70	414	game	todo				
 0045a110	1244	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
 0045a5f0	1131	game	todo				Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d
-0045aa60	109	game	todo		~0045b0a0		\nSet_player_id %d
+0045aa60	109	game	named	_player_Set_player_id	~0045b0a0		\nSet_player_id %d
 0045aad0	21	game	todo	fn_can_hear_players_feet	~0045b630		fn_can_hear_players_feet NOT USED
 0045aaf0	46	game	todo				
 0045ab20	403	game	todo				no live player - must stop
@@ -1310,7 +1310,7 @@ addr	size	kind	status	name	match	src	hint
 004645c0	344	game	reversed	_game_session_One_logic_cycle	0046aad0	src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
 00464720	379	game	todo		~0046ac30		This file is not searchable by name and was created as such (name %s)
 004648a0	191	game	todo				This file is not searchable by name and was created as such (name %s)
-00464960	256	game	todo		~0046aef0		no live player - must stop
+00464960	256	game	reversed	_game_session_Check_on_floor	0046aef0	src/game/session.c:check_on_floor	no live player - must stop
 00464a60	354	game	todo				no live player - must stop
 00464bd0	58	game	todo				
 00464c10	409	game	todo		~0046b1f0		%s\data\%s%s.ttrans

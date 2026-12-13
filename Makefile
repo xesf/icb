@@ -6,7 +6,8 @@
 #   make run       run every session of both games headless (needs data/)
 #   make run-icb   ... of In Cold Blood only
 #   make run-ed    ... of El Dorado only
-#                  CYCLES=n sets the logic cycles per session (default 100).
+#                  CYCLES=n sets the frames per session (default 100); a frame
+#                  is a logic cycle, two when the camera changes.
 #                  SESSION=<path to a .sex file> runs that one session and
 #                  prints its full trace and object list instead.
 #   make progress  update docs/PROGRESS.md from decomp/functions/
@@ -24,7 +25,7 @@ define run_game
 	elif [ ! -d $(1)/m ]; then \
 		echo "$(1)/m not found: extract the game data first"; exit 1; \
 	else \
-		echo "== $(1): $(CYCLES) cycles per session"; \
+		echo "== $(1): $(CYCLES) frames per session"; \
 		for f in $$(find $(1)/m -name '*.sex' | sort); do \
 			echo "-- $$f"; \
 			$(BUILD)/icbtool run $$f $(CYCLES) | grep -E '^# (after|running)' || exit 1; \
