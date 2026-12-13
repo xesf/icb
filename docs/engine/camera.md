@@ -1,7 +1,8 @@
 # Cameras
 
-What the logic knows of cameras. Nothing is drawn yet; the logic only needs
-to know which camera is in use. Code: `src/game/camera.c`; the original's
+What the logic knows of cameras. Nothing is drawn yet. The logic needs to
+know which camera is in use, which props its picture shows, and where
+things fall on the screen. Code: `src/game/camera.c`; the original's
 are at ICB `0x40da90`..`0x40ead0` and are the same in El Dorado
 (`0x40cb70`..), less the walkareas.
 
@@ -29,7 +30,8 @@ use from where the player stands:
   is shown. The player must move 30 units before the director looks again,
   after entering or leaving one.
 - `fn_switch_to_manual_camera` fixes the camera until
-  `fn_release_manual_camera`.
+  `fn_release_manual_camera`. Its file is named by the hash of
+  `<set>\pc\<camera>`.
 
 When the camera changes, the original runs a second logic cycle at once,
 before anything is drawn. A session's first frame always does this, as
@@ -48,5 +50,42 @@ frames are often 101 logic cycles.
 - `fn_is_object_on_our_floor`, `fn_hold_if_off_screen` and others ask
   about views.
 - Props can be held to sleep while their camera is not in use
-  (`fn_set_camera_hold`). Which props a camera shows comes from the camera
-  files, not loaded yet, so every prop counts as in view.
+  (`fn_set_camera_hold`); see below.
+
+## Loading a camera (ICB `0x469780`)
+
+Every camera change loads the camera's file (`../formats/cam.md`), even
+when the camera is the same as before. After the load, ICB `0x4697b0`
+goes through the props (objects that are not characters):
+
+- A prop is *on camera* if its name is in the file's list of props: the
+  props drawn into the camera's picture.
+- A prop held by `fn_set_camera_hold` (far mode 1) wakes when on camera,
+  and sleeps when not.
+- Any other sleeping prop wakes when on camera.
+
+Doors and animators with nothing to do go to sleep while not on camera
+(`logic.md`). Before the first camera, every object counts as on camera
+(ICB `0x469840`).
+
+The load also starts the background's weather. The weather draws random
+numbers, and scripts see the effect (`../formats/cam.md`).
+
+## Where things fall on the screen
+
+The projection (ICB `0x446470`, the PlayStation GTE's "world to film")
+rotates a point into the camera's frame. It takes whole units, and uses
+16-bit matrices and 32-bit sums that wrap, as on the PlayStation. It then
+divides x and y by the depth and multiplies by the focal length. The
+screen is 640 × 480, centred: a point is on it if |x| ≤ 320 and
+|y| ≤ 240. Depths are negative in front of the camera, in units; the near
+depth is 100 and the far depth 8000.
+
+- `fn_is_object_on_screen(name)` (ICB `0x42de00`): is the object's point
+  on the screen, and at least 100 in front? For a character this is its
+  feet, for a prop its position. The test ignores the camera's view.
+- `fn_are_we_on_screen()` (ICB `0x42dfb0`): the current character must
+  be in the camera's view, with its feet more than 100 in front. Then a
+  box 200 wide, 200 deep and 200 high, standing at its feet, must be at
+  least partly on the screen and in depth (ICB `0x401000`).
+- Both answer 0 when no camera file is loaded.

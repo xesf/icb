@@ -112,6 +112,15 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
 
     memset(s, 0, sizeof(*s));
     s->game = game;
+    camera_set_free(&s->cameras.set);
+    /* The camera files are in a folder named as the cluster. */
+    snprintf(s->dir, sizeof(s->dir), "%s", cluster_path);
+    {
+        char *dot = strrchr(s->dir, '.');
+
+        if (dot != NULL && strpbrk(dot, "/\\") == NULL)
+            *dot = '\0';
+    }
     if (f == NULL)
         return 1;
     if (clu_read(&clu, f) != CLU_OK) {
@@ -215,6 +224,7 @@ void session_close(Session *s)
 {
     uint32_t i;
 
+    camera_set_free(&s->cameras.set);
     free(s->objects_data);
     free(s->scripts_data);
     for (i = 0; i < 10; i++)

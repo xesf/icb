@@ -4,8 +4,8 @@
 # status: todo | named | reversed | verified | skip    kind: game | crt | thunk | lib
 # match (ED only): ICB address of the same function, ~addr = automatic guess, new = ED only
 addr	size	kind	status	name	match	src	hint
-00401000	1531	game	todo				
-00401600	592	game	todo				
+00401000	1531	game	reversed	box_off_screen		src/game/camera.c:camera_box_off_screen	
+00401600	592	game	reversed	MulMatrix		src/game/camera.c:mul_matrix	
 00401850	42	game	todo				
 00401880	298	game	todo				
 004019b0	491	game	todo				
@@ -666,7 +666,7 @@ addr	size	kind	status	name	match	src	hint
 0042b720	24	game	todo	op_fn_get_pan_from_nico			optable[69]@4c69d8
 0042b740	24	game	todo	op_fn_are_we_on_this_floor			optable[71]@4c69d8
 0042b760	24	game	reversed	op_fn_is_object_on_our_floor		src/game/opcodes.c:fn_is_object_on_our_floor	optable[72]@4c69d8
-0042b780	24	game	todo	op_fn_is_object_on_screen			optable[73]@4c69d8
+0042b780	24	game	reversed	op_fn_is_object_on_screen		src/game/opcodes.c:fn_is_object_on_screen	optable[73]@4c69d8
 0042b7a0	24	game	reversed	op_fn_get_state_flag		src/game/opcodes.c:fn_get_state_flag	optable[74]@4c69d8
 0042b7c0	24	game	reversed	op_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	optable[40]@4c69d8
 0042b7e0	24	game	todo	op_fn_set_custom			optable[75]@4c69d8
@@ -796,7 +796,7 @@ addr	size	kind	status	name	match	src	hint
 0042dbb0	119	game	todo	fn_are_we_on_this_floor			fn_are_we_on_this_floor cant locate floor [%s]
 0042dc30	238	game	reversed	_game_session_fn_is_object_on_our_floor		src/game/opcodes.c:fn_is_object_on_our_floor	This file is not searchable by name and was created as such (name %s)
 0042dd20	215	game	reversed	_game_session_fn_is_dead_body_on_our_floor		src/game/opcodes.c:fn_is_dead_body_on_our_floor	
-0042de00	430	game	todo	fn_is_object_on_screen			fn_is_object_on_screen [%s]
+0042de00	430	game	reversed	fn_is_object_on_screen		src/game/opcodes.c:fn_is_object_on_screen	fn_is_object_on_screen [%s]
 0042dfb0	310	game	reversed	_game_session_fn_are_we_on_screen		src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 0042e0f0	284	game	reversed	fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 0042e210	344	game	todo	fn_set_objects_lvar_value			[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
@@ -1224,7 +1224,7 @@ addr	size	kind	status	name	match	src	hint
 00446140	54	game	todo				
 00446180	302	game	todo				new size %d out of memory alloc %d used %d\n
 004462b0	445	game	todo				delete unknown ptr 0x%08x\n
-00446470	289	game	todo				
+00446470	289	game	reversed	world_to_film		src/game/camera.c:camera_world_to_film	
 004465a0	67	game	todo				
 004465f0	58	game	todo				
 00446630	58	game	todo				
@@ -1596,8 +1596,8 @@ addr	size	kind	status	name	match	src	hint
 00468e20	2209	game	todo	_game_session__game_session			font.pcfont
 004696d0	28	game	todo				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
 004696f0	139	game	todo				*session destructing*
-00469780	46	game	todo				
-004697b0	136	game	named	_game_session_Update_props_on_camera			
+00469780	46	game	reversed	_game_session_Load_camera		src/game/camera.c:camera_set_load	
+004697b0	136	game	reversed	_game_session_Update_props_on_camera		src/game/camera.c:camera_update_props	
 00469840	71	game	named	_game_session_Wake_all_doors		src/game/session.c:session_init_objects	
 00469890	1424	game	named	_game_session_Initialise_objects		src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
 00469e20	383	game	todo				\nPre_Initialise_objects
@@ -1621,19 +1621,19 @@ addr	size	kind	status	name	match	src	hint
 0046b720	60	game	todo				
 0046b760	5	thunk	todo				
 0046b770	114	game	todo				
-0046b7f0	405	game	todo				\M\%s\%s.CAM
-0046b990	141	game	todo				None
-0046ba20	123	game	todo				
-0046baa0	263	game	todo				Camera %s is out of date.
+0046b7f0	405	game	reversed	_set_Init		src/game/camera.c:load_set	\M\%s\%s.CAM
+0046b990	141	game	reversed	_set_Reset		src/game/camera.c:camera_set_free	None
+0046ba20	123	game	reversed	_set_DoesPropExist		src/game/camera.c:camera_set_has_prop	
+0046baa0	263	game	named	_set_Init_background			Camera %s is out of date.
 0046bbb0	2696	game	todo	Set_Load_props			Set::Load_props called but there are still props using surfaces !
 0046c640	159	game	todo				
 0046c6e0	119	game	todo				
 0046c760	2072	game	todo				[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 0046cf80	120	game	todo				
-0046d000	315	game	todo				
+0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
 0046d140	501	game	todo				
 0046d340	2898	game	todo				
-0046dea0	1565	game	todo				ERROR : Camera scalex != scaley %f != %f
+0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
 0046e760	865	game	todo				
@@ -1925,7 +1925,7 @@ addr	size	kind	status	name	match	src	hint
 004815e0	37	game	todo				
 00481610	138	game	todo				
 004816a0	171	game	todo				
-00481750	763	game	todo				
+00481750	763	game	reversed	CompMatrix		src/game/camera.c:camera_box_off_screen	
 00481a50	56	game	todo				
 00481a90	57	game	todo				
 00481ad0	2548	game	todo				Primitive %X length %d != TILE length %d\n

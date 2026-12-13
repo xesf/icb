@@ -1005,15 +1005,18 @@ static int fn_floor_and_floor_camera_linked(void *ctx, ScriptValue *result, Scri
 static int fn_switch_to_manual_camera(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     Cameras *c = CAMS(ctx);
-    static char path[257];
+    static char path[257], name[HASH_NAME_LEN + 1];
 
     (void)result;
     c->current = cameras_of_floor(c, floor_named(ctx, params[2]));
     c->manual = 1;
     snprintf(path, sizeof(path), "%s\\pc\\%s", STR(params[0]), STR(params[1]));
+    /* The file is named by the path's hash ("Built name"). */
+    hash_name(path, name);
     c->shown_path = path;
-    c->shown_name = path;
+    c->shown_name = name;
     c->changes++;
+    camera_set_load(ctx, path, name);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1087,14 +1090,65 @@ static int fn_hold_if_off_screen(void *ctx, ScriptValue *result, ScriptValue *pa
     return cameras_object_in_view(ctx, CUR(ctx)) ? SCRIPT_FN_CONTINUE : SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x42dfb0: fn_are_we_on_screen. Projects the character with the
- * camera's matrices, which come with the camera's file; with no camera
- * loaded the original answers 0, and so does this. */
+/* ICB 0x42dfb0: fn_are_we_on_screen. Is the current character in the
+ * camera's view, in front of the camera by more than the near depth, and
+ * is some of a 200 unit box around its feet on the screen? 0 with no
+ * camera file loaded. */
 static int fn_are_we_on_screen(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    (void)ctx;
+    Session *s = ctx;
+    const CameraSet *c = &s->cameras.set;
+    const Mega *m = cur_logic(ctx)->mega;
+    float pos[3], film[3];
+
     (void)params;
     *result = 0;
+    if (!c->loaded || m == NULL)   /* "non mega object" for the latter */
+        return SCRIPT_FN_CONTINUE;
+    if (cameras_object_in_view(s, s->cur_id)) {
+        pos[0] = m->x, pos[1] = m->y, pos[2] = m->z;
+        camera_world_to_film(c, pos, film);
+        if (-(double)CAMERA_NEAR > film[2]) {
+            int32_t at[3] = { (int32_t)(int64_t)m->x, (int32_t)(int64_t)m->y, (int32_t)(int64_t)m->z };
+            static const int16_t upright[3] = { 0, 0, 0 };
+
+            if (!camera_box_off_screen(c, at, upright))
+                *result = 1;
+        }
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42de00: fn_is_object_on_screen(name). Is the object's position
+ * (a character's feet, a prop's point) on the screen and at least the
+ * near depth in front of the camera? Whether it is in the camera's view
+ * is not asked. */
+static int fn_is_object_on_screen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const CameraSet *c = &s->cameras.set;
+    int32_t id = object_id(ctx, params[0]);
+    const ObjectLogic *L;
+    float pos[3], film[3];
+    int on;
+
+    *result = 0;
+    if (!c->loaded)
+        return SCRIPT_FN_CONTINUE;
+    if (id < 0) {
+        fprintf(stderr, "fn_is_object_on_screen [%s]: no such object\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L = &s->logic[id];
+    if (L->image_type != 0 && L->mega != NULL) {
+        pos[0] = L->mega->x, pos[1] = L->mega->y, pos[2] = L->mega->z;
+    } else {
+        pos[0] = L->prop_x, pos[1] = L->prop_y, pos[2] = L->prop_z;
+    }
+    on = camera_world_to_film(c, pos, film);
+    if (-(double)CAMERA_NEAR < film[2])
+        on = 0;
+    *result = on;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1387,6 +1441,7 @@ static const struct {
     { "fn_are_we_on_camera", fn_are_we_on_camera },
     { "fn_hold_if_off_screen", fn_hold_if_off_screen },
     { "fn_are_we_on_screen", fn_are_we_on_screen },
+    { "fn_is_object_on_screen", fn_is_object_on_screen },
     { "fn_set_camera_hold", fn_set_camera_hold },
     { "fn_set_mega_off_camera_hold", fn_set_mega_off_camera_hold },
     { "fn_set_mega_slice_hold", fn_set_mega_slice_hold },

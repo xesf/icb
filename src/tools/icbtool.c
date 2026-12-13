@@ -477,9 +477,17 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
 
         printf("# frame %u (cycle %u)\n", i, s.cycle);
         session_frame(&s);
-        if (s.cameras.changes != changes)
+        if (s.cameras.changes != changes) {
+            const CameraSet *c = &s.cameras.set;
+
             printf("# camera %s (%s)\n", s.cameras.shown_name ? s.cameras.shown_name : "?",
                    s.cameras.shown_path ? s.cameras.shown_path : "?");
+            if (!c->loaded)
+                printf("# camera file %s not loaded\n", c->path);
+            else
+                printf("# camera file: focal %u, facing %d, %u props, weather %d (%d)\n", c->focal, c->facing,
+                       c->prop_count, c->weather.type, c->weather.count);
+        }
     }
     for (i = 0; i < s.count; i++)
         held += s.logic[i].status == OBJ_STATUS_HELD;
@@ -511,8 +519,16 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
                     printf(" %d", L->area[k]);
             }
             if (L->mega)
+                {
                 printf(" at %.0f %.0f %.0f camera %d%s", L->mega->x, L->mega->y, L->mega->z,
                        cameras_of_floor(&s.cameras, L->floor), cameras_object_in_view(&s, i) ? " in view" : "");
+                if (s.cameras.set.loaded) {
+                    float pos[3] = { L->mega->x, L->mega->y, L->mega->z }, film[3];
+                    int on = camera_world_to_film(&s.cameras.set, pos, film);
+
+                    printf(", film %.0f %.0f depth %.0f%s", film[0], film[1], film[2], on ? " on screen" : "");
+                }
+            }
             printf("\n");
         }
     if (list_objects) {

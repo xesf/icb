@@ -161,7 +161,8 @@ instead.
 | `fn_is_object_on_our_floor(o)` | Is o in the view of our floor's camera? 0 in the first cycle. |
 | `fn_is_dead_body_on_our_floor()` | Is a dead character in that view? Our name. |
 | `fn_are_we_on_camera()`, `fn_hold_if_off_screen()` | Are we in the view of the camera in use? The second holds the script until we are. The first name is ours. |
-| `fn_are_we_on_screen()` | Projects with the camera file's matrices; 0 without a camera loaded, as here. |
+| `fn_are_we_on_screen()` | Is a 200 unit box at our feet on the screen? See `camera.md`. |
+| `fn_is_object_on_screen(name)` | Is the object's point on the screen, 100 or more in front? See `camera.md`. |
 | `fn_floor_and_floor_camera_linked(f1, f2)` | Each floor shows in the other's camera view too. |
 | `fn_switch_to_manual_camera(set, camera, floor)`, `fn_release_manual_camera()` | A fixed camera, until released (second name ours). |
 | `fn_set_camera_hold(flag)`, `fn_set_mega_off_camera_hold()`, `fn_set_mega_slice_hold(h)` | Sleep out of view: props (far mode 1) and characters (modes 3 and 2). |

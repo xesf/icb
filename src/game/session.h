@@ -140,6 +140,7 @@ struct Session {
     ScriptVM     vm;
     /* markers, floors, features, prop anims, barrier list, routing, line
      * of sight */
+    char         dir[512];        /* the session's folder: the cluster's name */
     uint8_t     *world_data[10];  /* ... walkarea, m_sfxlist, s_sfxlist */
     FloorWorld   floors;
     Markers      markers;

@@ -6,8 +6,10 @@
  * the camera that shows it; floors with the same camera form one view.
  * The camera director picks the current camera from where the player
  * stands, and the logic asks whether an object is in that view: guards
- * off camera sleep, characters coming into view get "on_floor". The
- * pictures themselves are not drawn. See docs/engine/camera.md.
+ * off camera sleep, characters coming into view get "on_floor". Each
+ * camera has a file (<camera>.cam) with its projection and the props it
+ * shows; the logic uses those for "is it on screen?" and to wake props.
+ * The pictures themselves are not drawn. See docs/engine/camera.md.
  */
 #ifndef ICB_GAME_CAMERA_H
 #define ICB_GAME_CAMERA_H
@@ -20,6 +22,50 @@
 #define CAMERA_LINK_MAX  12
 #define CAMERA_NONE      (-2)   /* a floor without a camera; no camera yet */
 #define WALKAREA_MAX     32
+
+#define CAMERA_SCREEN_W  320   /* half the screen, in pixels */
+#define CAMERA_SCREEN_H  240
+#define CAMERA_NEAR      100   /* ICB 0x4b5304: film depth (z / 4) */
+#define CAMERA_FAR       8000  /* ICB 0x4b5308 */
+#define WEATHER_PARTICLES 257
+
+/* The background's weather (ICB 0x46d000), started when the camera file
+ * loads. Only its random numbers matter to the logic: script random
+ * numbers come from the same generator. */
+typedef struct {
+    int32_t type;              /* +4676: 0 none, 1 and 2 two kinds */
+    int32_t count;             /* +4692: particles drawn, 256 at most */
+    int32_t param[4];          /* the file's other four values */
+    int16_t x[WEATHER_PARTICLES], y[WEATHER_PARTICLES], z[WEATHER_PARTICLES];
+    int8_t  dx[WEATHER_PARTICLES], dy[WEATHER_PARTICLES], dz[WEATHER_PARTICLES];
+} Weather;
+
+/* The camera file in use: session +125340 in ICB. The file is a cluster
+ * holding one "set" item, "p.rcvf". The set starts with "mint" ("pint" in
+ * some El Dorado files), then offsets from the set's start:
+ *   +4  the camera: u32, float position[3], float axes[9], float zoom
+ *   +8  "RLP": the lights
+ *   +12 "Prop", version 3: the props drawn into this camera's picture
+ *   +16 "Layr": the picture's depth layers
+ *   +20 the background, version 7: +4 the picture, +8 the weather
+ * See docs/formats/cam.md. */
+typedef struct {
+    uint8_t       *file;
+    const uint8_t *set;
+    uint32_t       set_size;
+    char           path[260];      /* +524: the file the set came from */
+    uint8_t        loaded;         /* +4700 (session +130040) */
+    /* +4712: world to camera, 4096 = 1. The rows are the camera's x, y
+     * (pointing down the screen, so negated) and z axes; the z row is
+     * four times larger, so depths are in quarter units. */
+    int16_t        m[9];
+    int32_t        t[3];           /* +4732: the camera's position, rotated */
+    int32_t        facing;         /* +4744: its pan, 4096 a turn */
+    uint16_t       focal;          /* +4748: four times the file's zoom */
+    const uint8_t *props;          /* the "Prop" section */
+    uint32_t       prop_count;
+    Weather        weather;
+} CameraSet;
 
 /* A "walkarea": a polygon on the ground with its own camera, used instead
  * of the floor's camera while the player stands in it. */
@@ -61,6 +107,7 @@ typedef struct {
     const char  *shown_path;          /* what the renderer would load */
     const char  *shown_name;
     uint32_t     changes;
+    CameraSet    set;                 /* +125340: the shown camera's file */
 } Cameras;
 
 struct Session;
@@ -82,5 +129,21 @@ int32_t cameras_of_floor(const Cameras *c, int32_t floor);
 int  cameras_link(Cameras *c, int32_t floor_a, int32_t floor_b);
 /* ICB 0x40dd40: is the object in the current camera's view? */
 int  cameras_object_in_view(struct Session *s, uint32_t id);
+
+/* ICB 0x469780: loads the camera's file and finds which props it shows.
+ * Returns 0 if the file cannot be read (the original stops there). */
+int  camera_set_load(struct Session *s, const char *path, const char *name);
+void camera_set_free(CameraSet *c);
+/* ICB 0x46ba20: does the camera's picture show the prop? */
+int  camera_set_has_prop(const CameraSet *c, const char *name);
+/* ICB 0x4697b0: props in view wake; props held by fn_set_camera_hold
+ * sleep out of it. */
+void camera_update_props(struct Session *s);
+/* ICB 0x446470 (the PSX GTE's world to film): out = screen x, y and
+ * depth (negative in front). Returns 1 if x and y are on the screen. */
+int  camera_world_to_film(const CameraSet *c, const float pos[3], float out[3]);
+/* ICB 0x401000: is a 200 unit box standing at pos, turned by the three
+ * angles (4096 a turn), wholly off the screen or out of depth? */
+int  camera_box_off_screen(const CameraSet *c, const int32_t pos[3], const int16_t angle[3]);
 
 #endif
