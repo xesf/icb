@@ -24,6 +24,7 @@
 #include "../script/object.h"
 #include "../game/opcodes.h"
 #include "../game/session.h"
+#include "../game/stage.h"
 #include "../game/start.h"
 #include "../gfx/backdrop.h"
 #include "../gfx/props.h"
@@ -888,7 +889,7 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     if (s.cameras.set.loaded && s.cameras.set.picture != NULL) {
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
         props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
-        printf("%s\n", s.cameras.set.path);
+        printf("%s: %d characters\n", s.cameras.set.path, stage_draw_actors(&s, px, NULL));
     } else {
         fprintf(stderr, "%s: no camera after %u cycles\n", path, cycles);
     }

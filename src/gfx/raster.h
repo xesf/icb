@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * raster.h
+ *
+ * The polygon fillers of the original's graphics library (gfxlib.dll,
+ * the same file in both games): Gouraud-shaded polygons, plain or
+ * textured, into a 32-bit screen and a 16-bit depth buffer. See
+ * docs/engine/render.md.
+ */
+#ifndef ICB_GFX_RASTER_H
+#define ICB_GFX_RASTER_H
+
+#include <stdint.h>
+
+#define TEXTURE_LEVELS 9
+
+/* A registered texture: 256 colours and up to 9 mip levels of 8-bit
+ * pixels, each half the size of the one before. */
+typedef struct {
+    uint32_t       palette[256];   /* 0x00RRGGBB */
+    int            width, height;
+    int            levels;
+    const uint8_t *level[TEXTURE_LEVELS];
+} RasterTexture;
+
+/* A screen vertex: x and y in 16.16 pixels from the screen's top left,
+ * u and v in 16.16 texels, colour 0x00RRGGBB (128 = 1.0 when textured). */
+typedef struct {
+    int32_t  x, y;
+    int32_t  u, v;
+    uint32_t colour;
+} RasterVertex;
+
+typedef struct {
+    uint32_t *pixels;   /* 0xAARRGGBB */
+    uint16_t *depth;
+    int       width, height;
+} RasterTarget;
+
+/* Reads a ".revtex" file (RTX, version 1); the palette comes from
+ * palette_file when it is not NULL ("Set_palette"). Returns 0 on bad
+ * data. */
+int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const uint8_t *palette_file,
+                   uint32_t palette_size);
+
+/* gfxlib 0x10002fe0: DrawGouraudTexturedPolygon. */
+void raster_gouraud_textured(const RasterTarget *dst, const RasterVertex *v, int n, const RasterTexture *t,
+                             uint16_t z);
+/* gfxlib 0x10002720: DrawGouraudUnTexturedPolygon. */
+void raster_gouraud(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z);
+
+#endif

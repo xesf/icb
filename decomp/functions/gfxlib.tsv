@@ -10,10 +10,10 @@ addr	size	kind	status	name	match	src	hint
 10001510	2253	game	todo	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z
 10001de0	2145	game	todo	?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
 10002650	205	game	todo				
-10002720	1846	game	todo	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10002720	1846	game	reversed	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud	export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
 10002e60	81	game	todo				
 10002ec0	280	game	todo				
-10002fe0	2959	game	todo	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10002fe0	2959	game	reversed	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z; part: linear texels, no tiles
 10003b70	2865	game	todo	?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
 100046b0	67	game	todo	?SetRenderDevice@@YAHPAURevRenderDevice@@@Z			export:?SetRenderDevice@@YAHPAURevRenderDevice@@@Z
 10004700	221	game	todo	?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z			export:?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z

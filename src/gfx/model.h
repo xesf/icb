@@ -1,0 +1,109 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * model.h
+ *
+ * Characters: their meshes (.rap), the bone rotations of each animation
+ * frame (.rab), and drawing them with the original's fixed-point
+ * pipeline (4096 = 1). See docs/formats/rap.md, docs/formats/rab.md and
+ * docs/engine/render.md.
+ */
+#ifndef ICB_GFX_MODEL_H
+#define ICB_GFX_MODEL_H
+
+#include <stdint.h>
+
+#include "gfx/raster.h"
+
+#define MODEL_BONES    64      /* "ERROR Too many bones %d max %d" */
+#define MODEL_VERTICES 512
+
+/* A frame of a .rab, decoded (ICB 0x482590): a position and the bone a
+ * held object hangs from (bones when none), then each bone's rotation,
+ * three 10-bit angles (x << 20 | y << 10 | z, 1024 a turn). */
+typedef struct {
+    int16_t  x, y, z;
+    uint16_t parent;
+    uint32_t rot[MODEL_BONES];
+    uint8_t  bones;
+} RabFrame;
+
+/* The header of a .rap, schema 10 (In Cold Blood). */
+typedef struct {
+    const uint8_t *data;
+    uint32_t       size;
+    uint32_t       shift;          /* +12: coordinates are 1 << shift times finer */
+    uint32_t       weight_shift;   /* +20 */
+    uint32_t       plain, single, weighted;   /* +24, +28, +32: vertex records */
+    uint32_t       single_at, weighted_at;    /* +84, +88 */
+    uint32_t       poly_count[8];  /* +36.. */
+    uint32_t       poly_at[8];     /* +92.. */
+    uint16_t       bones;          /* +80 */
+    uint32_t       normals_at;     /* +128 */
+    uint32_t       bones_at;       /* +132: per bone x, y, z, parent */
+} Rap;
+
+/* A matrix with its translation: the original's 52-byte record. */
+typedef struct {
+    int32_t m[9];
+    int32_t t[3];
+} Mat;
+
+/* The camera's projection (CameraSet +4712..+4748). */
+typedef struct {
+    int16_t m[9];
+    int32_t t[3];
+    int32_t focal;
+} Projection;
+
+/* Where a character is drawn: the part of the original's 448-byte actor
+ * record that drawing reads (built by ICB 0x474900). */
+typedef struct {
+    int32_t pos[3];     /* +72: position; y has the ORG marker's height added */
+    int16_t m[9];       /* +52: the turn about y */
+    int16_t angle[3];   /* +84: (0, pan, 0), 4096 a turn */
+} ActorPlace;
+
+/* The lights, in the form the lighting code reads them (ICB 0x41aaa0):
+ * up to three light directions (rows, world space, 4096 = 1), the colour
+ * each gives (columns of colour, 4096 = 1) and the ambient colour (256 =
+ * 1). */
+typedef struct {
+    int32_t dir[9];
+    int32_t colour[9];
+    int32_t ambient[3];
+} Lights;
+
+/* A primitive waiting in the ordering table. */
+typedef struct {
+    uint8_t              textured;
+    uint16_t             z;          /* +6: written to the depth buffer */
+    uint32_t             bucket;
+    uint32_t             order;
+    RasterVertex         v[3];
+    const RasterTexture *texture;
+} Prim;
+
+#define PRIM_MAX 16384
+
+typedef struct {
+    Prim     prim[PRIM_MAX];
+    uint32_t count;
+} PrimList;
+
+int  rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out);
+/* The number of frames of a .rab, or 0. */
+uint32_t rab_frames(const uint8_t *rab, uint32_t size);
+int  rap_read(Rap *r, const uint8_t *data, uint32_t size);
+
+/* ICB 0x474900 (part): a character's place from its position, its pan
+ * and the pan of the frame's ORG marker (both in turns). */
+void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, float anim_pan);
+
+/* ICB 0x402a10 and 0x405350: puts a character's polygons into the list. */
+void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
+                const Projection *p, const Lights *lights, const RasterTexture *texture);
+
+/* ICB 0x4351a0: draws the list, far to near, and empties it. */
+void prims_draw(PrimList *l, const RasterTarget *dst);
+
+#endif

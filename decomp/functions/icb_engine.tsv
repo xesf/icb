@@ -12,13 +12,13 @@ addr	size	kind	status	name	match	src	hint
 00401ba0	593	game	todo				
 00401e00	1195	game	todo				
 004022b0	1876	game	todo				
-00402a10	9260	game	todo				ERROR Too many bones %d max %d
-00404e40	456	game	todo				
+00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; neck/jaw turns and the pose bone not yet
+00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
 00405010	336	game	todo				
 00405160	481	game	todo				
 00405350	2134	game	todo				ERROR Unknown animating polygon %X
 00405bb0	1434	game	todo				
-00406150	445	game	todo				
+00406150	445	game	reversed			src/gfx/model.c:project	
 00406310	5	thunk	todo				
 00406320	10	game	todo				
 00406330	5	thunk	todo				
@@ -246,9 +246,9 @@ addr	size	kind	status	name	match	src	hint
 00418730	3317	game	todo				
 00419430	132	game	todo				
 004194c0	159	game	todo				
-00419560	136	game	todo				
+00419560	136	game	reversed			src/gfx/model.c:add_prim	ordering-table insert
 004195f0	5292	game	todo				
-0041aaa0	442	game	todo				
+0041aaa0	442	game	reversed			src/gfx/model.c:light	corner lighting
 0041ac60	564	game	todo				
 0041aea0	4584	game	todo				
 0041c090	6259	game	todo				
@@ -256,11 +256,11 @@ addr	size	kind	status	name	match	src	hint
 0041dfe0	499	game	todo				
 0041e1e0	567	game	todo				
 0041e420	615	game	todo				
-0041e690	674	game	todo				
+0041e690	674	game	reversed			src/gfx/model.c:model_draw	polygon type 0x4d, green from the blue byte
 0041e940	993	game	todo				
-0041ed30	768	game	todo				
+0041ed30	768	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0c
 0041f030	1325	game	todo				
-0041f560	826	game	todo				
+0041f560	826	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0d
 0041f8a0	4537	game	todo				
 00420a60	62	game	todo				
 00420aa0	555	game	todo				
@@ -923,7 +923,7 @@ addr	size	kind	status	name	match	src	hint
 00435090	76	game	todo				
 004350e0	5	thunk	todo				
 004350f0	25	game	todo				
-00435110	133	game	todo				
+00435110	133	game	reversed			src/gfx/model.c:prims_draw	ordering-table reset: buckets 5..65531
 004351a0	50	game	todo				
 004351e0	25	game	todo				
 00435200	115	game	todo				
@@ -942,7 +942,7 @@ addr	size	kind	status	name	match	src	hint
 00436ca0	554	game	todo				
 00436ed0	567	game	todo				
 00437110	609	game	todo				
-00437380	683	game	todo				
+00437380	683	game	reversed			src/gfx/model.c:add_prim	GT3 to gfxlib vertices
 00437630	782	game	todo				
 00437940	713	game	todo				
 00437c10	101	game	todo				
@@ -1643,7 +1643,7 @@ addr	size	kind	status	name	match	src	hint
 0046f510	8	game	todo				
 0046f520	37	game	todo				optable[349]@4c69d8
 0046f550	492	game	todo				optable[350]@4c69d8 cycles < 0 in fn_shake_screen???
-0046f740	1706	game	todo				
+0046f740	1706	game	reversed			src/gfx/model.c:transform	vertices from bones; reads past the weighted list
 0046fdf0	6	game	todo				
 0046fe00	6	game	todo				
 0046fe10	6	game	todo				
@@ -1792,7 +1792,7 @@ addr	size	kind	status	name	match	src	hint
 004747d0	23	game	todo				
 004747f0	215	game	todo				
 004748d0	40	game	todo				
-00474900	1977	game	todo				Illegal anim type [%s %s %s] for [%s]
+00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; part: which characters and where; anim_pan reset not yet
 004750c0	5	thunk	todo				
 004750d0	18	game	todo				
 004750f0	5	thunk	todo				
@@ -1927,10 +1927,10 @@ addr	size	kind	status	name	match	src	hint
 004816a0	171	game	todo				
 00481750	763	game	reversed	CompMatrix		src/game/camera.c:camera_box_off_screen	
 00481a50	56	game	todo				
-00481a90	57	game	todo				
-00481ad0	2548	game	todo				Primitive %X length %d != TILE length %d\n
+00481a90	57	game	reversed			src/gfx/model.c:prims_draw	draws one bucket list
+00481ad0	2548	game	reversed			src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; part: draws a primitive by type
 004824d0	184	game	todo				
-00482590	728	game	todo				Deltas on frame 0 typeSize %X
+00482590	728	game	reversed			src/gfx/model.c:rab_frame	Deltas on frame 0 typeSize %X; .rab frame decode
 00482870	456	game	todo				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(
 00482a40	180	game	todo				
 00482b00	75	game	todo				

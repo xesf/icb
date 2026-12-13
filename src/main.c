@@ -2,9 +2,9 @@
 /**
  * main.c
  *
- * The game: runs a session and shows the camera's background with its
- * props (in their current states) in a window. Characters and text are
- * not drawn yet.
+ * The game: runs a session and shows the camera's background, its props
+ * in their current states and the characters in a window. Text is not
+ * drawn yet, and the scenery does not hide the characters yet.
  *
  *   icb <game>/m/<mission>/<session>.sex
  *
@@ -19,6 +19,7 @@
 
 #include "game/camera.h"
 #include "game/session.h"
+#include "game/stage.h"
 #include "game/start.h"
 #include "gfx/backdrop.h"
 #include "gfx/props.h"
@@ -57,6 +58,8 @@ static void draw(const CameraSet *c)
     memcpy(screen, background, sizeof(screen));
     if (c->loaded)
         props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
+    if (c == &s.cameras.set)
+        stage_draw_actors(&s, screen, NULL);
 }
 
 static int by_name(const void *a, const void *b)

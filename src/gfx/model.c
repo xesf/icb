@@ -1,0 +1,659 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * model.c
+ *
+ * Drawing a character the way In Cold Blood does: the frame's bone
+ * rotations (.rab) pose the mesh's bones; the mesh's vertices hang from
+ * one bone or are weighted between several; the camera projects them;
+ * each polygon facing the camera is lit at its corners and put into an
+ * ordering table by its depth; the table is drawn from far to near by
+ * the graphics library's fillers (raster.c). All of it is fixed point,
+ * 4096 = 1, with the original's truncations kept.
+ *
+ * Not done yet: the camera's real lights (ICB 0x43f6f0; the caller gives
+ * lights of its own), the held object's mesh ("pose.rap") and its extra
+ * bone, the shadow mesh, the neck and jaw bones the scripts turn, the
+ * meshes' animated polygons, and the polygon types no mesh uses.
+ */
+#include "gfx/model.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SCREEN_W 640
+#define SCREEN_H 480
+
+static uint32_t rd32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static uint16_t rd16(const uint8_t *p)
+{
+    return (uint16_t)(p[0] | p[1] << 8);
+}
+
+/* ------------------------------------------------------------------ */
+/* .rab */
+
+uint32_t rab_frames(const uint8_t *rab, uint32_t size)
+{
+    if (size < 16 || memcmp(rab, "RAB", 4) != 0 || rd32(rab + 4) != 7)
+        return 0;
+    if (16 + 4u * rd16(rab + 8) > size)
+        return 0;
+    return rd16(rab + 8);
+}
+
+/* Applies frame f onto out, which holds frame f - 1 for a delta frame. */
+static int apply_frame(const uint8_t *rab, uint32_t size, uint32_t f, RabFrame *out)
+{
+    uint32_t at = rd32(rab + 16 + 4 * f), i, count;
+    const uint8_t *fr, *p, *end = rab + size;
+    int8_t type;
+
+    if (at > size || size - at < 10)
+        return 0;
+    fr = rab + at;
+    type = (int8_t)fr[8];
+    count = fr[9];
+    p = fr + 10;
+    if (type < 0) {
+        /* Differences from the frame before: 2, 5 or 8 bits an angle. */
+        int nbytes = type & 0xf;
+        int bits = nbytes == 1 ? 2 : nbytes == 2 ? 5 : nbytes == 3 ? 8 : 0;
+        int32_t mask = (1 << bits) - 1, bias = bits ? 1 << (bits - 1) : 0;
+
+        if (bits == 0)
+            return 0;
+        for (i = 0; i < count; i++) {
+            uint32_t bone, packed = 0, prev;
+            int32_t x, y, z;
+            int k;
+
+            if (type & 0x40) {
+                bone = i;
+            } else {
+                if (p >= end)
+                    return 0;
+                bone = *p++;
+            }
+            if (end - p < nbytes || bone >= MODEL_BONES)
+                return 0;
+            for (k = 0; k < nbytes; k++)
+                packed |= (uint32_t)p[k] << (8 * k);
+            p += nbytes;
+            prev = out->rot[bone];
+            x = (int32_t)((prev >> 20) & 0x3ff) + (int32_t)((packed >> (2 * bits)) & (uint32_t)mask) - bias;
+            y = (int32_t)((prev >> 10) & 0x3ff) + (int32_t)((packed >> bits) & (uint32_t)mask) - bias;
+            z = (int32_t)(prev & 0x3ff) + (int32_t)(packed & (uint32_t)mask) - bias;
+            x = x < 0 ? x + 1024 : x >= 1024 ? x - 1024 : x;
+            y = y < 0 ? y + 1024 : y >= 1024 ? y - 1024 : y;
+            z = z < 0 ? z + 1024 : z >= 1024 ? z - 1024 : z;
+            out->rot[bone] = (uint32_t)z | ((uint32_t)y | (uint32_t)x << 10) << 10;
+        }
+    } else if (type == 4) {
+        /* Only the bones that turn; the others are 0. */
+        memset(out->rot, 0, sizeof(uint32_t) * out->bones);
+        for (i = 0; i < count; i++) {
+            if (end - p < 5 || p[0] >= MODEL_BONES)
+                return 0;
+            out->rot[p[0]] = rd32(p + 1);
+            p += 5;
+        }
+    } else if (type == 68) {
+        /* Every bone, in order. */
+        if ((uint32_t)(end - p) < 4 * count || count > MODEL_BONES)
+            return 0;
+        for (i = 0; i < count; i++)
+            out->rot[i] = rd32(p + 4 * i);
+    } else {
+        return 0;   /* "Unknown compression" */
+    }
+    out->x = (int16_t)rd16(fr);
+    out->y = (int16_t)rd16(fr + 2);
+    out->z = (int16_t)rd16(fr + 4);
+    out->parent = rd16(fr + 6);
+    return 1;
+}
+
+/* ICB 0x482590. The original keeps the last frame it decoded and decodes
+ * a delta frame from the one before, recursively; starting from the
+ * nearest frame that is not a delta gives the same result. */
+int rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out)
+{
+    uint32_t n = rab_frames(rab, size), start;
+
+    memset(out, 0, sizeof(*out));
+    if (n == 0 || frame >= n)
+        return 0;
+    out->bones = rab[10] < MODEL_BONES ? rab[10] : MODEL_BONES;
+    for (start = frame; start > 0; start--) {
+        uint32_t at = rd32(rab + 16 + 4 * start);
+
+        if (at > size - 10 || (int8_t)rab[at + 8] >= 0)
+            break;
+    }
+    for (; start <= frame; start++)
+        if (!apply_frame(rab, size, start, out))
+            return 0;
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* .rap */
+
+int rap_read(Rap *r, const uint8_t *data, uint32_t size)
+{
+    int k;
+
+    memset(r, 0, sizeof(*r));
+    if (size < 136 || memcmp(data, "RAP", 4) != 0 || rd32(data + 4) != 10)
+        return 0;
+    r->data = data;
+    r->size = size;
+    r->shift = rd32(data + 12);
+    r->weight_shift = rd32(data + 20);
+    r->plain = rd32(data + 24);
+    r->single = rd32(data + 28);
+    r->weighted = rd32(data + 32);
+    for (k = 0; k < 8; k++) {
+        r->poly_count[k] = rd32(data + 36 + 4 * k);
+        r->poly_at[k] = rd32(data + 92 + 4 * k);
+    }
+    r->bones = rd16(data + 80);
+    r->single_at = rd32(data + 84);
+    r->weighted_at = rd32(data + 88);
+    r->normals_at = rd32(data + 128);
+    r->bones_at = rd32(data + 132);
+    if (r->shift > 12 || r->weight_shift > 24 || r->bones > MODEL_BONES ||
+        r->bones_at > size || 8u * r->bones > size - r->bones_at ||
+        r->plain > (size - 136) / 8 || r->single_at > size || r->single > (size - r->single_at) / 12 ||
+        r->weighted_at > size || r->weighted > (size - r->weighted_at) / 16 || r->normals_at > size)
+        return 0;
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Fixed-point helpers */
+
+/* cos and sin of an angle (4096 a turn) times 4096, rounded half away
+ * from zero, as every matrix maker of the engine does. */
+static void cos_sin(double radians, int32_t *c, int32_t *s)
+{
+    double vc = cos(radians) * 4096.0, vs = sin(radians) * 4096.0;
+
+    *c = (int32_t)(vc < 0.0 ? vc - 0.5 : vc + 0.5);
+    *s = (int32_t)(vs < 0.0 ? vs - 0.5 : vs + 0.5);
+}
+
+static double bone_radians(int32_t a)
+{
+    return (double)a * (double)3.1415927f * 0.00048828125;
+}
+
+static void rot_x(int32_t *m, int32_t a)
+{
+    int32_t c, s;
+
+    cos_sin(bone_radians(a), &c, &s);
+    m[0] = 4096, m[1] = 0, m[2] = 0;
+    m[3] = 0, m[4] = c, m[5] = -s;
+    m[6] = 0, m[7] = s, m[8] = c;
+}
+
+static void rot_y(int32_t *m, int32_t a)
+{
+    int32_t c, s;
+
+    cos_sin(bone_radians(a), &c, &s);
+    m[0] = c, m[1] = 0, m[2] = s;
+    m[3] = 0, m[4] = 4096, m[5] = 0;
+    m[6] = -s, m[7] = 0, m[8] = c;
+}
+
+static void rot_z(int32_t *m, int32_t a)
+{
+    int32_t c, s;
+
+    cos_sin(bone_radians(a), &c, &s);
+    m[0] = c, m[1] = -s, m[2] = 0;
+    m[3] = s, m[4] = c, m[5] = 0;
+    m[6] = 0, m[7] = 0, m[8] = 4096;
+}
+
+/* ICB 0x404e40: out = a x b, each element divided by 4096. */
+static void mul(const int32_t *a, const int32_t *b, int32_t *out)
+{
+    int32_t r[9];
+    int i, j;
+
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 3; j++)
+            r[3 * i + j] = (a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j]) / 4096;
+    memcpy(out, r, sizeof(r));
+}
+
+/* Mx(x) x My(y) x Mz(z). */
+static void rot_xyz(int32_t *m, int32_t x, int32_t y, int32_t z)
+{
+    int32_t a[9], b[9];
+
+    rot_x(m, x);
+    rot_y(a, y);
+    mul(m, a, m);
+    rot_z(b, z);
+    mul(m, b, m);
+}
+
+/* ------------------------------------------------------------------ */
+/* Placing a character */
+
+/* ICB 0x474900 (part): the actor record's place and turn. */
+void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, float anim_pan)
+{
+    int16_t turn = (int16_t)(int64_t)((double)(pan - anim_pan) * 4096.0);
+    double r = (double)turn * (double)0.0015339808f;
+    double vc = cos(r) * 4096.0, vs = sin(r) * 4096.0;
+    int32_t c = (int32_t)(vc < 0.0 ? vc - 0.5 : vc + 0.5);
+    int32_t s = (int32_t)(vs < 0.0 ? vs - 0.5 : vs + 0.5);
+
+    /* The turns about x and z are 0: their matrices are exact. */
+    a->m[0] = (int16_t)c, a->m[1] = 0, a->m[2] = (int16_t)s;
+    a->m[3] = 0, a->m[4] = 4096, a->m[5] = 0;
+    a->m[6] = (int16_t)-s, a->m[7] = 0, a->m[8] = (int16_t)c;
+    a->pos[0] = (int32_t)(int64_t)pos[0];
+    a->pos[1] = (int32_t)(int64_t)pos[1] + org_y;
+    a->pos[2] = (int32_t)(int64_t)pos[2];
+    a->angle[0] = 0;
+    a->angle[1] = turn;
+    a->angle[2] = 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drawing */
+
+typedef struct {
+    int32_t x, y, z;
+    int32_t off;   /* not 0: off the screen or behind the camera */
+} ScreenVertex;
+
+/* ICB 0x402a10 (part): each bone's place in the model, parents first. */
+static void pose_bones(const Rap *mesh, const RabFrame *f, Mat *out)
+{
+    Mat cur[MODEL_BONES];
+    int parent[MODEL_BONES];
+    uint32_t i;
+
+    for (i = 0; i < mesh->bones; i++) {
+        const uint8_t *b = mesh->data + mesh->bones_at + 8 * i;
+        uint32_t p = i < f->bones ? f->rot[i] : 0;
+        uint16_t up = rd16(b + 6);
+
+        rot_xyz(cur[i].m, (int32_t)(4 * ((p >> 20) & 0x3ff)), (int32_t)(4 * ((p >> 10) & 0x3ff)),
+                (int16_t)(4 * (p & 0x3ff)));
+        cur[i].t[0] = (int16_t)rd16(b);
+        cur[i].t[1] = (int16_t)rd16(b + 2);
+        cur[i].t[2] = (int16_t)rd16(b + 4);
+        parent[i] = up == mesh->bones || up >= mesh->bones ? -1 : up;
+    }
+    /* Each bone takes its parents' places in turn; a bone done has its
+     * place in the model and no parent any more. */
+    for (i = 0; i < mesh->bones; i++) {
+        Mat m = cur[i];
+        int q = parent[i];
+
+        while (q >= 0) {
+            const Mat *p = &cur[q];
+            int32_t t[3];
+            int k;
+
+            for (k = 0; k < 3; k++)
+                t[k] = (p->m[3 * k] * m.t[0] + p->m[3 * k + 1] * m.t[1] + p->m[3 * k + 2] * m.t[2]) / 4096 + p->t[k];
+            mul(p->m, m.m, m.m);
+            memcpy(m.t, t, sizeof(t));
+            q = parent[q];
+        }
+        parent[i] = -1;
+        cur[i] = m;
+        out[i] = m;
+    }
+}
+
+/* Applies a bone to a point: (m x v) / 4096 + t. */
+static void bone_apply(const Mat *b, int32_t x, int32_t y, int32_t z, int32_t *out)
+{
+    out[0] = b->t[0] + (b->m[0] * x + b->m[1] * y + b->m[2] * z) / 4096;
+    out[1] = b->t[1] + (b->m[3] * x + b->m[4] * y + b->m[5] * z) / 4096;
+    out[2] = b->t[2] + (b->m[6] * x + b->m[7] * y + b->m[8] * z) / 4096;
+}
+
+/* ICB 0x46f740: the mesh's vertices in the model's space. Returns how
+ * many there are. */
+static uint32_t transform(const Rap *mesh, const Mat *bones, int32_t (*v)[3])
+{
+    const uint8_t *d = mesh->data;
+    uint32_t i, top = 0, wshift = mesh->weight_shift - mesh->shift;
+    int32_t acc[3] = { 0, 0, 0 }, out[3];
+    uint32_t cur;
+
+    for (i = 0; i < mesh->plain; i++) {
+        const uint8_t *r = d + 136 + 8 * i;
+        uint16_t at = rd16(r + 6);
+
+        if (at >= MODEL_VERTICES)
+            continue;
+        v[at][0] = (int16_t)rd16(r);
+        v[at][1] = (int16_t)rd16(r + 2);
+        v[at][2] = (int16_t)rd16(r + 4);
+        if (at > top)
+            top = at;
+    }
+    /* One bone each. */
+    for (i = 0; i < mesh->single; i++) {
+        const uint8_t *r = d + mesh->single_at + 12 * i;
+        uint16_t bone = rd16(r + 6);
+        uint32_t at = rd32(r + 8);
+
+        if (bone >= mesh->bones || at >= MODEL_VERTICES)
+            continue;
+        bone_apply(&bones[bone], (int16_t)rd16(r), (int16_t)rd16(r + 2), (int16_t)rd16(r + 4), out);
+        v[at][0] = (int16_t)out[0];
+        v[at][1] = (int16_t)out[1];
+        v[at][2] = (int16_t)out[2];
+        if (at > top)
+            top = at;
+    }
+    /* Weighted between bones: consecutive records for the same vertex
+     * add up. The original compares with the next record's vertex, also
+     * after the last record, where it reads what follows the list. */
+    if (mesh->weighted == 0)
+        return top + 1;
+    cur = rd32(d + mesh->weighted_at + 8);
+    for (i = 0; i < mesh->weighted; i++) {
+        const uint8_t *r = d + mesh->weighted_at + 16 * i;
+        uint16_t bone = rd16(r + 6);
+        int32_t w = (int32_t)rd32(r + 12);
+        uint32_t next_at = mesh->weighted_at + 16 * (i + 1) + 8;
+        uint32_t next = next_at + 4 <= mesh->size ? rd32(d + next_at) : ~cur;
+
+        if (bone < mesh->bones) {
+            bone_apply(&bones[bone], (int16_t)rd16(r), (int16_t)rd16(r + 2), (int16_t)rd16(r + 4), out);
+            acc[0] += w * out[0];
+            acc[1] += w * out[1];
+            acc[2] += w * out[2];
+        }
+        if (next != cur) {
+            if (cur < MODEL_VERTICES) {
+                if (cur > top)
+                    top = cur;
+                v[cur][0] = (int16_t)(acc[0] >> wshift);
+                v[cur][1] = (int16_t)(acc[1] >> wshift);
+                v[cur][2] = (int16_t)(acc[2] >> wshift);
+            }
+            acc[0] = acc[1] = acc[2] = 0;
+            cur = next;
+        }
+    }
+    return top + 1 < MODEL_VERTICES ? top + 1 : MODEL_VERTICES;
+}
+
+/* ICB 0x406150: projects the vertices. */
+static void project(const Mat *s, int32_t focal, uint32_t shift, int32_t (*v)[3], uint32_t n, ScreenVertex *out)
+{
+    uint32_t i;
+
+    for (i = 0; i < n; i++) {
+        int32_t x = v[i][0], y = v[i][1], z = v[i][2];
+        int32_t scale = 1 << shift;
+        int32_t fx = s->t[0] * scale + (x * s->m[0] + y * s->m[1] + z * s->m[2]) / 4096;
+        int32_t fy = s->t[1] * scale + (x * s->m[3] + y * s->m[4] + z * s->m[5]) / 4096;
+        int32_t fz = s->t[2] * scale + (x * s->m[6] + y * s->m[7] + z * s->m[8]) / 4096;
+        int32_t depth;
+
+        if (fz != 0) {
+            /* 32-bit products, as the original's imul. */
+            out[i].x = (int32_t)((uint32_t)focal * (uint32_t)fx) / fz;
+            out[i].y = (int32_t)((uint32_t)focal * (uint32_t)fy) / fz;
+        } else {
+            out[i].x = out[i].y = 2048;
+        }
+        depth = fz >> shift;
+        out[i].z = 4 * (depth / 4);
+        out[i].off = abs(out[i].x) > 1024 || abs(out[i].y) > 1024 || depth < 0;
+    }
+}
+
+typedef struct {
+    int32_t dir[9];   /* the lights' directions in the model's space */
+    const Lights *l;
+} LocalLights;
+
+/* ICB 0x41aaa0: a corner's colour from its normal; base is 128 = 1.0. */
+static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_t base[3])
+{
+    int32_t n[3], d[3], c[3];
+    uint32_t out = 0;
+    int k;
+
+    n[0] = (int16_t)rd16(normal);
+    n[1] = (int16_t)rd16(normal + 2);
+    n[2] = (int16_t)rd16(normal + 4);
+    for (k = 0; k < 3; k++) {
+        d[k] = (n[0] * ll->dir[3 * k] + n[1] * ll->dir[3 * k + 1] + n[2] * ll->dir[3 * k + 2]) / 4096;
+        if (d[k] < 0)
+            d[k] = 0;
+    }
+    for (k = 0; k < 3; k++) {
+        const int32_t *row = &ll->l->colour[3 * k];
+        int32_t v;
+
+        c[k] = (row[0] * d[0] + row[1] * d[1] + row[2] * d[2]) / 4096;
+        if (c[k] < 0)
+            c[k] = 0;
+        v = base[k] * (ll->l->ambient[k] + (c[k] >> 4)) >> 8;
+        /* Byte 0 is red: the filler packs it as the top byte. */
+        out |= (uint32_t)(v > 255 ? 255 : v) << (16 - 8 * k);
+    }
+    return out;
+}
+
+/* ICB 0x437380 and 0x419560: a triangle into the ordering table. */
+static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3], const uint32_t colour[3],
+                     const uint32_t uv[3], const RasterTexture *tex)
+{
+    Prim *p;
+    int32_t z;
+    int k;
+
+    if (out->count >= PRIM_MAX)
+        return;
+    p = &out->prim[out->count];
+    p->textured = tex != NULL;
+    p->texture = tex;
+    for (k = 0; k < 3; k++) {
+        const ScreenVertex *s = &sv[idx[k]];
+
+        /* ICB 0x437380: from the screen's centre; the mesh's texels are
+         * 8.8, the filler's 16.16. */
+        p->v[k].x = (SCREEN_W / 2 + s->x) * 65536;
+        p->v[k].y = (SCREEN_H / 2 + s->y) * 65536;
+        p->v[k].u = uv ? (int32_t)((uv[k] & 0xffff) << 8) : 0;
+        p->v[k].v = uv ? (int32_t)((uv[k] >> 16) << 8) : 0;
+        p->v[k].colour = colour[k];
+    }
+    /* The ordering table: bucket depth + 5, kept to 5..65531 (ICB
+     * 0x419560). */
+    z = (sv[idx[0]].z + sv[idx[1]].z + sv[idx[2]].z) / 3 / 4;
+    p->bucket = (uint32_t)(z + 5 < 5 ? 5 : z + 5 > 65531 ? 65531 : z + 5);
+    p->z = (uint16_t)(z >> 2);
+    p->order = out->count;
+    out->count++;
+}
+
+/* Is the triangle on the screen and facing the camera? */
+static int visible(const ScreenVertex *sv, const uint32_t idx[3], uint32_t n)
+{
+    const ScreenVertex *a, *b, *c;
+
+    if (idx[0] >= n || idx[1] >= n || idx[2] >= n)
+        return 0;
+    a = &sv[idx[0]], b = &sv[idx[1]], c = &sv[idx[2]];
+    if (a->off || b->off || c->off)
+        return 0;
+    return (c->y - a->y) * (b->x - a->x) - (c->x - a->x) * (b->y - a->y) > 0;
+}
+
+/* ICB 0x405350 (part), with the emitters 0x41f560 (0x0d), 0x41ed30
+ * (0x0c) and 0x41e690 (0x4d). */
+void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
+                const Projection *p, const Lights *lights, const RasterTexture *texture)
+{
+    static int32_t verts[MODEL_VERTICES][3];
+    static ScreenVertex sv[MODEL_VERTICES];
+    Mat bones[MODEL_BONES], s;
+    LocalLights ll;
+    int32_t am[9], cm[9], actor_rot[9], root[9], ident[9];
+    uint32_t n, i, k;
+    const uint8_t *d = mesh->data;
+    static const uint8_t grey[3] = { 128, 128, 128 };
+
+    pose_bones(mesh, frame, bones);
+
+    /* The camera times the character's place. */
+    for (k = 0; k < 9; k++) {
+        am[k] = a->m[k];
+        cm[k] = p->m[k];
+    }
+    mul(cm, am, s.m);
+    for (k = 0; k < 3; k++)
+        s.t[k] = (cm[3 * k] * a->pos[0] + cm[3 * k + 1] * a->pos[1] + cm[3 * k + 2] * a->pos[2]) / 4096 + p->t[k];
+
+    /* The lights in the model's space (ICB 0x402a10): the character's
+     * turn, then the root bone's turns about x (plus a quarter turn) and
+     * about its z angle, used as a turn about y. */
+    rot_xyz(actor_rot, a->angle[0], a->angle[1], a->angle[2]);
+    {
+        uint32_t r0 = frame->rot[0];
+        int32_t ry[9];
+
+        rot_x(root, (int16_t)(4 * ((r0 >> 20) & 0x3ff) + 1024));
+        rot_y(ry, (int16_t)(4 * (r0 & 0x3ff)));
+        mul(root, ry, root);
+        rot_z(ident, 0);
+        mul(root, ident, root);
+    }
+    mul(actor_rot, root, actor_rot);
+    mul(lights->dir, actor_rot, ll.dir);
+    ll.l = lights;
+
+    n = transform(mesh, bones, verts);
+    project(&s, p->focal, mesh->shift, verts, n, sv);
+
+    /* Type 0x0d (+64): textured triangles lit at each corner. */
+    if (texture != NULL && mesh->poly_count[7] && mesh->poly_at[7] < mesh->size) {
+        uint32_t count = mesh->poly_count[7];
+
+        if (count > (mesh->size - mesh->poly_at[7]) / 24)
+            count = (mesh->size - mesh->poly_at[7]) / 24;
+        for (i = 0; i < count; i++) {
+            const uint8_t *r = d + mesh->poly_at[7] + 24 * i;
+            uint32_t idx[3], colour[3], uv[3];
+
+            for (k = 0; k < 3; k++) {
+                uint32_t w = rd32(r + 12 + 4 * k);
+
+                uv[k] = rd32(r + 4 * k);
+                idx[k] = w >> 16;
+            }
+            if (!visible(sv, idx, n))
+                continue;
+            for (k = 0; k < 3; k++) {
+                uint32_t normal = rd32(r + 12 + 4 * k) & 0xffff;
+
+                colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
+                                ? light(&ll, d + mesh->normals_at + 8 * normal, grey)
+                                : 0x808080;
+            }
+            add_prim(out, sv, idx, colour, uv, texture);
+        }
+    }
+    /* Type 0x0c (+56): plain triangles of one colour, lit at each corner. */
+    if (mesh->poly_count[5] && mesh->poly_at[5] < mesh->size) {
+        uint32_t count = mesh->poly_count[5];
+
+        if (count > (mesh->size - mesh->poly_at[5]) / 16)
+            count = (mesh->size - mesh->poly_at[5]) / 16;
+        for (i = 0; i < count; i++) {
+            const uint8_t *r = d + mesh->poly_at[5] + 16 * i;
+            uint32_t idx[3], colour[3];
+            uint8_t base[3] = { r[0], r[1], r[2] };
+
+            for (k = 0; k < 3; k++)
+                idx[k] = rd32(r + 4 + 4 * k) >> 16;
+            if (!visible(sv, idx, n))
+                continue;
+            for (k = 0; k < 3; k++) {
+                uint32_t normal = rd32(r + 4 + 4 * k) & 0xffff;
+
+                colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
+                                ? light(&ll, d + mesh->normals_at + 8 * normal, base)
+                                : 0;
+            }
+            add_prim(out, sv, idx, colour, NULL, NULL);
+        }
+    }
+    /* Type 0x4d (+48): textured triangles with their own corner colours,
+     * not lit. The original takes the green from the blue byte. */
+    if (texture != NULL && mesh->poly_count[3] && mesh->poly_at[3] < mesh->size) {
+        uint32_t count = mesh->poly_count[3];
+
+        if (count > (mesh->size - mesh->poly_at[3]) / 32)
+            count = (mesh->size - mesh->poly_at[3]) / 32;
+        for (i = 0; i < count; i++) {
+            const uint8_t *r = d + mesh->poly_at[3] + 32 * i;
+            uint32_t idx[3], colour[3], uv[3];
+
+            idx[0] = rd32(r + 24) & 0xffff;
+            idx[1] = rd32(r + 28) & 0xffff;
+            idx[2] = rd32(r + 28) >> 16;
+            if (!visible(sv, idx, n))
+                continue;
+            for (k = 0; k < 3; k++) {
+                const uint8_t *c = r + 4 * k;
+
+                colour[k] = (uint32_t)c[0] << 16 | (uint32_t)c[2] << 8 | c[2];
+                uv[k] = rd32(r + 12 + 4 * k);
+            }
+            add_prim(out, sv, idx, colour, uv, texture);
+        }
+    }
+}
+
+static int far_first(const void *a, const void *b)
+{
+    const Prim *p = a, *q = b;
+
+    if (p->bucket != q->bucket)
+        return p->bucket < q->bucket ? 1 : -1;
+    /* In a bucket the last one in is drawn first. */
+    return p->order < q->order ? 1 : -1;
+}
+
+/* ICB 0x481a90 and 0x481ad0 over the table 0x435110 resets. */
+void prims_draw(PrimList *l, const RasterTarget *dst)
+{
+    uint32_t i;
+
+    qsort(l->prim, l->count, sizeof(Prim), far_first);
+    for (i = 0; i < l->count; i++) {
+        const Prim *p = &l->prim[i];
+
+        if (p->textured)
+            raster_gouraud_textured(dst, p->v, 3, p->texture, p->z);
+        else
+            raster_gouraud(dst, p->v, 3, p->z);
+    }
+    l->count = 0;
+}

@@ -1,0 +1,368 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * raster.c
+ *
+ * The Gouraud polygon fillers of gfxlib.dll (DrawGouraudTexturedPolygon
+ * 0x10002fe0, DrawGouraudUnTexturedPolygon 0x10002720).
+ *
+ * A polygon is walked from its top vertex down two chains of edges, the
+ * right one forwards through the vertices and the left one backwards; a
+ * polygon wound the other way draws nothing. Edges are 16.16 fixed
+ * point; a row or a pixel is drawn when its integer coordinate is at or
+ * past the edge (the "+ 0xffff" ceilings), and the start values are
+ * stepped forward to it. Colours and texture coordinates change along a
+ * span by gradients worked out once for the polygon from its first three
+ * vertices (the polygon is planar), and down the left edge by that
+ * edge's own slopes. Every pixel written gets the polygon's depth in the
+ * depth buffer: there is no depth test.
+ *
+ * The pixels: the library's span loops are MMX code whose constants are
+ * patched in before each polygon (0x1000b2a8 for textured spans,
+ * 0x10004ac3 for plain ones). Each colour channel runs as an 8.8 value
+ * minus 0x8000, stepped with a saturating add. A plain pixel is its
+ * integer part; a textured pixel is texel x colour / 128, saturated:
+ * ((colour >> 1) x (texel << 2)) >> 16.
+ *
+ * The left edge's start values: the original steps them to the first
+ * row with the slopes of the record after the edge's (0x10002ec0 reads
+ * +0x50), not the edge's own; it does not matter, as the engine's
+ * vertices sit on whole pixels and that step is then 0. We use the
+ * edge's own slopes.
+ *
+ * Not the same as the original yet: it clips the polygon to the screen
+ * first (ICB 0x437940) where we clip each span, and it reads the texture
+ * through a tiled copy with a fixed-point trick of its own; we keep 16.16
+ * texture coordinates and wrap them to the level's size.
+ */
+#include "gfx/raster.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+/* An edge from a vertex to the next: the original's 13-word record. */
+typedef struct {
+    int32_t x, y;
+    int32_t c[3];     /* colour bytes 0, 1, 2, each << 16 */
+    int32_t u, v;
+    int32_t dx;
+    int32_t dc[3];
+    int32_t du, dv;
+} Edge;
+
+#define MAX_VERTICES 16
+
+static uint32_t rd32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const uint8_t *palette_file,
+                   uint32_t palette_size)
+{
+    uint32_t i, w, h;
+
+    memset(t, 0, sizeof(*t));
+    if (size < 1076 || memcmp(file, "RTX", 4) != 0 || rd32(file + 4) != 1)
+        return 0;
+    if (palette_file == NULL || palette_size < 1032 || memcmp(palette_file, "RTX", 4) != 0)
+        palette_file = file;
+    for (i = 0; i < 256; i++)
+        t->palette[i] = rd32(palette_file + 8 + 4 * i) & 0xffffff;
+    w = rd32(file + 1032);
+    h = rd32(file + 1036);
+    /* RegisterTexture wants powers of two. */
+    if (w == 0 || h == 0 || (w & (w - 1)) || (h & (h - 1)) || w > 1024 || h > 1024)
+        return 0;
+    t->width = (int)w;
+    t->height = (int)h;
+    for (i = 0; i < TEXTURE_LEVELS && (w || h); i++) {
+        uint32_t off = rd32(file + 1040 + 4 * i);
+        uint32_t lw = w ? w : 1, lh = h ? h : 1;
+
+        if (off > size || lw * lh > size - off)
+            break;
+        t->level[i] = file + off;
+        t->levels = (int)i + 1;
+        w >>= 1;
+        h >>= 1;
+    }
+    return t->levels > 0;
+}
+
+/* (v + 0xffff) >> 16 with an arithmetic shift (sar). */
+static int32_t ceil16(int32_t v)
+{
+    int32_t a = (int32_t)((uint32_t)v + 0xffffu);
+
+    return a >= 0 ? a >> 16 : -(int32_t)((~(uint32_t)a >> 16) + 1);
+}
+
+static int32_t slope(int32_t delta, int32_t dy)
+{
+    return (int32_t)(((int64_t)delta << 16) / dy);
+}
+
+/* Fills the edge records from the top vertex round; returns the number
+ * of edges (n), with edge n a copy of edge 0. */
+static void build_edges(const RasterVertex *v, int n, int top, Edge *e)
+{
+    int k, i, j;
+
+    for (k = 0; k < n; k++) {
+        const RasterVertex *a, *b;
+        int32_t dy;
+
+        i = (top + k) % n;
+        j = (i + 1) % n;
+        a = &v[i];
+        b = &v[j];
+        e[k].x = a->x;
+        e[k].y = a->y;
+        e[k].c[0] = (int32_t)((a->colour & 0xff) << 16);
+        e[k].c[1] = (int32_t)((a->colour & 0xff00) << 8);
+        e[k].c[2] = (int32_t)(a->colour & 0xff0000);
+        e[k].u = a->u;
+        e[k].v = a->v;
+        dy = b->y - a->y;
+        if (abs(dy) <= 0x8000) {
+            e[k].dx = 0;
+            e[k].dc[0] = e[k].dc[1] = e[k].dc[2] = 0;
+            e[k].du = e[k].dv = 0;
+        } else {
+            e[k].dx = slope(b->x - a->x, dy);
+            e[k].dc[0] = slope((int32_t)((b->colour & 0xff) << 16) - e[k].c[0], dy);
+            e[k].dc[1] = slope((int32_t)((b->colour & 0xff00) << 8) - e[k].c[1], dy);
+            e[k].dc[2] = slope((int32_t)(b->colour & 0xff0000) - e[k].c[2], dy);
+            e[k].du = slope(b->u - a->u, dy);
+            e[k].dv = slope(b->v - a->v, dy);
+        }
+    }
+    e[n] = e[0];
+}
+
+static int32_t mul16(int32_t a, int32_t b)
+{
+    return (int32_t)(((int64_t)a * b) >> 16);
+}
+
+/* Saturating signed 16-bit add (paddsw). */
+static int16_t adds16(int16_t a, int16_t b)
+{
+    int32_t r = (int32_t)a + b;
+
+    return (int16_t)(r > 32767 ? 32767 : r < -32768 ? -32768 : r);
+}
+
+/* The fillers' shared body: edges, gradients, the mip level, spans. */
+static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const RasterTexture *t, uint16_t z)
+{
+    Edge e[MAX_VERTICES + 1];
+    int top = 0, bottom = 0, k, level = 0, bottom_k;
+    int64_t area64;
+    int32_t area, grad_c[3] = { 0, 0, 0 }, grad_u = 0, grad_v = 0;
+    int32_t left_x = 0, left_c[3] = { 0, 0, 0 }, left_u = 0, left_v = 0, right_x;
+    int right_rows, left_rows, row;
+    Edge *right, *left, *end;
+
+    if (n < 3 || n > MAX_VERTICES)
+        return;
+    for (k = 1; k < n; k++) {
+        if (v[k].y < v[top].y)
+            top = k;
+        if (v[k].y > v[bottom].y)
+            bottom = k;
+    }
+    bottom_k = bottom - top;
+    if (bottom_k < 0)
+        bottom_k += n;
+    build_edges(v, n, top, e);
+
+    /* Gradients across the polygon, from its first three vertices (from
+     * the top). area is twice the area in pixels, times 256. */
+    area64 = (int64_t)(e[1].y - e[2].y) * (e[0].x - e[2].x) - (int64_t)(e[0].y - e[2].y) * (e[1].x - e[2].x);
+    area = (int32_t)(area64 >> 24);
+    if (area <= 1) {
+        if (t)
+            level = t->levels - 1;
+    } else {
+        int32_t dy0 = e[0].y - e[2].y, dy1 = e[1].y - e[2].y;
+
+        if (t) {
+            /* The mip level: the texture's area against the screen's. */
+            int64_t tex64 = (int64_t)(e[1].v - e[2].v) * (e[0].u - e[2].u) -
+                            (int64_t)(e[0].v - e[2].v) * (e[1].u - e[2].u);
+            uint32_t tex = (uint32_t)abs((int32_t)(tex64 >> 24));
+            uint32_t limit = 2u * (uint32_t)abs(area);
+            int l = 1;
+
+            while (tex > limit && l < t->levels) {
+                tex = (tex + 2) >> 2;
+                level++;
+                l++;
+            }
+        }
+        for (k = 0; k < 3; k++)
+            grad_c[k] = (int32_t)((((int64_t)dy1 * (e[0].c[k] - e[2].c[k]) -
+                                    (int64_t)dy0 * (e[1].c[k] - e[2].c[k])) >> 8) / area);
+        grad_u = (int32_t)((((int64_t)dy1 * (e[0].u - e[2].u) - (int64_t)dy0 * (e[1].u - e[2].u)) >> (level + 8)) / area);
+        grad_v = (int32_t)((((int64_t)dy1 * (e[0].v - e[2].v) - (int64_t)dy0 * (e[1].v - e[2].v)) >> (level + 8)) / area);
+    }
+    if (level)
+        for (k = 0; k <= n; k++) {
+            e[k].u >>= level;
+            e[k].v >>= level;
+            e[k].du >>= level;
+            e[k].dv >>= level;
+        }
+
+    end = &e[bottom_k];
+    /* The right chain: forwards from the top to its first edge with rows. */
+    right = e;
+    for (;;) {
+        if (right == end)
+            return;
+        right_rows = ceil16(right[1].y) - ceil16(right->y);
+        right_x = right->x + mul16(right->dx, (int32_t)(((uint32_t)right->y + 0xffff) & 0xffff0000u) - right->y);
+        right++;
+        if (right_rows > 0)
+            break;
+    }
+    /* The left chain: backwards from the top. */
+    left = &e[n];
+    for (;;) {
+        Edge *p;
+        int32_t pre;
+
+        if (left == end)
+            return;
+        p = left - 1;
+        left_rows = ceil16(p->y) - ceil16(left->y);
+        pre = (int32_t)(((uint32_t)left->y + 0xffff) & 0xffff0000u) - left->y;
+        if (pre == 0) {
+            left_x = left->x;
+            for (k = 0; k < 3; k++)
+                left_c[k] = left->c[k];
+            left_u = left->u;
+            left_v = left->v;
+        } else {
+            left_x = left->x + mul16(p->dx, pre);
+            for (k = 0; k < 3; k++)
+                left_c[k] = left->c[k] + mul16(p->dc[k], pre);
+            left_u = left->u + mul16(p->du, pre);
+            left_v = left->v + mul16(p->dv, pre);
+        }
+        left = p;
+        if (left_rows > 0)
+            break;
+    }
+
+    row = ceil16((right - 1)->y);
+    for (;;) {
+        int32_t x0 = ceil16(left_x), count = ceil16(right_x) - x0;
+
+        if (count > 0 && row >= 0 && row < dst->height) {
+            int32_t pre = (int32_t)(((uint32_t)left_x + 0xffff) & 0xffff0000u) - left_x;
+            int16_t lane[3], step[3];
+            /* A 32-bit product, shifted unsigned, as the original does. */
+            int32_t u = left_u + (int32_t)(((uint32_t)grad_u * (uint32_t)pre) >> 16);
+            int32_t vv = left_v + (int32_t)(((uint32_t)grad_v * (uint32_t)pre) >> 16);
+            uint32_t *px = dst->pixels + row * dst->width;
+            uint16_t *zb = dst->depth ? dst->depth + row * dst->width : NULL;
+            int32_t x;
+
+            for (k = 0; k < 3; k++) {
+                lane[k] = (int16_t)(uint16_t)((((left_c[k] + mul16(grad_c[k], pre)) >> 8) & 0xffff) - 0x8000);
+                step[k] = (int16_t)(uint16_t)((grad_c[k] >> 8) & 0xffff);
+            }
+            for (x = x0; x < x0 + count; x++) {
+                if (x >= 0 && x < dst->width) {
+                    uint32_t out = 0;
+                    int ch;
+
+                    if (t) {
+                        int lw = t->width >> level, lh = t->height >> level;
+                        uint32_t texel;
+
+                        if (lw < 1)
+                            lw = 1;
+                        if (lh < 1)
+                            lh = 1;
+                        texel = t->palette[t->level[level][((vv >> 16) & (lh - 1)) * lw + ((u >> 16) & (lw - 1))]];
+                        for (ch = 0; ch < 3; ch++) {
+                            uint16_t c = (uint16_t)(lane[ch] + 0x8000);
+                            int32_t p = ((int32_t)(c >> 1) * (int32_t)(((texel >> (8 * ch)) & 0xff) << 2)) >> 16;
+
+                            out |= (uint32_t)(p > 255 ? 255 : p) << (8 * ch);
+                        }
+                    } else {
+                        for (ch = 0; ch < 3; ch++)
+                            out |= (uint32_t)((uint16_t)(lane[ch] + 0x8000) >> 8) << (8 * ch);
+                    }
+                    px[x] = 0xff000000u | out;
+                    if (zb)
+                        zb[x] = z;
+                }
+                for (k = 0; k < 3; k++)
+                    lane[k] = adds16(lane[k], step[k]);
+                u += grad_u;
+                vv += grad_v;
+            }
+        }
+        row++;
+        /* Down the right chain. */
+        if (--right_rows == 0) {
+            for (;;) {
+                if (right == end)
+                    return;
+                right_rows = ceil16(right[1].y) - ceil16(right->y);
+                right_x = right->x + mul16(right->dx, (int32_t)(((uint32_t)right->y + 0xffff) & 0xffff0000u) - right->y);
+                right++;
+                if (right_rows > 0)
+                    break;
+            }
+        } else {
+            right_x += (right - 1)->dx;
+        }
+        /* Down the left chain. */
+        if (--left_rows == 0) {
+            for (;;) {
+                Edge *p;
+                int32_t pre;
+
+                if (left == end)
+                    return;
+                p = left - 1;
+                left_rows = ceil16(p->y) - ceil16(left->y);
+                pre = (int32_t)(((uint32_t)left->y + 0xffff) & 0xffff0000u) - left->y;
+                left_x = left->x + mul16(p->dx, pre);
+                for (k = 0; k < 3; k++)
+                    left_c[k] = left->c[k] + mul16(p->dc[k], pre);
+                left_u = left->u + mul16(p->du, pre);
+                left_v = left->v + mul16(p->dv, pre);
+                left = p;
+                if (left_rows > 0)
+                    break;
+            }
+        } else {
+            left_x += left->dx;
+            for (k = 0; k < 3; k++)
+                left_c[k] += left->dc[k];
+            left_u += left->du;
+            left_v += left->dv;
+        }
+    }
+}
+
+/* gfxlib 0x10002fe0, DrawGouraudTexturedPolygon. */
+void raster_gouraud_textured(const RasterTarget *dst, const RasterVertex *v, int n, const RasterTexture *t,
+                             uint16_t z)
+{
+    if (t != NULL && t->levels > 0)
+        fill(dst, v, n, t, z);
+}
+
+/* gfxlib 0x10002720, DrawGouraudUnTexturedPolygon. */
+void raster_gouraud(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z)
+{
+    fill(dst, v, n, NULL, z);
+}
