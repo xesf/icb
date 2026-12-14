@@ -71,6 +71,12 @@ typedef struct {
     int32_t dir[9];
     int32_t colour[9];
     int32_t ambient[3];
+    /* Per light (ICB 0x9223f8, 0x922408): added to the normal's dot
+     * product to wrap the light round (our name: wrap), and the most
+     * light a face turned away still takes (our name: back). When any is
+     * set the lighting is ICB 0x41ac60 instead of 0x41aaa0. */
+    int32_t wrap[3];
+    int32_t back[3];
 } Lights;
 
 /* A primitive waiting in the ordering table. */

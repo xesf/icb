@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Characters: a hand-made .rab of three frames (all bones, only some
- * bones, then differences of 5 bits an angle), and the fillers on a
- * small plain and textured triangle. */
+ * bones, then differences of 5 bits an angle), the filler on a small
+ * triangle, and a camera's lamps with a shade. */
+#include "../src/gfx/lights.h"
 #include "../src/gfx/model.h"
 #include "../src/gfx/raster.h"
 
@@ -85,10 +86,66 @@ static void test_raster(void)
     CHECK(px[16 * 2 + 2] != 0 && px[16 * 12 + 2] == 0 && px[16 * 2 + 12] == 0);
 }
 
+/* One point lamp of one state at (0, 100, 0), white (2048 = half), with
+ * no fade: a point under it at the origin is lit from straight above
+ * (the light travels down -y), and a shade, a square of side 20 at y =
+ * 50, blocks it. */
+static uint8_t rlp[512];
+
+static void test_lights(void)
+{
+    CameraLights c;
+    Lights l;
+    int32_t at[3] = { 0, 0, 0 }, aside[3] = { 1000, 0, 0 }, lamp[3] = { 0, 100, 0 };
+    uint16_t amb[3] = { 10, 20, 30 };
+    uint8_t *L = rlp + 32, *s = L + 68, *sh = rlp + 160, *st = sh + 44;
+
+    memcpy(rlp, "RLP", 4);
+    w32(rlp, 4, 10);
+    rlp[8] = 1, rlp[9] = 0;
+    w16(rlp, 10, 28);
+    w16(rlp, 12, 1), w16(rlp, 14, 2), w16(rlp, 16, 3);
+    w32(rlp, 20, 32);
+    w32(rlp, 28, 160);
+    L[0] = 1, L[1] = 0;
+    memcpy(L + 36, "not_a_prop", 11);
+    w16(s, 0, 2048), w16(s, 2, 2048), w16(s, 4, 2048), w16(s, 6, 2048);
+    w32(s, 12, 100);
+    w16(s, 30, 128);
+    w32(s, 40, 0x40000000), w32(s, 44, 0x40000000);
+
+    CHECK(lights_read(&c, rlp, sizeof(rlp), NULL, NULL));
+    CHECK(c.lamps == 1 && c.ambient[2] == 3);
+    CHECK(lights_pick(&c, at, amb, &l) == (16 * (10 + 40) + 3 * 2048) / 2);
+    CHECK(l.dir[0] == 0 && l.dir[1] == -4096 && l.dir[2] == 0);
+    CHECK(l.colour[0] == 2048 && l.colour[3] == 2048 && l.colour[6] == 2048 && l.colour[1] == 0);
+    CHECK(l.ambient[0] == 10 && l.ambient[2] == 30);
+
+    /* The shade: plane y = 50 (normal up, d = 50 * 4096), edges at
+     * x and z = +-10 (outside when n . p > d). */
+    memcpy(sh, "shade_0", 8);
+    w32(sh, 40, 1);
+    w32(st, 0, 15);
+    w16(st, 36, 4096), w32(st, 80, 10);
+    w16(st, 44, (uint16_t)-4096), w32(st, 84, 10);
+    w16(st, 52 + 4, 4096), w32(st, 88, 10);
+    w16(st, 60 + 4, (uint16_t)-4096), w32(st, 92, 10);
+    w16(st, 70, 4096), w32(st, 76, 50 * 4096);
+    CHECK(lights_shade(st, at, lamp, 128) == 0);
+    CHECK(lights_shade(st, aside, lamp, 128) == 128);
+    rlp[9] = 1;
+    CHECK(lights_read(&c, rlp, sizeof(rlp), NULL, NULL) && c.shades == 1);
+    lights_pick(&c, at, amb, &l);
+    /* Blocked, it still comes in, with no strength: as the third, as
+     * only a stronger lamp moves up. */
+    CHECK(l.dir[1] == 0 && l.dir[7] == -4096 && l.colour[2] == 0 && l.colour[0] == 0);
+}
+
 int main(void)
 {
     test_rab();
     test_raster();
+    test_lights();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;

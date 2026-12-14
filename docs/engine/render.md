@@ -64,9 +64,50 @@ colour is `base * (ambient + (c >> 4)) >> 8`, at most 255. The base is
 ones. The light directions are turned into the model's space by the
 character's turn and the root bone's.
 
-The lights come from the camera (ICB `0x43f6f0`, the set's `RLP`
-section), which is not reversed yet: we use one white light from the
-camera, with an ambient of half.
+### Which lamps
+
+ICB `0x43f6f0` chooses, for each character, the three strongest of the
+camera's lamps (`../formats/cam.md`) at the character's position. For
+each lamp, in its current state:
+
+1. Its strength starts at the state's (128 = 1), or 128 for a lamp of
+   several states.
+2. The squared distance must be between the start and the end; the
+   light grows from the start to where it is full, and fades from where
+   it starts to fade to the end.
+3. A spot keeps the points inside its cone, fading between the two
+   cosines. A cylinder keeps the points within its radius, fading
+   between the two radii; its light comes along its direction instead
+   of from its position.
+4. Fall-off 1 multiplies by `204800 / d`, fall-off 2 by
+   `10240000 / d²`, both at most 1.
+5. Shades of one state that come between the lamp and the point lower
+   it (ICB `0x46e760`): to nothing inside the polygon, and over 32 units
+   outside its edges.
+
+The lamp's power is its strength times its state's brightness. A lamp
+enters the three when its power is at least the third's; it moves up
+only when it is stronger. For each of the three, the light's row is
+the direction from the lamp to the point (4096 long), and its colour is
+strength times the state's colour, `>> 7`, after shades of several
+states. The character's brightness, which the engine returns, is the
+mean of `16 * (ambient red + 2 * ambient green)` and each lamp's
+`red + green + blue`. ICB `0x475590` then sets the mega's "in shadow"
+flag (`+1336`) when the brightness is below `12288 * percentage / 100`,
+the percentage being the mega's `+1335` (`fn_set_shade_percentage`,
+0 at start). Sight reads that flag (`sight.md`): the dark hides a
+character. Like the anim_pan reset, this is drawing changing the logic;
+we don't do it yet.
+
+The ambient is the camera's plus the character's own (ICB `0x476450`;
+a pulsing highlight from ICB `0x46b3d0` when the character is the one
+the player has chosen, not done yet), each at most 255.
+
+When any of the three lamps has a wrap or a back value, the corners are
+lit by ICB `0x41ac60`: each dot product gets the lamp's wrap,
+`(wrap << 12) / (wrap + distance)`, added (the third lamp's is added to
+the second's result, a bug kept); a negative one becomes its absolute
+value, up to the lamp's back value, instead of 0.
 
 A triangle's bucket in the ordering table is its mean depth divided by
 4, plus 5, kept to 5..65531; its depth for the depth buffer is that

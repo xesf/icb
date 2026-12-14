@@ -428,11 +428,14 @@ static void project(const Mat *s, int32_t focal, uint32_t shift, int32_t (*v)[3]
 typedef struct {
     int32_t dir[9];   /* the lights' directions in the model's space */
     const Lights *l;
+    int wrap, back;   /* any light has a wrap or a back value */
 } LocalLights;
 
-/* ICB 0x41aaa0: a corner's colour from its normal; base is 128 = 1.0. */
+/* ICB 0x41aaa0, and 0x41ac60 when a light wraps or lights from behind:
+ * a corner's colour from its normal; base is 128 = 1.0. */
 static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_t base[3])
 {
+    const Lights *l = ll->l;
     int32_t n[3], d[3], c[3];
     uint32_t out = 0;
     int k;
@@ -440,21 +443,39 @@ static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_
     n[0] = (int16_t)rd16(normal);
     n[1] = (int16_t)rd16(normal + 2);
     n[2] = (int16_t)rd16(normal + 4);
-    for (k = 0; k < 3; k++) {
+    for (k = 0; k < 3; k++)
         d[k] = (n[0] * ll->dir[3 * k] + n[1] * ll->dir[3 * k + 1] + n[2] * ll->dir[3 * k + 2]) / 4096;
-        if (d[k] < 0)
-            d[k] = 0;
+    if (ll->wrap) {
+        d[0] = (int16_t)(d[0] + l->wrap[0]);
+        d[1] = (int16_t)(d[1] + l->wrap[1]);
+        /* The original adds the third light's wrap to the second's
+         * result (lea edx, [ecx+eax]). */
+        d[2] = (int16_t)(d[1] + l->wrap[2]);
     }
     for (k = 0; k < 3; k++) {
-        const int32_t *row = &ll->l->colour[3 * k];
-        int32_t v;
+        if (d[k] >= 0)
+            continue;
+        if (ll->back) {
+            d[k] = -(int16_t)d[k];
+            if (d[k] > l->back[k])
+                d[k] = (int16_t)l->back[k];
+        } else {
+            d[k] = 0;
+        }
+    }
+    for (k = 0; k < 3; k++) {
+        const int32_t *row = &l->colour[3 * k];
+        int32_t v, a;
 
         c[k] = (row[0] * d[0] + row[1] * d[1] + row[2] * d[2]) / 4096;
         if (c[k] < 0)
             c[k] = 0;
-        v = base[k] * (ll->l->ambient[k] + (c[k] >> 4)) >> 8;
+        a = l->ambient[k] + (c[k] >> 4);
+        if (ll->wrap || ll->back)
+            a = (int16_t)a;
+        v = base[k] * a >> 8;
         /* Byte 0 is red: the filler packs it as the top byte. */
-        out |= (uint32_t)(v > 255 ? 255 : v) << (16 - 8 * k);
+        out |= ((uint32_t)(v > 255 ? 255 : v) & 0xff) << (16 - 8 * k);
     }
     return out;
 }
@@ -547,6 +568,8 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
     mul(actor_rot, root, actor_rot);
     mul(lights->dir, actor_rot, ll.dir);
     ll.l = lights;
+    ll.wrap = lights->wrap[0] || lights->wrap[1] || lights->wrap[2];
+    ll.back = lights->back[0] || lights->back[1] || lights->back[2];
 
     n = transform(mesh, bones, verts);
     project(&s, p->focal, mesh->shift, verts, n, sv);

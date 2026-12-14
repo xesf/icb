@@ -19,6 +19,7 @@ add_library(icbcore STATIC
     src/gfx/props.c
     src/gfx/raster.c
     src/gfx/model.c
+    src/gfx/lights.c
     src/game/start.c
     src/game/stage.c
     src/core/linked.c

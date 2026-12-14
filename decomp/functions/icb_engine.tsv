@@ -249,7 +249,7 @@ addr	size	kind	status	name	match	src	hint
 00419560	136	game	reversed			src/gfx/model.c:add_prim	ordering-table insert
 004195f0	5292	game	todo				
 0041aaa0	442	game	reversed			src/gfx/model.c:light	corner lighting
-0041ac60	564	game	todo				
+0041ac60	564	game	reversed			src/gfx/model.c:light	corner lighting with wrap and back; third wrap bug kept
 0041aea0	4584	game	todo				
 0041c090	6259	game	todo				
 0041d910	1741	game	todo				
@@ -1097,7 +1097,7 @@ addr	size	kind	status	name	match	src	hint
 0043f670	13	game	todo				
 0043f680	14	game	todo				
 0043f690	85	game	todo				
-0043f6f0	2136	game	todo				
+0043f6f0	2136	game	reversed			src/gfx/lights.c:lights_pick	the three strongest lamps at a point
 0043ff50	332	game	todo				
 004400a0	428	game	reversed	_line_of_sight_Initialise		src/game/sight.c:sight_init	pxwglineofsight
 00440250	123	game	reversed	_line_of_sight_Cycle		src/game/sight.c:sight_cycle	Exception in line_of_sight::WhatSeesWhat()
@@ -1167,7 +1167,7 @@ addr	size	kind	status	name	match	src	hint
 00441fa0	54	game	todo				
 00441fe0	117	game	todo				This file is not searchable by name and was created as such (name %s)
 00442060	311	game	todo				Dynamic light rgb %d,%d,%d out of range (0-255)
-004421a0	223	game	todo				
+004421a0	223	game	named				adds a mega's own lamp (mega +1184) to the list
 00442280	355	game	todo				no live player - must stop
 004423f0	34	game	todo				
 00442420	39	game	todo				
@@ -1612,7 +1612,7 @@ addr	size	kind	status	name	match	src	hint
 0046b130	191	game	todo				no live player - must stop
 0046b1f0	409	game	todo				%s\data\%s%s.ttrans
 0046b390	64	game	todo				
-0046b3d0	214	game	todo				
+0046b3d0	214	game	named				pulsing ambient highlight of the chosen character
 0046b4b0	64	game	named	highlight_target			
 0046b4f0	131	game	todo				
 0046b580	82	game	named	is_prop_highlighted			This file is not searchable by name and was created as such (name %s)
@@ -1636,7 +1636,7 @@ addr	size	kind	status	name	match	src	hint
 0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
-0046e760	865	game	todo				
+0046e760	865	game	reversed			src/gfx/lights.c:lights_shade	a shade between a lamp and a point
 0046ead0	407	game	todo				
 0046ec70	2183	game	todo				
 0046f500	6	game	todo				
@@ -1807,7 +1807,7 @@ addr	size	kind	status	name	match	src	hint
 00475590	2365	game	todo				Pose Invalid rap ID rap_api.h %s file:%s file:%s
 00475ed0	1219	game	todo				L:\cpp\px\engine\stagedraw_pc_poly.cpp
 004763a0	173	game	todo				
-00476450	5876	game	todo				
+00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient
 00477b50	5	thunk	todo				
 00477b60	145	game	todo				
 00477c00	5	thunk	todo				

@@ -120,6 +120,68 @@ Code: `src/gfx/props.c` (`props_draw`), `camera_prop_state` in
 `src/game/camera.c`. To check a scene: `icbtool scene <session> <cycles>
 <out.png>` runs the logic and writes the background with its props.
 
+### Lights (`RLP`, schema 10)
+
+The camera's lamps and shades: what lights the characters. Code:
+`src/gfx/lights.c`; all 490 In Cold Blood camera files have them.
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | `RLP\0` |
+| 4 | 4 | schema, 10 |
+| 8 | 1 | number of lamps, 1 to 32 |
+| 9 | 1 | number of shades, 0 to 4 |
+| 10 | 2 | offset of the shades' offsets |
+| 12 | 2 × 3 | ambient red, green, blue (256 = 1) |
+| 20 | 4 × n | offset of each lamp |
+
+Offsets are from the start of the section.
+
+A lamp: a head of 68 bytes, then 48 bytes for each of its states.
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 1 | number of states |
+| 1 | 1 | type: 0 a point, 1 a spot, 2 a cylinder |
+| 4 | 4 | spot: cos of the cone lit fully (4096 = 1); cylinder: its radius |
+| 8 | 4 | spot: cos of the cone's edge; cylinder: the radius where it ends |
+| 12 | 4 | fall-off: 0 none, 1 as 1/d, 2 as 1/d² (both full up to 50 units) |
+| 16 | 2 | wrap (our name): lets the light reach round the sides |
+| 18 | 2 | back (our name): the most light a face turned away still gets |
+| 20 | 16 | the lamp's name |
+| 36 | 32 | the prop whose state picks the lamp's state, `not_a_prop` when none |
+
+A state:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 2 × 3 | red, green, blue (4096 = 1) |
+| 6 | 2 | brightness, for ranking the lamps (the brightest channel) |
+| 8 | 4 × 3 | position |
+| 24 | 2 × 3 | direction (4096 = 1), for spots and cylinders |
+| 30 | 2 | strength, 128 = 1; 0 is off |
+| 32 | 4 | squared distance where the light starts |
+| 36 | 4 | squared distance where it is full |
+| 40 | 4 | squared distance where it starts to fade (`0x40000000`: never) |
+| 44 | 4 | squared distance where it ends |
+
+A shade blocks lamps: a flat polygon, a head of 44 bytes (8 bytes of
+name, 32 of the prop that picks its state, 4 of the number of states),
+then 96 bytes for each state:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | which of the four edges are used, one bit each; 0 is off |
+| 4 | 32 | not read by the code reversed so far (our guess: the corners) |
+| 36 | 8 × 4 | each edge's outward normal (2 × 3, then padding) |
+| 68 | 2 × 3 | the plane's normal |
+| 76 | 4 | the plane's distance (times 4096) |
+| 80 | 4 × 4 | each edge's distance |
+
+A lamp or shade with more than one state takes the state of its prop
+(ICB `0x476450`). Of 3863 lamps, 3662 have one state; 2606 are points,
+1212 spots and 45 cylinders.
+
 ### Background (version 7)
 
 | Offset | Size | Field |

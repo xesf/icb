@@ -10,9 +10,8 @@
  * ORG pan. Drawing it afterwards clears the logic's anim_pan (+168):
  * that is not done here yet, as nothing draws in the logic's runs.
  *
- * The lights are ours for now: one white light from the camera and an
- * ambient half as strong, until the camera's own lights (ICB 0x43f6f0,
- * the set's "RLP" section) are reversed.
+ * Each character is lit by the three strongest of the camera's lamps
+ * where it stands (lights.c).
  */
 #include "stage.h"
 
@@ -20,11 +19,17 @@
 
 #include "../core/clu.h"
 #include "../core/hash.h"
+#include "../gfx/lights.h"
 #include "../gfx/model.h"
 #include "raj.h"
 #include "session.h"
 
 static PrimList prims;
+
+static uint32_t rd32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
 static RasterTexture textures[MEGA_MAX];
 
 static const uint8_t *outfit_file(const VoxImage *v, const char *name, uint32_t *size)
@@ -55,6 +60,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels, uint16_t *depth)
     const CameraSet *set = &s->cameras.set;
     Projection proj;
     Lights lights;
+    CameraLights lamps;
     RasterTarget target;
     uint32_t id;
     int k, drawn = 0;
@@ -65,14 +71,9 @@ int stage_draw_actors(Session *s, uint32_t *pixels, uint16_t *depth)
     memcpy(proj.t, set->t, sizeof(proj.t));
     proj.focal = set->focal;
 
-    /* Ours: a light towards the viewer (the camera's z row is the axis
-     * times -16384), white, with an ambient of half. */
-    memset(&lights, 0, sizeof(lights));
-    for (k = 0; k < 3; k++) {
-        lights.dir[k] = -set->m[6 + k] / 4;
-        lights.colour[3 * k] = 4096;
-        lights.ambient[k] = 128;
-    }
+    if (set->set_size < 12 || rd32(set->set + 8) >= set->set_size ||
+        !lights_read(&lamps, set->set + rd32(set->set + 8), set->set_size - rd32(set->set + 8), camera_prop_state, s))
+        memset(&lamps, 0, sizeof(lamps));
 
     for (id = 0; id < s->count && drawn < MEGA_MAX; id++) {
         ObjectLogic *L = &s->logic[id];
@@ -112,6 +113,16 @@ int stage_draw_actors(Session *s, uint32_t *pixels, uint16_t *depth)
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
         model_place(&place, pos, raj_marker(raj, frame, 0).y, L->pan, L->anim_pan);
+        /* ICB 0x476450: the camera's ambient, plus the character's own
+         * (a pulsing highlight, ICB 0x46b3d0, not done yet). */
+        {
+            int32_t at[3] = { place.pos[0], place.pos[1], place.pos[2] };
+            uint16_t ambient[3];
+
+            for (k = 0; k < 3; k++)
+                ambient[k] = lamps.ambient[k] > 255 ? 255 : lamps.ambient[k];
+            lights_pick(&lamps, at, ambient, &lights);
+        }
         model_draw(&prims, &mesh, &f, &place, &proj, &lights, &textures[drawn]);
         drawn++;
     }
