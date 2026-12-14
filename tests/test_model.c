@@ -93,6 +93,36 @@ static void test_raster(void)
  * 50, blocks it. */
 static uint8_t rlp[512];
 
+/* The flat filler: one colour with its top byte, drawn one way round
+ * only (the shadow's emitter turns its triangles that way). */
+static void test_flat(void)
+{
+    RasterTarget t = { px, depth, 16, 16 };
+    RasterVertex v[3] = {
+        { 2 << 16, 2 << 16, 0, 0, 0x80808080u },
+        { 12 << 16, 2 << 16, 0, 0, 0 },
+        { 2 << 16, 12 << 16, 0, 0, 0 },
+    };
+    RasterVertex w[3];
+    int k, inside = 0;
+
+    memset(px, 0, sizeof(px));
+    raster_flat(&t, v, 3, 9);
+    for (k = 0; k < 16 * 16; k++)
+        if (px[k] != 0) {
+            inside++;
+            CHECK(px[k] == 0x80808080u && depth[k] == 9);
+        }
+    CHECK(inside == 55);
+    /* The other way round: nothing. */
+    w[0] = v[0], w[1] = v[2], w[2] = v[1];
+    memset(px, 0, sizeof(px));
+    raster_flat(&t, w, 3, 9);
+    for (k = 0, inside = 0; k < 16 * 16; k++)
+        inside += px[k] != 0;
+    CHECK(inside == 0);
+}
+
 static void test_lights(void)
 {
     CameraLights c;
@@ -198,6 +228,7 @@ int main(void)
 {
     test_rab();
     test_raster();
+    test_flat();
     test_lights();
     test_depth();
     if (failures)

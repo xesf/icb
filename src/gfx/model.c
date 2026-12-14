@@ -329,12 +329,13 @@ static void bone_apply(const Mat *b, int32_t x, int32_t y, int32_t z, int32_t *o
     out[2] = b->t[2] + (b->m[6] * x + b->m[7] * y + b->m[8] * z) / 4096;
 }
 
-/* ICB 0x46f740: the mesh's vertices in the model's space. Returns how
- * many there are. */
-static uint32_t transform(const Rap *mesh, const Mat *bones, int32_t (*v)[3])
+/* ICB 0x46f740: the mesh's vertices in the model's space, keeping keep
+ * bits of the mesh's finer coordinates (all of them for the character,
+ * none for its shadow). Returns how many there are. */
+static uint32_t transform(const Rap *mesh, const Mat *bones, uint32_t keep, int32_t (*v)[3])
 {
     const uint8_t *d = mesh->data;
-    uint32_t i, top = 0, wshift = mesh->weight_shift - mesh->shift;
+    uint32_t i, top = 0, shift = mesh->shift - keep, wshift = mesh->weight_shift - keep;
     int32_t acc[3] = { 0, 0, 0 }, out[3];
     uint32_t cur;
 
@@ -359,9 +360,9 @@ static uint32_t transform(const Rap *mesh, const Mat *bones, int32_t (*v)[3])
         if (bone >= mesh->bones || at >= MODEL_VERTICES)
             continue;
         bone_apply(&bones[bone], (int16_t)rd16(r), (int16_t)rd16(r + 2), (int16_t)rd16(r + 4), out);
-        v[at][0] = (int16_t)out[0];
-        v[at][1] = (int16_t)out[1];
-        v[at][2] = (int16_t)out[2];
+        v[at][0] = (int16_t)(out[0] >> shift);
+        v[at][1] = (int16_t)(out[1] >> shift);
+        v[at][2] = (int16_t)(out[2] >> shift);
         if (at > top)
             top = at;
     }
@@ -491,6 +492,7 @@ static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3
     if (out->count >= PRIM_MAX)
         return;
     p = &out->prim[out->count];
+    p->flat = 0;
     p->textured = tex != NULL;
     p->texture = tex;
     for (k = 0; k < 3; k++) {
@@ -571,7 +573,7 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
     ll.wrap = lights->wrap[0] || lights->wrap[1] || lights->wrap[2];
     ll.back = lights->back[0] || lights->back[1] || lights->back[2];
 
-    n = transform(mesh, bones, verts);
+    n = transform(mesh, bones, mesh->shift, verts);
     project(&s, p->focal, mesh->shift, verts, n, sv);
 
     /* Type 0x0d (+64): textured triangles lit at each corner. */
@@ -654,6 +656,98 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
     }
 }
 
+/* A row of a matrix times a point, each row truncated (the engine's
+ * 4096 = 1 products). */
+static int32_t row_dot(const int32_t *m, const int32_t *p)
+{
+    return (m[0] * p[0] + m[1] * p[1] + m[2] * p[2]) / 4096;
+}
+
+static int32_t clamp_15(int32_t v)
+{
+    return v > 0x7fff ? 0x7fff : v < -32767 ? -32767 : v;
+}
+
+/* ICB 0x46ead0 and 0x46ec70, with the emitter 0x420aa0: the character's
+ * shadow. The shadow mesh hangs from the character's bones; each vertex
+ * goes into the world, then along the light onto the floor's plane
+ * (normal (0, 1, 0), at floor_y), then onto the screen, and its
+ * polygons are drawn flat in colour, both faces. */
+void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const ActorPlace *a,
+                  const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y)
+{
+    static int32_t verts[MODEL_VERTICES][3];
+    static ScreenVertex sv[MODEL_VERTICES];
+    static const int32_t normal[3] = { 0, 1, 0 };
+    Mat bones[MODEL_BONES], cam;
+    int32_t world[9], plane[9], plane_t[3], k_[3], dot;
+    uint32_t n, i, k, count;
+    const uint8_t *d = shadow->data;
+    uint32_t at = rd16(d + 124);
+
+    /* The plane's matrix: p - light * (normal . p - floor_y) / (normal . light). */
+    dot = normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2];
+    if (dot == 0)
+        return;
+    for (k = 0; k < 3; k++)
+        k_[k] = clamp_15((int32_t)((uint32_t)light[k] << 12) / dot);
+    for (i = 0; i < 3; i++) {
+        for (k = 0; k < 3; k++)
+            plane[3 * i + k] = (i == k ? 4096 : 0) - normal[k] * k_[i];
+        plane_t[i] = floor_y * k_[i] >> 12;
+    }
+
+    pose_bones(mesh, frame, bones);
+    {
+        /* Its vertices name the mesh's bones. */
+        Rap on_bones = *shadow;
+
+        on_bones.bones = mesh->bones;
+        n = transform(&on_bones, bones, 0, verts);
+    }
+    for (k = 0; k < 9; k++)
+        world[k] = a->m[k];
+    for (i = 0; i < n; i++) {
+        int32_t w[3];
+
+        for (k = 0; k < 3; k++)
+            w[k] = a->pos[k] + row_dot(world + 3 * k, verts[i]);
+        for (k = 0; k < 3; k++)
+            verts[i][k] = plane_t[k] + row_dot(plane + 3 * k, w);
+    }
+    for (k = 0; k < 9; k++)
+        cam.m[k] = p->m[k];
+    for (k = 0; k < 3; k++)
+        cam.t[k] = p->t[k];
+    project(&cam, p->focal, 0, verts, n, sv);
+
+    /* The shadow's polygons (+68 count, +124 offset): three vertex
+     * numbers and a pad, 8 bytes each. */
+    count = rd16(d + 68);
+    if (at > shadow->size || count > (shadow->size - at) / 8)
+        return;
+    for (i = 0; i < count; i++) {
+        const uint8_t *r = d + at + 8 * i;
+        uint32_t idx[3] = { rd16(r), rd16(r + 2), rd16(r + 4) }, c3[3] = { colour, colour, colour };
+        const ScreenVertex *va, *vb, *vc;
+
+        if (idx[0] >= n || idx[1] >= n || idx[2] >= n)
+            continue;
+        va = &sv[idx[0]], vb = &sv[idx[1]], vc = &sv[idx[2]];
+        if (va->off || vb->off || vc->off)
+            continue;
+        if ((vc->y - va->y) * (vb->x - va->x) - (vc->x - va->x) * (vb->y - va->y) < 0) {
+            uint32_t s = idx[1];
+
+            idx[1] = idx[2];
+            idx[2] = s;
+        }
+        add_prim(out, sv, idx, c3, NULL, NULL);
+        if (out->count > 0)
+            out->prim[out->count - 1].flat = 1;
+    }
+}
+
 static int far_first(const void *a, const void *b)
 {
     const Prim *p = a, *q = b;
@@ -673,7 +767,9 @@ void prims_draw(PrimList *l, const RasterTarget *dst)
     for (i = 0; i < l->count; i++) {
         const Prim *p = &l->prim[i];
 
-        if (p->textured)
+        if (p->flat)
+            raster_flat(dst, p->v, 3, p->z);
+        else if (p->textured)
             raster_gouraud_textured(dst, p->v, 3, p->texture, p->z);
         else
             raster_gouraud(dst, p->v, 3, p->z);

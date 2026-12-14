@@ -263,7 +263,7 @@ addr	size	kind	status	name	match	src	hint
 0041f560	826	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0d
 0041f8a0	4537	game	todo				
 00420a60	62	game	todo				
-00420aa0	555	game	todo				
+00420aa0	555	game	reversed			src/gfx/model.c:model_shadow	emits the shadow's flat triangles (code 0x22, mode 0xE1000140: subtract), both faces
 00420cd0	92	game	reversed	_event_list_IsEventInList		src/game/events.c:list_find	
 00420d30	306	game	reversed	_event_list_AddEventToList		src/game/events.c:list_add	
 00420e70	157	game	reversed	_event_list_RemoveEventFromList		src/game/events.c:list_remove	
@@ -936,7 +936,7 @@ addr	size	kind	status	name	match	src	hint
 00435d70	2269	game	todo				
 00436650	131	game	todo				
 004366e0	198	game	todo				
-004367b0	380	game	todo				
+004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done
 00436930	384	game	todo				
 00436ab0	493	game	todo				
 00436ca0	554	game	todo				
@@ -1637,13 +1637,13 @@ addr	size	kind	status	name	match	src	hint
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
 0046e760	865	game	reversed			src/gfx/lights.c:lights_shade	a shade between a lamp and a point
-0046ead0	407	game	named				draws the shadows: the shadow mesh once per light from above (up to 3), via 0x46ec70
-0046ec70	2183	game	todo				
+0046ead0	407	game	reversed			src/gfx/model.c:model_shadow	draws the shadows: the shadow mesh (keeping no finer bits) once per light; simple mode only
+0046ec70	2183	game	reversed			src/gfx/model.c:model_shadow	one shadow: world, onto the plane along the light, camera, project; screen box not done
 0046f500	6	game	todo				
 0046f510	8	game	todo				
 0046f520	37	game	todo				optable[349]@4c69d8
 0046f550	492	game	todo				optable[350]@4c69d8 cycles < 0 in fn_shake_screen???
-0046f740	1706	game	reversed			src/gfx/model.c:transform	vertices from bones; reads past the weighted list
+0046f740	1706	game	reversed			src/gfx/model.c:transform	vertices from bones, keeping a11 finer bits; reads past the weighted list
 0046fdf0	6	game	todo				
 0046fe00	6	game	todo				
 0046fe10	6	game	todo				
@@ -1928,7 +1928,7 @@ addr	size	kind	status	name	match	src	hint
 00481750	763	game	reversed	CompMatrix		src/game/camera.c:camera_box_off_screen	
 00481a50	56	game	todo				
 00481a90	57	game	reversed			src/gfx/model.c:prims_draw	draws one bucket list
-00481ad0	2548	game	reversed			src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; part: draws a primitive by type
+00481ad0	2548	game	reversed			src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; part: draws a primitive by type; an E1 mode word gives the pixel's top byte (0 average 0xE0, 1 add 0x40, 2 subtract 0x80, 3 alpha|0xC0)
 004824d0	184	game	todo				
 00482590	728	game	reversed			src/gfx/model.c:rab_frame	Deltas on frame 0 typeSize %X; .rab frame decode
 00482870	456	game	todo				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(

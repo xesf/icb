@@ -368,3 +368,107 @@ void raster_gouraud(const RasterTarget *dst, const RasterVertex *v, int n, uint1
 {
     fill(dst, v, n, NULL, z);
 }
+
+/* gfxlib 0x10001000, DrawFlatUnTexturedPolygon: the first vertex's
+ * colour, its top byte too, and the depth z, written with no test. The
+ * edges go round from the top vertex, both ways to the bottom one; a
+ * span runs from the backward chain to the forward one, so a polygon
+ * turning the other way draws nothing. */
+void raster_flat(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z)
+{
+    /* The original's edge table, kept between calls: its backward chain
+     * steps first by the slope of the record after the one it starts
+     * from, which only matters for a vertex not on a whole pixel. */
+    static int32_t ex[MAX_VERTICES + 2], ey[MAX_VERTICES + 2], edx[MAX_VERTICES + 2];
+    int top = 0, bottom = 0, i, k, down, f, b;
+    int32_t xr, xl, rows_r, rows_l, row;
+    uint32_t colour;
+
+    if (n < 3 || n > MAX_VERTICES)
+        return;
+    for (i = 1; i < n; i++) {
+        if (v[i].y < v[top].y)
+            top = i;
+        if (v[i].y > v[bottom].y)
+            bottom = i;
+    }
+    for (k = 0; k < n; k++) {
+        const RasterVertex *p = &v[(top + k) % n], *q = &v[(top + k + 1) % n];
+
+        ex[k] = p->x;
+        ey[k] = p->y;
+        edx[k] = q->y == p->y ? 0 : (int32_t)((int64_t)(q->x - p->x) * 65536 / (q->y - p->y));
+    }
+    ex[n] = ex[0], ey[n] = ey[0], edx[n] = edx[0];
+    down = bottom - top < 0 ? bottom - top + n : bottom - top;
+    if (down == 0)
+        return;
+    /* The forward chain (the right side). */
+    f = 0;
+    for (;;) {
+        rows_r = ceil16(ey[f + 1]) - ceil16(ey[f]);
+        xr = ex[f] + mul16(edx[f], (int32_t)(((uint32_t)ey[f] + 0xffff) & 0xffff0000u) - ey[f]);
+        f++;
+        if (rows_r > 0)
+            break;
+        if (f == down)
+            return;
+    }
+    /* The backward chain (the left side). */
+    b = n;
+    if (b == down)
+        return;
+    for (;;) {
+        rows_l = ceil16(ey[b - 1]) - ceil16(ey[b]);
+        xl = ex[b] + mul16(edx[b + 1], (int32_t)(((uint32_t)ey[b] + 0xffff) & 0xffff0000u) - ey[b]);
+        b--;
+        if (rows_l > 0)
+            break;
+        if (b == down)
+            return;
+    }
+    row = ceil16(ey[f - 1]);
+    colour = v[0].colour;
+    for (;;) {
+        int32_t left = ceil16(xl), count = ceil16(xr) - left;
+
+        if (count > 0 && row >= 0 && row < dst->height) {
+            int32_t x0 = left < 0 ? 0 : left, x1 = left + count > dst->width ? dst->width : left + count, x;
+            uint32_t *px = dst->pixels + (size_t)row * (size_t)dst->width;
+            uint16_t *zb = dst->depth ? dst->depth + (size_t)row * (size_t)dst->width : NULL;
+
+            for (x = x0; x < x1; x++) {
+                px[x] = colour;
+                if (zb)
+                    zb[x] = z;
+            }
+        }
+        row++;
+        if (--rows_r == 0) {
+            for (;;) {
+                if (f == down)
+                    return;
+                rows_r = ceil16(ey[f + 1]) - ceil16(ey[f]);
+                xr = ex[f] + mul16(edx[f], (int32_t)(((uint32_t)ey[f] + 0xffff) & 0xffff0000u) - ey[f]);
+                f++;
+                if (rows_r > 0)
+                    break;
+            }
+        } else {
+            xr += edx[f - 1];
+        }
+        if (--rows_l == 0) {
+            for (;;) {
+                if (b == down)
+                    return;
+                rows_l = ceil16(ey[b - 1]) - ceil16(ey[b]);
+                xl = ex[b] + mul16(edx[b + 1], (int32_t)(((uint32_t)ey[b] + 0xffff) & 0xffff0000u) - ey[b]);
+                b--;
+                if (rows_l > 0)
+                    break;
+            }
+        } else {
+            xl += edx[b];
+        }
+    }
+}

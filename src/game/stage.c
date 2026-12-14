@@ -27,6 +27,11 @@
 #include "raj.h"
 #include "session.h"
 
+/* The player's shadows option (ICB 0x922358): -1 simple, 0 off, 1 to 3
+ * one for each of that many lamps shining down (not done yet). -1 at
+ * start (0x438f90). */
+static int shadow_option = -1;
+
 static PrimList prims;
 static uint32_t chars[640 * 480];
 static uint16_t depth[640 * 480];
@@ -103,6 +108,8 @@ void stage_update(Session *s)
             int32_t brightness;
 
             a->id = id;
+            a->floor_y = (int32_t)m->y;
+            a->shadow = m->shadows;
             a->anim = (uint32_t)L->anim;
             a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
             model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->pan, L->anim_pan);
@@ -146,7 +153,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
         const StageActor *a = &st->actor[i];
         VoxImage *v;
         const uint8_t *rab, *mesh_data, *tex_data;
-        uint32_t rab_size, mesh_size, tex_size, frames;
+        uint32_t rab_size, mesh_size, tex_size, shadow_size, frames;
         RabFrame f;
         Rap mesh;
 
@@ -162,6 +169,16 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
         model_draw(&prims, &mesh, &f, &a->place, &proj, &a->lights, &textures[drawn]);
+        /* ICB 0x402a10: then its shadow. "Simple", the player's option
+         * at start: one, straight down, taking 128 off each channel. */
+        if (a->shadow && shadow_option == -1) {
+            static const int32_t down[3] = { 0, -4096, 0 };
+            const uint8_t *shadow_data = outfit_file(v, "mesh_shadow.rap", &shadow_size);
+            Rap shadow;
+
+            if (shadow_data != NULL && rap_read(&shadow, shadow_data, shadow_size))
+                model_shadow(&prims, &mesh, &shadow, &f, &a->place, &proj, down, 0x80808080u, a->floor_y);
+        }
         drawn++;
     }
     /* Into a buffer of their own, then over the scene, behind what is in

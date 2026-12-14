@@ -3,8 +3,8 @@
  * raster.h
  *
  * The polygon fillers of the original's graphics library (gfxlib.dll,
- * the same file in both games): Gouraud-shaded polygons, plain or
- * textured, into a 32-bit screen and a 16-bit depth buffer. See
+ * the same file in both games): flat and Gouraud-shaded polygons, plain
+ * or textured, into a 32-bit screen and a 16-bit depth buffer. See
  * docs/engine/render.md.
  */
 #ifndef ICB_GFX_RASTER_H
@@ -48,5 +48,8 @@ void raster_gouraud_textured(const RasterTarget *dst, const RasterVertex *v, int
                              uint16_t z);
 /* gfxlib 0x10002720: DrawGouraudUnTexturedPolygon. */
 void raster_gouraud(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z);
+/* gfxlib 0x10001000: DrawFlatUnTexturedPolygon, in the first vertex's
+ * colour with its top byte (the blend mode). */
+void raster_flat(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z);
 
 #endif

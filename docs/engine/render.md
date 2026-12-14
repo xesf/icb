@@ -179,11 +179,42 @@ ICB `0x475590` hands `0x402a10` the outfit's `mesh_shadow.rap` and a
 number of shadows: the player's option (`0x922358`, cycled by the
 options menu: -1 simple, 0 off, 1 to 3 lights; -1 at start, from the
 option block `0x438f90` sets up) when the mega's `+1346` is set
-(`fn_shadows_on`/`fn_shadows_off`, 1 at start). For each of that many
-lamps that shines down on the character, `0x46ead0` draws the shadow
-mesh along the lamp's direction, darkened by its colour `>> 4`; with
-"simple", or when no lamp shines down, one shadow straight down. Not
-done yet.
+(`fn_shadows_on`/`fn_shadows_off`, 1 at start). With "simple", or when
+none of the chosen lamps shines down on the character, there is one
+shadow, straight down (`(0, -4096, 0)`), of colour 128 each; with 1 to 3,
+one for each of that many lamps that shines down, along its direction,
+of its colour `>> 4` (not done yet).
+
+ICB `0x46ead0` and `0x46ec70` draw a shadow:
+
+1. The shadow mesh's vertices hang from the character's bones (those of
+   `mesh.rap`); `0x46f740` keeps none of the mesh's finer bits, so they
+   come out in the world's units.
+2. Each goes into the world (the character's turn and place), then
+   along the light onto the floor's plane, normal `(0, 1, 0)` and height
+   the mega's y: `p - light * (p.y - y) / light.y`, as a matrix of
+   4096 = 1 with each of `light * 4096 / light.y` kept to +-32767.
+3. Then onto the screen, as the character's vertices (shift 0).
+4. ICB `0x420aa0` puts its polygons into the ordering table as flat
+   triangles: three vertex numbers and a pad, 8 bytes each, from the
+   mesh's `+124`, `+68` of them. A triangle turned away from the camera
+   is turned round, so both faces show; one with a corner off the
+   screen is left out. Its bucket and depth are the character's
+   triangles'.
+
+The triangle's mode word asks for the PlayStation's "background minus
+foreground"; on the PC that becomes the pixel's top byte, `0x80`
+(`0x481ad0`), so the shadow takes 128 off each channel of what is
+behind it, when the character's pixels are laid over the scene. The
+graphics library's `DrawFlatUnTexturedPolygon` (`0x10001000`) fills
+it: spans from the edges going back from the top vertex to those going
+forward, so a triangle turned the other way draws nothing; colour and
+depth written with no test. Like `0x10002ec0`, the edges going back
+take their first step with the slope of the record after the one they
+start from, which only matters for corners between pixels.
+
+A straight-down shadow lies under the character: from most cameras it
+shows as a dark patch round the feet.
 
 ## On the screen
 

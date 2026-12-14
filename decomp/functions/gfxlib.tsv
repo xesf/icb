@@ -4,7 +4,7 @@
 # status: todo | named | reversed | verified | skip    kind: game | crt | thunk | lib
 # match (ED only): ICB address of the same function, ~addr = automatic guess, new = ED only
 addr	size	kind	status	name	match	src	hint
-10001000	1018	game	todo	?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10001000	1018	game	reversed	?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_flat	export:?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
 10001400	81	game	todo				
 10001460	170	game	todo				
 10001510	2253	game	todo	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z
@@ -24,7 +24,7 @@ addr	size	kind	status	name	match	src	hint
 10004840	320	game	todo				
 10004980	17	game	todo				
 100049a0	232	game	todo				
-10004a88	59	game	todo				
+10004a88	59	game	reversed			src/gfx/raster.c:raster_flat	flat span: colour and depth, no test
 10004ac3	203	game	todo				
 10004b8e	1070	game	todo				
 10004fbc	252	game	todo				

@@ -24,7 +24,8 @@ typedef struct {
     uint32_t    frame;
     ActorPlace  place;
     Lights      lights;
-    int         lit;     /* the camera had lamps for it */
+    int32_t     floor_y; /* its feet's height, where its shadow falls */
+    uint8_t     shadow;  /* it casts one (fn_shadows_on) */
 } StageActor;
 
 typedef struct {

@@ -81,6 +81,7 @@ typedef struct {
 
 /* A primitive waiting in the ordering table. */
 typedef struct {
+    uint8_t              flat;       /* one colour, the first corner's (0x420aa0) */
     uint8_t              textured;
     uint16_t             z;          /* +6: written to the depth buffer */
     uint32_t             bucket;
@@ -108,6 +109,13 @@ void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, fl
 /* ICB 0x402a10 and 0x405350: puts a character's polygons into the list. */
 void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
                 const Projection *p, const Lights *lights, const RasterTexture *texture);
+
+/* ICB 0x46ead0: puts a character's shadow into the list: the shadow
+ * mesh (mesh_shadow.rap) on the bones of its mesh, cast along light
+ * (4096 = 1) onto the plane y = floor_y, in colour (0xTTRRGGBB, the top
+ * byte the blend mode). */
+void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const ActorPlace *a,
+                  const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y);
 
 /* ICB 0x4351a0: draws the list, far to near, and empties it. */
 void prims_draw(PrimList *l, const RasterTarget *dst);

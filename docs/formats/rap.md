@@ -19,6 +19,7 @@ than the world's.
 | 28 | 4 | vertices that hang from one bone |
 | 32 | 4 | records of vertices weighted between bones |
 | 36 | 4 × 8 | number of polygons of each type, see below |
+| 68 | 2 | number of shadow polygons (`mesh_shadow.rap`) |
 | 70 | 2 | frames of the animated polygons (our name) |
 | 72 | 4 | lists of animated polygons |
 | 76 | 4 | stride of those lists |
@@ -26,6 +27,7 @@ than the world's.
 | 84 | 4 | offset of the one-bone vertices |
 | 88 | 4 | offset of the weighted vertices |
 | 92 | 4 × 8 | offset of each polygon type's records |
+| 124 | 2 | offset of the shadow polygons |
 | 126 | 2 | offset of the animated polygons |
 | 128 | 4 | offset of the normals |
 | 132 | 4 | offset of the bones |
@@ -48,6 +50,14 @@ The meshes of both games use only three: `0x0d` (41301 polygons), `0x0c`
 | `0x0d` | 24 | three texels `u \| v << 16` (8.8), then three `normal \| vertex << 16` |
 | `0x0c` | 16 | colour (r, g, b, pad), then three `normal \| vertex << 16` |
 | `0x4d` | 32 | three colours, three texels, then the vertex numbers: low half of word 6, both halves of word 7 |
+| shadow | 8 | three vertex numbers (2 bytes each), padding |
 
 Consecutive weighted records with the same vertex number belong to the
 same vertex.
+
+## The shadow mesh
+
+Each outfit also has `mesh_shadow.rap`, a plainer body of the same
+schema with only shadow polygons (64 or 66 in the meshes looked at). Its
+vertices name the bones of the outfit's `mesh.rap`; its own bones may be
+fewer. See `../engine/render.md`, "Shadows".
