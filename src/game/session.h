@@ -25,6 +25,7 @@
 #include "speech.h"
 #include "anim.h"
 #include "vox.h"
+#include "stage.h"
 #include "../script/globals.h"
 #include "../script/object.h"
 #include "../script/vm.h"
@@ -67,8 +68,11 @@ typedef struct {
     uint8_t  visible;          /* +1359: 1 at start; hidden ones are never in view */
     uint8_t  on_camera_floor;  /* +1339: on a floor of the player's view */
     int32_t  slice_hold;       /* +1388: fn_set_mega_slice_hold's height */
-    uint8_t  in_shadow;        /* +1336: set by the renderer from the light
-                                * on the character; 0 without one */
+    uint8_t  in_shadow;        /* +1336: set by the stage from the light
+                                * on the character (stage.c) */
+    uint8_t  shade_percentage; /* +1335: fn_set_shade_percentage; in shadow
+                                * below this much of 12288 brightness */
+    uint8_t  shadows;          /* +1346: fn_shadows_on/off; 1 at start */
     uint8_t  interacting;      /* +1329 (ED +1274) */
     /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
      * of y to find the floor. Set by functions not reversed yet. */
@@ -187,6 +191,7 @@ struct Session {
     LosMap       los;
     Sight        sight;          /* a global in the original */
     Cameras      cameras;
+    Stage        stage;        /* the characters to draw (stage.c) */
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     /* Per object: the frame its prop shows (the original's array at

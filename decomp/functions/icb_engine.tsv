@@ -7,7 +7,7 @@ addr	size	kind	status	name	match	src	hint
 00401000	1531	game	reversed	box_off_screen		src/game/camera.c:camera_box_off_screen	
 00401600	592	game	reversed	MulMatrix		src/game/camera.c:mul_matrix	
 00401850	42	game	todo				
-00401880	298	game	todo				
+00401880	298	game	named				screen box: of the bones (0x4022b0), the gun flash (0x401e00), mega +1124 (0x401ba0); 1 when on the screen
 004019b0	491	game	todo				
 00401ba0	593	game	todo				
 00401e00	1195	game	todo				
@@ -79,7 +79,7 @@ addr	size	kind	status	name	match	src	hint
 0040c6c0	201	game	reversed	_barrier_handler_Get_anim_barriers		src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
 0040c790	201	game	reversed	barriers_mega_props		src/game/barriers.c:barriers_mega_props	
 0040c860	31	game	todo				
-0040c880	75	game	todo				
+0040c880	75	game	named				starts the gun flash at a point: mega +1326 = 1, +1310 point, +1318 4, +1320 16, +1325 200
 0040c8d0	415	game	todo				
 0040ca70	295	game	todo				mega %s speaking but has no jaw bone!
 0040cba0	375	game	todo				
@@ -356,7 +356,7 @@ addr	size	kind	status	name	match	src	hint
 00424db0	401	game	reversed	fn_play_custom_anim		src/game/animate.c:animate_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00424f50	515	game	reversed	fn_reverse_custom_anim		src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425160	401	game	reversed	fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
-00425300	67	game	todo				
+00425300	67	game	named				op 42: one cycle of white dynamic light at (0,150,100) and the gun flash (mega +1345)
 00425350	208	game	todo				This file is not searchable by name and was created as such (name %s)
 00425420	1582	game	todo				gun_effects
 00425a50	647	game	todo	fn_apply_anim_y			fn_apply_anim_y [%s] cant find generic anim [%s]
@@ -873,9 +873,9 @@ addr	size	kind	status	name	match	src	hint
 00431f50	56	game	todo				
 00431f90	21	game	todo				
 00431fb0	81	game	todo				would you like to...
-00432010	57	game	todo	fn_shadows_on			fn_shadows_on says people only!
-00432050	57	game	todo	fn_shadows_off			fn_shadows_off says people only!
-00432090	99	game	todo	fn_set_shade_percentage			fn_set_shade_percentage [%s] says people only!
+00432010	57	game	reversed	fn_shadows_on		src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
+00432050	57	game	reversed	fn_shadows_off		src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
+00432090	99	game	reversed	fn_set_shade_percentage		src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
 00432100	65	game	todo	fn_set_door_width			fn_set_door_width only for megas [%s]
 00432150	65	game	todo				%s fn_set_visible is for megas only
 004321a0	127	game	todo	fn_set_object_visible			This file is not searchable by name and was created as such (name %s)
@@ -1164,11 +1164,11 @@ addr	size	kind	status	name	match	src	hint
 00441e00	148	game	todo	fn_set_strike_overide			This file is not searchable by name and was created as such (name %s)
 00441ea0	148	game	todo	fn_set_shoot_overide			This file is not searchable by name and was created as such (name %s)
 00441f40	96	game	todo				
-00441fa0	54	game	todo				
-00441fe0	117	game	todo				This file is not searchable by name and was created as such (name %s)
-00442060	311	game	todo				Dynamic light rgb %d,%d,%d out of range (0-255)
+00441fa0	54	game	named				op 343: the current mega's dynamic light (0x442060)
+00441fe0	117	game	named				This file is not searchable by name and was created as such (name %s); op 344: a named mega's dynamic light (0x442060)
+00442060	311	game	named				Dynamic light rgb %d,%d,%d out of range (0-255); a mega's own lamp: cycles (+1300), rgb 4096 = 1, offset, fall-off
 004421a0	223	game	named				adds a mega's own lamp (mega +1184) to the list
-00442280	355	game	todo				no live player - must stop
+00442280	355	game	todo				no live player - must stop; per cycle: counts down the mega lamp (+1300), ...
 004423f0	34	game	todo				
 00442420	39	game	todo				
 00442450	284	game	todo				
@@ -1637,7 +1637,7 @@ addr	size	kind	status	name	match	src	hint
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
 0046e760	865	game	reversed			src/gfx/lights.c:lights_shade	a shade between a lamp and a point
-0046ead0	407	game	todo				
+0046ead0	407	game	named				draws the shadows: the shadow mesh once per light from above (up to 3), via 0x46ec70
 0046ec70	2183	game	todo				
 0046f500	6	game	todo				
 0046f510	8	game	todo				
@@ -1792,7 +1792,7 @@ addr	size	kind	status	name	match	src	hint
 004747d0	23	game	todo				
 004747f0	215	game	todo				
 004748d0	40	game	todo				
-00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; part: which characters and where; anim_pan reset not yet
+00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; which characters and where; clears anim_pan (+168)
 004750c0	5	thunk	todo				
 004750d0	18	game	todo				
 004750f0	5	thunk	todo				
@@ -1804,8 +1804,8 @@ addr	size	kind	status	name	match	src	hint
 00475350	328	game	todo				Invalid revtex_API id file %s API %s in file %s
 004754a0	173	game	todo				
 00475550	62	game	todo				Cant open texture:palette %s:%s\n
-00475590	2365	game	named				Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: bones, lights, polygons; sets mega in-shadow flag
-00475ed0	1219	game	todo				L:\cpp\px\engine\stagedraw_pc_poly.cpp
+00475590	2365	game	named				Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: mesh, mesh_shadow.rap, pose, bones, then 0x402a10; sets mega +1336 in shadow (stage.c:stage_update)
+00475ed0	1219	game	named				L:\cpp\px\engine\stagedraw_pc_poly.cpp; a character's screen box (0x401880); starts the gun flash at the frame's marker when mega +1345 is set
 004763a0	173	game	todo				
 00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient; tiles and layers in src/gfx/depth.c:depth_composite
 00477b50	5	thunk	todo				

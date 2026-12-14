@@ -33,8 +33,10 @@ at once, whatever the heights.
 1. In the dark: if the object is a character the renderer finds in shadow,
    it is not seen, unless the watcher can see in the dark
    (`fn_can_see_in_dark`) or the object never hides there
-   (`fn_mega_never_in_shadow`). There is no renderer yet, so nobody is in
-   shadow.
+   (`fn_mega_never_in_shadow`). A character is in shadow when, the last
+   time the camera showed it, the light on it was below its
+   `fn_set_shade_percentage` of 12288 (`render.md`, "Which lamps"); with
+   the percentage at 0, as at start, never.
 2. Eyes: a character's eyes are 160 above its feet, 61 when crouched; a
    prop's are at its position, facing pan 0. The object is looked at at
    the same height above its feet.

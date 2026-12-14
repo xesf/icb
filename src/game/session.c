@@ -597,4 +597,5 @@ void session_frame(Session *s)
     session_cycle(s);
     if (cameras_direct(s))
         session_cycle(s);
+    stage_update(s);
 }

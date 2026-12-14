@@ -7,11 +7,13 @@
  * in front of the camera, and its box is on the screen (0x401000). Its
  * animation's frame gives the bones (.rab) and the height of its ORG
  * marker (.raj), which lifts it; it turns by its pan less the frame's
- * ORG pan. Drawing it afterwards clears the logic's anim_pan (+168):
- * that is not done here yet, as nothing draws in the logic's runs.
+ * ORG pan, which the stage then clears (+168).
  *
  * Each character is lit by the three strongest of the camera's lamps
- * where it stands (lights.c).
+ * where it stands (lights.c); one too dark for its shade percentage is
+ * "in shadow", hidden from sight. That is done after each logic cycle
+ * (stage_update), as the original draws once a cycle, so that the logic
+ * runs the same with a window or without.
  */
 #include "stage.h"
 
@@ -59,38 +61,32 @@ static const uint8_t *anim_rab(const VoxImage *v, uint32_t type, uint32_t *size)
     return v->file->data + e->offset;
 }
 
-int stage_draw_actors(Session *s, uint32_t *pixels)
+/* ICB 0x474900 (which characters), 0x476450 (their lights) and
+ * 0x475590 (the shadow flag; ED 0x46f8e0). */
+void stage_update(Session *s)
 {
     const CameraSet *set = &s->cameras.set;
-    Projection proj;
-    Lights lights;
+    Stage *st = &s->stage;
     CameraLights lamps;
-    RasterTarget target;
     uint32_t id;
-    int k, drawn = 0;
+    int k;
 
+    st->count = 0;
     if (!set->loaded)
-        return 0;
-    memcpy(proj.m, set->m, sizeof(proj.m));
-    memcpy(proj.t, set->t, sizeof(proj.t));
-    proj.focal = set->focal;
-
+        return;
     if (set->set_size < 12 || rd32(set->set + 8) >= set->set_size ||
         !lights_read(&lamps, set->set + rd32(set->set + 8), set->set_size - rd32(set->set + 8), camera_prop_state, s))
         memset(&lamps, 0, sizeof(lamps));
 
-    for (id = 0; id < s->count && drawn < MEGA_MAX; id++) {
+    for (id = 0; id < s->count && st->count < STAGE_MAX; id++) {
         ObjectLogic *L = &s->logic[id];
         Mega *m = L->mega;
-        VoxImage *v;
-        const uint8_t *rab, *raj, *mesh_data, *tex_data;
-        uint32_t rab_size, raj_size, mesh_size, tex_size, frame, frames;
+        StageActor *a = &st->actor[st->count];
+        const uint8_t *raj;
+        uint32_t raj_size, frames;
         float film[3], pos[3];
         int32_t ipos[3];
         int16_t zero[3] = { 0, 0, 0 };
-        RabFrame f;
-        Rap mesh;
-        ActorPlace place;
 
         if (m == NULL || !cameras_object_in_view(s, id))
             continue;
@@ -101,33 +97,70 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
         ipos[0] = (int32_t)m->x, ipos[1] = (int32_t)m->y, ipos[2] = (int32_t)m->z;
         if (camera_box_off_screen(set, ipos, zero) == 1)
             continue;
-        v = &m->vox;
-        if (L->anim < 0 || !vox_has(v, (uint32_t)L->anim))
+        if (L->anim >= 0 && vox_has(&m->vox, (uint32_t)L->anim) &&
+            (raj = vox_raj(&m->vox, (uint32_t)L->anim, &raj_size)) != NULL &&
+            (frames = raj_frames(raj, raj_size)) != 0) {
+            int32_t brightness;
+
+            a->id = id;
+            a->anim = (uint32_t)L->anim;
+            a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
+            model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->pan, L->anim_pan);
+            /* ICB 0x476450: the camera's ambient, plus the character's
+             * own (a pulsing highlight, ICB 0x46b3d0, not done yet). */
+            {
+                int32_t at[3] = { a->place.pos[0], a->place.pos[1], a->place.pos[2] };
+                uint16_t ambient[3];
+
+                for (k = 0; k < 3; k++)
+                    ambient[k] = lamps.ambient[k] > 255 ? 255 : lamps.ambient[k];
+                brightness = lights_pick(&lamps, at, ambient, &a->lights);
+            }
+            /* ICB 0x475590: too dark for its shade percentage, the
+             * character is in shadow. */
+            m->in_shadow = brightness < 12288 * (int32_t)m->shade_percentage / 100;
+            st->count++;
+        }
+        /* ICB 0x474900: taken by the stage, its anim_pan is spent. */
+        L->anim_pan = 0.0f;
+    }
+}
+
+int stage_draw_actors(Session *s, uint32_t *pixels)
+{
+    const CameraSet *set = &s->cameras.set;
+    const Stage *st = &s->stage;
+    Projection proj;
+    RasterTarget target;
+    uint32_t i;
+    int drawn = 0;
+
+    if (!set->loaded)
+        return 0;
+    memcpy(proj.m, set->m, sizeof(proj.m));
+    memcpy(proj.t, set->t, sizeof(proj.t));
+    proj.focal = set->focal;
+
+    for (i = 0; i < st->count; i++) {
+        const StageActor *a = &st->actor[i];
+        VoxImage *v;
+        const uint8_t *rab, *mesh_data, *tex_data;
+        uint32_t rab_size, mesh_size, tex_size, frames;
+        RabFrame f;
+        Rap mesh;
+
+        if (a->id >= s->count || s->logic[a->id].mega == NULL)
             continue;
-        raj = vox_raj(v, (uint32_t)L->anim, &raj_size);
-        rab = anim_rab(v, (uint32_t)L->anim, &rab_size);
+        v = &s->logic[a->id].mega->vox;
+        rab = anim_rab(v, a->anim, &rab_size);
         mesh_data = outfit_file(v, "mesh.rap", &mesh_size);
         tex_data = outfit_file(v, "material.revtex", &tex_size);
-        if (raj == NULL || rab == NULL || mesh_data == NULL || tex_data == NULL ||
-            (frames = raj_frames(raj, raj_size)) == 0)
+        if (rab == NULL || mesh_data == NULL || tex_data == NULL || (frames = rab_frames(rab, rab_size)) == 0)
             continue;
-        frame = L->anim_step < frames ? L->anim_step : frames - 1;
-        if (!rap_read(&mesh, mesh_data, mesh_size) ||
-            !rab_frame(rab, rab_size, frame < rab_frames(rab, rab_size) ? frame : rab_frames(rab, rab_size) - 1, &f) ||
+        if (!rap_read(&mesh, mesh_data, mesh_size) || !rab_frame(rab, rab_size, a->frame < frames ? a->frame : frames - 1, &f) ||
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
-        model_place(&place, pos, raj_marker(raj, frame, 0).y, L->pan, L->anim_pan);
-        /* ICB 0x476450: the camera's ambient, plus the character's own
-         * (a pulsing highlight, ICB 0x46b3d0, not done yet). */
-        {
-            int32_t at[3] = { place.pos[0], place.pos[1], place.pos[2] };
-            uint16_t ambient[3];
-
-            for (k = 0; k < 3; k++)
-                ambient[k] = lamps.ambient[k] > 255 ? 255 : lamps.ambient[k];
-            lights_pick(&lamps, at, ambient, &lights);
-        }
-        model_draw(&prims, &mesh, &f, &place, &proj, &lights, &textures[drawn]);
+        model_draw(&prims, &mesh, &f, &a->place, &proj, &a->lights, &textures[drawn]);
         drawn++;
     }
     /* Into a buffer of their own, then over the scene, behind what is in

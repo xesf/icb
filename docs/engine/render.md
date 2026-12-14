@@ -21,8 +21,17 @@ Its place: its position, with y lifted by the y of the frame's ORG
 marker (`.raj`); its turn about y is `(pan - anim_pan) * 4096`, where
 anim_pan is the ORG marker's pan, which the walking code adds back as
 the character moves. The frame is the logic's `anim_step`, kept below
-the frame count. After drawing, the engine sets the logic's anim_pan
-(`+168`) to 0; we don't yet, as nothing draws during the logic's runs.
+the frame count. Once it has taken the character, the engine sets the
+logic's anim_pan (`+168`) to 0: the next frame turns it by its pan alone
+unless the logic sets anim_pan again (the walking code `0x433580`, the
+turns `0x4345d0`, and the player's `Advance_frame_motion_and_pan`
+`0x45a830` and `Reverse_frame_motion_and_pan` `0x45ac90`, not done yet).
+
+The original draws once a logic cycle, and two things it does while
+choosing and lighting the characters change the logic: that anim_pan
+reset and the "in shadow" flag (below). We do both after each logic
+cycle (`stage_update`), with or without a window, so the logic runs the
+same either way; the drawing then uses what that pass kept.
 
 ## Bones
 
@@ -95,9 +104,17 @@ mean of `16 * (ambient red + 2 * ambient green)` and each lamp's
 `red + green + blue`. ICB `0x475590` then sets the mega's "in shadow"
 flag (`+1336`) when the brightness is below `12288 * percentage / 100`,
 the percentage being the mega's `+1335` (`fn_set_shade_percentage`,
-0 at start). Sight reads that flag (`sight.md`): the dark hides a
-character. Like the anim_pan reset, this is drawing changing the logic;
-we don't do it yet.
+0 at start, so never). Sight reads that flag (`sight.md`): the dark
+hides a character.
+
+A mega can also carry a lamp of its own, which ICB `0x4421a0` adds to
+the camera's for it while the mega's `+1300` counts down (`0x442280`, a
+cycle at a time). ICB `0x442060` sets it, with the "Dynamic light"
+messages: the cycles, a colour (0..255 each, kept as 4096 = 1), a place
+relative to the mega turned by its pan, and a fall-off. Opcodes 343
+(the current mega) and 344 (a mega by name) set it; opcode 42 lights a
+white one for a cycle at `(0, 150, 100)` and starts the gun flash. Not
+done yet.
 
 The ambient is the camera's plus the character's own (ICB `0x476450`;
 a pulsing highlight from ICB `0x46b3d0` when the character is the one
@@ -153,5 +170,21 @@ pixel, 1 adds to it, 2 takes away from it, 3 averages with it (each
 byte, saturated). Depths are smaller nearer the camera, in the units of
 the polygons' depths (`Polygons` above).
 
-Not done yet: the characters' shadows (ICB `0x475ed0`, drawn with a
-second depth buffer after this) and the screen shake offset.
+## Shadows
+
+ICB `0x475590` hands `0x402a10` the outfit's `mesh_shadow.rap` and a
+number of shadows: the player's option (`0x922358`, cycled by the
+options menu: -1 simple, 0 off, 1 to 3 lights; nothing sets it at start,
+so shadows are off) when the mega's `+1346` is set
+(`fn_shadows_on`/`fn_shadows_off`, 1 at start). For each of that many
+lamps that shines down on the character, `0x46ead0` draws the shadow
+mesh along the lamp's direction, darkened by its colour `>> 4`; with
+"simple", or when no lamp shines down, one shadow straight down. Not
+done yet.
+
+## On the screen
+
+ICB `0x475ed0` works out each character's box on the screen
+(`0x401880`), with the gun flash when the mega's `+1345` asks for one:
+`0x40c880` places the flash at the frame's marker. Not done yet, nor the
+screen shake offset.

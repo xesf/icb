@@ -762,10 +762,10 @@ addr	size	kind	status	name	match	src	hint
 0043a7d0	56	game	todo				
 0043a810	21	game	todo				
 0043a830	81	game	todo		~00431fb0		would you like to...
-0043a890	75	game	todo	fn_shadows_on	~00432010		fn_shadows_on says people only!
+0043a890	75	game	reversed	fn_shadows_on	~00432010	src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
 0043a8e0	75	game	todo				fn_shadows_off says people only!
 0043a930	80	game	todo				fn_shadows_off says people only!
-0043a980	99	game	todo	fn_set_shade_percentage	~00432090		fn_set_shade_percentage [%s] says people only!
+0043a980	99	game	reversed	fn_set_shade_percentage	~00432090	src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
 0043a9f0	65	game	todo	fn_set_door_width	~00432100		fn_set_door_width only for megas [%s]
 0043aa40	65	game	todo		~00432150		%s fn_set_visible is for megas only
 0043aa90	56	game	todo				Must pass either 0 or 1 into fn_inventory_active
@@ -1509,7 +1509,7 @@ addr	size	kind	status	name	match	src	hint
 0046f660	337	game	todo		~00475350		Invalid revtex_API id file %s API %s in file %s
 0046f7c0	205	game	todo				
 0046f890	67	game	todo		~00475550		Cant open texture:palette %s:%s\n
-0046f8e0	2418	game	todo		~00475590		Pose Invalid rap ID rap_api.h %s file:%s file:%s
+0046f8e0	2418	game	named		~00475590		Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor; sets mega +1280 in shadow from +1279
 00470260	5704	game	todo				[STAGE_DRAW_POLY A] - Camera Prop File is out of data.  File %s schema = %d.  This engine 
 004718b0	5	thunk	todo				
 004718c0	133	game	todo				

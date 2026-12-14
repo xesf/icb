@@ -316,6 +316,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     s->megas[s->mega_count].speech_colour[1] = 230;
     s->megas[s->mega_count].speech_colour[2] = 230;
     s->megas[s->mega_count].anim_speed = 1;
+    s->megas[s->mega_count].shadows = 1;
     s->megas[s->mega_count].next_anim = anim_slots(s->game->el_dorado)->none;
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
     return SCRIPT_FN_CONTINUE;
@@ -966,6 +967,53 @@ static int fn_can_see_in_dark(void *ctx, ScriptValue *result, ScriptValue *param
     (void)result;
     if (CUR(ctx) < SIGHT_OBJECT_MAX)
         SIGHT(ctx)->sees_in_dark[CUR(ctx)] = params[0] != 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432010, ED 0x43a890: fn_shadows_on(). The current character
+ * casts shadows (when the player's options draw them). */
+static int fn_shadows_on(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m == NULL)
+        fprintf(stderr, "%s: fn_shadows_on says people only!\n", cur_name(ctx));
+    else
+        m->shadows = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432050: fn_shadows_off(). */
+static int fn_shadows_off(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m == NULL)
+        fprintf(stderr, "%s: fn_shadows_off says people only!\n", cur_name(ctx));
+    else
+        m->shadows = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432090, ED 0x43a980: fn_set_shade_percentage(percent). The
+ * current character is in shadow, hidden from sight, when the light on
+ * it is below this much of 12288 (stage.c). 0 at start: never. */
+static int fn_set_shade_percentage(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "fn_set_shade_percentage [%s] says people only!\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (params[0] > 99)
+        fprintf(stderr, "fn_set_shade_percentage [%s] percentages usually go 0-99\n", cur_name(ctx));
+    m->shade_percentage = (uint8_t)params[0];
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1990,6 +2038,9 @@ static const struct {
     { "fn_line_of_sight_now", fn_line_of_sight_now },
     { "fn_can_see_in_dark", fn_can_see_in_dark },
     { "fn_mega_never_in_shadow", fn_mega_never_in_shadow },
+    { "fn_shadows_on", fn_shadows_on },
+    { "fn_shadows_off", fn_shadows_off },
+    { "fn_set_shade_percentage", fn_set_shade_percentage },
     { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },
     { "fn_switch_to_manual_camera", fn_switch_to_manual_camera },
     { "fn_release_manual_camera", fn_release_manual_camera },
