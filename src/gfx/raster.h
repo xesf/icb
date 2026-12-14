@@ -32,7 +32,7 @@ typedef struct {
 } RasterVertex;
 
 typedef struct {
-    uint32_t *pixels;   /* 0xAARRGGBB */
+    uint32_t *pixels;   /* 0x00RRGGBB; the top byte is a blend mode */
     uint16_t *depth;
     int       width, height;
 } RasterTarget;

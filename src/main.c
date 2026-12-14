@@ -59,7 +59,7 @@ static void draw(const CameraSet *c)
     if (c->loaded)
         props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
     if (c == &s.cameras.set)
-        stage_draw_actors(&s, screen, NULL);
+        stage_draw_actors(&s, screen);
 }
 
 static int by_name(const void *a, const void *b)

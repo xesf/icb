@@ -124,3 +124,34 @@ level from the ratio of the texture's area to the screen's, steps the
 colours and texels across the triangle with plane gradients, and makes
 each pixel `((colour >> 1) * (texel << 2)) >> 16` a channel, so a colour
 of 128 shows the texel as it is. It writes the depth with no test.
+
+The filler writes the pixel's top byte from the colour's fourth lane,
+which is 0 for the characters: it picks how the pixel is laid over the
+scene, below.
+
+## Behind the scenery
+
+The characters are drawn into a buffer of their own, with a depth
+buffer cleared to `0xffff`; the screen already holds the background and
+the props. Then (ICB `0x476450`), for each of the screen's 10 x 10 tiles
+of 64 x 48 pixels that a character's boxes touch:
+
+1. For every prop, in its current state, its depth tile sets the depth
+   to `0xffff` (no character) where the prop is nearer than the
+   character, and its colour tile tints the character's pixels it is
+   nearer than: `pixel * multiplier / 256 + addition` a channel,
+   saturated, keeping the pixel's top byte and the lowest bit of its
+   blue.
+2. The camera's layer colour tile tints the same way.
+3. The layer depth tile lays the character's pixels over the screen
+   where the layer has no depth, and where it has one, if the character
+   is nearer. Without a depth tile, every character pixel is laid.
+4. The tile's depths go back to `0xffff`.
+
+Laying a pixel goes by its top two bits: 0 replaces the screen's
+pixel, 1 adds to it, 2 takes away from it, 3 averages with it (each
+byte, saturated). Depths are smaller nearer the camera, in the units of
+the polygons' depths (`Polygons` above).
+
+Not done yet: the characters' shadows (ICB `0x475ed0`, drawn with a
+second depth buffer after this) and the screen shake offset.

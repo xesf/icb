@@ -19,12 +19,16 @@
 
 #include "../core/clu.h"
 #include "../core/hash.h"
+#include "../gfx/depth.h"
 #include "../gfx/lights.h"
 #include "../gfx/model.h"
 #include "raj.h"
 #include "session.h"
 
 static PrimList prims;
+static uint32_t chars[640 * 480];
+static uint16_t depth[640 * 480];
+static int depth_ready;
 
 static uint32_t rd32(const uint8_t *p)
 {
@@ -55,7 +59,7 @@ static const uint8_t *anim_rab(const VoxImage *v, uint32_t type, uint32_t *size)
     return v->file->data + e->offset;
 }
 
-int stage_draw_actors(Session *s, uint32_t *pixels, uint16_t *depth)
+int stage_draw_actors(Session *s, uint32_t *pixels)
 {
     const CameraSet *set = &s->cameras.set;
     Projection proj;
@@ -126,10 +130,23 @@ int stage_draw_actors(Session *s, uint32_t *pixels, uint16_t *depth)
         model_draw(&prims, &mesh, &f, &place, &proj, &lights, &textures[drawn]);
         drawn++;
     }
-    target.pixels = pixels;
+    /* Into a buffer of their own, then over the scene, behind what is in
+     * front of them. */
+    if (!depth_ready) {
+        memset(depth, 0xff, sizeof(depth));
+        depth_ready = 1;
+    }
+    target.pixels = chars;
     target.depth = depth;
     target.width = 640;
     target.height = 480;
     prims_draw(&prims, &target);
+    {
+        uint32_t layr = set->set_size >= 20 ? rd32(set->set + 16) : 0;
+
+        depth_composite(set->props, set->props_size, camera_prop_state, s,
+                        layr && layr < set->set_size ? set->set + layr : NULL,
+                        layr && layr < set->set_size ? set->set_size - layr : 0, chars, depth, pixels);
+    }
     return drawn;
 }

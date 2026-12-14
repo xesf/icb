@@ -10,8 +10,9 @@ are in lower case. In Cold Blood has 490 files and El Dorado 99.
 Code: `src/game/camera.c` (`load_set`). The loader is ICB `0x46b7f0`,
 ED `0x4651d0`. The logic needs only part of the file: the projection, the
 names of the props in the picture, and the weather's settings. The
-background picture (`backdrop.md`) and the props' pictures are drawn; the
-depth layers and the lights are not used yet.
+background picture (`backdrop.md`) and the props' pictures are drawn,
+the lights light the characters, and the depth layers and the props'
+tiles put the characters behind the scenery in front of them.
 
 ## Container
 
@@ -79,8 +80,8 @@ are drawn stretched twice as large.
 
 | Offset | Size | Field |
 |---|---|---|
-| 0 | 400 | 100 addresses, 0 when unused. Not read yet: by their place, the depth data characters are drawn against. |
-| 400 | 400 | 100 more such addresses. |
+| 0 | 400 | 100 addresses of depth tiles, one for each tile of the screen, 0 when none |
+| 400 | 400 | 100 addresses of colour tiles |
 | 800 | 2 × 4 | Number of rectangles of each picture: low bg, low fg, high bg, high fg. |
 | 808 | 4 | Address of the palette: 256 colours, `0x..RRGGBB`. The top byte varies and is dropped. |
 | 812 | 4 × 4 | Width and height (2 bytes each) of each picture, in the same order. |
@@ -119,6 +120,33 @@ original draws that prop's foreground with a tinted palette (ICB
 Code: `src/gfx/props.c` (`props_draw`), `camera_prop_state` in
 `src/game/camera.c`. To check a scene: `icbtool scene <session> <cycles>
 <out.png>` runs the logic and writes the background with its props.
+
+### Depth layers (`Layr`, version 1)
+
+What of the picture is in front of the characters, cut into the
+screen's 10 x 10 tiles of 64 x 48 pixels (tile `row * 10 + column`). Its
+addresses are offsets from the start of the section (its base is 0).
+Code: `src/gfx/depth.c`. All 490 In Cold Blood files have one; 481 have
+tiles, 22232 depth tiles and 17559 colour tiles in all.
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | `Layr` |
+| 4 | 4 | version, 1 |
+| 8 | 4 | the address the section was saved at, 0 |
+| 12 | 400 | 100 addresses of depth tiles, 0 when none |
+| 412 | 400 | 100 addresses of colour tiles, 0 when none |
+
+A depth tile (the same for a prop's state) is 48 rows; each row is
+runs until 64 pixels are covered: a u16 with the pixels to skip in its
+low byte and the count in its high byte, then count u16 depths.
+
+A colour tile (the same for a prop's state) is runs over the whole
+tile, 3072 pixels, a row ending when what is left is a multiple of 64:
+a byte to skip, a byte of count, then count pixels of 8 bytes: a u16
+depth, three multipliers (blue, green, red; 256 = 1) and three additions.
+Of the layers' colour pixels 96% have a multiplier: they tint the
+characters behind them (haze, shadows, glass) rather than hide them.
 
 ### Lights (`RLP`, schema 10)
 

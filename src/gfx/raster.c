@@ -298,7 +298,9 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
                         for (ch = 0; ch < 3; ch++)
                             out |= (uint32_t)((uint16_t)(lane[ch] + 0x8000) >> 8) << (8 * ch);
                     }
-                    px[x] = 0xff000000u | out;
+                    /* The top byte is 0, as the colour's fourth lane: it
+                     * picks how the pixel is laid over the scene (depth.c). */
+                    px[x] = out;
                     if (zb)
                         zb[x] = z;
                 }

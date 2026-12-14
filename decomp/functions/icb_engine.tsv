@@ -1632,7 +1632,7 @@ addr	size	kind	status	name	match	src	hint
 0046cf80	120	game	reversed	relocate_prop_state		src/gfx/props.c:at	
 0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
 0046d140	501	game	todo				
-0046d340	2898	game	todo				
+0046d340	2898	game	named				draws the weather particles
 0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
@@ -1798,16 +1798,16 @@ addr	size	kind	status	name	match	src	hint
 004750f0	5	thunk	todo				
 00475100	17	game	todo				
 00475120	58	game	todo				
-00475160	334	game	todo				
-004752b0	71	game	todo				
+00475160	334	game	named				clears the depth buffers to 0xffff and the tile marks
+004752b0	71	game	named				frees the depth buffers
 00475300	72	game	todo				
 00475350	328	game	todo				Invalid revtex_API id file %s API %s in file %s
 004754a0	173	game	todo				
 00475550	62	game	todo				Cant open texture:palette %s:%s\n
-00475590	2365	game	todo				Pose Invalid rap ID rap_api.h %s file:%s file:%s
+00475590	2365	game	named				Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: bones, lights, polygons; sets mega in-shadow flag
 00475ed0	1219	game	todo				L:\cpp\px\engine\stagedraw_pc_poly.cpp
 004763a0	173	game	todo				
-00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient
+00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient; tiles and layers in src/gfx/depth.c:depth_composite
 00477b50	5	thunk	todo				
 00477b60	145	game	todo				
 00477c00	5	thunk	todo				

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Characters: a hand-made .rab of three frames (all bones, only some
  * bones, then differences of 5 bits an angle), the filler on a small
- * triangle, and a camera's lamps with a shade. */
+ * triangle, a camera's lamps with a shade, and the depth layers. */
+#include "../src/gfx/depth.h"
 #include "../src/gfx/lights.h"
 #include "../src/gfx/model.h"
 #include "../src/gfx/raster.h"
@@ -141,11 +142,64 @@ static void test_lights(void)
     CHECK(l.dir[1] == 0 && l.dir[7] == -4096 && l.colour[2] == 0 && l.colour[0] == 0);
 }
 
+/* A "Layr" section with tile 0's depth tile (row 0: skip 2, then depths
+ * 100 and 100, then skip 60; the other rows skip 64) and colour tile
+ * (pixel 4 of row 0 at depth 100: halve, then add 1 to blue). */
+static uint8_t layr[2048];
+static uint32_t chars[640 * 480], scr[640 * 480];
+static uint16_t zb[640 * 480];
+
+static uint32_t no_state(void *ctx, const char *name)
+{
+    (void)ctx, (void)name;
+    return 0;
+}
+
+static void test_depth(void)
+{
+    uint32_t at = 812, i;
+
+    memcpy(layr, "Layr", 4);
+    w32(layr, 12, at);
+    layr[at] = 2, layr[at + 1] = 2;
+    w16(layr, at + 2, 100), w16(layr, at + 4, 100);
+    layr[at + 6] = 60, layr[at + 7] = 0;
+    at += 8;
+    for (i = 1; i < 48; i++, at += 2)
+        layr[at] = 64, layr[at + 1] = 0;
+    w32(layr, 412, at);
+    layr[at] = 4, layr[at + 1] = 1;
+    w16(layr, at + 2, 100);
+    layr[at + 4] = 128, layr[at + 5] = 128, layr[at + 6] = 128;
+    layr[at + 7] = 1, layr[at + 8] = 0, layr[at + 9] = 0;
+    at += 10;
+    layr[at] = 59, layr[at + 1] = 0;
+    for (at += 2, i = 1; i < 48; i++, at += 2)
+        layr[at] = 64, layr[at + 1] = 0;
+
+    memset(zb, 0xff, sizeof(zb));
+    for (i = 0; i < 640 * 480; i++)
+        scr[i] = 0xff101010;
+    zb[2] = 50, chars[2] = 0x00a0a0a0;             /* in front of the layer */
+    zb[3] = 150, chars[3] = 0x00a0a0a0;            /* behind it */
+    zb[4] = 150, chars[4] = 0x00808080;            /* behind the tint */
+    zb[10] = 5000, chars[10] = 0x40010203;         /* no layer: added */
+    zb[640 * 100 + 100] = 9, chars[640 * 100 + 100] = 0xc0303030;   /* no layer tile: averaged */
+    depth_composite(NULL, 0, no_state, NULL, layr, sizeof(layr), chars, zb, scr);
+    CHECK(scr[2] == 0xffa0a0a0);
+    CHECK(scr[3] == 0xff101010);
+    CHECK(chars[4] == 0x00404041);
+    CHECK(scr[10] == 0xff111213);
+    CHECK(scr[640 * 100 + 100] == 0xff202020);
+    CHECK(zb[2] == DEPTH_NONE && zb[640 * 100 + 100] == DEPTH_NONE);
+}
+
 int main(void)
 {
     test_rab();
     test_raster();
     test_lights();
+    test_depth();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;
