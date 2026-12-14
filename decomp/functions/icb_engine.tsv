@@ -987,7 +987,7 @@ addr	size	kind	status	name	match	src	hint
 00438f50	5	thunk	todo				
 00438f60	19	game	todo				
 00438f80	5	thunk	todo				
-00438f90	120	game	todo				
+00438f90	120	game	named				sets up the option block at 0x922350: shadows (0x922358) -1 simple, highlight (0x922371) 0, textures (0x922372) 1, ...
 00439010	683	game	reversed	Init_globals		src/script/globals.c:globals_load	found globals file - %s
 004392c0	46	game	todo				
 004392f0	113	game	todo				
@@ -1611,8 +1611,8 @@ addr	size	kind	status	name	match	src	hint
 0046aff0	311	game	todo				idle
 0046b130	191	game	todo				no live player - must stop
 0046b1f0	409	game	todo				%s\data\%s%s.ttrans
-0046b390	64	game	todo				
-0046b3d0	214	game	named				pulsing ambient highlight of the chosen character
+0046b390	64	game	named				the object to highlight: the chosen one when option 0x922371 is set (never), else -1
+0046b3d0	214	game	named				pulsing ambient highlight of the chosen character: +40..128 step 8, sum at most 150
 0046b4b0	64	game	named	highlight_target			
 0046b4f0	131	game	todo				
 0046b580	82	game	named	is_prop_highlighted			This file is not searchable by name and was created as such (name %s)

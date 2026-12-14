@@ -107,7 +107,8 @@ void stage_update(Session *s)
             a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
             model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->pan, L->anim_pan);
             /* ICB 0x476450: the camera's ambient, plus the character's
-             * own (a pulsing highlight, ICB 0x46b3d0, not done yet). */
+             * own: a highlight (ICB 0x46b3d0) behind an option that is
+             * always off (0x922371, see render.md). */
             {
                 int32_t at[3] = { a->place.pos[0], a->place.pos[1], a->place.pos[2] };
                 uint16_t ambient[3];

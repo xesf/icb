@@ -116,9 +116,12 @@ relative to the mega turned by its pan, and a fall-off. Opcodes 343
 white one for a cycle at `(0, 150, 100)` and starts the gun flash. Not
 done yet.
 
-The ambient is the camera's plus the character's own (ICB `0x476450`;
-a pulsing highlight from ICB `0x46b3d0` when the character is the one
-the player has chosen, not done yet), each at most 255.
+The ambient is the camera's plus the character's own, each at most 255
+(ICB `0x476450`). The character's own is a pulsing highlight (ICB
+`0x46b3d0`: 40 to 128 by 8 a frame, the sum at most 150) on the object
+the player has chosen (`0x46b390`), but only with the option byte
+`0x922371`, which starts at 0 (`0x438f90`) and which nothing sets: it is
+always 0.
 
 When any of the three lamps has a wrap or a back value, the corners are
 lit by ICB `0x41ac60`: each dot product gets the lamp's wrap,
@@ -174,8 +177,8 @@ the polygons' depths (`Polygons` above).
 
 ICB `0x475590` hands `0x402a10` the outfit's `mesh_shadow.rap` and a
 number of shadows: the player's option (`0x922358`, cycled by the
-options menu: -1 simple, 0 off, 1 to 3 lights; nothing sets it at start,
-so shadows are off) when the mega's `+1346` is set
+options menu: -1 simple, 0 off, 1 to 3 lights; -1 at start, from the
+option block `0x438f90` sets up) when the mega's `+1346` is set
 (`fn_shadows_on`/`fn_shadows_off`, 1 at start). For each of that many
 lamps that shines down on the character, `0x46ead0` draws the shadow
 mesh along the lamp's direction, darkened by its colour `>> 4`; with
