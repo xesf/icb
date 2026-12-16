@@ -1017,6 +1017,81 @@ static int fn_set_shade_percentage(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x46f520 (ED 0x468f10): fn_set_screen_offset(x, y), our name. The scene is
+ * drawn moved by x and 2 * y pixels. */
+static int fn_set_screen_offset(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
+    g->shake.offset[0] = g->shake.target[0] = (int32_t)params[0];
+    g->shake.offset[1] = g->shake.target[1] = (int32_t)params[1];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x46f550 (ED 0x468f40): fn_shake_screen(cycles, x range, y range,
+ * x step, y step). Runs for cycles calls, one a cycle: each call shows
+ * the offset the last one chose and picks the next, a random step of at
+ * most the step size (6 at most), kept within the range (3 at most), in
+ * 1000 tries. A step that cannot reach the range from where it is starts
+ * from 0. When the cycles are over it goes back to 0, and the call ends
+ * once the scene shows 0. */
+static int fn_shake_screen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+    int32_t rx = (int32_t)params[1], ry = (int32_t)params[2];
+    int32_t sx = (int32_t)params[3], sy = (int32_t)params[4];
+    int32_t x, y, tries;
+
+    (void)result;
+    if (rx > 3)
+        rx = 3;
+    if (ry > 3)
+        ry = 3;
+    g->shake.range[0] = rx, g->shake.range[1] = ry;
+    if (sx > 6)
+        sx = 6;
+    if (sy > 6)
+        sy = 6;
+    if (!g->shake.running) {
+        g->shake.running = 1;
+        g->shake.cycles = (int32_t)params[0];
+        if (g->shake.cycles < 0)
+            fprintf(stderr, "%s: cycles < 0 in fn_shake_screen???\n", cur_name(ctx));
+    }
+    g->shake.offset[0] = g->shake.target[0];
+    g->shake.offset[1] = g->shake.target[1];
+    if (g->shake.cycles <= 0) {
+        int moved = g->shake.target[0] || g->shake.target[1];
+
+        g->shake.target[0] = g->shake.target[1] = 0;
+        if (moved)
+            return SCRIPT_FN_REPEAT;
+        g->shake.running = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    g->shake.cycles--;
+    if (sx + g->shake.target[0] < -rx || g->shake.target[0] - sx > rx)
+        g->shake.offset[0] = 0;
+    if (sy + g->shake.target[1] < -ry || g->shake.target[1] - sy > ry)
+        g->shake.offset[1] = 0;
+    x = msvc_rand() % (2 * sx + 1) - sx + g->shake.offset[0];
+    y = msvc_rand() % (2 * sy + 1) - sy + g->shake.offset[1];
+    for (tries = 1; tries <= 1000; tries++) {
+        if (x <= rx && x >= -rx && y <= ry && y >= -ry)
+            break;
+        x = msvc_rand() % (2 * sx + 1) - sx + g->shake.offset[0];
+        y = msvc_rand() % (2 * sy + 1) - sy + g->shake.offset[1];
+    }
+    if (tries > 1000) {
+        x = g->shake.offset[0];
+        y = g->shake.offset[1];
+    }
+    g->shake.target[0] = x;
+    g->shake.target[1] = y;
+    return SCRIPT_FN_REPEAT;
+}
+
 /* ICB 0x442060 (ED 0x446560): turns a character's own lamp on for
  * cycles (0: off), of colour r, g, b (0..255), at an offset from its
  * feet, ahead of it in z, reaching reach units (0: none given). */
@@ -2151,6 +2226,8 @@ static const struct {
     { "fn_set_mega_dynamic_light", fn_set_mega_dynamic_light },
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
+    { "fn_set_screen_offset", fn_set_screen_offset },
+    { "fn_shake_screen", fn_shake_screen },
     { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },
     { "fn_switch_to_manual_camera", fn_switch_to_manual_camera },
     { "fn_release_manual_camera", fn_release_manual_camera },

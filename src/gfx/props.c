@@ -15,7 +15,8 @@
  * out of video memory; we always take the high-resolution ones.
  *
  * Not done: the interact target's highlight (a tinted copy of its
- * foreground picture, ICB 0x46b580) and the screen shake offset.
+ * foreground picture, ICB 0x46b580). The screen shake moves the
+ * finished frame instead (stage_shake).
  */
 #include "gfx/props.h"
 

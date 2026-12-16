@@ -58,8 +58,10 @@ static void draw(const CameraSet *c)
     memcpy(screen, background, sizeof(screen));
     if (c->loaded)
         props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
-    if (c == &s.cameras.set)
+    if (c == &s.cameras.set) {
         stage_draw_actors(&s, screen);
+        stage_shake(&s, screen);
+    }
 }
 
 static int by_name(const void *a, const void *b)

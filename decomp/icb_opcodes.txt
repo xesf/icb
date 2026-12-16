@@ -349,8 +349,8 @@
 346	00466f70	fn_spectre_route_to_mega
 347	0042c120	fn_set_shade_percentage
 348	004561d0	fn_can_hear_players_feet
-349	0046f520	
-350	0046f550	
+349	0046f520	fn_set_screen_offset
+350	0046f550	fn_shake_screen
 351	004561f0	
 352	0042c140	fn_do_not_disturb
 353	0042c160	fn_has_mega_our_height

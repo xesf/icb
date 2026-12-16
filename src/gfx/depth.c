@@ -24,8 +24,8 @@
  * gives the same picture. A run that goes past its tile's right edge
  * goes on into the next tile, as in the original.
  *
- * Not done: the screen shake offset (ICB 0x46f500, 0x46f510) and the
- * shadows drawn after (ICB 0x475ed0).
+ * The screen shake offset (ICB 0x46f500, 0x46f510) moves the finished
+ * frame instead (stage_shake).
  */
 #include "gfx/depth.h"
 

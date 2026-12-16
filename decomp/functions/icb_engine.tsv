@@ -1616,7 +1616,7 @@ addr	size	kind	status	name	match	src	hint
 0046b4b0	64	game	named	highlight_target			
 0046b4f0	131	game	todo				
 0046b580	82	game	named	is_prop_highlighted			This file is not searchable by name and was created as such (name %s)
-0046b5e0	92	game	named	shake_background_rects			
+0046b5e0	92	game	reversed	shake_background_rects		src/game/stage.c:stage_shake	moves the background blit rects by the shake offset
 0046b640	211	game	reversed	clip_to_screen		src/gfx/props.c:clip	
 0046b720	60	game	todo				
 0046b760	5	thunk	todo				
@@ -1639,10 +1639,10 @@ addr	size	kind	status	name	match	src	hint
 0046e760	865	game	reversed			src/gfx/lights.c:lights_shade	a shade between a lamp and a point
 0046ead0	407	game	reversed			src/gfx/model.c:model_shadow	draws the shadows: the shadow mesh (keeping no finer bits) once per light; simple mode only
 0046ec70	2183	game	reversed			src/gfx/model.c:model_shadow	one shadow: world, onto the plane along the light, camera, project; screen box not done
-0046f500	6	game	todo				
-0046f510	8	game	todo				
-0046f520	37	game	todo				optable[349]@4c69d8
-0046f550	492	game	todo				optable[350]@4c69d8 cycles < 0 in fn_shake_screen???
+0046f500	6	game	reversed			src/game/stage.c:stage_shake	the shake offset x (0x939ddc)
+0046f510	8	game	reversed			src/game/stage.c:stage_shake	the shake offset y, doubled (0x939de0)
+0046f520	37	game	reversed	fn_set_screen_offset		src/game/opcodes.c:fn_set_screen_offset	optable[349]@4c69d8, our name: shake offset and target = x, y
+0046f550	492	game	reversed	fn_shake_screen		src/game/opcodes.c:fn_shake_screen	optable[350]@4c69d8 cycles < 0 in fn_shake_screen???; random steps within range (<=3) by step (<=6), 1000 tries; repeats until back at 0
 0046f740	1706	game	reversed			src/gfx/model.c:transform	vertices from bones, keeping a11 finer bits; reads past the weighted list
 0046fdf0	6	game	todo				
 0046fe00	6	game	todo				

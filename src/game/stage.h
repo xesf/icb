@@ -50,4 +50,11 @@ void stage_update(struct Session *s);
  * them. Returns how many were drawn. */
 int stage_draw_actors(struct Session *s, uint32_t *pixels);
 
+/* The screen's shake (fn_shake_screen): moves the finished frame
+ * (640 x 480) by the offset, x and 2 * y pixels, as the original draws
+ * the background (ICB 0x46c6e0 with 0x46b5e0), the props (0x46b640) and
+ * the characters (0x476450) moved by it. The strip left uncovered is not
+ * drawn there; here it is black. */
+void stage_shake(const struct Session *s, uint32_t *pixels);
+
 #endif

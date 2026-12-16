@@ -333,5 +333,35 @@ to about one radian, below and to the right of the centre.
 ## On the screen
 
 ICB `0x475ed0` then works out each character's box on the screen
-(`0x401880`), taking in the flash, the case and the smoke. The box and
-the screen shake offset are not done yet.
+(`0x401880`), taking in the flash, the case and the smoke. The box is
+not done yet.
+
+## Shaking the screen
+
+Opcode 350, `fn_shake_screen(cycles, x range, y range, x step, y step)`
+(ICB `0x46f550`, ED `0x468f40`), shakes the whole scene. It keeps its
+state in globals (`0x939ddc..0x939df8`): the offset shown, the offset
+it moves to, the ranges and the cycles left.
+
+The call repeats every cycle (returns 3). The first call takes the
+cycles; later calls only take the ranges (at most 3) and the steps (at
+most 6). Each call:
+
+1. Shows the offset the last call chose.
+2. While cycles are left, takes one off and picks the next offset: the
+   shown one plus `rand() % (2 * step + 1) - step` in x, then in y.
+   This is tried up to 1000 times until both are within the ranges,
+   else the shown one is kept. When a step cannot reach the range from
+   the last offset, the shown one counts as 0 for this.
+3. When no cycles are left, it moves back to 0; the call ends (returns
+   1) once 0 is shown.
+
+Opcode 349 (`fn_set_screen_offset(x, y)`, our name; ICB `0x46f520`)
+sets both offsets at once.
+
+The scene is drawn moved by `(x, 2 * y)` pixels (`0x46f500`,
+`0x46f510`). This applies to the background blit (`0x46c6e0`, its
+rectangles moved by `0x46b5e0`), the props (`0x46b640`) and the
+characters with the scenery over them (`0x476450`). We move the
+finished frame instead, and fill the strip it uncovers with black;
+the original does not draw that strip.

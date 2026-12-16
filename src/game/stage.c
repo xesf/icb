@@ -298,3 +298,21 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
     }
     return drawn;
 }
+
+/* ICB 0x46f500 and 0x46f510 give the offset: x, and twice y. */
+void stage_shake(const Session *s, uint32_t *pixels)
+{
+    static uint32_t moved[640 * 480];
+    int32_t dx = s->game->shake.offset[0], dy = 2 * s->game->shake.offset[1];
+    int32_t x, y;
+
+    if (dx == 0 && dy == 0)
+        return;
+    for (y = 0; y < 480; y++)
+        for (x = 0; x < 640; x++) {
+            int32_t sx = x - dx, sy = y - dy;
+
+            moved[y * 640 + x] = sx >= 0 && sx < 640 && sy >= 0 && sy < 480 ? pixels[sy * 640 + sx] : 0;
+        }
+    memcpy(pixels, moved, sizeof(moved));
+}

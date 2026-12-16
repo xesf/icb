@@ -267,8 +267,8 @@
 264	004605c0	
 265	004362d0	fn_set_shade_percentage
 266	004570c0	fn_can_hear_players_feet
-267	00468f10	
-268	00468f40	
+267	00468f10	fn_set_screen_offset
+268	00468f40	fn_shake_screen
 269	004362f0	fn_do_not_disturb
 270	00436310	fn_has_mega_our_height
 271	0042d990	

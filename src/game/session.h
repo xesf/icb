@@ -181,6 +181,16 @@ typedef struct {
     EventManager     events;
     Hearing          hearing;               /* ICB 0x8bd060 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
+    /* The screen's shake (ICB 0x939ddc..0x939df8, fn_shake_screen): the
+     * offset the scene is drawn at now (x, and y in half pixels), the
+     * one it moves to, the range and the cycles left. */
+    struct {
+        int32_t offset[2];   /* 0x939ddc, 0x939de0 */
+        int32_t target[2];   /* 0x939de4, 0x939de8 */
+        int32_t range[2];    /* 0x939dec, 0x939df0 */
+        int32_t cycles;      /* 0x939df4 */
+        uint8_t running;     /* 0x939df8 */
+    } shake;
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;
     int              fn_count;

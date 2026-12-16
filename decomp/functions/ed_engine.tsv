@@ -1342,10 +1342,10 @@ addr	size	kind	status	name	match	src	hint
 00468160	865	game	todo				
 004684d0	407	game	todo				
 00468670	2162	game	todo				
-00468ef0	6	game	todo				
-00468f00	8	game	todo				
-00468f10	37	game	todo				optable[267]@4b3e88
-00468f40	492	game	todo		~0046f550		optable[268]@4b3e88 cycles < 0 in fn_shake_screen???
+00468ef0	6	game	todo		~0046f500		
+00468f00	8	game	todo		~0046f510		
+00468f10	37	game	reversed	fn_set_screen_offset	~0046f520	src/game/opcodes.c:fn_set_screen_offset	optable[267]@4b3e88
+00468f40	492	game	reversed	fn_shake_screen	~0046f550	src/game/opcodes.c:fn_shake_screen	optable[268]@4b3e88 cycles < 0 in fn_shake_screen???
 00469130	1706	game	todo				
 004697e0	6	game	todo				
 004697f0	6	game	todo				
