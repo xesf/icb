@@ -215,7 +215,7 @@
 212	0042bc80	fn_has_nico
 213	00427df0	fn_sony_door_interact
 214	004227d0	fn_apply_anim_y
-215	004294c0	
+215	004294c0	fn_wait_for_remora
 216	00426100	fn_line_of_sight_now
 217	0042a480	fn_object_sfx
 218	0042a4a0	fn_stop_object_sfx
@@ -250,7 +250,7 @@
 247	004293c0	
 248	00466f10	
 249	0040eb10	
-250	0042bde0	
+250	0042bde0	fn_set_anim_set
 251	0042be00	
 252	0042be20	
 253	00456170	fn_hold_player

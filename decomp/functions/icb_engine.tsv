@@ -552,7 +552,7 @@ addr	size	kind	status	name	match	src	hint
 00429460	24	game	todo				optable[204]@4c69d8
 00429480	24	game	todo				optable[202]@4c69d8
 004294a0	24	game	todo	op_fn_remora_fix_motion_scan_xz			optable[206]@4c69d8
-004294c0	24	game	todo				optable[215]@4c69d8
+004294c0	24	game	todo	op_fn_wait_for_remora			optable[215]@4c69d8
 004294e0	24	game	todo				optable[233]@4c69d8
 00429500	24	game	todo				optable[307]@4c69d8
 00429520	24	game	todo				optable[308]@4c69d8
@@ -578,7 +578,7 @@ addr	size	kind	status	name	match	src	hint
 00429a10	21	game	todo	fn_remora_fix_motion_scan_xz			fn_remora_fix_motion_scan_xz();
 00429a30	148	game	todo	fn_remora_script_activate			fn_remora_script_activate(%d);
 00429ad0	360	game	todo	fn_remora_script_deactivate			fn_remora_script_deactivate();
-00429c40	151	game	todo				
+00429c40	151	game	reversed	fn_wait_for_remora		src/game/opcodes.c:fn_wait_for_remora	op 215, our name: waits until the remora is up (0x8ea500), then restores its mode and posts logic_rerun
 00429ce0	44	game	todo				
 00429d10	273	game	todo				
 00429e30	276	game	todo				
@@ -717,7 +717,7 @@ addr	size	kind	status	name	match	src	hint
 0042bd80	24	game	reversed	op_fn_are_we_on_screen		src/game/opcodes.c:fn_are_we_on_screen	optable[239]@4c69d8
 0042bda0	24	game	reversed	op_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	optable[243]@4c69d8
 0042bdc0	24	game	todo				optable[245]@4c69d8
-0042bde0	24	game	todo				optable[250]@4c69d8
+0042bde0	24	game	todo	op_fn_set_anim_set			optable[250]@4c69d8
 0042be00	24	game	todo				optable[251]@4c69d8
 0042be20	24	game	todo				optable[57]@4c69d8
 0042be40	24	game	todo				optable[264]@4c69d8
@@ -799,7 +799,7 @@ addr	size	kind	status	name	match	src	hint
 0042de00	430	game	reversed	fn_is_object_on_screen		src/game/opcodes.c:fn_is_object_on_screen	fn_is_object_on_screen [%s]
 0042dfb0	310	game	reversed	_game_session_fn_are_we_on_screen		src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 0042e0f0	284	game	reversed	fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
-0042e210	344	game	todo	fn_set_objects_lvar_value			[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
+0042e210	344	game	reversed	fn_set_objects_lvar_value		src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]; unknown variable writes index -1
 0042e370	245	game	todo	fn_set_ids_lvar_value			fn_set_ids_lvar_value - [%s] [%s]
 0042e470	266	game	reversed	_game_session_fn_get_object_state_flag		src/game/opcodes.c:fn_get_object_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e580	131	game	reversed	_game_session_fn_get_state_flag		src/game/opcodes.c:fn_get_state_flag	This file is not searchable by name and was created as such (name %s)
@@ -807,18 +807,18 @@ addr	size	kind	status	name	match	src	hint
 0042e6e0	30	game	todo				
 0042e700	155	game	todo	fn_is_an_object_crouching			This file is not searchable by name and was created as such (name %s)
 0042e7a0	24	game	todo				
-0042e7c0	302	game	todo				fn-set-weapon [%s]
+0042e7c0	302	game	reversed	fn_set_anim_set		src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]; op 250, our name: weapon (+828), player still state (0x4acd28: 0 8 7 9), vox image remade
 0042e8f0	32	game	todo				
 0042e910	32	game	todo				
 0042e930	32	game	todo				
 0042e950	261	game	todo	fn_set_player_pose			fn_set_player_pose [%s]
-0042ea60	170	game	todo	fn_set_custom			fn_set_custom [%s]
+0042ea60	170	game	reversed	fn_set_custom		src/game/opcodes.c:fn_set_custom	fn_set_custom [%s]; mega +884 = set, +1331 = 1
 0042eb10	108	game	reversed	_game_session_fn_print		src/game/opcodes.c:fn_print	%s - %s
 0042eb80	280	game	todo	fn_message_var			fn_message_var - object %s has no var %s
 0042eca0	137	game	reversed	_game_session_fn_get_objects_x		src/game/opcodes.c:fn_get_objects_x	This file is not searchable by name and was created as such (name %s)
 0042ed30	137	game	reversed	_game_session_fn_get_objects_y		src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
 0042edc0	137	game	reversed	_game_session_fn_get_objects_z		src/game/opcodes.c:fn_get_objects_z	This file is not searchable by name and was created as such (name %s)
-0042ee50	193	game	todo	fn_has_mega_our_height			This file is not searchable by name and was created as such (name %s)
+0042ee50	193	game	reversed	fn_has_mega_our_height		src/game/opcodes.c:fn_has_mega_our_height	This file is not searchable by name and was created as such (name %s); exact y equality
 0042ef20	387	game	reversed	_game_session_fn_is_object_near		src/game/opcodes.c:fn_is_object_near	This file is not searchable by name and was created as such (name %s)
 0042f0b0	447	game	reversed	fn_is_mega_near_mega		src/game/opcodes.c:fn_is_mega_near_mega	This file is not searchable by name and was created as such (name %s)
 0042f270	31	game	reversed	_game_session_fn_are_we_on_camera		src/game/opcodes.c:fn_are_we_on_camera	
@@ -1017,7 +1017,7 @@ addr	size	kind	status	name	match	src	hint
 0043bcc0	35	game	todo				
 0043bcf0	69	game	todo	_icon_list_manager_RemoveIconFromList			_icon_list_manager::RemoveIconFromList(): list %s not found.
 0043bd40	63	game	todo	_icon_list_manager_DestroyList			_icon_list_manager::DestroyList(): list %s not found.
-0043bd80	81	game	todo				
+0043bd80	81	game	todo				loads an icon list (icon_list_remora)
 0043bde0	36	game	todo				
 0043be10	288	game	todo				\A\2DART
 0043bf30	977	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
@@ -1455,7 +1455,7 @@ addr	size	kind	status	name	match	src	hint
 0045e9f0	184	game	todo				
 0045eab0	66	game	todo				
 0045eb00	48	game	todo				remora: set mode (+4), keeping the old one in +8
-0045eb30	39	game	todo				
+0045eb30	39	game	todo				remora: back to the previous mode (+12, 999 none: mode 1)
 0045eb60	126	game	todo	_remora_DisplayCharacterSpeech			_remora::DisplayCharacterSpeech() failed to find text for hash %x
 0045ebe0	51	game	todo				
 0045ec20	106	game	todo				
@@ -1471,7 +1471,7 @@ addr	size	kind	status	name	match	src	hint
 0045f740	93	game	todo				
 0045f7a0	561	game	todo				
 0045f9e0	128	game	todo				email_waiting
-0045fa60	69	game	todo				
+0045fa60	69	game	todo				remora: resets its display state while up
 0045fab0	106	game	todo				
 0045fb20	536	game	todo				no live player - must stop
 0045fd40	366	game	todo				menu_level_*

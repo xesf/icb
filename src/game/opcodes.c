@@ -626,6 +626,36 @@ static int fn_set_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42bde0 (body 0x42e7c0): op 250, fn_set_anim_set (our name)(set).
+ * As fn_set_weapon, and the character's animations are remade from the
+ * set's folder (0x408430: back to standing, frame 0). The player also
+ * goes to the still state of the set (0x4acd28): stood, armed, crouched
+ * or crouched armed. */
+static int fn_set_anim_set(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    static const int32_t still_state[4] = { 0, 8, 7, 9 };
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    uint32_t i;
+
+    (void)result;
+    for (i = 0; i < 4 && strcmp(STR(params[0]), weapon_name[i]) != 0; i++)
+        ;
+    if (i == 4) {
+        fprintf(stderr, "%s: fn_set_anim_set: no weapon %s\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_PAUSE;
+    }
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    L->mega->weapon = i;
+    if (s->player_live && (int32_t)s->cur_id == s->player_id)
+        s->player.state = still_state[i];   /* ICB 0x4576d0 */
+    vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit, i);
+    L->anim = anim_slots(s->game->el_dorado)->stand;
+    L->anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x4415a0: fn_get_persons_weapon(object): 1 if it holds a gun. */
 static int fn_get_persons_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
 {
@@ -1361,6 +1391,100 @@ static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
         L->looping = 0;
         *result = 1;
         return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x42bb00 (body 0x42e210): fn_set_objects_lvar_value(object,
+ * variable, value). Sets another object's variable, found by names. As
+ * with the getter, an unknown variable is index -1: the word before the
+ * variables (the name hash of the object's last script) is written. An
+ * unknown object faults in the original; here nothing happens. */
+static int fn_set_objects_lvar_value(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = linked_find_hash(&s->objects, hash_string((const char *)params[0]));
+    ScriptObject *obj;
+    int32_t i;
+
+    (void)result;
+    if (id < 0) {
+        fprintf(stderr, "fn_set_objects_lvar_value - object [%s] not found\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    obj = &s->obj[id];
+    i = object_var_find(obj, (const char *)params[1]);
+    if (i >= 0) {
+        object_var_set(obj, i, (int32_t)params[2]);
+    } else {
+        uint8_t *f = obj->data + OBJ_VARS;
+        uint32_t at = (uint32_t)f[0] | (uint32_t)f[1] << 8 | (uint32_t)f[2] << 16 | (uint32_t)f[3] << 24;
+        uint32_t v = (uint32_t)(int32_t)params[2];
+
+        fprintf(stderr, "[%s] fn_set_objects_lvar_value - object [%s] has no variable [%s]\n",
+                cur_name(ctx), STR(params[0]), STR(params[1]));
+        if (at >= 4 && at <= obj->size) {
+            obj->data[at - 4] = (uint8_t)v;
+            obj->data[at - 3] = (uint8_t)(v >> 8);
+            obj->data[at - 2] = (uint8_t)(v >> 16);
+            obj->data[at - 1] = (uint8_t)(v >> 24);
+        }
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42b7e0 (body 0x42ea60, ED 0x438a30): fn_set_custom(set). The current
+ * character's custom animations come from this set (+884) from now on
+ * (+1331), until a custom animation ends. The name must be lower case. */
+static int fn_set_custom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "fn_set_custom finds [%s] is not a mega\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    snprintf(m->custom, sizeof(m->custom), "%s", STR(params[0]));
+    m->use_custom = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42c160 (body 0x42ee50, ED 0x438fd0): fn_has_mega_our_height(object). Is that
+ * character at exactly the current character's height? The original
+ * faults on an unknown object or one that is not a character; here the
+ * result is then 0. */
+static int fn_has_mega_our_height(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = linked_find_hash(&s->objects, hash_string((const char *)params[0]));
+    const Mega *me = cur_logic(ctx)->mega;
+
+    *result = 0;
+    if (id < 0 || s->logic[id].mega == NULL || me == NULL) {
+        fprintf(stderr, "fn_has_mega_our_height - [%s] is not a mega\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    *result = s->logic[id].mega->y == me->y;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4294c0 (body 0x429c40): op 215, fn_wait_for_remora (our name).
+ * The Remora object's script waits here until the player brings the
+ * Remora up. The first call clears the object's events and loads the
+ * Remora's icons ("icon_list_remora"); once it is up, its previous mode
+ * comes back, "logic_rerun" is posted to the object and the call ends.
+ * There is no Remora yet: it waits. */
+static int fn_wait_for_remora(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    (void)params;
+    if (!L->looping) {
+        L->looping = 1;
+        events_clear_all(&s->game->events, s->cur_id);
     }
     return SCRIPT_FN_REPEAT;
 }
@@ -2410,6 +2534,11 @@ static const struct {
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
+    { "fn_set_anim_set", fn_set_anim_set },
+    { "fn_set_objects_lvar_value", fn_set_objects_lvar_value },
+    { "fn_set_custom", fn_set_custom },
+    { "fn_has_mega_our_height", fn_has_mega_our_height },
+    { "fn_wait_for_remora", fn_wait_for_remora },
     { "fn_route_to_xz_straight", fn_route_to_xz_straight },
     { "fn_route_to_xz", fn_route_to_xz },
     { "fn_get_found_object", fn_get_found_object },

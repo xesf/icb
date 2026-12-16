@@ -719,7 +719,7 @@ addr	size	kind	status	name	match	src	hint
 004388e0	32	game	todo				
 00438900	25	game	todo				
 00438920	261	game	todo	fn_set_player_pose	~0042e950		fn_set_player_pose [%s]
-00438a30	170	game	todo	fn_set_custom	~0042ea60		fn_set_custom [%s]
+00438a30	170	game	reversed	fn_set_custom	0042ea60	src/game/opcodes.c:fn_set_custom	fn_set_custom [%s]; mega +884, +1276 = 1
 00438ae0	108	game	reversed	_game_session_fn_print	0042eb10	src/game/opcodes.c:fn_print	%s - %s
 00438b50	280	game	todo	fn_message_var	~0042eb80		fn_message_var - object %s has no var %s
 00438c70	23	game	todo				
@@ -727,7 +727,7 @@ addr	size	kind	status	name	match	src	hint
 00438e20	137	game	reversed	_game_session_fn_get_objects_x	0042eca0	src/game/opcodes.c:fn_get_objects_x	This file is not searchable by name and was created as such (name %s)
 00438eb0	137	game	reversed	_game_session_fn_get_objects_y	0042ed30	src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
 00438f40	137	game	reversed	_game_session_fn_get_objects_z	0042edc0	src/game/opcodes.c:fn_get_objects_z	This file is not searchable by name and was created as such (name %s)
-00438fd0	193	game	todo	fn_has_mega_our_height	~0042ee50		This file is not searchable by name and was created as such (name %s)
+00438fd0	193	game	reversed	fn_has_mega_our_height	0042ee50	src/game/opcodes.c:fn_has_mega_our_height	This file is not searchable by name and was created as such (name %s)
 004390a0	387	game	reversed	_game_session_fn_is_object_near	0042ef20	src/game/opcodes.c:fn_is_object_near	This file is not searchable by name and was created as such (name %s)
 00439230	447	game	reversed	fn_is_mega_near_mega	0042f0b0	src/game/opcodes.c:fn_is_mega_near_mega	This file is not searchable by name and was created as such (name %s)
 004393f0	31	game	reversed	_game_session_fn_are_we_on_camera	0042f270	src/game/opcodes.c:fn_are_we_on_camera	
