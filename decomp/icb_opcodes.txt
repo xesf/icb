@@ -170,7 +170,7 @@
 167	0042bb60	fn_no_logic
 168	004410e0	fn_gosub
 169	004127d0	fn_set_custom_simple_animator
-170	00466ef0	
+170	00466ef0	fn_route_to_xz
 171	004127f0	fn_set_custom_button_operated_door
 172	004077c0	fn_test_prop_anim
 173	0042bb80	fn_lift_platform_list
@@ -388,7 +388,7 @@
 385	0042c2e0	fn_set_mega_slice_hold
 386	0042c300	
 387	00422910	
-388	00466f90	
+388	00466f90	fn_route_to_xz_straight
 389	0042c320	fn_interact_crouched
 390	0042aa60	
 391	0042aa80	

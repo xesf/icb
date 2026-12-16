@@ -201,7 +201,8 @@ void stage_update(Session *s)
             a->shadow = m->shadows;
             a->anim = (uint32_t)L->anim;
             a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
-            model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->pan, L->anim_pan);
+            model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->turning ? L->draw_pan : L->pan,
+                        L->anim_pan);
             shot(m, a, raj);
             /* ICB 0x476450: the camera's ambient, plus the character's
              * own: a highlight (ICB 0x46b3d0) behind an option that is

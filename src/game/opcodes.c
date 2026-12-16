@@ -11,6 +11,7 @@
 #include "session.h"
 #include "custom.h"
 #include "animate.h"
+#include "route.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -313,6 +314,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     }
     memset(&s->megas[s->mega_count], 0, sizeof(Mega));
     s->megas[s->mega_count].visible = 1;   /* ICB 0x441420 */
+    s->megas[s->mega_count].clearance = 25;   /* ICB 0x441420 */
     s->megas[s->mega_count].speech_colour[1] = 230;
     s->megas[s->mega_count].speech_colour[2] = 230;
     s->megas[s->mega_count].anim_speed = 1;
@@ -1284,6 +1286,83 @@ static int fn_is_mega_near_prop(void *ctx, ScriptValue *result, ScriptValue *par
         }
     }
     return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x466f90 (body 0x4677f0): op 388, fn_route_to_xz_straight (our
+ * name)(x, z, run, end_stand). Walks (or runs) the current character in
+ * a straight line to (x, z), through barriers, and ends stepping into a
+ * stand if end_stand. Waits while another character has made a route
+ * this cycle. Result 1 when there, 0 when no route could be made. */
+static int fn_route_to_xz_straight(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t r = 0;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping < 2) {
+        L->looping = 1;   /* ICB 0x409660: the animations are loaded here */
+        if (route_busy(s))
+            return SCRIPT_FN_REPEAT;
+        if (!route_make(s, &r, (int32_t)params[0], (int32_t)params[1], params[2] != 0, 3, params[3] != 0)) {
+            *result = r;
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    if (route_follow(s)) {
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x466ef0 (body 0x467690): op 170, fn_route_to_xz (our name)(x, z,
+ * run, unused). As op 388, but round the barriers that cross a square
+ * about the character as wide as the way is long (on x plus on z); if
+ * that finds no way, in a straight line. Never ends in a stand. */
+static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    Mega *m = L->mega;
+    RouteBuilder *b = &s->route_builder;
+    int32_t r = 0, x = (int32_t)params[0], z = (int32_t)params[1], mx, mz, d;
+    int ok;
+
+    if (m == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (L->looping < 2) {
+        L->looping = 1;
+        if (route_busy(s))
+            return SCRIPT_FN_REPEAT;
+        mx = (int32_t)m->x;
+        mz = (int32_t)m->z;
+        d = (x - mx < 0 ? mx - x : x - mx) + (z - mz < 0 ? mz - z : z - mz);
+        b->limited = 1;
+        b->limit[0] = mx - d;
+        b->limit[1] = mz - d;
+        b->limit[2] = mx + d;
+        b->limit[3] = mz + d;
+        ok = route_make(s, &r, x, z, params[2] != 0, 0, 0);
+        b->limited = 0;
+        if (!ok) {
+            if (r) {
+                L->looping = 0;
+                *result = 1;
+                return SCRIPT_FN_CONTINUE;
+            }
+            route_make(s, &r, x, z, params[2] != 0, 3, 0);
+        }
+    }
+    if (route_follow(s)) {
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
 }
 
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
@@ -2331,6 +2410,8 @@ static const struct {
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
+    { "fn_route_to_xz_straight", fn_route_to_xz_straight },
+    { "fn_route_to_xz", fn_route_to_xz },
     { "fn_get_found_object", fn_get_found_object },
     { "fn_get_remora_mode", fn_get_remora_mode },
     { "fn_preload_icon", fn_preload_icon },

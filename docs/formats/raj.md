@@ -31,7 +31,7 @@ character has one, instead of the weapon set.
 
 | Offset | Size | Field |
 |---:|---:|---|
-| 0 | 2 | not read (signed) |
+| 0 | 2 | signed: where the legs are in the stride (our guess). Routing starts a new animation on the frame whose value is nearest (ICB `0x434b60`) |
 | 2 | 2 | not read (signed) |
 | 4 | 1 | number of markers |
 | 5 | 3 | not read |

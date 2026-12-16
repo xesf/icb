@@ -26,6 +26,7 @@
 #include "anim.h"
 #include "vox.h"
 #include "stage.h"
+#include "route.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -113,6 +114,15 @@ typedef struct {
     float    turn_to;
     uint8_t  turn_up;
     float    face_pan;
+    /* Walking a route (route.c): the route (+928), in use (+924), the pan
+     * its leg turns to (+804), the clearance it keeps from barrier ends
+     * (+1384: 25 at start, fn_set_door_width) and walking backwards
+     * (+1344, set by functions not reversed yet). */
+    Route    path;
+    int32_t  route_active;
+    float    route_pan;
+    uint8_t  clearance;
+    uint8_t  backwards;
 } Mega;
 
 /* What the engine keeps per object while it runs (its _logic record; the
@@ -173,6 +183,10 @@ typedef struct {
     int32_t        looping;          /* +4 */
     int32_t        saved_looping;    /* +8 */
     int32_t        loop_counter;     /* +12 */
+    /* +202: turning while it walks (route.c); then it is drawn at +176,
+     * which follows the pan a tenth of a turn a cycle. */
+    uint8_t        turning;
+    float          draw_pan;
 } ObjectLogic;
 
 #define LOGIC_AREA(L, off) ((L)->area[((off) - 32) / 4])
@@ -231,6 +245,8 @@ struct Session {
     Stage        stage;        /* the characters to draw (stage.c) */
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
+    RouteBuilder route_builder;  /* +12 */
+    uint8_t      route_made;     /* +19044: a route was made this cycle */
     /* Per object: the frame its prop shows (the original's array at
      * session dword 31219). */
     uint32_t    *prop_state;

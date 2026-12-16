@@ -110,4 +110,9 @@ int barriers_prepare_mega(const Barriers *b, MegaBarriers *m, float x, float h, 
 void barriers_mega_props(const Barriers *b, MegaBarriers *m, uint32_t slice, uint32_t parent,
                          const uint32_t *prop_state);
 
+/* ICB 0x40b540, Fetch_parent_box_for_xyz: the routing box (parent box)
+ * that holds (x, z) on the slice of height h, or NULL. *size is what is
+ * left of the slice's item from the box on, for reading its lists. */
+const uint8_t *barriers_route_box(const Barriers *b, float x, float h, float z, uint32_t *size);
+
 #endif

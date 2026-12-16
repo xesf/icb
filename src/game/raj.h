@@ -37,6 +37,10 @@ uint32_t raj_marker_count(const uint8_t *raj, uint32_t f);
 RajMarker raj_marker(const uint8_t *raj, uint32_t f, uint32_t m);
 /* The origin's x and z, as the engine reads them. */
 void raj_org_xz(const uint8_t *raj, uint32_t f, int32_t *x, int32_t *z);
+/* The signed 16-bit value at +0 of frame f. Routing (ICB 0x434b60)
+ * starts a new animation on the frame whose value is nearest the one
+ * shown: by its use, where the legs are in the stride (our guess). */
+int32_t raj_frame_leg(const uint8_t *raj, uint32_t f);
 /* The origin's facing in turns, 0..1. */
 float raj_org_pan(const uint8_t *raj, uint32_t f);
 /* ICB 0x4330e0, the part that reads the file: the interaction marker's

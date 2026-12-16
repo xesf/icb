@@ -72,6 +72,10 @@ A parent box (our name) is an area of the slice and the barriers in it:
 | 32 | 4 | number of child boxes |
 | 36 | 4 × n | offset of each child box |
 
+A parent box is 36 bytes up to its list of child boxes, which may be
+empty: the last box of an item can end there. Routing uses the child
+boxes (`docs/engine/route.md`).
+
 A child box has the same area fields, then at +16 a number of barriers
 and their ids inline from +20.
 

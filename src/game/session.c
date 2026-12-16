@@ -606,6 +606,8 @@ static void mega_update(Session *s)
 
     if (L->image_type != 1 || L->status == OBJ_STATUS_HELD || m == NULL)
         return;
+    if (L->mode == LOGIC_MODE_SCRIPT && L->turning)
+        route_turn(s);   /* ICB 0x468b80 */
     /* ICB 0x442280 (part): in script mode and in view, its own lamp
      * burns a cycle and its spent case flies on. */
     if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id)) {
@@ -640,6 +642,7 @@ void session_cycle(Session *s)
     sight_cycle(s);   /* ICB 0x440250, first in the cycle */
     hearing_cycle(&s->game->hearing);   /* ICB 0x4716a0 */
     speech_cycle(s);                    /* ICB 0x473640 */
+    route_new_cycle(s);                 /* ICB 0x468de0 */
     events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];

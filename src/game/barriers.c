@@ -106,7 +106,8 @@ static const uint8_t *route_box(const uint8_t *slice, uint32_t size, uint32_t j)
     if (j >= rd32(slice + 8) || 12 + 4 * j + 4 > size)
         return NULL;
     off = rd32(slice + 12 + 4 * j);
-    return off + 40 <= size ? slice + off : NULL;
+    /* 36 bytes up to its list of children, which may be empty. */
+    return off + 36 <= size && 4 * (uint64_t)rd32(slice + off + 32) <= size - off - 36 ? slice + off : NULL;
 }
 
 /* ICB 0x40bb40 (in part): lists the prop on the routing box that holds
@@ -422,4 +423,22 @@ int barriers_prepare_mega(const Barriers *b, MegaBarriers *m, float x, float h, 
         fprintf(stderr, "[%s] finds too many barriers - found %u + %u, max %d\n", who, m->count, m->anim_count,
                 MEGA_BARRIER_MAX);
     return 1;
+}
+
+/* ICB 0x40b540. The original reads past the last slice when none holds h
+ * ("ran out of slices"); here that gives NULL. */
+const uint8_t *barriers_route_box(const Barriers *b, float x, float h, float z, uint32_t *size)
+{
+    int32_t i = slice_of(b, h);
+    const uint8_t *slice, *box;
+    uint32_t n, j;
+
+    if (i < 0 || (slice = route_slice(b, (uint32_t)i, &n)) == NULL)
+        return NULL;
+    for (j = 0; (box = route_box(slice, n, j)) != NULL; j++)
+        if (box_holds(box, x, z)) {
+            *size = n - (uint32_t)(box - slice);
+            return box;
+        }
+    return NULL;   /* "x %3.1f z %3.1f has no parent box" */
 }
