@@ -118,39 +118,39 @@ addr	size	kind	status	name	match	src	hint
 0040e8a0	47	game	reversed	_game_session_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
 0040e8d0	274	game	todo				
 0040e9f0	24	game	todo	op_fn_simple_chi			optable[140]@4c69d8
-0040ea10	24	game	todo				optable[141]@4c69d8
-0040ea30	24	game	todo				optable[189]@4c69d8
-0040ea50	24	game	todo				optable[191]@4c69d8
-0040ea70	24	game	todo				optable[197]@4c69d8
-0040ea90	24	game	todo				optable[223]@4c69d8
-0040eab0	24	game	todo				optable[224]@4c69d8
-0040ead0	24	game	todo				optable[225]@4c69d8
-0040eaf0	24	game	todo				optable[230]@4c69d8
-0040eb10	24	game	todo				optable[249]@4c69d8
+0040ea10	24	game	todo	op_fn_chi			optable[141]@4c69d8
+0040ea30	24	game	todo	op_fn_start_chi_following			optable[189]@4c69d8
+0040ea50	24	game	todo	op_fn_add_interaction_to_chi_history			optable[191]@4c69d8
+0040ea70	24	game	todo	op_fn_get_chi_mode			optable[197]@4c69d8
+0040ea90	24	game	todo	op_fn_is_chi_following			optable[223]@4c69d8
+0040eab0	24	game	todo	op_fn_wait_for_chi			optable[224]@4c69d8
+0040ead0	24	game	todo	op_fn_add_to_chi_history			optable[225]@4c69d8
+0040eaf0	24	game	todo	op_fn_chi_catch_up			optable[230]@4c69d8
+0040eb10	24	game	todo	op_fn_stop_chi_following			optable[249]@4c69d8
 0040eb30	24	game	reversed	op_fn_register_chi		src/game/opcodes.c:fn_register_chi	optable[273]@4c69d8
 0040eb50	24	game	todo	op_fn_send_chi_to_named_object			optable[309]@4c69d8
-0040eb70	24	game	todo				optable[354]@4c69d8
-0040eb90	24	game	todo				optable[376]@4c69d8
-0040ebb0	21	game	todo	fn_simple_chi			fn_simple_chi not supported
-0040ebd0	92	game	todo				-+fn_start_chi_following - history=%d +-
-0040ec30	48	game	todo				-+fn_stop_chi_following
-0040ec60	130	game	todo				-> [%s] %d
-0040ecf0	190	game	todo	fn_send_chi_to_named_object			This file is not searchable by name and was created as such (name %s)
-0040edb0	78	game	todo				
-0040ee00	20	game	todo				
-0040ee20	119	game	todo				no live player - must stop
-0040eea0	57	game	todo				
+0040eb70	24	game	todo	op_fn_chi_check_trouble			optable[354]@4c69d8
+0040eb90	24	game	todo	op_fn_set_chi_distances			optable[376]@4c69d8
+0040ebb0	21	game	reversed	fn_simple_chi		src/game/opcodes.c:fn_simple_chi	fn_simple_chi not supported
+0040ebd0	92	game	reversed	fn_start_chi_following		src/game/opcodes.c:fn_start_chi_following	-+fn_start_chi_following - history=%d +-; op 189
+0040ec30	48	game	reversed	fn_stop_chi_following		src/game/opcodes.c:fn_stop_chi_following	-+fn_stop_chi_following; op 249
+0040ec60	130	game	reversed	fn_add_interaction_to_chi_history		src/game/opcodes.c:fn_add_interaction_to_chi_history	-> [%s] %d; op 191, our name
+0040ecf0	190	game	reversed	fn_send_chi_to_named_object		src/game/opcodes.c:fn_send_chi_to_named_object	This file is not searchable by name and was created as such (name %s)
+0040edb0	78	game	reversed	fn_add_to_chi_history		src/game/opcodes.c:fn_add_to_chi_history	op 225, our name
+0040ee00	20	game	reversed	fn_get_chi_mode		src/game/opcodes.c:fn_get_chi_mode	op 197, our name: +23860
+0040ee20	119	game	reversed	fn_chi_check_trouble		src/game/opcodes.c:fn_chi_check_trouble	no live player - must stop; op 354, our name
+0040eea0	57	game	reversed	fn_set_chi_distances		src/game/opcodes.c:fn_set_chi_distances	op 376, our name: +23932/+23936 squared
 0040eee0	8	game	todo				
 0040eef0	219	game	todo				chi selects [%s] as target
 0040efd0	166	game	todo				
-0040f080	32	game	todo				
-0040f0a0	4160	game	todo				no live player - must stop
-004100e0	149	game	todo				no live player - must stop
-00410180	102	game	todo				
-004101f0	25	game	todo				
-00410210	20	game	todo				
+0040f080	32	game	reversed	fn_chi		src/game/opcodes.c:fn_chi	op 141, our name: loops 0x40f0a0, REPEAT
+0040f0a0	4160	game	reversed	chi_step		src/game/chi.c:step	no live player - must stop; our name; fighting states 4-6, 11-13 not done
+004100e0	149	game	reversed	chi_player_dist2		src/game/chi.c:player_dist2	no live player - must stop; our name
+00410180	102	game	reversed	fn_is_chi_following		src/game/opcodes.c:fn_is_chi_following	op 223, our name
+004101f0	25	game	reversed	fn_wait_for_chi		src/game/opcodes.c:fn_wait_for_chi	op 224, our name
+00410210	20	game	reversed	fn_chi_catch_up		src/game/opcodes.c:fn_chi_catch_up	op 230, our name
 00410230	83	game	reversed	_game_session_fn_register_chi		src/game/opcodes.c:fn_register_chi	double call to fn_register_chi
-00410290	64	game	todo				
+00410290	64	game	reversed	chi_random_crumb		src/game/chi.c:step	our name: a random crumb (+23876, count +23900)
 004102d0	10	game	todo				
 004102e0	30	game	todo				
 00410300	10	game	todo				
@@ -1184,7 +1184,7 @@ addr	size	kind	status	name	match	src	hint
 00442a30	272	game	todo	fn_interact_with_id			fn_interact_with_id with object
 00442b40	386	game	todo	fn_mega_interacts			fn_mega_interacts with object [%s], script [%s]
 00442cd0	384	game	todo	fn_mega_generic_interact			interact
-00442e50	223	game	todo				chi_interacts - object [%d] dont exist
+00442e50	223	game	reversed	chi_interacts		src/game/chi.c:chi_interacts	chi_interacts - object [%d] dont exist; our name from its message
 00442f30	102	game	todo				
 00442fa0	33	game	todo				
 00442fd0	7	game	todo				

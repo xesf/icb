@@ -14,6 +14,7 @@
 #include "route.h"
 #include "stairs.h"
 #include "icons.h"
+#include "chi.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -867,6 +868,185 @@ static int fn_register_chi(void *ctx, ScriptValue *result, ScriptValue *params)
     (void)params;
     s->chi_id = (int32_t)s->cur_id;
     s->chi_registered = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- Chi (chi.c) ------------------------------------------------------
+ * The names are ours unless the executable's messages give them. */
+
+/* Puts an object at the head of the player's history (used = 1): chi
+ * will go through it as the player did. */
+static void history_push_object(Session *s, int32_t id)
+{
+    Player *p = &s->player;
+
+    p->history_at = (p->history_at + 1) % PLAYER_HISTORY;
+    p->history[p->history_at].used = 1;
+    p->history[p->history_at].floor = id;
+}
+
+/* ICB 0x40ea10 (body 0x40f080): op 141, fn_chi. Chi's logic, a cycle a
+ * call; it never ends. */
+static int fn_chi(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return chi_cycle(ctx);
+}
+
+/* ICB 0x40e9f0 (body 0x40ebb0): op 140, fn_simple_chi. */
+static int fn_simple_chi(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    fprintf(stderr, "fn_simple_chi not supported\n");
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40ea30 (body 0x40ebd0): op 189, fn_start_chi_following. */
+static int fn_start_chi_following(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Chi *c = &((Session *)ctx)->chi;
+
+    (void)result;
+    (void)params;
+    c->following = 1;
+    c->at = ((Session *)ctx)->player.history_at;
+    c->mode = CHI_FOLLOWING;
+    c->state = 7;
+    c->timer = 100;
+    c->fight = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eb10 (body 0x40ec30): op 249, fn_stop_chi_following. */
+static int fn_stop_chi_following(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Chi *c = &((Session *)ctx)->chi;
+
+    (void)result;
+    (void)params;
+    c->following = 0;
+    c->mode = CHI_STOPPED;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eb90 (body 0x40eea0): op 376, fn_set_chi_distances(near, far):
+ * she walks up to the player beyond `far` and stops within `near`. */
+static int fn_set_chi_distances(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Chi *c = &((Session *)ctx)->chi;
+
+    (void)result;
+    c->near2 = (float)(params[0] * params[0]);
+    c->far2 = (float)(params[1] * params[1]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40ea70 (body 0x40ee00): op 197, fn_get_chi_mode: 1 following,
+ * 2 lost, 3 stopped. */
+static int fn_get_chi_mode(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->chi.mode;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40ea90 (body 0x410180): op 223, fn_is_chi_following: chi is
+ * there, running, following and alive. */
+static int fn_is_chi_following(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const ObjectLogic *L;
+
+    (void)params;
+    *result = 0;
+    if (!s->chi_registered || s->chi_id < 0 || (uint32_t)s->chi_id >= s->count)
+        return SCRIPT_FN_CONTINUE;
+    L = &s->logic[s->chi_id];
+    if (L->status != OBJ_STATUS_HELD && s->chi.following)
+        *result = !(L->mega && L->mega->dead);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eab0 (body 0x4101f0): op 224, fn_wait_for_chi: waits until chi
+ * has caught up with the player's history. */
+static int fn_wait_for_chi(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    return s->player.history_at != s->chi.at ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eaf0 (body 0x410210): op 230, fn_chi_catch_up: chi counts as
+ * having caught up. */
+static int fn_chi_catch_up(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    s->chi.at = s->player.history_at;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40ead0 (body 0x40edb0): op 225, fn_add_to_chi_history: the
+ * current object (a door or lift the player used) goes into the
+ * history. */
+static int fn_add_to_chi_history(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    history_push_object(s, (int32_t)s->cur_id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40ea50 (body 0x40ec60): op 191, fn_add_interaction_to_chi_history:
+ * the object the current character uses (mega +812). */
+static int fn_add_interaction_to_chi_history(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const Mega *m = s->logic[s->cur_id].mega;
+
+    (void)result;
+    (void)params;
+    if (m)
+        history_push_object(s, (int32_t)m->interact_target);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eb50 (body 0x40ecf0): op 309, fn_send_chi_to_named_object(name):
+ * the named object goes into the history. */
+static int fn_send_chi_to_named_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = linked_find_hash(&s->objects, hash_string(STR(params[0])));
+
+    (void)result;
+    if (id < 0)
+        fprintf(stderr, "fn_send_chi_to_named_object - object [%s] does not exist\n", STR(params[0]));
+    history_push_object(s, id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40eb70 (body 0x40ee20): op 354, fn_chi_check_trouble: when chi
+ * has caught up and sees the player, or is fighting (state 11), the
+ * player counts as in trouble (she joins the fight). */
+static int fn_chi_check_trouble(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    if ((s->chi.at == s->player.history_at && s->player_id >= 0 &&
+         sight_bit(s->sight.sees, s->cur_id, (uint32_t)s->player_id)) ||
+        s->chi.state == 11)
+        s->chi.fight = 1;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2924,6 +3104,19 @@ static const struct {
     { "fn_object_name_to_list", fn_object_name_to_list },
     { "fn_near_list", fn_near_list },
     { "fn_register_chi", fn_register_chi },
+    { "fn_chi", fn_chi },
+    { "fn_simple_chi", fn_simple_chi },
+    { "fn_start_chi_following", fn_start_chi_following },
+    { "fn_stop_chi_following", fn_stop_chi_following },
+    { "fn_set_chi_distances", fn_set_chi_distances },
+    { "fn_get_chi_mode", fn_get_chi_mode },
+    { "fn_is_chi_following", fn_is_chi_following },
+    { "fn_wait_for_chi", fn_wait_for_chi },
+    { "fn_chi_catch_up", fn_chi_catch_up },
+    { "fn_add_to_chi_history", fn_add_to_chi_history },
+    { "fn_add_interaction_to_chi_history", fn_add_interaction_to_chi_history },
+    { "fn_send_chi_to_named_object", fn_send_chi_to_named_object },
+    { "fn_chi_check_trouble", fn_chi_check_trouble },
     { "fn_watch_object", fn_watch_object },
     { "fn_stop_watching_object", fn_stop_watching_object },
     { "fn_object_watches", fn_object_watches },

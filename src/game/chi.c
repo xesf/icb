@@ -1,0 +1,306 @@
+/*
+ * icb - a reimplementation of the In Cold Blood and El Dorado engine
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Chi, In Cold Blood's partner who follows the player. See
+ * docs/engine/chi.md.
+ */
+#include "chi.h"
+
+#include <stdio.h>
+
+#include "../core/hash.h"
+#include "../core/random.h"
+#include "../script/object.h"
+#include "../script/vm.h"
+#include "camera.h"
+#include "motion.h"
+#include "route.h"
+#include "session.h"
+#include "sight.h"
+
+/* The step's states (session +23864). */
+enum {
+    ST_ROUTING = 0,     /* along a route to the next history entry */
+    ST_THROUGH = 1,     /* back from using a door or lift */
+    ST_STOPPING = 3,    /* into a stand */
+    ST_DECIDE = 7,
+    ST_BUMBLE = 8,      /* a short walk to where the player was */
+    ST_TO_PLAYER = 9,
+    ST_WAIT = 10        /* never set by what is reversed */
+};
+
+#define ANIM_WALK_TO_STAND 1
+#define ANIM_STAND         4
+
+static Mega *player_mega(Session *s)
+{
+    if (s->player_id < 0 || (uint32_t)s->player_id >= s->count)
+        return NULL;
+    return s->logic[s->player_id].mega;
+}
+
+/* ICB 0x4100e0: the player's squared distance on the ground. */
+static float player_dist2(Session *s)
+{
+    const Mega *pm = player_mega(s), *m = s->logic[s->cur_id].mega;
+    float dx, dz;
+
+    if (pm == NULL)
+        return 0.0f;
+    dx = pm->x - m->x;
+    dz = pm->z - m->z;
+    return dx * dx + dz * dz;
+}
+
+static int armed(const Mega *m)
+{
+    return m->weapon == 1 || m->weapon == 3;   /* ICB 0x441780 */
+}
+
+static int32_t random_cycles(void)
+{
+    return msvc_rand() % 200 + 50;
+}
+
+static void stop(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    L->anim_step = 0;
+    L->anim = ANIM_WALK_TO_STAND;
+    L->mega->next_anim = ANIM_STAND;
+    s->chi.state = ST_STOPPING;
+}
+
+/* ICB 0x442e50: chi uses object `id` by running its script `name` as
+ * logic level 2, on that object's variables. */
+static int chi_interacts(Session *s, uint32_t id, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const ScriptObject *obj;
+    int32_t i;
+
+    if (id >= s->count) {
+        fprintf(stderr, "chi_interacts - object [%u] dont exist\n", id);
+        return 0;
+    }
+    L->mega->interact_target = id;
+    L->mega->interacting = 1;
+    obj = &s->obj[id];
+    if ((i = object_script_find(obj, hash_string(name))) < 0)
+        return 0;
+    L->pc[2] = session_script(s, object_script_hash(obj, (uint32_t)i));
+    L->level = 2;
+    return 1;
+}
+
+/* Routes to (x, z) within a square of `half` about it (barriers 0), as
+ * the bumbling and the walk to the player do. */
+static int route_near(Session *s, int32_t *r, float x, float z, int32_t half, int run, int end_stand)
+{
+    RouteBuilder *b = &s->route_builder;
+    int32_t ix = (int32_t)x, iz = (int32_t)z;
+    int ok;
+
+    b->limited = 1;
+    b->limit[0] = ix - half;
+    b->limit[1] = iz - half;
+    b->limit[2] = ix + half;
+    b->limit[3] = iz + half;
+    ok = route_make(s, r, ix, iz, run, 0, end_stand);
+    b->limited = 0;
+    return ok;
+}
+
+/* ICB 0x40f0a0: one go of chi's step. 0: go again this cycle. */
+static int step(Session *s)
+{
+    Chi *c = &s->chi;
+    Player *p = &s->player;
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega, *pm = player_mega(s);
+    int32_t r = 0, player_floor = pm ? s->logic[s->player_id].floor : -1;
+    float d;
+
+    switch (c->state) {
+    case ST_ROUTING:
+        /* On the player's floor and caught up with the history: stop. */
+        if (p->history[c->at].floor == L->floor && L->floor == player_floor) {
+            c->state = ST_STOPPING;
+            c->at = p->history_at;
+            L->anim_step = 0;
+            L->anim = ANIM_WALK_TO_STAND;
+            m->next_anim = ANIM_STAND;
+            return 1;
+        }
+        if (!route_follow(s))
+            return 1;
+        c->state = ST_DECIDE;
+        c->timer = random_cycles();
+        c->at = (c->at + 1) % PLAYER_HISTORY;
+        L->looping = 0;
+        return 1;
+
+    case ST_THROUGH:
+        c->state = ST_DECIDE;
+        c->at = (c->at + 2) % PLAYER_HISTORY;
+        c->timer = 12;
+        return 1;
+
+    case ST_STOPPING:
+        if (motion_frame_or_next(s, s->cur_id))
+            c->state = ST_DECIDE;
+        return 1;
+
+    case ST_DECIDE:
+        break;
+
+    case ST_BUMBLE:
+        d = player_dist2(s);
+        if (!route_follow(s) && c->at == p->history_at && d >= c->near2 * 0.5)
+            return 1;
+        c->state = ST_DECIDE;
+        c->timer = random_cycles();
+        L->looping = 0;
+        if (c->at != p->history_at || d >= c->near2)
+            return 1;
+        stop(s);
+        return 1;
+
+    case ST_TO_PLAYER:
+        d = player_dist2(s);
+        if (!route_follow(s) && c->at == p->history_at && d >= c->near2)
+            return 1;
+        L->looping = 0;
+        if (c->at != p->history_at || d >= c->far2) {
+            c->state = ST_DECIDE;
+            c->timer = 1;
+            return 0;
+        }
+        stop(s);
+        c->timer = random_cycles();
+        return 1;
+
+    case ST_WAIT:
+        if (pm && c->at == p->history_at) {
+            float dx = pm->x - m->x, dz = pm->z - m->z;
+
+            if (dx * dx + dz * dz <= 10000.0f)
+                return 1;
+        }
+        c->timer = 1;
+        c->state = ST_DECIDE;
+        return 1;
+
+    default:
+        /* States 4, 5, 6 and 11..13: chi aims at and shoots a target
+         * (0x40efd0, 0x422f50, 0x422fc0). Not reversed: she stands. */
+        fprintf(stderr, "chi: fighting (state %d) is not reversed\n", c->state);
+        c->state = ST_DECIDE;
+        c->fight = 0;
+        L->anim = ANIM_STAND;
+        L->anim_step = 0;
+        return 1;
+    }
+
+    /* ST_DECIDE */
+    switch (c->mode) {
+    case CHI_FOLLOWING:
+        if (c->at != p->history_at) {
+            /* The player has gone on: to the next entry of the history. */
+            int32_t next = (c->at + 1) % PLAYER_HISTORY;
+            const PlayerHistory *h = &p->history[next];
+
+            if (h->used == 1) {
+                /* Through a door or lift the player used. */
+                L->looping = 0;
+                m->motion = 1;   /* ICB 0x435040 */
+                if (chi_interacts(s, (uint32_t)h->floor, "chi") || chi_interacts(s, (uint32_t)h->floor, "interact")) {
+                    c->state = ST_THROUGH;
+                    return 4;
+                }
+                /* The original leaves her "interacting"; she would then
+                 * run her own script on the object's variables. */
+                m->interacting = 0;
+                m->interact_target = 0;
+                c->mode = CHI_LOST;
+                fprintf(stderr, "chi can't follow player via %d\n", h->floor);
+                return 1;
+            }
+            if (!route_make(s, &r, (int32_t)h->x, (int32_t)h->z, !(player_dist2(s) < 160000.0f), 1, 1))
+                route_make(s, &r, (int32_t)h->x, (int32_t)h->z, 1, 3, 1);
+            c->state = ST_ROUTING;
+            return 1;
+        }
+        if (c->timer == 0) {
+            /* Bumble to where the player was a while ago. */
+            if (p->crumb_count) {
+                int32_t i = msvc_rand() % (int32_t)p->crumb_count;
+
+                if (route_near(s, &r, p->crumb[i][0], p->crumb[i][1], 300, 0, 1)) {
+                    c->state = ST_BUMBLE;
+                    return 1;
+                }
+            }
+            c->timer = 36;
+            return 1;
+        }
+        c->timer--;
+        d = player_dist2(s);
+        if (pm && cameras_object_in_view(s, (uint32_t)s->chi_id) && c->far2 > d && pm->y == m->y &&
+            (c->fight || (sight_bit(s->sight.sees, s->cur_id, (uint32_t)s->player_id) && armed(pm)))) {
+            /* The player is in trouble: to the fight. */
+            c->state = 6;
+            c->wait = c->fight ? 0 : 3;
+            c->fight = 0;
+            return 1;
+        }
+        if (c->far2 >= d) {
+            c->fight = 0;
+            return 1;
+        }
+        /* Too far: to the player, running if 400 or more away. */
+        if (pm && pm->y == m->y && p->moved_before) {
+            int run = !(d < 160000.0f);
+
+            if (route_near(s, &r, pm->x, pm->z, 450, run, !run)) {
+                c->state = ST_TO_PLAYER;
+                return 0;
+            }
+            if (!r) {
+                route_make(s, &r, (int32_t)pm->x, (int32_t)pm->z, run, 3, !run);
+                c->fight = 0;
+            }
+            return 1;
+        }
+        c->fight = 0;
+        return 1;
+    case CHI_LOST:
+        if (L->floor == player_floor) {
+            c->mode = CHI_FOLLOWING;
+            c->at = p->history_at;
+        }
+        break;
+    case CHI_STOPPED:
+        break;
+    default:
+        fprintf(stderr, "ilegal chi mode\n");
+        return 1;
+    }
+    L->anim = ANIM_STAND;
+    L->anim_step = 0;
+    return 1;
+}
+
+int chi_cycle(Session *s)
+{
+    int n = 0;
+
+    if (s->logic[s->cur_id].mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    while (!step(s))
+        if (++n == 100)
+            break;
+    return SCRIPT_FN_REPEAT;
+}

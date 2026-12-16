@@ -141,7 +141,7 @@
 138	004291c0	fn_reset_remora_icons
 139	004291e0	fn_remora_choose
 140	0040e9f0	fn_simple_chi
-141	0040ea10	
+141	0040ea10	fn_chi
 142	00472a80	fn_speak_true
 143	00472aa0	fn_speak_menu_choices_remain
 144	00472a60	fn_speak_close_menu
@@ -189,15 +189,15 @@
 186	004261a0	fn_sound_heard_something
 187	00456130	fn_prime_player_history
 188	004077e0	fn_inherit_prop_anim_height
-189	0040ea30	
+189	0040ea30	fn_start_chi_following
 190	0042bbc0	fn_init_mega_from_nico
-191	0040ea50	
+191	0040ea50	fn_add_interaction_to_chi_history
 192	0042bbe0	fn_use_lift
 193	0042bc00	fn_snap_to_nico_y
 194	00407800	fn_inherit_prop_anim_height_id
 195	00427db0	
 196	00427dd0	
-197	0040ea70	
+197	0040ea70	fn_get_chi_mode
 198	0042bc20	fn_lift_process_list
 199	0042bc40	fn_set_interacting
 200	0042bc60	
@@ -223,14 +223,14 @@
 220	00422810	fn_easy_play_generic_anim_with_pan
 221	00472b20	fn_speak_set_custom
 222	00472b40	fn_speak_play_custom_anim
-223	0040ea90	
-224	0040eab0	
-225	0040ead0	
+223	0040ea90	fn_is_chi_following
+224	0040eab0	fn_wait_for_chi
+225	0040ead0	fn_add_to_chi_history
 226	0042bca0	fn_set_ids_lvar_value
 227	0042bcc0	fn_teleport_to_nico_y
 228	00456150	
 229	00441100	fn_set_to_exclusive_coords
-230	0040eaf0	
+230	0040eaf0	fn_chi_catch_up
 231	0042bce0	fn_set_evil
 232	00429280	
 233	004294e0	
@@ -249,7 +249,7 @@
 246	004293a0	
 247	004293c0	
 248	00466f10	
-249	0040eb10	
+249	0040eb10	fn_stop_chi_following
 250	0042bde0	fn_set_anim_set
 251	0042be00	fn_is_crouching
 252	0042be20	
@@ -354,7 +354,7 @@
 351	004561f0	fn_is_player_striking
 352	0042c140	fn_do_not_disturb
 353	0042c160	fn_has_mega_our_height
-354	0040eb70	
+354	0040eb70	fn_chi_check_trouble
 355	004228f0	fn_load_custom_anim
 356	00408e10	fn_preload_custom_anims
 357	0047e4d0	
@@ -376,7 +376,7 @@
 373	0042b540	fn_do_nothing
 374	0042c220	fn_set_visible
 375	0042c240	fn_set_object_visible
-376	0040eb90	
+376	0040eb90	fn_set_chi_distances
 377	0042c260	fn_set_to_dead
 378	00426280	fn_sound_link_floors
 379	00472c00	fn_set_default_speech_colour

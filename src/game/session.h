@@ -29,6 +29,7 @@
 #include "route.h"
 #include "stairs.h"
 #include "icons.h"
+#include "chi.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -300,6 +301,7 @@ struct Session {
     /* Called for each line spoken, for tracing; may be NULL. */
     void       (*speech_line)(struct Session *s, int32_t who, const char *line, const char *text);
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
+    Chi          chi;                   /* +23852..+23936 (chi.c) */
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;
     uint32_t     cur_id;

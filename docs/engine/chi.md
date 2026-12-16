@@ -1,0 +1,81 @@
+# Chi
+
+Code: `src/game/chi.c`. In Cold Blood only.
+
+Chi is the partner who follows the player. Her script registers her
+(`fn_register_chi`), sets two distances (op 376), starts following
+(`fn_start_chi_following`, op 189), then calls op 141 every cycle. That
+op ("our name" `fn_chi`, ICB 0x40f080) runs her step (0x40f0a0) until
+the step is done for the cycle.
+
+## The player's history
+
+The player's logic keeps a ring of 10 history entries (session +23688,
+16 bytes each; player.c). The newest is at +23848. An entry is one of
+these:
+
+- **A floor the player stepped onto**, with where they stepped on.
+- **An object they went through** (`used` = 1), such as a door or lift.
+  The object's script adds it with op 225 or 191. Op 309
+  (`fn_send_chi_to_named_object`) adds a named object.
+
+Chi keeps her own place in the ring (+23852). While her place is behind
+the newest entry, she goes to the next one:
+
+- **A floor entry:** she routes to the point where the player stepped
+  on. She runs if the player is 400 or more away. When she arrives
+  (state 0), she moves her place on by one.
+- **An object entry:** she runs that object's `chi` script (or else its
+  `interact` script) as logic level 2, on the object's variables
+  (`chi_interacts`, 0x442e50). Back from it (state 1), she moves her
+  place on by two.
+
+If the object has neither script, she is "lost" (mode 2). She follows
+again when she is on the player's floor.
+
+## On the player's floor
+
+Once she has caught up, she decides each cycle (state 7):
+
+- **Too far away.** Beyond the far distance, if the player is at her
+  height and has moved, she routes to the player within a square of 450
+  either side (state 9). She runs when the player is 400 or more away;
+  when she walks, she ends in a stand.
+- **Bumbling.** When her timer (+23872, 50 to 249 cycles, set at
+  random) runs out, she walks to one of the player's last three crumbs
+  (state 8). A crumb is a point recorded every 12 cycles of movement.
+  The route is limited to a square of 300 either side of the crumb.
+- **Stopping.** A walk ends early within half the near distance (when
+  bumbling) or within the near distance (walking up to the player). She
+  then stops through `walk_to_stand` (state 3).
+- **Trouble.** If she is on screen, within the far distance and at the
+  player's height, and either the player is in trouble (+23930, op 354)
+  or she sees the player armed, she goes to fight (state 6).
+
+## Script calls
+
+| Op | Call | |
+|---|---|---|
+| 141 | `fn_chi` | her step, every cycle |
+| 189, 249 | `fn_start_chi_following`, `fn_stop_chi_following` | mode 1 and mode 3 |
+| 376 | `fn_set_chi_distances(near, far)` | kept squared (+23932, +23936) |
+| 197 | `fn_get_chi_mode` | 1 following, 2 lost, 3 stopped |
+| 223 | `fn_is_chi_following` | registered, running, following and alive |
+| 224 | `fn_wait_for_chi` | repeats until she has caught up |
+| 230 | `fn_chi_catch_up` | she counts as caught up |
+| 225, 191, 309 | add an object to the history | see above |
+| 354 | `fn_chi_check_trouble` | the player is in trouble if she sees them, or is fighting |
+| 140 | `fn_simple_chi` | "not supported" in the original too |
+
+Only `fn_start_chi_following`, `fn_stop_chi_following`,
+`fn_simple_chi` and `fn_send_chi_to_named_object` are names from the
+executable; the other names are ours.
+
+## Not reversed yet
+
+- **Fighting** (states 4, 5, 6 and 11 to 13). She picks a target, aims
+  and shoots, with a gunshot sound, a muzzle light and a "gunshot"
+  event. Here she stands instead.
+- **A failed interaction.** When an object has no `chi` or `interact`
+  script, the original leaves her "interacting", so she would run her
+  own script on the object's variables. The reimplementation clears it.
