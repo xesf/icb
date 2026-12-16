@@ -982,7 +982,7 @@ addr	size	kind	status	name	match	src	hint
 004461b0	104	game	reversed	fn_object_rerun_logic_context	00441b80	src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s)
 00446220	38	game	todo	fn_restart_object	~00441bf0		fn_restart_object
 00446250	238	game	todo	fn_new_script	~00441c20		fn_new_script - cant find script [%s] in object [%s]
-00446340	253	game	todo	fn_gosub	~00441d00		object [%s] has performed an illegal gosub
+00446340	253	game	reversed	fn_gosub	00441d00	src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub
 00446440	96	game	todo				
 004464a0	54	game	todo				
 004464e0	117	game	todo				This file is not searchable by name and was created as such (name %s)

@@ -1160,7 +1160,7 @@ addr	size	kind	status	name	match	src	hint
 00441b80	104	game	reversed	fn_object_rerun_logic_context		src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s); logic +199 = 1
 00441bf0	38	game	todo	fn_restart_object			fn_restart_object
 00441c20	212	game	todo	fn_new_script			fn_new_script - cant find script [%s] in object [%s]
-00441d00	253	game	todo	fn_gosub			object [%s] has performed an illegal gosub
+00441d00	253	game	reversed	fn_gosub		src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub; logic level 2 (+104), returns 4
 00441e00	148	game	todo	fn_set_strike_overide			This file is not searchable by name and was created as such (name %s)
 00441ea0	148	game	todo	fn_set_shoot_overide			This file is not searchable by name and was created as such (name %s)
 00441f40	96	game	named				resets a mega's own lamp (+1184): 1 state, point, d2 0..10000 fade-in, 128, dir (4096,0,0)

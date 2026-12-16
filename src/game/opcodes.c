@@ -1586,6 +1586,33 @@ static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x4410e0 (body 0x441d00, ED 0x446340): fn_gosub(script). Runs
+ * the current object's script of that name as logic level 2; when it
+ * ends, level 1 goes on after the call. Called from elsewhere than level
+ * 1, the original warns ("illegal gosub") and does it anyway. */
+static int fn_gosub(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    const ScriptObject *obj = &s->obj[s->cur_id];
+    int32_t i = object_script_find(obj, hash_string(STR(params[0])));
+
+    (void)result;
+    if (L->level != 1)
+        fprintf(stderr, "object [%s] has performed an illegal gosub\n", cur_name(ctx));
+    if (i < 0) {
+        fprintf(stderr, "fn_gosub - cant find script [%s] in object [%s]\n", STR(params[0]), cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->pc[2] = session_script(s, object_script_hash(obj, (uint32_t)i));
+    L->level = 2;
+    L->looping = 0;
+    if (L->mega)
+        L->mega->use_custom = 0;
+    L->saved_looping = 0;
+    return SCRIPT_FN_PAUSE_TOO;
+}
+
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
  * 150 up and 100 ahead of the current character, reaching 200, and a
  * shot: a flash at its gun and a spent case (stage.c). */
@@ -2631,6 +2658,7 @@ static const struct {
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
+    { "fn_gosub", fn_gosub },
     { "fn_object_rerun_logic_context", fn_object_rerun_logic_context },
     { "fn_set_neck_bone", fn_set_neck_bone },
     { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },

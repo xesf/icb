@@ -137,8 +137,10 @@ typedef struct {
 typedef struct {
     uint32_t       status;           /* +20 */
     uint32_t       mode;             /* +24 */
-    uint32_t       level;            /* +92: 0 = LogicContext, 1 = chosen script */
-    const uint8_t *pc[2];            /* +96, +100: where each level resumes */
+    uint32_t       level;            /* +92: 0 = LogicContext, 1 = chosen script, 2 = fn_gosub's */
+    /* +96, +100, +104: where each level resumes; level 2 is a script
+     * run by fn_gosub, which returns to level 1 when it ends. */
+    const uint8_t *pc[3];
     const uint8_t *chosen;           /* +112: script chosen for level 1 */
     int32_t        floor;            /* +28: index in pxwgfloors */
     uint32_t       image_type;       /* +120: 1 = character (mega) */
