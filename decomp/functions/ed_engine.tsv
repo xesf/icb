@@ -623,7 +623,7 @@ addr	size	kind	status	name	match	src	hint
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	todo				optable[186]@4b3e88
 00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
-00436050	24	game	todo				optable[190]@4b3e88
+00436050	24	game	todo	op_fn_is_crouching	~0042be00		optable[190]@4b3e88
 00436070	24	game	todo	op_fn_am_i_player	~0042be40		optable[197]@4b3e88
 00436090	24	game	todo				optable[199]@4b3e88
 004360b0	24	game	todo				optable[200]@4b3e88
@@ -710,7 +710,7 @@ addr	size	kind	status	name	match	src	hint
 004382f0	296	game	reversed	fn_get_objects_lvar_value	0042e0f0	src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 00438420	360	game	reversed	fn_set_objects_lvar_value	0042e210	src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	todo	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]
-00438690	30	game	todo				
+00438690	30	game	reversed	fn_is_crouching	0042e6e0	src/game/opcodes.c:fn_is_crouching	
 004386b0	155	game	reversed	_game_session_fn_get_persons_weapon	004415a0	src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
 00438750	303	game	reversed	_game_session_fn_set_weapon	0042e610	src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
 00438880	32	game	todo				
@@ -964,7 +964,7 @@ addr	size	kind	status	name	match	src	hint
 00445d70	7	game	todo				
 00445d80	48	game	todo		~00441750		%d not a mega but called Reset_cur_megas_custom_type
 00445db0	13	game	reversed	_mega_Is_crouched	00441790	src/game/sight.c:crouched	
-00445dc0	13	game	reversed	_mega_Is_armed	00441780	src/game/player.c:armed	
+00445dc0	13	game	reversed	_mega_Is_crouching	00441790	src/game/player.c:crouching	table 0x4a22f8 by weapon: 0 1 (El Dorado has no armed test)
 00445dd0	7	game	todo				
 00445de0	177	game	reversed	_game_session_Context_check	004417b0	src/game/session.c:session_context_chosen_logic	context check
 00445ea0	24	game	named	op_fn_context_chosen_logic	00441870		
@@ -1267,7 +1267,7 @@ addr	size	kind	status	name	match	src	hint
 00460430	165	game	todo				
 004604e0	24	game	todo	op_fn_route_to_marker	~00466e90		optable[94]@4b3e88
 00460500	24	game	todo				optable[86]@4b3e88
-00460520	24	game	todo				optable[11]@4b3e88
+00460520	24	game	todo	op_fn_route_to_xz_and_stand	~00466ed0		optable[11]@4b3e88
 00460540	24	game	todo	op_fn_route_to_xz	00466ef0		optable[134]@4b3e88
 00460560	24	game	todo				optable[187]@4b3e88
 00460580	24	game	todo				optable[196]@4b3e88
@@ -1280,7 +1280,7 @@ addr	size	kind	status	name	match	src	hint
 00460690	808	game	reversed	create_initial_route	00467040	src/game/route.c:create	create_initial_route
 004609c0	192	game	reversed	route_follow	00467370	src/game/route.c:route_follow	
 00460a80	52	game	reversed	route_reset	00467430	src/game/route.c:route_make	
-00460ac0	452	game	todo		~00467470		route_async.txt
+00460ac0	452	game	reversed	fn_route_to_xz_and_stand	00467470	src/game/opcodes.c:fn_route_to_xz_and_stand	route_async.txt; waits for a turn (looping 42)
 00460c90	343	game	reversed	fn_route_to_xz	00467690	src/game/opcodes.c:fn_route_to_xz	
 00460df0	241	game	reversed	fn_route_to_xz_straight	004677f0	src/game/opcodes.c:fn_route_to_xz_straight	
 00460ef0	388	game	todo				Non mega %d tried to do fn_route_to_nico()

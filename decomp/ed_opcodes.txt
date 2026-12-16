@@ -11,7 +11,7 @@
 8	00435ab0	fn_init_from_nico_file
 9	00435ad0	fn_init_from_marker_file
 10	00445ea0	fn_context_chosen_logic
-11	00460520	
+11	00460520	fn_route_to_xz_and_stand
 12	00457020	
 13	004460d0	fn_pause
 14	0042d7b0	fn_face_coord
@@ -190,7 +190,7 @@
 187	00460560	
 188	0040d570	
 189	00436030	fn_set_weapon
-190	00436050	
+190	00436050	fn_is_crouching
 191	00457080	fn_hold_player
 192	004570a0	fn_release_player
 193	004570a0	fn_release_player

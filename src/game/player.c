@@ -13,7 +13,7 @@
 
 #include "session.h"
 
-/* ICB 0x441780 and 0x441790: by the character's weapon (+828). El
+/* ICB 0x441780 and 0x441790 (ED 0x445dc0): by the character's weapon (+828). El
  * Dorado's sets are unarmed and crouched (ED 0x4a22f8). */
 static int armed(const Mega *m)
 {

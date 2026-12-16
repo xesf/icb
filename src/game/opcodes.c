@@ -1369,11 +1369,10 @@ static int fn_route_to_xz_straight(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x466ef0 (body 0x467690, ED op 134, 0x460c90): op 170, fn_route_to_xz (our name)(x, z,
- * run, unused). As op 388, but round the barriers that cross a square
+/* Ops 170 and 11: as op 388, but round the barriers that cross a square
  * about the character as wide as the way is long (on x plus on z); if
- * that finds no way, in a straight line. Never ends in a stand. */
-static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
+ * that finds no way, in a straight line. */
+static int route_to_xz_limited(void *ctx, ScriptValue *result, ScriptValue *params, int end_stand)
 {
     Session *s = ctx;
     ObjectLogic *L = cur_logic(ctx);
@@ -1396,7 +1395,7 @@ static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
         b->limit[1] = mz - d;
         b->limit[2] = mx + d;
         b->limit[3] = mz + d;
-        ok = route_make(s, &r, x, z, params[2] != 0, 0, 0);
+        ok = route_make(s, &r, x, z, params[2] != 0, 0, end_stand);
         b->limited = 0;
         if (!ok) {
             if (r) {
@@ -1404,15 +1403,36 @@ static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
                 *result = 1;
                 return SCRIPT_FN_CONTINUE;
             }
-            route_make(s, &r, x, z, params[2] != 0, 3, 0);
+            route_make(s, &r, x, z, params[2] != 0, 3, end_stand);
         }
     }
     if (route_follow(s)) {
+        /* El Dorado's op 11 waits for a turn under way (looping 42; it
+         * follows the ended route meanwhile). */
+        if (end_stand && s->game->el_dorado && L->turning) {
+            L->looping = 42;
+            return SCRIPT_FN_REPEAT;
+        }
         L->looping = 0;
         *result = 1;
         return SCRIPT_FN_CONTINUE;
     }
     return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x466ef0 (body 0x467690, ED op 134, 0x460c90): op 170,
+ * fn_route_to_xz (our name)(x, z, run, unused). Never ends in a stand. */
+static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return route_to_xz_limited(ctx, result, params, 0);
+}
+
+/* ICB 0x466ed0 (body 0x467470, ED 0x460ac0): op 11,
+ * fn_route_to_xz_and_stand (our name)(x, z, run, unused). As op 170,
+ * ending in a stand. Its log line calls it "tiny". */
+static int fn_route_to_xz_and_stand(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return route_to_xz_limited(ctx, result, params, 1);
 }
 
 /* ICB 0x42bb00 (body 0x42e210, ED 0x438420): fn_set_objects_lvar_value(object,
@@ -1638,6 +1658,30 @@ static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptV
 {
     (void)result;
     stairs_set_state(ctx, (uint32_t)params[0], 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4561b0 (body 0x456b40): op 279, fn_set_player_has_gun (our
+ * name)(flag). Player +596: without it the player cannot draw a gun. */
+static int fn_set_player_has_gun(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    s->player.has_gun = (uint8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42be00 (body 0x42e6e0), ED op 190 (0x438690): op 251,
+ * fn_is_crouching (our name). 1 if
+ * the current character's animation set is a crouched one (0x441790). */
+static int fn_is_crouching(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    const Mega *m = L->mega;
+
+    (void)params;
+    *result = m && (m->vox.ed ? m->weapon == 1 : m->weapon == 2 || m->weapon == 3);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2764,6 +2808,8 @@ static const struct {
     { "fn_gosub", fn_gosub },
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
+    { "fn_set_player_has_gun", fn_set_player_has_gun },
+    { "fn_is_crouching", fn_is_crouching },
     { "fn_am_i_player", fn_am_i_player },
     { "fn_register_stairway", fn_register_stairway },
     { "fn_register_ladder", fn_register_ladder },
@@ -2782,6 +2828,7 @@ static const struct {
     { "fn_wait_for_remora", fn_wait_for_remora },
     { "fn_route_to_xz_straight", fn_route_to_xz_straight },
     { "fn_route_to_xz", fn_route_to_xz },
+    { "fn_route_to_xz_and_stand", fn_route_to_xz_and_stand },
     { "fn_get_found_object", fn_get_found_object },
     { "fn_get_remora_mode", fn_get_remora_mode },
     { "fn_preload_icon", fn_preload_icon },

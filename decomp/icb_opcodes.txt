@@ -11,7 +11,7 @@
 8	0042b5e0	fn_init_from_marker_file
 9	0042c7f0	fn_set_pan
 10	00441870	fn_context_chosen_logic
-11	00466ed0	
+11	00466ed0	fn_route_to_xz_and_stand
 12	00456110	fn_player
 13	00441aa0	fn_pause
 14	004226f0	fn_face_coord
@@ -251,7 +251,7 @@
 248	00466f10	
 249	0040eb10	
 250	0042bde0	fn_set_anim_set
-251	0042be00	
+251	0042be00	fn_is_crouching
 252	0042be20	
 253	00456170	fn_hold_player
 254	00456190	fn_release_player
@@ -279,7 +279,7 @@
 276	0042bea0	fn_register_stairway
 277	00422890	fn_reverse_custom_anim
 278	0042b540	fn_do_nothing
-279	004561b0	
+279	004561b0	fn_set_player_has_gun
 280	004261c0	fn_sound_new_entry
 281	004261e0	fn_sound_remove_entry
 282	0042b540	fn_do_nothing

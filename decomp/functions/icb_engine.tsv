@@ -718,7 +718,7 @@ addr	size	kind	status	name	match	src	hint
 0042bda0	24	game	reversed	op_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	optable[243]@4c69d8
 0042bdc0	24	game	todo				optable[245]@4c69d8
 0042bde0	24	game	todo	op_fn_set_anim_set			optable[250]@4c69d8
-0042be00	24	game	todo				optable[251]@4c69d8
+0042be00	24	game	todo	op_fn_is_crouching			optable[251]@4c69d8
 0042be20	24	game	todo				optable[57]@4c69d8
 0042be40	24	game	todo	op_fn_am_i_player			optable[264]@4c69d8
 0042be60	24	game	todo				optable[268]@4c69d8
@@ -804,7 +804,7 @@ addr	size	kind	status	name	match	src	hint
 0042e470	266	game	reversed	_game_session_fn_get_object_state_flag		src/game/opcodes.c:fn_get_object_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e580	131	game	reversed	_game_session_fn_get_state_flag		src/game/opcodes.c:fn_get_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e610	205	game	reversed	_game_session_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
-0042e6e0	30	game	todo				
+0042e6e0	30	game	reversed	fn_is_crouching		src/game/opcodes.c:fn_is_crouching	op 251, our name
 0042e700	155	game	todo	fn_is_an_object_crouching			This file is not searchable by name and was created as such (name %s)
 0042e7a0	24	game	todo				
 0042e7c0	302	game	reversed	fn_set_anim_set		src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]; op 250, our name: weapon (+828), player still state (0x4acd28: 0 8 7 9), vox image remade
@@ -1350,7 +1350,7 @@ addr	size	kind	status	name	match	src	hint
 00456150	24	game	todo				optable[228]@4c69d8
 00456170	24	game	reversed	op_fn_hold_player		src/game/opcodes.c:fn_hold_player	optable[253]@4c69d8
 00456190	24	game	reversed	op_fn_release_player		src/game/opcodes.c:fn_release_player	optable[254]@4c69d8
-004561b0	24	game	todo				optable[279]@4c69d8
+004561b0	24	game	todo	op_fn_set_player_has_gun			optable[279]@4c69d8
 004561d0	24	game	reversed	op_fn_can_hear_players_feet		src/game/opcodes.c:fn_can_hear_players_feet	optable[348]@4c69d8
 004561f0	24	game	todo	op_fn_is_player_striking			optable[351]@4c69d8
 00456210	122	game	todo				constructing _player
@@ -1362,7 +1362,7 @@ addr	size	kind	status	name	match	src	hint
 00456a40	80	game	todo				no live player - must stop
 00456a90	138	game	reversed	fn_hold_player		src/game/player.c:player_hold	no live player - must stop
 00456b20	19	game	reversed	fn_release_player		src/game/player.c:player_release	
-00456b40	20	game	todo				
+00456b40	20	game	reversed	fn_set_player_has_gun		src/game/opcodes.c:fn_set_player_has_gun	op 279, our name: player +596
 00456b60	809	game	reversed	fn_player		src/game/player.c:player_logic	no live player - must stop
 00456e90	2112	game	named	_player_Gateway			health_pack
 004576d0	10	game	reversed	_player_Set_state		src/game/player.c:player_hold	
@@ -1562,7 +1562,7 @@ addr	size	kind	status	name	match	src	hint
 00466de0	165	game	todo				
 00466e90	24	game	todo	op_fn_route_to_marker			optable[108]@4c69d8
 00466eb0	24	game	todo				optable[95]@4c69d8
-00466ed0	24	game	todo				optable[11]@4c69d8
+00466ed0	24	game	todo	op_fn_route_to_xz_and_stand			optable[11]@4c69d8
 00466ef0	24	game	todo	op_fn_route_to_xz			optable[170]@4c69d8
 00466f10	24	game	todo				optable[248]@4c69d8
 00466f30	24	game	todo				optable[263]@4c69d8
@@ -1575,7 +1575,7 @@ addr	size	kind	status	name	match	src	hint
 00467040	808	game	reversed	create_initial_route		src/game/route.c:create	create_initial_route
 00467370	192	game	reversed	route_follow		src/game/route.c:route_follow	
 00467430	52	game	reversed	route_reset		src/game/route.c:route_make	frees the route barrier copy (+1112), clears count (+1100) and done (+1120)
-00467470	373	game	todo				route_async.txt
+00467470	373	game	reversed	fn_route_to_xz_and_stand		src/game/opcodes.c:fn_route_to_xz_and_stand	route_async.txt; op 11, our name: op 170 ending in a stand
 004675f0	160	game	todo				
 00467690	343	game	reversed	fn_route_to_xz		src/game/opcodes.c:fn_route_to_xz	op 170, our name: route round barriers crossing a square of side 2(|dx|+|dz|) about the mega (handler +6588..+6604), else straight
 004677f0	160	game	reversed	fn_route_to_xz_straight		src/game/opcodes.c:fn_route_to_xz_straight	op 388, our name: straight route (no barriers) to x, z; run, end in a stand
