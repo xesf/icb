@@ -186,7 +186,7 @@ const char *const ed_opnames[357] = {
     "fn_speak_true", "fn_speak_menu_choices_remain", "fn_speak_close_menu",
     "fn_speak_new_menu", "fn_speak_end_conversation", "fn_speak_clear_menu",
     "fn_speak_add_special_chooser_icon", "fn_floor_and_floor_camera_linked", "fn_is_object_on_this_floor",
-    "fn_get_objects_lvar_value", "fn_mega_generic_interact", "fn_122",
+    "fn_get_objects_lvar_value", "fn_mega_generic_interact", "fn_set_objects_lvar_value",
     "fn_set_sight_range", "fn_set_sight_height", "fn_is_registered_for_event",
     "fn_is_object_registered_for_event", "fn_sound_heard_this", "fn_can_see_in_dark",
     "fn_mega_never_in_shadow", "fn_message_var", "fn_no_logic",

@@ -1395,7 +1395,7 @@ static int fn_route_to_xz(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x42bb00 (body 0x42e210): fn_set_objects_lvar_value(object,
+/* ICB 0x42bb00 (body 0x42e210, ED 0x438420): fn_set_objects_lvar_value(object,
  * variable, value). Sets another object's variable, found by names. As
  * with the getter, an unknown variable is index -1: the word before the
  * variables (the name hash of the object's last script) is written. An

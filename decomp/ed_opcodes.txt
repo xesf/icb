@@ -122,7 +122,7 @@
 119	00435e30	fn_is_object_on_this_floor
 120	00435e50	fn_get_objects_lvar_value
 121	00447810	fn_mega_generic_interact
-122	00435e70	
+122	00435e70	fn_set_objects_lvar_value
 123	00431c70	fn_set_sight_range
 124	00431c90	fn_set_sight_height
 125	00431b10	fn_is_registered_for_event

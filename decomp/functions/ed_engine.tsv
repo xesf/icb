@@ -608,7 +608,7 @@ addr	size	kind	status	name	match	src	hint
 00435e10	24	game	todo				optable[103]@4b3e88
 00435e30	24	game	reversed	op_fn_is_object_on_this_floor	0042bac0	src/game/opcodes.c:fn_is_object_on_this_floor	optable[119]@4b3e88
 00435e50	24	game	reversed	op_fn_get_objects_lvar_value	0042bae0	src/game/opcodes.c:fn_get_objects_lvar_value	optable[120]@4b3e88
-00435e70	24	game	todo				optable[122]@4b3e88
+00435e70	24	game	todo	op_fn_set_objects_lvar_value	~0042bb00		optable[122]@4b3e88
 00435e90	24	game	reversed	op_fn_no_logic	0042bb60	src/game/opcodes.c:fn_no_logic	optable[131]@4b3e88
 00435eb0	24	game	todo	op_fn_snap_to_nico_y	~0042bc00		optable[151]@4b3e88
 00435ed0	24	game	todo	op_fn_set_interacting	~0042bc40		optable[156]@4b3e88
@@ -708,7 +708,7 @@ addr	size	kind	status	name	match	src	hint
 00438000	430	game	reversed	fn_is_object_on_screen	0042de00	src/game/opcodes.c:fn_is_object_on_screen	fn_is_object_on_screen [%s]
 004381b0	310	game	reversed	_game_session_fn_are_we_on_screen	0042dfb0	src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 004382f0	296	game	reversed	fn_get_objects_lvar_value	0042e0f0	src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
-00438420	360	game	todo				[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
+00438420	360	game	reversed	fn_set_objects_lvar_value	0042e210	src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	todo	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]
 00438690	30	game	todo				
 004386b0	155	game	reversed	_game_session_fn_get_persons_weapon	004415a0	src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
