@@ -30,6 +30,7 @@ int animate_reverse_custom_anim(struct Session *s, const char *name);
 int animate_set_first_frame_custom_anim(struct Session *s, const char *name);
 int animate_set_last_frame_custom_anim(struct Session *s, const char *name);
 int animate_preload_generic_anim(struct Session *s, const char *name);
+int animate_load_custom_anim(struct Session *s, const char *name);
 int animate_preload_custom_anim(struct Session *s, const char *name);
 int animate_face_nico(struct Session *s, const char *name);
 int animate_face_object_speed(struct Session *s, const char *name, int32_t speed);

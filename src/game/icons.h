@@ -1,0 +1,43 @@
+/*
+ * icb - a reimplementation of the In Cold Blood and El Dorado engine
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Icon lists: the inventory, the arms and the Remora's icons. See
+ * docs/engine/icons.md.
+ */
+#ifndef ICB_GAME_ICONS_H
+#define ICB_GAME_ICONS_H
+
+#include <stdint.h>
+
+#define ICON_LISTS      8
+#define ICON_LIST_ICONS 16
+#define ICON_COUNT_MAX  99
+
+/* _icon_list (604 bytes). */
+typedef struct {
+    const char *name;                      /* +0: "DELETED_LIST" when free */
+    uint32_t    hash[ICON_LIST_ICONS];     /* +8 */
+    uint8_t     count[ICON_LIST_ICONS];    /* +72: how many of each */
+    char        icon[ICON_LIST_ICONS][32]; /* +88 */
+    uint8_t     icons;                     /* +600 */
+    uint8_t     duplicates;                /* +601: counts more than one of an icon */
+} IconList;
+
+/* _icon_list_manager (ICB 0x8d7988): global, so it outlives a session. */
+typedef struct {
+    IconList list[ICON_LISTS];
+} IconLists;
+
+/* The lists the scripts name (ICB 0x4b5ccc). */
+extern const char icon_list_remora[], icon_list_inventory[], icon_list_arms[];
+
+void icons_init(IconLists *m);
+void icons_add(IconLists *m, const char *list, const char *icon);
+int  icons_carrying(const IconLists *m, const char *list, const char *icon);
+int  icons_how_many(const IconLists *m, const char *list, const char *icon);
+void icons_remove(IconLists *m, const char *list, const char *icon);
+void icons_destroy(IconLists *m, const char *list);
+void icons_reset(IconLists *m, const char *list);
+
+#endif

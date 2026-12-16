@@ -43,9 +43,9 @@
 40	0042b7c0	fn_set_weapon
 41	00426060	fn_set_field_of_view
 42	00422630	fn_gun_flash
-43	004277e0	
-44	00427800	
-45	004276a0	
+43	004277e0	fn_add_inventory_item
+44	00427800	fn_remove_inventory_item
+45	004276a0	fn_is_carrying
 46	0042b6a0	
 47	00472920	fn_speak
 48	004728a0	fn_request_speech
@@ -60,8 +60,8 @@
 57	0042be20	
 58	0042b6c0	
 59	004276e0	
-60	00427720	
-61	00427700	
+60	00427720	fn_clear_icon_selected
+61	00427700	fn_is_icon_selected
 62	00422650	fn_set_last_frame_generic_anim
 63	0042a980	fn_play_common_xa_music
 64	00441020	
@@ -116,10 +116,10 @@
 113	0042ba20	fn_get_found_object
 114	0042aa00	fn_play_common_fx
 115	0042aa30	fn_play_mission_fx
-116	00427760	
-117	00427780	
+116	00427760	fn_add_icon_to_icon_list
+117	00427780	fn_remove_icon_from_icon_list
 118	00429440	
-119	004277c0	
+119	004277c0	fn_destroy_icon_list
 120	00429420	
 121	00429260	
 122	00429380	fn_remora_picture
@@ -137,8 +137,8 @@
 134	00472a00	fn_speak_user_chooser
 135	004729e0	fn_speak_add_chooser_icon
 136	00429180	fn_preload_icon
-137	004291a0	
-138	004291c0	
+137	004291a0	fn_remove_remora_icon
+138	004291c0	fn_reset_remora_icons
 139	004291e0	fn_remora_choose
 140	0040e9f0	fn_simple_chi
 141	0040ea10	
@@ -178,8 +178,8 @@
 175	00412810	fn_set_custom_auto_door
 176	0040da10	fn_switch_to_manual_camera
 177	0040da30	fn_release_manual_camera
-178	004276c0	
-179	0042bba0	
+178	004276c0	fn_carrying_how_many
+179	0042bba0	fn_load_custom_anim
 180	00429200	
 181	004227b0	fn_reverse_generic_anim
 182	00427d90	fn_register_for_auto_interaction
@@ -240,7 +240,7 @@
 237	0042bd60	fn_get_objects_z
 238	00412830	
 239	0042bd80	fn_are_we_on_screen
-240	00427740	
+240	00427740	fn_reset_icon_list
 241	00472b60	fn_get_speech_status
 242	004277a0	fn_interact_choose
 243	0042bda0	fn_is_mega_within_area
@@ -355,7 +355,7 @@
 352	0042c140	fn_do_not_disturb
 353	0042c160	fn_has_mega_our_height
 354	0040eb70	
-355	004228f0	
+355	004228f0	fn_load_custom_anim
 356	00408e10	fn_preload_custom_anims
 357	0047e4d0	
 358	0047e4c0	

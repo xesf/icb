@@ -53,6 +53,7 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
     int err, n;
 
     memset(g, 0, sizeof(*g));
+    icons_init(&g->icons);
     if ((err = session_open(s, g, path)) != 0)
         return err;
     /* The scripts file's version tells the games apart. */

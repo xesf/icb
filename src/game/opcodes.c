@@ -13,6 +13,7 @@
 #include "animate.h"
 #include "route.h"
 #include "stairs.h"
+#include "icons.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -1661,6 +1662,110 @@ static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptV
     return SCRIPT_FN_CONTINUE;
 }
 
+/* Icon lists (icons.c): what the player carries, and the Remora's.
+ * Adding an icon also loads its picture ("inventory_icon\pc\"), which
+ * is not drawn yet. All "our names". */
+
+/* ICB 0x4277e0 (body 0x427970): op 43, fn_add_inventory_item(item). */
+static int fn_add_inventory_item(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_add(&((Session *)ctx)->game->icons, icon_list_inventory, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427800 (body 0x4279d0): op 44, fn_remove_inventory_item(item):
+ * one fewer. */
+static int fn_remove_inventory_item(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_remove(&((Session *)ctx)->game->icons, icon_list_inventory, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4276a0 (body 0x4278a0): op 45, fn_is_carrying(item). */
+static int fn_is_carrying(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = icons_carrying(&((Session *)ctx)->game->icons, icon_list_inventory, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4276c0 (body 0x4278d0): op 178, fn_carrying_how_many(item). */
+static int fn_carrying_how_many(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = icons_how_many(&((Session *)ctx)->game->icons, icon_list_inventory, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427760 (body 0x427b70): op 116, fn_add_icon_to_icon_list(list,
+ * icon). */
+static int fn_add_icon_to_icon_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_add(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427780 (body 0x427bd0): op 117, fn_remove_icon_from_icon_list(list,
+ * icon). */
+static int fn_remove_icon_from_icon_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_remove(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4277c0 (body 0x427c10): op 119, fn_destroy_icon_list(list). */
+static int fn_destroy_icon_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_destroy(&((Session *)ctx)->game->icons, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427740 (body 0x427bf0): op 240, fn_reset_icon_list(list). */
+static int fn_reset_icon_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_reset(&((Session *)ctx)->game->icons, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4291a0 (body 0x429710): op 137, fn_remove_remora_icon(icon). */
+static int fn_remove_remora_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_remove(&((Session *)ctx)->game->icons, icon_list_remora, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4291c0 (body 0x429730): op 138, fn_reset_remora_icons. */
+static int fn_reset_remora_icons(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    icons_reset(&((Session *)ctx)->game->icons, icon_list_remora);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427720 (body 0x427960): op 60, fn_clear_icon_selected: clears
+ * the icon menu's "an icon was chosen" flag (0x914710). */
+static int fn_clear_icon_selected(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->speech.selected = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427700 (body 0x427900): op 61, fn_is_icon_selected: that flag. */
+static int fn_is_icon_selected(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->speech.selected;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x4561b0 (body 0x456b40): op 279, fn_set_player_has_gun (our
  * name)(flag). Player +596: without it the player cannot draw a gun. */
 static int fn_set_player_has_gun(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -2419,6 +2524,12 @@ static int fn_preload_custom_anim(void *ctx, ScriptValue *result, ScriptValue *p
     return animate_preload_custom_anim(ctx, STR(params[0]));
 }
 
+static int fn_load_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_load_custom_anim(ctx, STR(params[0]));
+}
+
 static int fn_face_nico(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
@@ -2808,6 +2919,18 @@ static const struct {
     { "fn_gosub", fn_gosub },
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
+    { "fn_add_inventory_item", fn_add_inventory_item },
+    { "fn_remove_inventory_item", fn_remove_inventory_item },
+    { "fn_is_carrying", fn_is_carrying },
+    { "fn_carrying_how_many", fn_carrying_how_many },
+    { "fn_add_icon_to_icon_list", fn_add_icon_to_icon_list },
+    { "fn_remove_icon_from_icon_list", fn_remove_icon_from_icon_list },
+    { "fn_destroy_icon_list", fn_destroy_icon_list },
+    { "fn_reset_icon_list", fn_reset_icon_list },
+    { "fn_remove_remora_icon", fn_remove_remora_icon },
+    { "fn_reset_remora_icons", fn_reset_remora_icons },
+    { "fn_clear_icon_selected", fn_clear_icon_selected },
+    { "fn_is_icon_selected", fn_is_icon_selected },
     { "fn_set_player_has_gun", fn_set_player_has_gun },
     { "fn_is_crouching", fn_is_crouching },
     { "fn_am_i_player", fn_am_i_player },
@@ -2881,6 +3004,7 @@ static const struct {
     { "fn_face_coord", fn_face_coord },
     { "fn_face_object", fn_face_object },
     { "fn_play_generic_anim", fn_play_generic_anim },
+    { "fn_load_custom_anim", fn_load_custom_anim },
     { "fn_easy_play_generic_anim", fn_easy_play_generic_anim },
     { "fn_easy_play_generic_anim_with_pan", fn_easy_play_generic_anim_with_pan },
     { "fn_reverse_generic_anim", fn_reverse_generic_anim },

@@ -445,6 +445,22 @@ int animate_preload_custom_anim(Session *s, const char *name)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x424c70 (and 0x430d70): ops 179 and 355, fn_load_custom_anim
+ * (our name)(anim). As fn_preload_custom_anim, then waits (looping 100)
+ * for the file; every file is in memory here, so it goes on at once. */
+int animate_load_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    animate_preload_custom_anim(s, name);
+    if (!vox_has(&L->mega->vox, (uint32_t)anim_slots(s->game->el_dorado)->custom))
+        fprintf(stderr, "engine finds custom anim [%s] missing for object [%s]\n", name, who(s));
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x422a70: op 271, fn_face_nico (our name)(nico). Turns to the pan
  * of a nico position; within 0.1 of a turn it snaps to it at once. */
 int animate_face_nico(Session *s, const char *name)

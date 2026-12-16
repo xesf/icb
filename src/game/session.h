@@ -28,6 +28,7 @@
 #include "stage.h"
 #include "route.h"
 #include "stairs.h"
+#include "icons.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -216,6 +217,7 @@ typedef struct {
     /* Global in the original, so it lasts from one session to the next. */
     EventManager     events;
     Hearing          hearing;               /* ICB 0x8bd060 */
+    IconLists        icons;                 /* ICB 0x8d7988 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
     /* The screen's shake (ICB 0x939ddc..0x939df8, fn_shake_screen): the
      * offset the scene is drawn at now (x, and y in half pixels), the
