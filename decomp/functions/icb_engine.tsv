@@ -545,7 +545,7 @@ addr	size	kind	status	name	match	src	hint
 00429380	24	game	todo	op_fn_remora_picture			optable[122]@4c69d8
 004293a0	24	game	todo	op_fn_set_remora_max_zoom			optable[246]@4c69d8
 004293c0	24	game	todo	op_fn_set_remora_min_zoom			optable[247]@4c69d8
-004293e0	24	game	todo				optable[129]@4c69d8
+004293e0	24	game	todo	op_fn_set_remora_zoom			optable[129]@4c69d8; op 129
 00429400	24	game	todo				optable[201]@4c69d8
 00429420	24	game	todo				optable[120]@4c69d8
 00429440	24	game	todo				optable[118]@4c69d8
@@ -593,7 +593,7 @@ addr	size	kind	status	name	match	src	hint
 0042a290	20	game	todo				
 0042a2b0	72	game	reversed	fn_set_remora_max_zoom		src/game/opcodes.c:fn_set_remora_max_zoom	Zoom %d out of range %d-%d in _remora::SetMaximumZoom(); op 246, our name
 0042a300	72	game	reversed	fn_set_remora_min_zoom		src/game/opcodes.c:fn_set_remora_min_zoom	Zoom %d out of range %d-%d in _remora::SetMinimumZoom(); op 247, our name
-0042a350	25	game	todo				
+0042a350	25	game	reversed	fn_set_remora_zoom		src/game/opcodes.c:fn_set_remora_zoom	our name
 0042a370	77	game	todo				
 0042a3c0	60	game	todo				
 0042a400	118	game	todo				Failed to find the end of the line number in [%s]
@@ -1457,7 +1457,7 @@ addr	size	kind	status	name	match	src	hint
 0045eb00	48	game	reversed			src/game/remora.c:remora_set_mode	remora: set mode (+4), keeping the old one in +8
 0045eb30	39	game	todo				remora: back to the previous mode (+12, 999 none: mode 1)
 0045eb60	126	game	todo	_remora_DisplayCharacterSpeech			_remora::DisplayCharacterSpeech() failed to find text for hash %x
-0045ebe0	51	game	todo				
+0045ebe0	51	game	reversed	_remora_SetZoom		src/game/remora.c:remora_set_zoom	our name; +752 within +756..+760
 0045ec20	106	game	todo				
 0045ec90	32	game	todo				
 0045ecb0	1172	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)

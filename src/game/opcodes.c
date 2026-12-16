@@ -2292,6 +2292,15 @@ static int fn_set_remora_mode(void *ctx, ScriptValue *result, ScriptValue *param
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42a350 (thunk 0x4293e0): op 129, fn_set_remora_zoom(zoom),
+ * our name. */
+static int fn_set_remora_zoom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    remora_set_zoom(&((Session *)ctx)->remora, (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x4293a0 and 0x4293c0 (bodies 0x42a2b0, 0x42a300): ops 246 and
  * 247, fn_set_remora_max_zoom and fn_set_remora_min_zoom(zoom), 100 to
  * 512. */
@@ -3654,6 +3663,7 @@ static const struct {
     { "fn_radial_interact", fn_radial_interact },
     { "fn_link_interact_floors", fn_link_interact_floors },
     { "fn_set_remora_mode", fn_set_remora_mode },
+    { "fn_set_remora_zoom", fn_set_remora_zoom },
     { "fn_set_remora_max_zoom", fn_set_remora_max_zoom },
     { "fn_set_remora_min_zoom", fn_set_remora_min_zoom },
     { "fn_add_remora_floor_range", fn_add_remora_floor_range },

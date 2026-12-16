@@ -30,6 +30,11 @@ void remora_set_mode(Remora *r, int32_t mode)
     r->mode = mode;
 }
 
+void remora_set_zoom(Remora *r, int32_t zoom)
+{
+    r->zoom = zoom > r->zoom_max ? r->zoom_max : zoom < r->zoom_min ? r->zoom_min : zoom;
+}
+
 static void check_zoom(int32_t zoom, const char *which)
 {
     if (zoom < 100 || zoom > 512)

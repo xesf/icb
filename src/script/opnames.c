@@ -46,7 +46,7 @@ const char *const icb_opnames[419] = {
     "fn_120", "fn_121", "fn_remora_picture",
     "fn_123", "fn_124", "fn_new_script",
     "fn_random", "fn_change_session", "fn_changed_sessions",
-    "fn_129", "fn_130", "fn_131",
+    "fn_set_remora_zoom", "fn_130", "fn_131",
     "fn_is_object_interact_object", "fn_speak_user_chose", "fn_speak_user_chooser",
     "fn_speak_add_chooser_icon", "fn_preload_icon", "fn_remove_remora_icon",
     "fn_reset_remora_icons", "fn_remora_choose", "fn_simple_chi",

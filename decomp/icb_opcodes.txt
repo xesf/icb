@@ -129,7 +129,7 @@
 126	0042ba40	fn_random
 127	0042ba60	fn_change_session
 128	0042ba80	fn_changed_sessions
-129	004293e0	
+129	004293e0	fn_set_remora_zoom
 130	00427d30	
 131	00427d50	
 132	00427d70	fn_is_object_interact_object

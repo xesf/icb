@@ -30,6 +30,8 @@ struct Session;
 void remora_reset(Remora *r);
 /* ICB 0x45eb00: a new mode, while the Remora is up. */
 void remora_set_mode(Remora *r, int32_t mode);
+/* ICB 0x45ebe0: the zoom, clamped to the limits. */
+void remora_set_zoom(Remora *r, int32_t zoom);
 /* ICB 0x42a2b0, 0x42a300: _remora::SetMaximumZoom, SetMinimumZoom. */
 void remora_set_max_zoom(Remora *r, int32_t zoom);
 void remora_set_min_zoom(Remora *r, int32_t zoom);
