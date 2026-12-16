@@ -72,6 +72,10 @@ typedef struct {
     /* +613: the player stands at a lift's controls (lift.c); interact
      * then works the lift, not the target. Cleared by fn_player. */
     uint8_t  at_lift;
+    /* El Dorado (player +0..+80): pairs of floors between which the
+     * player can use a prop (fn_link_interact_floors). */
+    int32_t  floor_link[10][2];
+    uint32_t floor_links;
     float    target_dist;      /* session +133384: the prop target's squared distance */
 
     /* Floor history (session +23688..+24324). */
@@ -94,6 +98,10 @@ typedef struct {
 } Player;
 
 struct Session;
+
+/* ED 0x45b6f0 (fn_link_interact_floors): the player can use props on
+ * floor b from floor a, and the other way. */
+void player_link_floors(struct Session *s, const char *a, const char *b);
 
 /* ICB 0x45b0a0, the part not yet in session.c: a new player stands. */
 /* ICB 0x4465a0: the direction of (dx, dz) as a fraction of a turn:

@@ -188,6 +188,9 @@ typedef struct {
      * crouching (ICB op 389); 2: from any side, facing it
      * (fn_three_sixty_interact). */
     uint8_t        interact_flags;
+    /* El Dorado: with interact_flags 4 (fn_radial_interact), the player
+     * uses the prop from any side within this distance (logic +172). */
+    int32_t        interact_radius;
     int32_t        anim;             /* +132: the animation type playing */
     float          anim_pan;         /* +168: the pan of the ORG marker of the frame shown */
     uint8_t        context_request;  /* +199: rerun the context next cycle */

@@ -209,10 +209,10 @@
 206	00434a10	fn_sfx_at_point
 207	004360d0	fn_register_stairway
 208	0042d930	fn_reverse_custom_anim
-209	004349b0	
+209	004349b0	fn_do_nothing
 210	00431db0	fn_sound_new_entry
 211	00431dd0	fn_sound_remove_entry
-212	004349b0	
+212	004349b0	fn_do_nothing
 213	00436550	fn_set_manual_interact_object
 214	00436570	
 215	004360f0	
@@ -254,8 +254,8 @@
 251	00436250	fn_is_mega_near_mega
 252	0042d970	fn_easy_play_custom_anim_with_pan
 253	00436270	fn_shadows_on
-254	00436290	
-255	004349b0	
+254	00436290	fn_shadows_off
+255	004349b0	fn_do_nothing
 256	0040c560	
 257	0040c580	
 258	0040c5a0	
@@ -308,9 +308,9 @@
 305	004364d0	fn_set_sleep
 306	00436730	
 307	0040c640	fn_set_mega_height
-308	004349b0	
-309	004349b0	
-310	004349b0	
+308	004349b0	fn_do_nothing
+309	004349b0	fn_do_nothing
+310	004349b0	fn_do_nothing
 311	00434ab0	fn_set_sfx
 312	004364f0	
 313	0042cb10	fn_set_as_player
@@ -325,8 +325,8 @@
 322	0040c5e0	
 323	0040c600	
 324	0040c620	
-325	004349b0	
-326	004349b0	
+325	004349b0	fn_do_nothing
+326	004349b0	fn_do_nothing
 327	0042da50	
 328	004459e0	
 329	0042d9d0	
@@ -343,15 +343,15 @@
 340	00460600	
 341	00457000	
 342	004366d0	fn_radial_interact
-343	004366f0	
+343	004366f0	fn_link_interact_floors
 344	00433420	
 345	0042d9f0	
 346	0042da10	
 347	00436630	
 348	00436710	
-349	00436750	
+349	00436750	fn_set_shadows
 350	0042da90	fn_preload_megas_custom_anim
-351	00436750	
+351	00436750	fn_set_shadows
 352	00446140	fn_missing_routine
 353	00446140	fn_missing_routine
 354	00446140	fn_missing_routine

@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../core/hash.h"
+#include "../core/linked.h"
 #include "session.h"
 
 /* ICB 0x441780 and 0x441790 (ED 0x445dc0): by the character's weapon (+828). El
@@ -104,6 +106,113 @@ double direction_of(float dz, float dx)
     return dx <= 0.0f ? -0.25 : 0.25;
 }
 
+/* ED 0x45b6a0: a and b are linked, in either order. */
+static int floors_linked(const Player *p, int32_t a, int32_t b)
+{
+    uint32_t i;
+
+    for (i = 0; i < p->floor_links; i++)
+        if ((p->floor_link[i][0] == a && p->floor_link[i][1] == b) ||
+            (p->floor_link[i][1] == a && p->floor_link[i][0] == b))
+            return 1;
+    return 0;
+}
+
+/* ED 0x45b6f0: unknown floors and an eleventh pair are ignored. */
+void player_link_floors(Session *s, const char *a, const char *b)
+{
+    Player *p = &s->player;
+    int32_t fa, fb;
+
+    if (p->floor_links == 10)
+        return;
+    fa = linked_find_hash(&s->floors.file, hash_string(a));   /* ED 0x42d080 */
+    fb = linked_find_hash(&s->floors.file, hash_string(b));
+    if (fa == -1 || fb == -1)
+        return;
+    p->floor_link[p->floor_links][0] = fa;
+    p->floor_link[p->floor_links][1] = fb;
+    p->floor_links++;
+}
+
+/* ED 0x45ad00: El Dorado's. None while crouching. Props: on our floor or
+ * a linked one, at most 190 above our feet, within their interact
+ * distance, facing them as In Cold Blood's, or (fn_radial_interact) from
+ * any side within their radius. Characters: at our height, seen and in
+ * the camera's view. The nearer wins, a character on a tie. */
+static void find_target_ed(Session *s)
+{
+    Player *p = &s->player;
+    const ObjectLogic *me = &s->logic[s->player_id];
+    const Mega *pm = me->mega;
+    float best_prop = 1.0e10f, best_mega = 1.0e10f;
+    int32_t prop = 0, mega = 0;   /* id + 1; 0: none */
+    uint32_t i;
+
+    p->has_target = p->target_low = 0;
+    if (crouching(pm))
+        return;
+    for (i = 0; i < s->count; i++) {
+        const ObjectLogic *L = &s->logic[i];
+        float dx, dz, d;
+
+        if (L->status == OBJ_STATUS_HELD || !L->interact)
+            continue;
+        if (L->image_type == 1) {
+            const Mega *m = L->mega;
+
+            if (m == NULL || m->y != pm->y ||
+                !sight_bit(s->sight.sees, (uint32_t)s->player_id, i) || !cameras_object_in_view(s, i))
+                continue;
+            dx = m->x - pm->x;
+            dz = m->z - pm->z;
+            d = dx * dx + dz * dz;
+            if (d < best_mega) {
+                best_mega = d;
+                mega = (int32_t)i + 1;
+            }
+            continue;
+        }
+        if (L->image_type != 0 || !(L->prop_y >= pm->y && L->prop_y - pm->y < 190.0))
+            continue;
+        dx = L->prop_x - pm->x;
+        dz = L->prop_z - pm->z;
+        d = dx * dx + dz * dz;
+        if (d >= best_prop || (me->floor != L->floor && !floors_linked(p, me->floor, L->floor)))
+            continue;
+        if (L->interact_flags & 4) {
+            if ((float)(L->interact_radius * L->interact_radius) <= d)
+                continue;
+        } else if (!(d > 25.0f && d < L->interact_dist2)) {
+            continue;
+        } else if (L->interact_flags & 2) {
+            if (fabs(wrap_turn(direction_of(dz, dx) - me->pan)) >= 0.1)
+                continue;
+        } else {
+            double a = wrap_turn(me->pan - L->prop_pan), t;
+
+            if (!((d < 4900.0f && fabs(a) < 0.25) || fabs(a) < 0.125))
+                continue;
+            t = (me->pan + 0.25) * (double)6.2831855f;
+            if (!(sin(t) * (L->prop_z - pm->z) >= cos(t) * (L->prop_x - pm->x)))
+                continue;
+        }
+        best_prop = d;
+        p->target_dist = d;
+        prop = (int32_t)i + 1;
+    }
+    if (prop && best_prop < best_mega) {
+        p->has_target = 1;
+        p->target = prop - 1;
+    } else if (mega) {
+        p->has_target = 1;
+        p->target = mega - 1;
+    } else if (prop) {
+        p->has_target = 1;
+        p->target = prop - 1;
+    }
+}
+
 void player_find_target(Session *s)
 {
     Player *p = &s->player;
@@ -114,6 +223,10 @@ void player_find_target(Session *s)
     int32_t prop = 0, mega = 0;   /* id + 1; 0: none */
     uint32_t i;
 
+    if (s->game->el_dorado) {
+        find_target_ed(s);
+        return;
+    }
     p->has_target = p->target_low = p->target_body = 0;
     for (i = 0; i < s->count; i++) {
         const ObjectLogic *L = &s->logic[i];

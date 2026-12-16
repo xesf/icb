@@ -1229,6 +1229,43 @@ static int fn_shadows_off(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ED 0x43a930 (thunk 0x436750): ops 349 and 351, fn_set_shadows(on),
+ * our name. */
+static int fn_set_shadows(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL)
+        fprintf(stderr, "%s: fn_shadows_off says people only!\n", cur_name(ctx));
+    else
+        m->shadows = (uint8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x439880: op 342, fn_radial_interact(radius). The player can use
+ * this prop from any side within the radius. */
+static int fn_radial_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    if (L->image_type != 0)
+        fprintf(stderr, "fn_radial_interact - object [%s] is not a prop!\n", cur_name(ctx));
+    L->interact_flags |= 4;
+    L->interact_radius = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x43b2e0: op 343, fn_link_interact_floors(a, b), our name. Once
+ * per pair. */
+static int fn_link_interact_floors(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    player_link_floors(ctx, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x432090, ED 0x43a980: fn_set_shade_percentage(percent). The
  * current character is in shadow, hidden from sight, when the light on
  * it is below this much of 12288 (stage.c). 0 at start: never. */
@@ -3191,6 +3228,9 @@ static const struct {
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
     { "fn_add_inventory_item", fn_add_inventory_item },
+    { "fn_set_shadows", fn_set_shadows },
+    { "fn_radial_interact", fn_radial_interact },
+    { "fn_link_interact_floors", fn_link_interact_floors },
     { "fn_set_remora_mode", fn_set_remora_mode },
     { "fn_set_remora_max_zoom", fn_set_remora_max_zoom },
     { "fn_set_remora_min_zoom", fn_set_remora_min_zoom },

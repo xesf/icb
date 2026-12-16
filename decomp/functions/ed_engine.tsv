@@ -92,7 +92,7 @@ addr	size	kind	status	name	match	src	hint
 0040c660	71	game	todo	fn_set_mega_height			fn_set_mega_height called for %s which is not a mega!
 0040c6b0	106	game	todo				fn_set_neck_vector called by non mega %s
 0040c720	435	game	todo				This file is not searchable by name and was created as such (name %s)
-0040c8e0	8	game	todo				
+0040c8e0	8	game	reversed	fn_do_nothing	00427090	src/game/opcodes.c:fn_do_nothing	
 0040c8f0	139	game	todo				fn_set_neck_vector called by non mega %s
 0040c980	336	game	todo				This file is not searchable by name and was created as such (name %s)
 0040cad0	24	game	reversed	op_fn_floor_and_floor_camera_linked	0040d9f0	src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[118]@4b3e88
@@ -535,7 +535,7 @@ addr	size	kind	status	name	match	src	hint
 00434650	24	game	todo				optable[217]@4b3e88
 00434670	102	game	todo				
 004346e0	716	game	todo		~00428e10		Movie stream name must not exceed 8 characters in length!!!
-004349b0	24	game	todo				optable[209]@4b3e88
+004349b0	24	game	todo	op_fn_do_nothing	~0042b540		optable[209]@4b3e88; ops 209, 255, 326
 004349d0	24	game	reversed	op_fn_object_sfx	0042a480	src/game/opcodes.c:fn_object_sfx	optable[164]@4b3e88
 004349f0	24	game	todo				optable[165]@4b3e88
 00434a10	24	game	reversed	op_fn_sfx_at_point	0042a4c0	src/game/opcodes.c:fn_sfx_only_played	optable[206]@4b3e88
@@ -641,7 +641,7 @@ addr	size	kind	status	name	match	src	hint
 00436230	24	game	todo				optable[242]@4b3e88
 00436250	24	game	reversed	op_fn_is_mega_near_mega	0042c060	src/game/opcodes.c:fn_is_mega_near_mega	optable[251]@4b3e88
 00436270	24	game	todo	op_fn_shadows_on	~0042c0a0		optable[253]@4b3e88
-00436290	24	game	todo				optable[254]@4b3e88
+00436290	24	game	todo	op_fn_shadows_off	~0042c0c0		optable[254]@4b3e88
 004362b0	24	game	todo				optable[260]@4b3e88
 004362d0	24	game	todo	op_fn_set_shade_percentage	~0042c120		optable[265]@4b3e88
 004362f0	24	game	todo	op_fn_do_not_disturb	~0042c140		optable[269]@4b3e88
@@ -676,10 +676,10 @@ addr	size	kind	status	name	match	src	hint
 00436690	24	game	todo				optable[338]@4b3e88
 004366b0	24	game	todo				optable[339]@4b3e88
 004366d0	24	game	todo	op_fn_radial_interact			optable[342]@4b3e88
-004366f0	24	game	todo				optable[343]@4b3e88
+004366f0	24	game	todo	op_fn_link_interact_floors			optable[343]@4b3e88
 00436710	24	game	todo				optable[348]@4b3e88
 00436730	24	game	todo				optable[306]@4b3e88
-00436750	24	game	todo				optable[349]@4b3e88
+00436750	24	game	todo	op_fn_set_shadows			optable[349]@4b3e88; ops 349, 351
 00436770	192	game	reversed	_game_session_fn_create_mega	0042c440	src/game/opcodes.c:fn_create_mega	FN_create_mega
 00436830	309	game	todo		~0042c500		socket_force_new_logic - obj %s, script %s
 00436970	554	game	reversed	_game_session_fn_set_voxel_image_path	0042c640	src/game/opcodes.c:fn_set_voxel_image_path	fn_set_voxel_image_path %s is not a mega
@@ -735,8 +735,8 @@ addr	size	kind	status	name	match	src	hint
 00439460	378	game	todo	fn_object_near_nico	~0042f2e0		This file is not searchable by name and was created as such (name %s)
 004395e0	414	game	todo				
 00439780	183	game	todo	fn_set_watch	~004304f0		This file is not searchable by name and was created as such (name %s)
-00439840	62	game	named	fn_three_sixty_interact	~004306d0		fn_three_sixty_interact - object [%s] is not a prop!
-00439880	84	game	todo	fn_radial_interact			fn_radial_interact - object [%s] is not a prop!
+00439840	62	game	reversed	fn_three_sixty_interact	~004306d0	src/game/opcodes.c:fn_three_sixty_interact	fn_three_sixty_interact - object [%s] is not a prop!; logic +168 = 1
+00439880	84	game	reversed	fn_radial_interact		src/game/opcodes.c:fn_radial_interact	fn_radial_interact - object [%s] is not a prop!; logic +168 = 3 (kind: 1 three-sixty, 3 radial), +172 radius
 004398e0	29	game	reversed	fn_interact_crouched	00430720	src/game/opcodes.c:fn_interact_crouched	
 00439900	26	game	reversed	_game_session_fn_random	00430740	src/game/opcodes.c:fn_random	
 00439920	23	game	todo				
@@ -763,8 +763,8 @@ addr	size	kind	status	name	match	src	hint
 0043a810	21	game	todo				
 0043a830	81	game	todo		~00431fb0		would you like to...
 0043a890	75	game	reversed	fn_shadows_on	~00432010	src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
-0043a8e0	75	game	todo				fn_shadows_off says people only!
-0043a930	80	game	todo				fn_shadows_off says people only!
+0043a8e0	75	game	reversed	fn_shadows_off	00432050	src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
+0043a930	80	game	reversed	fn_set_shadows		src/game/opcodes.c:fn_set_shadows	fn_shadows_off says people only!; our name
 0043a980	99	game	reversed	fn_set_shade_percentage	~00432090	src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
 0043a9f0	65	game	todo	fn_set_door_width	~00432100		fn_set_door_width only for megas [%s]
 0043aa40	65	game	reversed	fn_set_visible	00432150	src/game/opcodes.c:fn_set_visible	%s fn_set_visible is for megas only; mega +1299
@@ -786,7 +786,7 @@ addr	size	kind	status	name	match	src	hint
 0043b030	129	game	todo				.revtex
 0043b0c0	403	game	todo				.raj
 0043b260	128	game	todo				
-0043b2e0	54	game	todo				
+0043b2e0	54	game	reversed	fn_link_interact_floors		src/game/opcodes.c:fn_link_interact_floors	our name
 0043b320	57	game	todo				
 0043b360	29	game	todo				
 0043b380	15	game	todo				
@@ -1199,13 +1199,13 @@ addr	size	kind	status	name	match	src	hint
 0045ab20	403	game	todo				no live player - must stop
 0045acc0	24	game	named	op_fn_start_player_interaction	0045b910		
 0045ace0	24	game	todo	op_fn_set_interact_distance			optable[318]@4b3e88
-0045ad00	1280	game	todo				no live player - must stop
+0045ad00	1280	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:find_target_ed	no live player - must stop; our name; none while crouching
 0045b200	344	game	todo				
 0045b360	501	game	todo		~0045bfe0		Object [%s] has no interact script
 0045b560	166	game	reversed	fn_set_interact_distance		src/game/opcodes.c:fn_set_interact_distance	This file is not searchable by name and was created as such (name %s); logic +164 = d*d, 0: 250000
 0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210	src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
-0045b6a0	74	game	todo				
-0045b6f0	95	game	todo				
+0045b6a0	74	game	reversed	_player_floors_linked		src/game/player.c:floors_linked	our name; pairs at player +0, count +80
+0045b6f0	95	game	reversed	_player_link_floors		src/game/player.c:player_link_floors	our name; at most 10
 0045b750	2631	game	todo				bibo
 0045c1a0	1405	game	todo				
 0045c720	11	game	reversed	route_builder_reset	0045d380	src/game/route.c:create	
