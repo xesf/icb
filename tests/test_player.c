@@ -89,6 +89,7 @@ int main(void)
     /* A prop 300 ahead, facing the way we face: the target. Behind us:
      * not. */
     logic[1].interact = 1;
+    logic[1].interact_dist2 = 250000.0f;   /* as the session sets it */
     logic[1].prop_x = -100.0f, logic[1].prop_y = 50.0f, logic[1].prop_z = 300.0f;
     player_find_target(&s);
     CHECK(p->has_target && p->target == 1 && p->target_dist == 90000.0f);
