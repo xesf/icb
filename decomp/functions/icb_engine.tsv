@@ -721,8 +721,8 @@ addr	size	kind	status	name	match	src	hint
 0042be00	24	game	todo	op_fn_is_crouching			optable[251]@4c69d8
 0042be20	24	game	todo				optable[57]@4c69d8
 0042be40	24	game	todo	op_fn_am_i_player			optable[264]@4c69d8
-0042be60	24	game	todo				optable[268]@4c69d8
-0042be80	24	game	todo				optable[269]@4c69d8
+0042be60	24	game	todo	op_fn_register_conveyor			optable[268]@4c69d8
+0042be80	24	game	todo	op_fn_stop_conveyor			optable[269]@4c69d8
 0042bea0	24	game	todo	op_fn_register_stairway			optable[276]@4c69d8
 0042bec0	24	game	todo	op_fn_set_object_type			optable[285]@4c69d8
 0042bee0	24	game	todo	op_fn_register_ladder			optable[286]@4c69d8
@@ -856,9 +856,9 @@ addr	size	kind	status	name	match	src	hint
 00431190	229	game	reversed	_game_session_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00431280	21	game	todo				
 004312a0	60	game	reversed	fn_am_i_player		src/game/opcodes.c:fn_am_i_player	no live player - must stop; our name: cur_id == player id
-004312e0	188	game	todo				too many conveyors!
-004313a0	126	game	todo				no conveyor @ %d,%d
-00431420	462	game	todo				no live player - must stop
+004312e0	188	game	reversed	fn_register_conveyor		src/game/opcodes.c:fn_register_conveyor	too many conveyors!; op 268, our name; session +24324, 36 bytes x 10
+004313a0	126	game	reversed	fn_stop_conveyor		src/game/opcodes.c:fn_stop_conveyor	no conveyor @ %d,%d; op 269, our name
+00431420	462	game	reversed	conveyors_cycle		src/game/session.c:conveyors_cycle	no live player - must stop; our name; from 0x4433b0 after the session cycle
 004315f0	38	game	reversed	register_ladder		src/game/opcodes.c:fn_register_ladder	our name: 0x4316f0 as a ladder (unit 24)
 00431620	38	game	reversed	register_stair		src/game/opcodes.c:fn_register_stairway	our name: 0x4316f0 as a stair (unit 18)
 00431650	22	game	reversed	activate_stair_or_ladder		src/game/opcodes.c:fn_activate_stair_or_ladder	our name

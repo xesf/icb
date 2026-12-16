@@ -268,8 +268,8 @@
 265	00441160	fn_set_shoot_overide
 266	00441140	fn_set_strike_overide
 267	0045b910	fn_start_player_interaction
-268	0042be60	
-269	0042be80	
+268	0042be60	fn_register_conveyor
+269	0042be80	fn_stop_conveyor
 270	00442a10	fn_interact_with_id
 271	00422850	fn_face_nico
 272	00427e10	fn_unregister_for_auto_interaction

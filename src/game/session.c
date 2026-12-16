@@ -693,11 +693,32 @@ void session_cycle(Session *s)
     s->cycle++;
 }
 
+/* ICB 0x431420: the player on a conveyor's area, at its height, moves
+ * with it. Once a frame, after the logic. */
+static void conveyors_cycle(Session *s)
+{
+    Mega *m;
+    int i;
+
+    if (s->player_id < 0 || (m = s->logic[s->player_id].mega) == NULL)
+        return;
+    for (i = 0; i < 10; i++) {
+        if (s->conveyor[i].used != 1)
+            continue;
+        if (m->x > s->conveyor[i].x0 && m->y == s->conveyor[i].y && m->x < s->conveyor[i].x1 &&
+            m->z > s->conveyor[i].z0 && m->z < s->conveyor[i].z1) {
+            m->x += s->conveyor[i].dx;
+            m->z += s->conveyor[i].dz;
+        }
+    }
+}
+
 void session_frame(Session *s)
 {
     player_new_frame(&s->player);
     session_cycle(s);
     if (cameras_direct(s))
         session_cycle(s);
+    conveyors_cycle(s);
     stage_update(s);
 }

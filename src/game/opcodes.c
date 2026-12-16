@@ -2010,6 +2010,49 @@ static int fn_widescreen(void *ctx, ScriptValue *result, ScriptValue *params)
     return bars_op(ctx, 0, c, params[0] ? 27 : 0, 6);
 }
 
+/* ICB 0x4312e0 (thunk 0x42be60): op 268, fn_register_conveyor(x0, y,
+ * z0, x1, z1, dx, dz), our name. At most 10. */
+static int fn_register_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int i;
+
+    (void)result;
+    for (i = 0; i < 10 && s->conveyor[i].used; i++)
+        ;
+    if (i == 10) {
+        fprintf(stderr, "too many conveyors!\n");
+        return SCRIPT_FN_CONTINUE;
+    }
+    s->conveyor[i].x0 = (float)(int32_t)params[0];
+    s->conveyor[i].y = (float)(int32_t)params[1];
+    s->conveyor[i].z0 = (float)(int32_t)params[2];
+    s->conveyor[i].x1 = (float)(int32_t)params[3];
+    s->conveyor[i].z1 = (float)(int32_t)params[4];
+    s->conveyor[i].dx = (float)(int32_t)params[5];
+    s->conveyor[i].dz = (float)(int32_t)params[6];
+    s->conveyor[i].used = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4313a0 (thunk 0x42be80): op 269, fn_stop_conveyor(x0, y), our
+ * name: the conveyor that starts at x0 at height y. */
+static int fn_stop_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int i;
+
+    (void)result;
+    for (i = 0; i < 10; i++)
+        if (s->conveyor[i].used == 1 && (float)(int32_t)params[0] == s->conveyor[i].x0 &&
+            (float)(int32_t)params[1] == s->conveyor[i].y) {
+            s->conveyor[i].used = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    fprintf(stderr, "no conveyor @ %d,%d\n", (int)(int32_t)params[0], (int)(int32_t)params[1]);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3360,6 +3403,8 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_register_conveyor", fn_register_conveyor },
+    { "fn_stop_conveyor", fn_stop_conveyor },
     { "fn_screen_bars", fn_screen_bars },
     { "fn_widescreen", fn_widescreen },
     { "fn_sync_with_object", fn_sync_with_object },

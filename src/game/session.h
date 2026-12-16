@@ -275,6 +275,12 @@ struct Session {
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */
     Stairs       stairs;         /* +121928 (ED +146100) */
+    /* +24324: areas that carry the player along (ICB op 268). */
+    struct {
+        uint8_t used;               /* +0 */
+        float   x0, y, z0, x1, z1;  /* +4..+20: the area, at height y */
+        float   dx, dz;             /* +24, +28: added every frame */
+    } conveyor[10];
     /* Footstep sounds (ops 360, 361; played by code not reversed yet):
      * the default (+137176), on special floors (+137180), on ladders
      * (+137184), and per floor (+137188, up to 32; count +137444).

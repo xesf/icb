@@ -199,8 +199,8 @@
 196	00460580	
 197	00436070	fn_am_i_player
 198	0045acc0	fn_start_player_interaction
-199	00436090	
-200	004360b0	
+199	00436090	fn_register_conveyor
+200	004360b0	fn_stop_conveyor
 201	00447830	fn_interact_with_id
 202	0042d8f0	
 203	00433850	fn_unregister_for_auto_interaction
