@@ -42,7 +42,7 @@
 39	0042b680	
 40	0042b7c0	fn_set_weapon
 41	00426060	fn_set_field_of_view
-42	00422630	
+42	00422630	fn_gun_flash
 43	004277e0	
 44	00427800	
 45	004276a0	
@@ -343,8 +343,8 @@
 340	0042c0e0	
 341	0042c100	fn_is_dead_body_on_our_floor
 342	0040d7e0	
-343	004411c0	
-344	004411e0	
+343	004411c0	fn_set_dynamic_light
+344	004411e0	fn_set_mega_dynamic_light
 345	00466f50	
 346	00466f70	fn_spectre_route_to_mega
 347	0042c120	fn_set_shade_percentage

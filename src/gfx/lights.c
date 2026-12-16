@@ -10,8 +10,8 @@
  * direction (type 2). Shades are flat polygons that block a lamp, with a
  * soft border 32 units wide.
  *
- * Not done yet: the light a character carries (ICB 0x4421a0, mega
- * +1184), which joins the camera's lamps when the scripts turn it on.
+ * A character can carry a lamp of its own (ICB 0x4421a0, mega +1184),
+ * laid out as one of the section's; lights_add puts it on the list.
  */
 #include "gfx/lights.h"
 
@@ -106,6 +106,15 @@ int lights_read(CameraLights *c, const uint8_t *rlp, uint32_t size, PropStateFn 
     return 1;
 }
 
+void lights_add(CameraLights *c, const uint8_t *lamp)
+{
+    if (c->lamps >= LIGHTS_LIST)
+        return;
+    c->lamp[c->lamps] = lamp;
+    c->lamp_state[c->lamps] = 0;
+    c->lamps++;
+}
+
 static int32_t dot16(const uint8_t *n, int32_t x, int32_t y, int32_t z)
 {
     return (int32_t)((uint32_t)(s16(n) * x) + (uint32_t)(s16(n + 2) * y) + (uint32_t)(s16(n + 4) * z));
@@ -187,8 +196,8 @@ static int32_t shaded(const CameraLights *c, int several, const int32_t pos[3], 
 
 int32_t lights_pick(const CameraLights *c, const int32_t pos[3], const uint16_t ambient[3], Lights *out)
 {
-    Slot slot[LIGHTS_LAMPS + 1];
-    uint32_t i, best[3] = { LIGHTS_LAMPS, LIGHTS_LAMPS, LIGHTS_LAMPS };
+    Slot slot[LIGHTS_LIST + 1];
+    uint32_t i, best[3] = { LIGHTS_LIST, LIGHTS_LIST, LIGHTS_LIST };
     int32_t dx = 0, dy = 0, dz = 0, total, count = 0;
     int k;
 
@@ -307,7 +316,7 @@ int32_t lights_pick(const CameraLights *c, const int32_t pos[3], const uint16_t 
         const uint8_t *L, *s;
         int32_t v, r, g, b, wrap;
 
-        if (best[k] >= LIGHTS_LAMPS)
+        if (best[k] >= LIGHTS_LIST)
             continue;
         count++;
         L = c->lamp[best[k]];

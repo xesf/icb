@@ -303,7 +303,7 @@ addr	size	kind	status	name	match	src	hint
 00422440	168	game	todo				\n\nGravitise_y %3.2f
 004224f0	58	game	reversed	_floor_world_Level_below		src/game/world.c:floors_level_below	
 00422530	249	game	reversed	_floor_world_Return_floor_level_at		src/game/sight.c:floor_level_at	
-00422630	24	game	todo				optable[42]@4c69d8
+00422630	24	game	todo	op_fn_gun_flash			optable[42]@4c69d8
 00422650	24	game	reversed	op_fn_set_last_frame_generic_anim		src/game/animate.c:animate_set_last_frame_generic_anim	optable[62]@4c69d8
 00422670	24	game	reversed	op_fn_play_custom_anim		src/game/animate.c:animate_play_custom_anim	optable[68]@4c69d8
 00422690	24	game	reversed	op_fn_easy_play_generic_anim		src/game/animate.c:animate_easy_play_generic_anim	optable[66]@4c69d8
@@ -356,7 +356,7 @@ addr	size	kind	status	name	match	src	hint
 00424db0	401	game	reversed	fn_play_custom_anim		src/game/animate.c:animate_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00424f50	515	game	reversed	fn_reverse_custom_anim		src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425160	401	game	reversed	fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
-00425300	67	game	named				op 42: one cycle of white dynamic light at (0,150,100) and the gun flash (mega +1345)
+00425300	67	game	reversed	fn_gun_flash		src/game/opcodes.c:fn_gun_flash	op 42, our name: one cycle of white dynamic light at (0,150,100) reaching 200, and the gun flash (mega +1345)
 00425350	208	game	todo				This file is not searchable by name and was created as such (name %s)
 00425420	1582	game	todo				gun_effects
 00425a50	647	game	todo	fn_apply_anim_y			fn_apply_anim_y [%s] cant find generic anim [%s]
@@ -1123,8 +1123,8 @@ addr	size	kind	status	name	match	src	hint
 00441160	24	game	todo	op_fn_set_shoot_overide			optable[265]@4c69d8
 00441180	24	game	todo				optable[300]@4c69d8
 004411a0	24	game	todo				optable[301]@4c69d8
-004411c0	24	game	todo				optable[343]@4c69d8
-004411e0	24	game	todo				optable[344]@4c69d8
+004411c0	24	game	todo	op_fn_set_dynamic_light			optable[343]@4c69d8
+004411e0	24	game	todo	op_fn_set_mega_dynamic_light			optable[344]@4c69d8
 00441200	24	game	todo				optable[412]@4c69d8
 00441220	24	game	todo				optable[413]@4c69d8
 00441240	255	game	todo				Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d
@@ -1163,12 +1163,12 @@ addr	size	kind	status	name	match	src	hint
 00441d00	253	game	todo	fn_gosub			object [%s] has performed an illegal gosub
 00441e00	148	game	todo	fn_set_strike_overide			This file is not searchable by name and was created as such (name %s)
 00441ea0	148	game	todo	fn_set_shoot_overide			This file is not searchable by name and was created as such (name %s)
-00441f40	96	game	todo				
-00441fa0	54	game	named				op 343: the current mega's dynamic light (0x442060)
-00441fe0	117	game	named				This file is not searchable by name and was created as such (name %s); op 344: a named mega's dynamic light (0x442060)
-00442060	311	game	named				Dynamic light rgb %d,%d,%d out of range (0-255); a mega's own lamp: cycles (+1300), rgb 4096 = 1, offset, fall-off
-004421a0	223	game	named				adds a mega's own lamp (mega +1184) to the list
-00442280	355	game	todo				no live player - must stop; per cycle: counts down the mega lamp (+1300), ...
+00441f40	96	game	named				resets a mega's own lamp (+1184): 1 state, point, d2 0..10000 fade-in, 128, dir (4096,0,0)
+00441fa0	54	game	reversed	fn_set_dynamic_light		src/game/opcodes.c:fn_set_dynamic_light	op 343, our name: the current mega's dynamic light (0x442060)
+00441fe0	117	game	reversed	fn_set_mega_dynamic_light		src/game/opcodes.c:fn_set_mega_dynamic_light	This file is not searchable by name and was created as such (name %s); op 344, our name: a named mega's dynamic light (0x442060)
+00442060	311	game	reversed			src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255); a mega's own lamp: cycles (+1300), rgb 4096 = 1, offset, fall-off
+004421a0	223	game	reversed			src/game/stage.c:add_mega_lamp	adds a mega's own lamp (mega +1184, a one-state RLP lamp) to the list, at its feet plus the offset turned by its pan; the list is not reset between megas
+00442280	355	game	todo				no live player - must stop; per cycle, in view: counts down the mega lamp (+1300, src/game/session.c:mega_update), ...
 004423f0	34	game	todo				
 00442420	39	game	todo				
 00442450	284	game	todo				

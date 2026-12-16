@@ -986,7 +986,7 @@ addr	size	kind	status	name	match	src	hint
 00446440	96	game	todo				
 004464a0	54	game	todo				
 004464e0	117	game	todo				This file is not searchable by name and was created as such (name %s)
-00446560	311	game	todo		~00442060		Dynamic light rgb %d,%d,%d out of range (0-255)
+00446560	311	game	reversed		~00442060	src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255)
 004466a0	225	game	todo				
 00446790	291	game	todo				no live player - must stop
 004468c0	68	game	todo				

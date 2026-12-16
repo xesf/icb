@@ -73,6 +73,18 @@ typedef struct {
     uint8_t  shade_percentage; /* +1335: fn_set_shade_percentage; in shadow
                                 * below this much of 12288 brightness */
     uint8_t  shadows;          /* +1346: fn_shadows_on/off; 1 at start */
+    uint8_t  gun_flash;        /* +1345: asks for a flash at the gun
+                                * (ICB 0x475ed0, not done yet) */
+    /* Its own lamp (+1184): a lamp of the camera's kind, of one state,
+     * lighting the points around it (ICB 0x441f40, 0x442060). */
+    int32_t  lamp_cycles;      /* +1300: 0 off, else the cycles left + 1 */
+    uint16_t lamp_colour[3];   /* +1252: 4096 = 256 */
+    uint16_t lamp_max;         /* +1258: the largest of the three */
+    int16_t  lamp_offset[3];   /* +1304: from its feet, turned with it */
+    uint8_t  lamp_reach_set;   /* +1187: a reach was given */
+    int32_t  lamp_fade2;       /* +1292: fades out past this squared distance */
+    int32_t  lamp_reach2;      /* +1296: and is gone past this one */
+    int32_t  lamp_pos[3];      /* +1260: where it was last drawn */
     uint8_t  interacting;      /* +1329 (ED +1274) */
     /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
      * of y to find the floor. Set by functions not reversed yet. */

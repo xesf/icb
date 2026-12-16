@@ -517,6 +517,10 @@ static void mega_update(Session *s)
 
     if (L->image_type != 1 || L->status == OBJ_STATUS_HELD || m == NULL)
         return;
+    /* ICB 0x442280 (part): in script mode and in view, its own lamp
+     * burns a cycle. */
+    if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id) && m->lamp_cycles > 0)
+        m->lamp_cycles--;
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     if (!s->first_cycle)
         check_on_floor(s);

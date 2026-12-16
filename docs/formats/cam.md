@@ -171,6 +171,7 @@ A lamp: a head of 68 bytes, then 48 bytes for each of its states.
 |---:|---:|---|
 | 0 | 1 | number of states |
 | 1 | 1 | type: 0 a point, 1 a spot, 2 a cylinder |
+| 3 | 1 | in a mega's own lamp (`engine/render.md`): a reach was given; not read by the lighting |
 | 4 | 4 | spot: cos of the cone lit fully (4096 = 1); cylinder: its radius |
 | 8 | 4 | spot: cos of the cone's edge; cylinder: the radius where it ends |
 | 12 | 4 | fall-off: 0 none, 1 as 1/d, 2 as 1/d² (both full up to 50 units) |

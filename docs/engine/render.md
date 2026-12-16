@@ -107,14 +107,35 @@ the percentage being the mega's `+1335` (`fn_set_shade_percentage`,
 0 at start, so never). Sight reads that flag (`sight.md`): the dark
 hides a character.
 
-A mega can also carry a lamp of its own, which ICB `0x4421a0` adds to
-the camera's for it while the mega's `+1300` counts down (`0x442280`, a
-cycle at a time). ICB `0x442060` sets it, with the "Dynamic light"
-messages: the cycles, a colour (0..255 each, kept as 4096 = 1), a place
-relative to the mega turned by its pan, and a fall-off. Opcodes 343
-(the current mega) and 344 (a mega by name) set it; opcode 42 lights a
-white one for a cycle at `(0, 150, 100)` and starts the gun flash. Not
-done yet.
+A mega can also carry a lamp of its own, at `+1184`, laid out as a
+camera lamp of one state (`docs/formats/cam.md`), so that the same code
+ranks it. ICB `0x441f40` resets the fixed parts: a point lamp, strength
+128, fading in over the first 100 units (squared distances 0 to 10000).
+ICB `0x442060` sets the rest, with the "Dynamic light" message:
+
+| Argument | Kept as |
+|---|---|
+| cycles | `+1300`: 0 off, else cycles + 1 |
+| red, green, blue (0..255) | `+1252`: `(c << 12) / 256`; `+1258` the largest |
+| x, y, z | `+1304`: from the feet; x and z turn with the pan, z is ahead |
+| reach | `+1296` reach squared, `+1292` that / 100; `+1187` set; 0 keeps the last |
+
+Opcode 343 (`fn_set_dynamic_light`, our name) sets the current mega's
+lamp; opcode 344 (`fn_set_mega_dynamic_light`, our name) a mega's by
+name. Opcode 42 (`fn_gun_flash`, our name) lights a white one for a
+cycle, 150 up and 100 ahead, reaching 200, and asks for the gun flash
+(`+1345`). Scripts use 343 for red lamps of 8 cycles (200, 0, 0 at
+`(0, 50, 100)`, reaching 150 or 200).
+
+While the mega runs its script in view, each cycle takes one off
+`+1300` (ICB `0x442280`); off camera the lamp waits. When the stage
+lights its characters (`0x476450`), ICB `0x4421a0` places a burning lamp
+at the mega's feet (each coordinate truncated) plus the offset turned
+by `-2π * pan`: `x + cos*ox - sin*oz`, `y + oy`, `z + sin*ox + cos*oz`.
+It then appends the lamp to the list, which is not reset between the
+characters, so a lamp lights its own mega and every character after it
+on the stage. The list has room for 32 lamps; the camera's and the
+characters' together could overrun it.
 
 The ambient is the camera's plus the character's own, each at most 255
 (ICB `0x476450`). The character's own is a pulsing highlight (ICB

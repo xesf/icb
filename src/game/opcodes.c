@@ -1017,6 +1017,80 @@ static int fn_set_shade_percentage(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x442060 (ED 0x446560): turns a character's own lamp on for
+ * cycles (0: off), of colour r, g, b (0..255), at an offset from its
+ * feet, ahead of it in z, reaching reach units (0: none given). */
+static void mega_lamp(void *ctx, Mega *m, int32_t cycles, int32_t r, int32_t g, int32_t b,
+                      int32_t ox, int32_t oy, int32_t oz, int32_t reach)
+{
+    uint16_t c[3];
+    int k;
+
+    m->lamp_cycles = cycles ? cycles + 1 : 0;
+    if (r > 255 || r < 0 || g > 255 || g < 0 || b > 255 || b < 0)
+        fprintf(stderr, "%s: Dynamic light rgb %d,%d,%d out of range (0-255)\n", cur_name(ctx), (int)r, (int)g,
+                (int)b);
+    c[0] = (uint16_t)((r << 12) / 256);
+    c[1] = (uint16_t)((g << 12) / 256);
+    c[2] = (uint16_t)((b << 12) / 256);
+    m->lamp_max = c[0];
+    for (k = 0; k < 3; k++) {
+        m->lamp_colour[k] = c[k];
+        if (c[k] > m->lamp_max)
+            m->lamp_max = c[k];
+    }
+    m->lamp_offset[0] = (int16_t)ox;
+    m->lamp_offset[1] = (int16_t)oy;
+    m->lamp_offset[2] = (int16_t)oz;
+    m->lamp_reach_set = reach != 0;
+    if (reach) {
+        m->lamp_reach2 = reach * reach;
+        m->lamp_fade2 = reach * reach / 100;
+    }
+}
+
+/* ICB 0x441fa0: fn_set_dynamic_light(cycles, r, g, b, x, y, z, reach),
+ * our name after its message. The current character's own lamp. */
+static int fn_set_dynamic_light(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m != NULL)
+        mega_lamp(ctx, m, params[0], params[1], params[2], params[3], params[4], params[5], params[6], params[7]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441fe0: fn_set_mega_dynamic_light(object, cycles, r, g, b, x,
+ * y, z, reach), our name. A named character's lamp. */
+static int fn_set_mega_dynamic_light(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id >= 0 && (uint32_t)id < s->count && s->logic[id].mega != NULL)
+        mega_lamp(ctx, s->logic[id].mega, params[1], params[2], params[3], params[4], params[5], params[6],
+                  params[7], params[8]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
+ * 150 up and 100 ahead of the current character, reaching 200, and a
+ * flash at its gun. */
+static int fn_gun_flash(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m != NULL) {
+        mega_lamp(ctx, m, 1, 255, 255, 255, 0, 150, 100, 200);
+        m->gun_flash = 1;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x426be0: fn_mega_never_in_shadow(flag). The dark does not hide
  * this character. */
 static int fn_mega_never_in_shadow(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -2041,6 +2115,9 @@ static const struct {
     { "fn_shadows_on", fn_shadows_on },
     { "fn_shadows_off", fn_shadows_off },
     { "fn_set_shade_percentage", fn_set_shade_percentage },
+    { "fn_set_dynamic_light", fn_set_dynamic_light },
+    { "fn_set_mega_dynamic_light", fn_set_mega_dynamic_light },
+    { "fn_gun_flash", fn_gun_flash },
     { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },
     { "fn_switch_to_manual_camera", fn_switch_to_manual_camera },
     { "fn_release_manual_camera", fn_release_manual_camera },

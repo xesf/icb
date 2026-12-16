@@ -13,10 +13,12 @@
  * where it stands (lights.c); one too dark for its shade percentage is
  * "in shadow", hidden from sight. That is done after each logic cycle
  * (stage_update), as the original draws once a cycle, so that the logic
- * runs the same with a window or without.
+ * runs the same with a window or without. A character's own lamp
+ * (fn_set_dynamic_light, the gun's flash) joins the camera's from it on.
  */
 #include "stage.h"
 
+#include <math.h>
 #include <string.h>
 
 #include "../core/clu.h"
@@ -31,6 +33,51 @@
  * one for each of that many lamps shining down (not done yet). -1 at
  * start (0x438f90). */
 static int shadow_option = -1;
+
+/* The characters' own lamps, laid out as the camera's (their +1184). */
+static uint8_t mega_lamps[STAGE_MAX][LIGHTS_LAMP_SIZE];
+
+static void wr16(uint8_t *p, uint32_t v)
+{
+    p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8);
+}
+
+static void wr32(uint8_t *p, uint32_t v)
+{
+    wr16(p, v), wr16(p + 2, v >> 16);
+}
+
+/* ICB 0x4421a0: a character whose lamp is on puts it where the
+ * character stands, turned with it, and on the list of lamps, where it
+ * stays for the characters after it too. The fixed parts are those of
+ * ICB 0x441f40: it lights the points around it, fading in over the
+ * first 100 units, at 128 of 128. */
+static void add_mega_lamp(CameraLights *c, uint8_t *L, const Mega *m, float pan)
+{
+    uint8_t *st = L + 68;
+    double a = (double)pan * (double)-6.2831855f, sa = sin(a), ca = cos(a);
+    double ox = m->lamp_offset[0], oz = m->lamp_offset[2];
+    int k;
+
+    if (m->lamp_cycles == 0)
+        return;
+    memset(L, 0, LIGHTS_LAMP_SIZE);
+    L[0] = 1;                  /* states */
+    L[3] = m->lamp_reach_set;  /* not read by the lighting */
+    for (k = 0; k < 3; k++)
+        wr16(st + 2 * k, m->lamp_colour[k]);
+    wr16(st + 6, m->lamp_max);
+    wr32(st + 8, (uint32_t)((int32_t)(int64_t)m->x + (int32_t)(int64_t)(ca * ox - sa * oz)));
+    wr32(st + 12, (uint32_t)(m->lamp_offset[1] + (int32_t)(int64_t)m->y));
+    wr32(st + 16, (uint32_t)((int32_t)(int64_t)m->z + (int32_t)(int64_t)(sa * ox + ca * oz)));
+    wr16(st + 24, 4096);       /* its direction, unused by a point lamp */
+    wr16(st + 30, 128);
+    wr32(st + 32, 0);
+    wr32(st + 36, 10000);
+    wr32(st + 40, (uint32_t)m->lamp_fade2);
+    wr32(st + 44, (uint32_t)m->lamp_reach2);
+    lights_add(c, L);
+}
 
 static PrimList prims;
 static uint32_t chars[640 * 480];
@@ -116,6 +163,7 @@ void stage_update(Session *s)
             /* ICB 0x476450: the camera's ambient, plus the character's
              * own: a highlight (ICB 0x46b3d0) behind an option that is
              * always off (0x922371, see render.md). */
+            add_mega_lamp(&lamps, mega_lamps[st->count], m, L->pan);
             {
                 int32_t at[3] = { a->place.pos[0], a->place.pos[1], a->place.pos[2] };
                 uint16_t ambient[3];
