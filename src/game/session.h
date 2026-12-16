@@ -142,7 +142,11 @@ typedef struct {
      * ids from +36, the one found at +76) and the parameters of the
      * built-in logic (modes 5..7). Read it with LOGIC_AREA. */
     int32_t        area[12];
-    int32_t        custom_kind;      /* +124: 1 button door, 7 auto door */
+    /* +124: the object's kind for the engine. Op 285 sets it from the
+     * script (5 the player and chi, 3 guards, 2 a mine); the door
+     * set-ups set 1 (button door) and 7 (auto door). 4 aims sight 40
+     * higher (0x40cd20). */
+    int32_t        custom_kind;
     int32_t        far_mode;         /* +188: 5 at start; see logic.md */
     uint8_t        off_floor_reported;  /* ours: warn once */
     uint8_t        asleep;           /* +204: skipped by the cycle until woken */

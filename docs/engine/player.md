@@ -38,6 +38,11 @@ they only forget the last press. Standing then:
 - otherwise follows the buttons and the icon menu (inventory, remora,
   crouch, draw the gun). None are pressed here.
 
+The attack button with no gun out, and no target that takes a strike
+script, starts state 21: an unarmed blow (animation 28, or 29 one time
+in ten when the target is a character). Guards ask for it with op 351
+(`fn_is_player_striking`, our name).
+
 ## The interact target (ICB `0x45b930`)
 
 Every cycle the engine picks one object, and the interact button would

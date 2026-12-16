@@ -1182,6 +1182,110 @@ static int fn_set_smoke(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42b540 (op 0 and op 320, through 0x427090): fn_do_nothing
+ * (our name). Calls left in the scripts by the designers: a prop's
+ * "this object will close down", a guard's "lp". */
+static int fn_do_nothing(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ba20 (body 0x430320): op 113, fn_get_found_object (our name).
+ * The object a search left in +76: fn_object_name_to_list's find, or
+ * what hits a lift (999 nothing). */
+static int fn_get_found_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = LOGIC_AREA(cur_logic(ctx), 76);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429140 (body 0x4295f0): op 91, fn_get_remora_mode (our name).
+ * The Remora's mode while it is up (0x8ea504), else -1. There is no
+ * Remora yet, so -1. The parameter is not read. */
+static int fn_get_remora_mode(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)params;
+    *result = -1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429180 (body 0x4296b0): op 136, fn_preload_icon (our name).
+ * Loads the inventory icon of that name ("inventory_icon\pc\") into
+ * the resource cache. Loading is on demand here: nothing to do. */
+static int fn_preload_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x408e10 (body 0x408e30): op 356, fn_preload_custom_anims (our
+ * name). Opens the current character's animation set file (vox image
+ * +1464, hash +1608) through the resource cache. Nothing to do here. */
+static int fn_preload_custom_anims(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42bec0 (body 0x431120): op 285, fn_set_object_type (our name).
+ * Sets the current object's kind (+124): 5 the player and chi, 3 a
+ * guard, 2 a mine. */
+static int fn_set_object_type(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    cur_logic(ctx)->custom_kind = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4561f0 (body 0x45b680): op 351, fn_is_player_striking (our
+ * name). Is the player throwing an unarmed blow (state 21)? */
+static int fn_is_player_striking(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)params;
+    *result = s->player.state == PLAYER_STRIKE;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42b660 (body 0x42d5e0): op 38, fn_is_mega_near_prop (our
+ * name)(range). Is a character that is not held less than 200 from the
+ * current prop in height and less than range from it in x and in z (a
+ * square, not a circle)? Laser beams and kiefer's body ask. The prop's
+ * own position (+148) is read even for a character. */
+static int fn_is_mega_near_prop(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const ObjectLogic *me = cur_logic(ctx);
+    double range = (double)(int32_t)params[0];
+    uint32_t i;
+
+    *result = 0;
+    for (i = 0; i < s->count; i++) {
+        const ObjectLogic *o = &s->logic[i];
+        const Mega *m = o->mega;
+
+        if (o->image_type != 1 || o->status == OBJ_STATUS_HELD || m == NULL)
+            continue;
+        if (fabs((double)me->prop_y - m->y) < 200.0
+                && range > fabs((double)me->prop_x - m->x)
+                && range > fabs((double)me->prop_z - m->z)) {
+            *result = 1;
+            break;
+        }
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
  * 150 up and 100 ahead of the current character, reaching 200, and a
  * shot: a flash at its gun and a spent case (stage.c). */
@@ -2226,6 +2330,14 @@ static const struct {
     { "fn_set_mega_dynamic_light", fn_set_mega_dynamic_light },
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
+    { "fn_do_nothing", fn_do_nothing },
+    { "fn_get_found_object", fn_get_found_object },
+    { "fn_get_remora_mode", fn_get_remora_mode },
+    { "fn_preload_icon", fn_preload_icon },
+    { "fn_preload_custom_anims", fn_preload_custom_anims },
+    { "fn_set_object_type", fn_set_object_type },
+    { "fn_is_player_striking", fn_is_player_striking },
+    { "fn_is_mega_near_prop", fn_is_mega_near_prop },
     { "fn_set_screen_offset", fn_set_screen_offset },
     { "fn_shake_screen", fn_shake_screen },
     { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },

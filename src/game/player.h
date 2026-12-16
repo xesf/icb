@@ -28,6 +28,7 @@
 #define PLAYER_NEW_ANIM     12   /* plays an animation, then goes to +12 */
 #define PLAYER_INVENTORY    19
 #define PLAYER_REMORA       20
+#define PLAYER_STRIKE       21   /* an unarmed blow (attack with no gun, ICB 0x456760) */
 
 /* Input bits (+28), from the keyboard or joystick (ICB 0x45c390). The
  * names are ours, from what the states do with them. */

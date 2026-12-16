@@ -62,8 +62,8 @@ addr	size	kind	status	name	match	src	hint
 00408c00	145	game	todo	_vox_image_Set_texture			%s.revtex
 00408ca0	165	game	todo				_vox_image::___init mesh_name [%s] string too long
 00408d50	185	game	todo	_vox_image_Set_palette			%s.revtex
-00408e10	24	game	todo				optable[356]@4c69d8
-00408e30	52	game	todo				
+00408e10	24	game	todo	op_fn_preload_custom_anims			optable[356]@4c69d8
+00408e30	52	game	reversed	fn_preload_custom_anims		src/game/opcodes.c:fn_preload_custom_anims	op 356, our name: opens the vox image anim file (+1464, hash +1608) in the cache
 00408e70	156	game	todo				
 00408f10	1860	game	todo				no live player - must stop
 00409660	531	game	todo				
@@ -445,7 +445,7 @@ addr	size	kind	status	name	match	src	hint
 00426df0	260	game	todo				
 00426f00	336	game	todo				
 00427050	56	game	reversed	_game_session_fn_sound_link_floors		src/game/opcodes.c:fn_sound_link_floors	fn_sound_link_floors( %s, %s )
-00427090	8	game	todo				
+00427090	8	game	reversed	fn_do_nothing		src/game/opcodes.c:fn_do_nothing	op 0 and op 320, our name: returns 1 (CONTINUE)
 004270a0	89	game	todo				optable[203]@4c69d8
 00427100	102	game	todo				
 00427170	38	game	todo				optable[310]@4c69d8
@@ -524,9 +524,9 @@ addr	size	kind	status	name	match	src	hint
 004290e0	24	game	todo	op_fn_remora_script_activate			optable[208]@4c69d8
 00429100	24	game	todo	op_fn_remora_script_deactivate			optable[209]@4c69d8
 00429120	24	game	todo				optable[65]@4c69d8
-00429140	24	game	todo				optable[91]@4c69d8
+00429140	24	game	todo	op_fn_get_remora_mode			optable[91]@4c69d8
 00429160	24	game	todo				optable[92]@4c69d8
-00429180	24	game	todo				optable[136]@4c69d8
+00429180	24	game	todo	op_fn_preload_icon			optable[136]@4c69d8
 004291a0	24	game	todo				optable[137]@4c69d8
 004291c0	24	game	todo				optable[138]@4c69d8
 004291e0	24	game	todo	op_fn_remora_choose			optable[139]@4c69d8
@@ -558,13 +558,13 @@ addr	size	kind	status	name	match	src	hint
 00429520	24	game	todo				optable[308]@4c69d8
 00429540	24	game	todo				optable[207]@4c69d8
 00429560	24	game	todo				optable[367]@4c69d8
-00429580	78	game	todo				
-004295d0	29	game	todo				
-004295f0	46	game	todo				
+00429580	78	game	todo				remora up (0x8ea500): reads input and runs it, returns REPEAT
+004295d0	29	game	todo				is the remora up (0x8ea500)
+004295f0	46	game	reversed	fn_get_remora_mode		src/game/opcodes.c:fn_get_remora_mode	op 91, our name: remora mode (0x8ea504) while up (0x8ea500), else -1
 00429620	25	game	todo				
 00429640	66	game	todo	fn_remora_picture			fn_remora_picture( %d, %d, %s )
 00429690	18	game	todo				
-004296b0	85	game	todo				inventory_icon\pc\
+004296b0	85	game	reversed	fn_preload_icon		src/game/opcodes.c:fn_preload_icon	inventory_icon\pc\; op 136, our name: loads an inventory icon into the resource cache
 00429710	32	game	todo				
 00429730	24	game	todo				
 00429750	50	game	todo	fn_remora_choose			fn_remora_choose() cannot be used outside the Remora
@@ -648,7 +648,7 @@ addr	size	kind	status	name	match	src	hint
 0042b180	130	game	todo				Cant set special footsteps for non-mega %s\n
 0042b210	770	game	todo				L:\cpp\px\engine\footstep.cpp
 0042b520	24	game	reversed	op_fn_set_voxel_image_path		src/game/opcodes.c:fn_set_voxel_image_path	optable[4]@4c69d8
-0042b540	24	game	todo				optable[0]@4c69d8
+0042b540	24	game	todo	op_fn_do_nothing			optable[0]@4c69d8
 0042b560	24	game	reversed	op_fn_create_mega		src/game/opcodes.c:fn_create_mega	optable[1]@4c69d8
 0042b580	24	game	todo				optable[5]@4c69d8
 0042b5a0	24	game	todo				optable[6]@4c69d8
@@ -657,7 +657,7 @@ addr	size	kind	status	name	match	src	hint
 0042b600	24	game	reversed	op_fn_set_interact		src/game/opcodes.c:fn_set_interact	optable[17]@4c69d8
 0042b620	24	game	reversed	op_fn_stop_interact		src/game/opcodes.c:fn_stop_interact	optable[18]@4c69d8
 0042b640	24	game	todo	op_fn_call_socket			optable[35]@4c69d8
-0042b660	24	game	todo				optable[38]@4c69d8
+0042b660	24	game	todo	op_fn_is_mega_near_prop			optable[38]@4c69d8
 0042b680	24	game	todo				optable[39]@4c69d8
 0042b6a0	24	game	todo				optable[46]@4c69d8
 0042b6c0	24	game	todo				optable[58]@4c69d8
@@ -687,7 +687,7 @@ addr	size	kind	status	name	match	src	hint
 0042b9c0	24	game	todo	op_fn_set_watch			optable[100]@4c69d8
 0042b9e0	24	game	reversed	op_fn_three_sixty_interact		src/game/opcodes.c:fn_three_sixty_interact	optable[107]@4c69d8
 0042ba00	24	game	reversed	op_fn_near_list		src/game/opcodes.c:fn_near_list	optable[112]@4c69d8
-0042ba20	24	game	todo				optable[113]@4c69d8
+0042ba20	24	game	todo	op_fn_get_found_object			optable[113]@4c69d8
 0042ba40	24	game	reversed	op_fn_random		src/game/opcodes.c:fn_random	optable[126]@4c69d8
 0042ba60	24	game	todo	op_fn_change_session			optable[127]@4c69d8
 0042ba80	24	game	todo	op_fn_changed_sessions			optable[128]@4c69d8
@@ -724,7 +724,7 @@ addr	size	kind	status	name	match	src	hint
 0042be60	24	game	todo				optable[268]@4c69d8
 0042be80	24	game	todo				optable[269]@4c69d8
 0042bea0	24	game	todo				optable[276]@4c69d8
-0042bec0	24	game	todo				optable[285]@4c69d8
+0042bec0	24	game	todo	op_fn_set_object_type			optable[285]@4c69d8
 0042bee0	24	game	todo				optable[286]@4c69d8
 0042bf00	24	game	todo	op_fn_is_an_object_crouching			optable[288]@4c69d8
 0042bf20	24	game	todo				optable[289]@4c69d8
@@ -788,7 +788,7 @@ addr	size	kind	status	name	match	src	hint
 0042d2c0	464	game	todo	fn_call_socket			fn_call_socket - obj %s, script %s
 0042d490	63	game	todo	fn_call_socket_id			fn_call_socket_id id=%d
 0042d4d0	267	game	todo				internal Call_socket - named object dont exist
-0042d5e0	198	game	todo				
+0042d5e0	198	game	reversed	fn_is_mega_near_prop		src/game/opcodes.c:fn_is_mega_near_prop	op 38, our name: a live mega within 200 in y and range in x and z of the prop (+148)
 0042d6b0	19	game	todo				
 0042d6d0	792	game	todo	fn_teleport			\nfn_teleport to %s x%d z%d
 0042d9f0	273	game	todo				fn_teleport_z to %s
@@ -832,7 +832,7 @@ addr	size	kind	status	name	match	src	hint
 00430050	125	game	todo				
 004300d0	162	game	reversed	fn_register_platform_coords		src/game/lift.c:lift_register	too many lifts - max = %d
 00430180	409	game	reversed	_game_session_fn_near_list		src/game/opcodes.c:fn_near_list	fn_near_list finds [%s] is not a mega
-00430320	23	game	todo				
+00430320	23	game	reversed	fn_get_found_object		src/game/opcodes.c:fn_get_found_object	op 113, our name: the object a search left in logic +76
 00430340	428	game	todo				This file is not searchable by name and was created as such (name %s)
 004304f0	480	game	todo	fn_set_watch			This file is not searchable by name and was created as such (name %s)
 004306d0	71	game	reversed	fn_three_sixty_interact		src/game/opcodes.c:fn_three_sixty_interact	fn_three_sixty_interact - object [%s] is not a prop!
@@ -851,7 +851,7 @@ addr	size	kind	status	name	match	src	hint
 00430e70	264	game	reversed	fn_use_lift		src/game/opcodes.c:fn_use_lift	This file is not searchable by name and was created as such (name %s)
 00430f80	201	game	todo	fn_make_remora_beep			fn_make_remora_beep - object %s is not a person! what is this?
 00431050	201	game	reversed	fn_set_evil		src/game/opcodes.c:fn_set_evil	fn_set_evil - object %s is not a person! what is this?
-00431120	30	game	todo				
+00431120	30	game	reversed	fn_set_object_type		src/game/opcodes.c:fn_set_object_type	op 285, our name: logic +124 = kind (5 player/chi, 3 guard, 2 mine)
 00431140	67	game	todo	fn_do_not_disturb			fn_do_not_disturb( %d ) called by object %d
 00431190	229	game	reversed	_game_session_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00431280	21	game	todo				
@@ -1352,7 +1352,7 @@ addr	size	kind	status	name	match	src	hint
 00456190	24	game	reversed	op_fn_release_player		src/game/opcodes.c:fn_release_player	optable[254]@4c69d8
 004561b0	24	game	todo				optable[279]@4c69d8
 004561d0	24	game	reversed	op_fn_can_hear_players_feet		src/game/opcodes.c:fn_can_hear_players_feet	optable[348]@4c69d8
-004561f0	24	game	todo				optable[351]@4c69d8
+004561f0	24	game	todo	op_fn_is_player_striking			optable[351]@4c69d8
 00456210	122	game	todo				constructing _player
 00456290	119	game	named	_player_Inventory_button			
 00456310	117	game	named	_player_Remora_button			
@@ -1417,7 +1417,7 @@ addr	size	kind	status	name	match	src	hint
 0045b4a0	196	game	todo				no live player - must stop
 0045b570	178	game	todo				no live player - must stop
 0045b630	74	game	reversed	fn_can_hear_players_feet		src/game/player.c:player_feet_heard	fn_can_hear_players_feet says you should never see this
-0045b680	28	game	todo				
+0045b680	28	game	reversed	fn_is_player_striking		src/game/opcodes.c:fn_is_player_striking	op 351, our name: player state (+8) == 21, the unarmed blow
 0045b6a0	33	game	todo				
 0045b6d0	524	game	todo				no live player - must stop
 0045b8e0	38	game	todo				bullets_per_clip
@@ -1454,7 +1454,7 @@ addr	size	kind	status	name	match	src	hint
 0045e820	455	game	todo				\A\2DART
 0045e9f0	184	game	todo				
 0045eab0	66	game	todo				
-0045eb00	48	game	todo				
+0045eb00	48	game	todo				remora: set mode (+4), keeping the old one in +8
 0045eb30	39	game	todo				
 0045eb60	126	game	todo	_remora_DisplayCharacterSpeech			_remora::DisplayCharacterSpeech() failed to find text for hash %x
 0045ebe0	51	game	todo				
