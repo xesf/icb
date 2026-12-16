@@ -328,7 +328,7 @@ addr	size	kind	status	name	match	src	hint
 0042d710	24	game	todo				optable[58]@4b3e88
 0042d730	24	game	todo	op_fn_play_custom_anim	~00422670		optable[63]@4b3e88
 0042d750	24	game	todo				optable[61]@4b3e88
-0042d770	24	game	todo				optable[76]@4b3e88
+0042d770	24	game	todo	op_fn_load_custom_anim			optable[76]@4b3e88; op 76
 0042d790	24	game	todo	op_fn_snap_face_object	~004226d0		optable[77]@4b3e88
 0042d7b0	24	game	todo	op_fn_face_coord	~004226f0		optable[14]@4b3e88
 0042d7d0	24	game	todo	op_fn_face_object	~00422710		optable[15]@4b3e88
@@ -376,11 +376,11 @@ addr	size	kind	status	name	match	src	hint
 004306e0	253	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004307e0	232	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004308d0	541	game	todo	fn_preload_megas_custom_anim			This file is not searchable by name and was created as such (name %s)
-00430af0	310	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00430af0	310	game	reversed	fn_load_custom_anim	00424c70	src/game/animate.c:animate_load_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; slot 89
 00430c30	512	game	reversed	fn_play_custom_anim	00424db0	src/game/animate.c:animate_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 00430e30	615	game	reversed	fn_reverse_custom_anim	00424f50	src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 004310a0	625	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00431320	512	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00431320	512	game	reversed	fn_load_custom_anim_76		src/game/animate.c:animate_load_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; our name: as fn_load_custom_anim; keeps the name hash (+36) and, when the file is not cached, delays the character by rand()%8 (mega +1336)
 00431520	208	game	reversed	fn_sync_with_object	00425350	src/game/opcodes.c:fn_sync_with_object	This file is not searchable by name and was created as such (name %s)
 004315f0	729	game	todo	fn_apply_anim_y	~00425a50		walk_left
 004318d0	125	game	todo	fn_add_y	~00425ce0		fn_add_y cant be used on a prop - %s
@@ -574,7 +574,7 @@ addr	size	kind	status	name	match	src	hint
 00435500	130	game	todo		~0042b180		Cant set special footsteps for non-mega %s\n
 00435590	1141	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00435a10	24	game	todo	op_fn_get_found_object	~0042ba20		optable[321]@4b3e88
-00435a30	24	game	todo				optable[320]@4b3e88
+00435a30	24	game	todo	op_fn_load_custom_anim	~0042bba0		optable[320]@4b3e88; op 320
 00435a50	24	game	todo	op_fn_set_weapon			optable[0]@4b3e88
 00435a70	24	game	reversed	op_fn_set_voxel_image_path	0042b520	src/game/opcodes.c:fn_set_voxel_image_path	optable[7]@4b3e88
 00435a90	24	game	reversed	op_fn_create_mega	0042b560	src/game/opcodes.c:fn_create_mega	optable[4]@4b3e88
@@ -691,7 +691,7 @@ addr	size	kind	status	name	match	src	hint
 004371a0	260	game	todo	fn_teleport_to_nico_y	~0042cf80		fn_teleport_to_nico_y - %s (to %s)
 004372b0	214	game	todo	fn_snap_to_nico_y	~0042d0c0		fn_snap_to_nico_y - %s (to %s)
 00437390	189	game	todo	fn_get_pan_from_nico	~0042d1a0		fn_get_pan_from_nico - %s (nico %s)
-00437450	18	game	todo				
+00437450	18	game	reversed	load_custom_anim_179	00430d70	src/game/animate.c:animate_load_custom_anim	
 00437470	37	game	reversed	_game_session_fn_set_interact	0042d260	src/game/opcodes.c:fn_set_interact	set interact
 004374a0	38	game	reversed	_game_session_fn_stop_interact	0042d290	src/game/opcodes.c:fn_stop_interact	stop interact
 004374d0	464	game	todo	fn_call_socket	~0042d2c0		fn_call_socket - obj %s, script %s

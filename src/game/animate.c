@@ -446,7 +446,8 @@ int animate_preload_custom_anim(Session *s, const char *name)
 }
 
 /* ICB 0x424c70 (and 0x430d70): ops 179 and 355, fn_load_custom_anim
- * (our name)(anim). As fn_preload_custom_anim, then waits (looping 100)
+ * (our name)(anim); ED 0x430af0 (op 320) and 0x431320 (op 76, which also
+ * delays the character a few cycles when the file is not cached). As fn_preload_custom_anim, then waits (looping 100)
  * for the file; every file is in memory here, so it goes on at once. */
 int animate_load_custom_anim(Session *s, const char *name)
 {

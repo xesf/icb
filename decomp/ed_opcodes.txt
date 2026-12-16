@@ -76,7 +76,7 @@
 73	00431a70	fn_did_object_send_last_event
 74	00431a90	fn_get_id_of_last_object_to_post_event
 75	00435cd0	fn_is_object_near
-76	0042d770	
+76	0042d770	fn_load_custom_anim
 77	0042d790	fn_snap_face_object
 78	00435cf0	
 79	00435d10	fn_are_we_on_camera
@@ -320,7 +320,7 @@
 317	0042da30	
 318	0045ace0	fn_set_interact_distance
 319	00436590	fn_display_objects_lvar
-320	00435a30	
+320	00435a30	fn_load_custom_anim
 321	00435a10	fn_get_found_object
 322	0040c5e0	
 323	0040c600	
