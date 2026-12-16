@@ -310,8 +310,8 @@
 307	00429500	fn_add_remora_floor_range
 308	00429520	
 309	0040eb50	fn_send_chi_to_named_object
-310	00427170	
-311	004271a0	
+310	00427170	fn_fade_to_colour
+311	004271a0	fn_fade_from_colour
 312	004272c0	
 313	00426220	
 314	00426240	fn_sound_suspend
@@ -322,12 +322,12 @@
 319	0042c020	
 320	0042b540	fn_do_nothing
 321	0042c040	
-322	004272e0	
-323	004271d0	
-324	00427200	
-325	00427230	
-326	00427260	
-327	00427290	
+322	004272e0	fn_fade
+323	004271d0	fn_fade_to_colour_1
+324	00427200	fn_fade_from_colour_1
+325	00427230	fn_fade_to_colour_2
+326	00427260	fn_fade_from_colour_2
+327	00427290	fn_fade_to_two_colours
 328	00472ba0	fn_speech_colour
 329	0040da50	fn_is_current_camera
 330	0042c060	fn_is_mega_near_mega

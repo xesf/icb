@@ -469,14 +469,14 @@ addr	size	kind	status	name	match	src	hint
 00432af0	336	game	todo				
 00432c40	56	game	reversed	_game_session_fn_sound_link_floors	00427050	src/game/opcodes.c:fn_sound_link_floors	fn_sound_link_floors( %s, %s )
 00432c80	89	game	todo				optable[158]@4b3e88
-00432ce0	102	game	todo				
-00432d50	38	game	todo				optable[232]@4b3e88
-00432d80	38	game	todo				optable[233]@4b3e88
-00432db0	38	game	todo				optable[244]@4b3e88
-00432de0	38	game	todo				optable[245]@4b3e88
-00432e10	59	game	todo				optable[246]@4b3e88
-00432e50	59	game	todo				optable[247]@4b3e88
-00432e90	44	game	todo				optable[248]@4b3e88
+00432ce0	102	game	reversed	fade_cycle	00427550	src/game/fade.c:fade_cycle	state at 0x5f49f8 +72..+86
+00432d50	38	game	reversed	op_fn_fade_to_colour	00427170	src/game/opcodes.c:fn_fade_to_colour	optable[232]@4b3e88
+00432d80	38	game	reversed	op_fn_fade_from_colour	004271a0	src/game/opcodes.c:fn_fade_from_colour	optable[233]@4b3e88
+00432db0	38	game	reversed	op_fn_fade_to_colour_1	004271d0	src/game/opcodes.c:fn_fade_to_colour_1	optable[244]@4b3e88
+00432de0	38	game	reversed	op_fn_fade_from_colour_1	00427200	src/game/opcodes.c:fn_fade_from_colour_1	optable[245]@4b3e88
+00432e10	59	game	reversed	op_fn_fade_to_inverse_colour		src/game/opcodes.c:fn_fade_to_inverse_colour	optable[246]@4b3e88
+00432e50	59	game	reversed	op_fn_fade_from_inverse_colour		src/game/opcodes.c:fn_fade_from_inverse_colour	optable[247]@4b3e88
+00432e90	44	game	reversed	op_fn_fade_to_two_colours	00427290	src/game/opcodes.c:fn_fade_to_two_colours	optable[248]@4b3e88
 00432ec0	24	game	todo				optable[234]@4b3e88
 00432ee0	24	game	todo				optable[243]@4b3e88
 00432f00	581	game	todo				

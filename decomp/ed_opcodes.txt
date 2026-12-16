@@ -232,8 +232,8 @@
 229	0042d950	
 230	00431df0	
 231	0040d5b0	fn_send_chi_to_named_object
-232	00432d50	
-233	00432d80	
+232	00432d50	fn_fade_to_colour
+233	00432d80	fn_fade_from_colour
 234	00432ec0	
 235	00431e10	
 236	00431e30	fn_sound_suspend
@@ -244,11 +244,11 @@
 241	00436210	
 242	00436230	
 243	00432ee0	
-244	00432db0	
-245	00432de0	
-246	00432e10	
-247	00432e50	
-248	00432e90	
+244	00432db0	fn_fade_to_colour_1
+245	00432de0	fn_fade_from_colour_1
+246	00432e10	fn_fade_to_inverse_colour
+247	00432e50	fn_fade_from_inverse_colour
+248	00432e90	fn_fade_to_two_colours
 249	0046c530	fn_speech_colour
 250	0040cb30	fn_is_current_camera
 251	00436250	fn_is_mega_near_mega

@@ -1926,6 +1926,57 @@ static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptV
     return SCRIPT_FN_CONTINUE;
 }
 
+/* Screen fades (fade.c), our names. "To" raises the overlay to its
+ * colour over the cycles and leaves it on; "from" lowers it and turns
+ * it off. The number is the blend; ED's inverse ones take 255 minus
+ * each component. */
+static int fade_op(void *ctx, int32_t blend, int up, const ScriptValue *c2, const ScriptValue *c, ScriptValue cycles, int invert)
+{
+    int32_t a[3] = { 0, 0, 0 }, b[3];
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        if (c2)
+            a[i] = (int32_t)c2[i];
+        b[i] = invert ? 255 - (int32_t)c[i] : (int32_t)c[i];
+    }
+    return fade_cycle(&((Session *)ctx)->game->fade, blend, up, a, b, (int32_t)cycles);
+}
+
+#define FADE_OP(fn, blend, up, invert) \
+    static int fn(void *ctx, ScriptValue *result, ScriptValue *params) \
+    { \
+        (void)result; \
+        return fade_op(ctx, blend, up, NULL, params, params[3], invert); \
+    }
+
+/* ICB 0x427170, 0x4271a0, 0x4271d0, 0x427200, 0x427230, 0x427260: ops
+ * 310, 311 and 323 to 326 (r, g, b, cycles); ED 0x432d50, 0x432d80,
+ * 0x432db0, 0x432de0, 0x432e10, 0x432e50: ops 232, 233, 244 to 247. */
+FADE_OP(fn_fade_to_colour, 0, 1, 0)
+FADE_OP(fn_fade_from_colour, 0, 0, 0)
+FADE_OP(fn_fade_to_colour_1, 1, 1, 0)
+FADE_OP(fn_fade_from_colour_1, 1, 0, 0)
+FADE_OP(fn_fade_to_colour_2, 2, 1, 0)
+FADE_OP(fn_fade_from_colour_2, 2, 0, 0)
+FADE_OP(fn_fade_to_inverse_colour, 1, 1, 1)
+FADE_OP(fn_fade_from_inverse_colour, 1, 0, 1)
+
+/* ICB 0x427290, ED 0x432e90: op 327 (ED 248), (r2, g2, b2, r, g, b,
+ * cycles) in blend 3. */
+static int fn_fade_to_two_colours(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return fade_op(ctx, 3, 1, params, params + 3, params[6], 0);
+}
+
+/* ICB 0x4272e0: op 322, (blend, up, r2, g2, b2, r, g, b, cycles). */
+static int fn_fade(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return fade_op(ctx, (int32_t)params[0], params[1] != 0, params + 2, params + 5, params[8], 0);
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3266,6 +3317,16 @@ static const struct {
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
     { "fn_add_inventory_item", fn_add_inventory_item },
+    { "fn_fade_to_colour", fn_fade_to_colour },
+    { "fn_fade_from_colour", fn_fade_from_colour },
+    { "fn_fade_to_colour_1", fn_fade_to_colour_1 },
+    { "fn_fade_from_colour_1", fn_fade_from_colour_1 },
+    { "fn_fade_to_colour_2", fn_fade_to_colour_2 },
+    { "fn_fade_from_colour_2", fn_fade_from_colour_2 },
+    { "fn_fade_to_inverse_colour", fn_fade_to_inverse_colour },
+    { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
+    { "fn_fade_to_two_colours", fn_fade_to_two_colours },
+    { "fn_fade", fn_fade },
     { "fn_sync_with_object", fn_sync_with_object },
     { "fn_set_shadows", fn_set_shadows },
     { "fn_radial_interact", fn_radial_interact },
