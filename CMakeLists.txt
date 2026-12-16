@@ -7,9 +7,11 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(MSVC)
-    add_compile_options(/W4)
+    add_compile_options(/W4 /fp:precise)
 else()
-    add_compile_options(-Wall -Wextra -Wpedantic)
+    # No fused multiply-add: the original's x87 code rounds every product,
+    # and positions must come out the same to the last bit.
+    add_compile_options(-Wall -Wextra -Wpedantic -ffp-contract=off)
 endif()
 
 add_library(icbcore STATIC
