@@ -575,7 +575,7 @@ addr	size	kind	status	name	match	src	hint
 00435590	1141	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00435a10	24	game	todo				optable[321]@4b3e88
 00435a30	24	game	todo				optable[320]@4b3e88
-00435a50	24	game	todo				optable[0]@4b3e88
+00435a50	24	game	todo	op_fn_set_weapon			optable[0]@4b3e88
 00435a70	24	game	reversed	op_fn_set_voxel_image_path	0042b520	src/game/opcodes.c:fn_set_voxel_image_path	optable[7]@4b3e88
 00435a90	24	game	reversed	op_fn_create_mega	0042b560	src/game/opcodes.c:fn_create_mega	optable[4]@4b3e88
 00435ab0	24	game	reversed	op_fn_init_from_nico_file	0042b5c0	src/game/opcodes.c:fn_init_from_nico_file	optable[8]@4b3e88
@@ -703,7 +703,7 @@ addr	size	kind	status	name	match	src	hint
 00437c00	273	game	todo		~0042d9f0		fn_teleport_z to %s
 00437d20	150	game	todo	fn_teleport_y_to_id	~0042db10		fn_teleport_y_to_id to %d
 00437dc0	119	game	todo	fn_are_we_on_this_floor	~0042dbb0		fn_are_we_on_this_floor cant locate floor [%s]
-00437e40	205	game	todo		~0042e610		fn-set-weapon [%s]
+00437e40	205	game	reversed	fn_set_weapon	0042e610	src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]; table 0x4a22d0: unarmed, crouched
 00437f10	238	game	reversed	_game_session_fn_is_object_on_our_floor	0042dc30	src/game/opcodes.c:fn_is_object_on_our_floor	This file is not searchable by name and was created as such (name %s)
 00438000	430	game	reversed	fn_is_object_on_screen	0042de00	src/game/opcodes.c:fn_is_object_on_screen	fn_is_object_on_screen [%s]
 004381b0	310	game	reversed	_game_session_fn_are_we_on_screen	0042dfb0	src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d

@@ -59,7 +59,8 @@ typedef struct {
     char     outfit[16];       /* +868 */
     float    x, y, z;          /* +900, +904, +908: position */
     uint32_t interact_target;  /* +812: object it is using */
-    uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun */
+    uint32_t weapon;           /* +828: 0 unarmed, 1 gun, 2 crouched, 3 crouched_gun;
+                                * El Dorado: 0 unarmed, 1 crouched */
     uint32_t motion;           /* +832: 0 when standing (ICB 0x435040) */
     uint8_t  evil;             /* +1333: fn_set_evil; the armed player targets it first */
     char     custom[16];       /* +884: animation set of fn_speak_set_custom */

@@ -479,7 +479,7 @@ static int in_view(float x, float z, float pan, float tx, float tz, uint32_t fov
 /* ICB 0x441790: a table by weapon state; crouched eyes are lower. */
 static int crouched(const Mega *m)
 {
-    return m->weapon == 2 || m->weapon == 3;
+    return m->vox.ed ? m->weapon == 1 : m->weapon == 2 || m->weapon == 3;
 }
 
 int sight_test(Session *s, uint32_t watcher, uint32_t object, int skip_trace, int stance, int ignore_height)

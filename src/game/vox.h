@@ -52,7 +52,11 @@ typedef struct {
     uint8_t          custom_ready;
 } VoxImage;
 
-extern const char *const vox_set_name[VOX_SETS];
+/* The animation sets, folders of a character's animations: In Cold
+ * Blood's unarmed, gun, crouched and crouched_gun; El Dorado's unarmed
+ * and crouched. fn_set_weapon takes these names. */
+const char *vox_set_name(int ed, uint32_t set);
+uint32_t vox_set_count(int ed);
 
 /* ICB 0x408430, ED 0x4075a0: _vox_image::Init. Names the outfit's cluster under the
  * game folder root and forgets which animations exist. */

@@ -13,7 +13,22 @@
 #include "../core/hash.h"
 
 /* ICB 0x4acce0: 16 bytes each. */
-const char *const vox_set_name[VOX_SETS] = { "unarmed", "gun", "crouched", "crouched_gun" };
+static const char *const set_names[2][VOX_SETS] = {
+    { "unarmed", "gun", "crouched", "crouched_gun" },
+    { "unarmed", "crouched" },   /* ED 0x4a22d0 */
+};
+
+const char *vox_set_name(int ed, uint32_t set)
+{
+    const char *n = set < VOX_SETS ? set_names[ed != 0][set] : NULL;
+
+    return n ? n : "";
+}
+
+uint32_t vox_set_count(int ed)
+{
+    return ed ? 2 : VOX_SETS;
+}
 
 /* Reads an outfit cluster once; NULL if it is not there. */
 static const VoxOutfit *open_outfit(VoxOutfits *o, const char *path)
@@ -70,7 +85,7 @@ void vox_init(VoxImage *v, int ed, VoxOutfits *outfits, const char *root, const 
     snprintf(v->character, sizeof(v->character), "%s", character);
     snprintf(v->outfit, sizeof(v->outfit), "%s", outfit);
     /* Set 5 draws a warning; the original reads past its table then. */
-    v->set = set < VOX_SETS ? set : 0;
+    v->set = set < vox_set_count(ed) ? set : 0;
     hash_name(character, c);
     hash_name(outfit, f);
     /* "\C\%s\%s.OFT" */
@@ -103,7 +118,7 @@ int vox_init_anim(VoxImage *v, uint32_t type)
 
     if ((int)type >= anim_slots(v->ed)->count)
         return 0;
-    snprintf(dir, sizeof(dir), "%s\\", vox_set_name[v->set]);
+    snprintf(dir, sizeof(dir), "%s\\", vox_set_name(v->ed, v->set));
     name_files(v, type, dir, anim_name(v->ed, (int)type));
     v->present[type] = (int8_t)in_cluster(v, v->rab_hash[type]);
     return v->present[type];
@@ -127,7 +142,7 @@ void vox_init_custom(VoxImage *v, const char *anim, const char *custom, int use_
         v->custom_ready = 0;
         return;
     }
-    snprintf(dir, sizeof(dir), "%s\\", use_custom ? custom : vox_set_name[v->set]);
+    snprintf(dir, sizeof(dir), "%s\\", use_custom ? custom : vox_set_name(v->ed, v->set));
     name_files(v, (uint32_t)anim_slots(v->ed)->custom, dir, anim);
     /* Marked there even when the cluster lacks it (a warning only). */
     v->present[anim_slots(v->ed)->custom] = 1;

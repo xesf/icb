@@ -603,21 +603,30 @@ static int fn_print(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* The weapon table at ICB 0x4acce0: names, then whether each is armed. */
-static const char *const weapon_name[4] = { "unarmed", "gun", "crouched", "crouched_gun" };
+/* The weapon table at ICB 0x4acce0 (ED 0x4a22d0): the animation set
+ * names (vox.c), then whether each is armed. */
 static const uint8_t weapon_armed[4] = { 0, 1, 0, 1 };
 
-/* ICB 0x42e610: fn_set_weapon(name). An unknown name pauses the script
- * and changes nothing. */
+/* The set called `name`, or -1. */
+static int32_t weapon_find(const Session *s, const char *name)
+{
+    uint32_t i, n = vox_set_count(s->game->el_dorado);
+
+    for (i = 0; i < n; i++)
+        if (strcmp(name, vox_set_name(s->game->el_dorado, i)) == 0)
+            return (int32_t)i;
+    return -1;
+}
+
+/* ICB 0x42e610, ED 0x437e40 (ED op 0): fn_set_weapon(name). An unknown
+ * name pauses the script and changes nothing. */
 static int fn_set_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     ObjectLogic *L = cur_logic(ctx);
-    uint32_t i;
+    int32_t i = weapon_find(ctx, STR(params[0]));
 
     (void)result;
-    for (i = 0; i < 4 && strcmp(STR(params[0]), weapon_name[i]) != 0; i++)
-        ;
-    if (i == 4) {
+    if (i < 0) {
         fprintf(stderr, "%s: fn_set_weapon: no weapon %s\n", cur_name(ctx), STR(params[0]));
         return SCRIPT_FN_PAUSE;
     }
@@ -639,9 +648,7 @@ static int fn_set_anim_set(void *ctx, ScriptValue *result, ScriptValue *params)
     uint32_t i;
 
     (void)result;
-    for (i = 0; i < 4 && strcmp(STR(params[0]), weapon_name[i]) != 0; i++)
-        ;
-    if (i == 4) {
+    if ((i = (uint32_t)weapon_find(s, STR(params[0]))) == (uint32_t)-1) {
         fprintf(stderr, "%s: fn_set_anim_set: no weapon %s\n", cur_name(ctx), STR(params[0]));
         return SCRIPT_FN_PAUSE;
     }
@@ -661,7 +668,7 @@ static int fn_get_persons_weapon(void *ctx, ScriptValue *result, ScriptValue *pa
 {
     ObjectLogic *L = named_logic(ctx, params[0]);
 
-    *result = L && L->mega && L->mega->weapon < 4 ? weapon_armed[L->mega->weapon] : 0;
+    *result = L && L->mega && L->mega->weapon < 4 && !L->mega->vox.ed ? weapon_armed[L->mega->weapon] : 0;
     return SCRIPT_FN_CONTINUE;
 }
 

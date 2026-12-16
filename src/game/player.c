@@ -13,15 +13,16 @@
 
 #include "session.h"
 
-/* ICB 0x441780 and 0x441790: by the character's weapon (+828). */
+/* ICB 0x441780 and 0x441790: by the character's weapon (+828). El
+ * Dorado's sets are unarmed and crouched (ED 0x4a22f8). */
 static int armed(const Mega *m)
 {
-    return m->weapon == 1 || m->weapon == 3;
+    return !m->vox.ed && (m->weapon == 1 || m->weapon == 3);
 }
 
 static int crouching(const Mega *m)
 {
-    return m->weapon == 2 || m->weapon == 3;
+    return m->vox.ed ? m->weapon == 1 : m->weapon == 2 || m->weapon == 3;
 }
 
 static Mega *player_mega(Session *s)
