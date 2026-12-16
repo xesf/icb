@@ -67,6 +67,7 @@ int game_change_session(GameState *g, Session *s)
     snprintf(slash + 1, sizeof(path) - (size_t)(slash + 1 - path), "%s.sex", name);
     fprintf(stderr, "fn_change_session changing to [%s] (%s)\n", g->next_session, path);
     /* What the caller set up on the session, kept across. */
+    micro_save(&g->micro, g->session_key, s);   /* ICB 0x443730 */
     trace = s->trace;
     trace_return = s->trace_return;
     speech_line = s->speech_line;
@@ -80,7 +81,10 @@ int game_change_session(GameState *g, Session *s)
     s->trace = trace;
     s->trace_return = trace_return;
     s->speech_line = speech_line;
+    snprintf(g->session_key, sizeof(g->session_key), "%s", name);
+    micro_restore_vars(&g->micro, g->session_key, s);
     session_init_objects(s);
+    micro_restore_coords(&g->micro, g->session_key, s);
     g->arrived = 0;   /* ICB 0x442fe0 */
     return 1;
 }
@@ -93,6 +97,12 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
     icons_init(&g->icons);
     if ((err = session_open(s, g, path)) != 0)
         return err;
+    {
+        const char *base = strrchr(path, '/');
+
+        /* The file's name is the hash; keep its 7 letters. */
+        snprintf(g->session_key, sizeof(g->session_key), "%.7s", base ? base + 1 : path);
+    }
     /* The scripts file's version tells the games apart. */
     if (s->scripts.header.version == 800750) {
         g->el_dorado = 1;

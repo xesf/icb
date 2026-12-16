@@ -732,8 +732,8 @@ addr	size	kind	status	name	match	src	hint
 0042bf60	24	game	todo				optable[297]@4c69d8
 0042bf80	24	game	todo	op_fn_set_player_pose			optable[298]@4c69d8
 0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
-0042bfc0	24	game	todo				optable[303]@4c69d8
-0042bfe0	24	game	todo				optable[304]@4c69d8
+0042bfc0	24	game	todo	op_fn_push_coords			optable[303]@4c69d8; op 303
+0042bfe0	24	game	todo	op_fn_drop_pushed_coords			optable[304]@4c69d8; op 304
 0042c000	24	game	todo				optable[318]@4c69d8
 0042c020	24	game	todo				optable[319]@4c69d8
 0042c040	24	game	todo				optable[321]@4c69d8
@@ -870,8 +870,8 @@ addr	size	kind	status	name	match	src	hint
 00431ed0	26	game	todo				
 00431ef0	18	game	todo				
 00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
-00431f50	56	game	todo				
-00431f90	21	game	todo				
+00431f50	56	game	reversed	fn_push_coords		src/game/opcodes.c:fn_push_coords	our name; mega +1327, +912..+920
+00431f90	21	game	reversed	fn_drop_pushed_coords		src/game/opcodes.c:fn_drop_pushed_coords	our name
 00431fb0	81	game	todo				would you like to...
 00432010	57	game	reversed	fn_shadows_on		src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
 00432050	57	game	reversed	fn_shadows_off		src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
@@ -1195,9 +1195,9 @@ addr	size	kind	status	name	match	src	hint
 00443320	88	game	todo				deleting mission
 00443380	46	game	todo				*mission destructing*
 004433b0	881	game	todo				no session
-00443730	1162	game	todo				\n\nSAVING session %s
-00443bc0	524	game	todo				\n\nRestore_micro_session_vars session %s
-00443dd0	548	game	todo				\n\nRestore_micro_session_coords session %s
+00443730	1162	game	reversed	_mission_Save_micro_session		src/game/micro.c:micro_save	\n\nSAVING session %s; our name; 5 slots of 15492 at mission +492, count +488
+00443bc0	524	game	reversed	_mission_Restore_micro_session_vars		src/game/micro.c:micro_restore_vars	\n\nRestore_micro_session_vars session %s
+00443dd0	548	game	reversed	_mission_Restore_micro_session_coords		src/game/micro.c:micro_restore_coords	\n\nRestore_micro_session_coords session %s
 00444000	2624	game	todo				\nsaving file [%s]
 00444a40	801	game	todo				 %d sessions
 00444d70	1946	game	todo				\nLoad game [%s]

@@ -2129,6 +2129,37 @@ static int fn_arrived_by(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x431f50 (thunk 0x42bfc0): op 303, fn_push_coords(), our name
+ * (the original logs "mega pushed"). Keeps where the current character
+ * is, for the micro session saved on leaving. */
+static int fn_push_coords(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m != NULL) {
+        m->coords_saved = 1;
+        m->saved_x = m->x;
+        m->saved_y = m->y;
+        m->saved_z = m->z;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x431f90 (thunk 0x42bfe0): op 304, fn_drop_pushed_coords(), our
+ * name. */
+static int fn_drop_pushed_coords(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m != NULL)
+        m->coords_saved = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3479,6 +3510,8 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_push_coords", fn_push_coords },
+    { "fn_drop_pushed_coords", fn_drop_pushed_coords },
     { "fn_change_session", fn_change_session },
     { "fn_changed_sessions", fn_changed_sessions },
     { "fn_arrived_by", fn_arrived_by },

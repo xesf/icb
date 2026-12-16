@@ -303,8 +303,8 @@
 300	00441180	
 301	004411a0	
 302	0042bfa0	fn_set_anim_speed
-303	0042bfc0	
-304	0042bfe0	
+303	0042bfc0	fn_push_coords
+304	0042bfe0	fn_drop_pushed_coords
 305	004228b0	
 306	00426200	
 307	00429500	fn_add_remora_floor_range

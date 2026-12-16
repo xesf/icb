@@ -32,6 +32,7 @@
 #include "chi.h"
 #include "remora.h"
 #include "fade.h"
+#include "micro.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -135,6 +136,10 @@ typedef struct {
     /* +1332: fn_set_to_exclusive_coords (op 229); read by 0x443dd0, not
      * reversed yet. */
     uint8_t  exclusive_coords;
+    /* +1327: fn_push_coords (op 303) kept x, y, z at +912..+920; a
+     * micro session saves those instead of where the character is. */
+    uint8_t  coords_saved;
+    float    saved_x, saved_y, saved_z;
     /* The bones the engine turns (vox image +1758 and +1798, each the
      * bone's number first): fn_set_neck_bone sets both. +1798 is the
      * head's look (23; 1 while turning on the spot). Not used yet. */
@@ -235,6 +240,10 @@ typedef struct {
     int32_t          player_hits;           /* +128: the player's "hits" across */
     uint8_t          change_session;        /* +77952 */
     uint8_t          arrived;               /* +77953 */
+    /* +437: the session running, as its hashed file name (the original
+     * keeps the name). */
+    char             session_key[8];
+    MicroSessions    micro;                 /* +488 */
     /* The screen's shake (ICB 0x939ddc..0x939df8, fn_shake_screen): the
      * offset the scene is drawn at now (x, and y in half pixels), the
      * one it moves to, the range and the cycles left. */

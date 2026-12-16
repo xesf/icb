@@ -104,7 +104,7 @@ const char *const icb_opnames[419] = {
     "fn_294", "fn_295", "fn_296",
     "fn_297", "fn_set_player_pose", "fn_end_conversation",
     "fn_300", "fn_301", "fn_set_anim_speed",
-    "fn_303", "fn_304", "fn_305",
+    "fn_push_coords", "fn_drop_pushed_coords", "fn_305",
     "fn_306", "fn_add_remora_floor_range", "fn_308",
     "fn_send_chi_to_named_object", "fn_fade_to_colour", "fn_fade_from_colour",
     "fn_screen_bars", "fn_313", "fn_sound_suspend",

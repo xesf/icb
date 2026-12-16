@@ -14,6 +14,7 @@ object (ICB 0x921a8c) carries what passes between them:
 | +128 | The player's `hits` variable. |
 | +77952 | A change is pending. |
 | +77953 | The player is arriving by the door. |
+| +488, +492 | The micro sessions: a count, and 5 slots of 15492 bytes. |
 
 ## The steps
 
@@ -38,3 +39,29 @@ To try an arrival without playing up to a door, run:
 ```
 icbtool run <session> <frames> -a <door>
 ```
+
+## Micro sessions
+
+The mission keeps what it needs of each session the player left, so the
+session looks the same on return. The names come from the original's
+log, `micro_session.txt`. Code: `src/game/micro.c`.
+
+**Saving.** On leaving (ICB 0x443730), the mission saves into the
+session's slot, or into a new one. There are 5 slots. For each object,
+it saves:
+
+- the logic status;
+- up to 30 integer variables (string variables are skipped, and values
+  outside -8192..8191 are reported);
+- for a character, its x, y, z and pan × 4096, as integers. If the
+  scripts called op 303 (`fn_push_coords`, our name), the slot gets the
+  position kept then (mega +912) instead. Op 304 drops that position.
+
+**Restoring.** On coming back, the mission restores the variables and
+the status before the init scripts (0x443bc0). After the init scripts
+(0x443dd0), it sets the status again and puts the characters back.
+Characters that the scripts place themselves (`fn_set_to_exclusive_coords`)
+are not moved; chi is the exception when she is not following.
+
+The original keys the slots by session name. Here, the key is the hashed
+file name, because the first session is opened by its file.
