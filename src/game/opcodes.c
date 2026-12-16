@@ -2160,6 +2160,70 @@ static int fn_drop_pushed_coords(void *ctx, ScriptValue *result, ScriptValue *pa
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42e7a0 (thunk 0x42be20, through 0x441680): ops 57 and 252,
+ * fn_is_armed(), our name: 1 when the current character holds a gun
+ * (weapon set 1 or 3, ICB 0x441780). */
+static int fn_is_armed(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const Mega *m = cur_logic(ctx)->mega;
+
+    (void)params;
+    if (m == NULL) {
+        fprintf(stderr, "%d not a mega but called Fetch_megas_weapon_type\n", (int)((Session *)ctx)->cur_id);
+        *result = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    *result = !m->vox.ed && (m->weapon == 1 || m->weapon == 3);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4279f0 (thunk 0x427820): op 292, fn_add_health_pack(_, show),
+ * our name. Picks up a health pack unless 2 are carried: 0 when taken,
+ * 1 when not. `show` flashes the icon (not drawn yet). */
+static int fn_add_health_pack(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)params;
+    if ((uint32_t)g->health_packs < 2) {
+        g->health_packs++;   /* ICB 0x45b120 */
+        *result = 0;
+    } else {
+        *result = 1;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427aa0 (thunk 0x427860): op 294, fn_add_bullets(count, show),
+ * our name. Loads up to the global bullets_per_clip (ICB 0x45b8e0); the
+ * result is what is left over. */
+static int fn_add_bullets(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+    int32_t max = globals_get(&g->globals, hash_string("bullets_per_clip"), "bullets_per_clip", 1);
+    int32_t room = max - g->bullets, n = (int32_t)params[0];
+
+    if (room < n) {
+        *result = n - room;
+        n = room;
+    } else {
+        *result = 0;
+    }
+    g->bullets += n;   /* ICB 0x45b150 */
+    if (g->bullets > max)
+        g->bullets = max;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x431ed0 (thunk 0x42bf40): op 296, fn_set_clips(count), our name:
+ * the player's spare clips (ICB 0x45b190). */
+static int fn_set_clips(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    ((Session *)ctx)->game->clips = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3510,6 +3574,10 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_add_health_pack", fn_add_health_pack },
+    { "fn_is_armed", fn_is_armed },
+    { "fn_add_bullets", fn_add_bullets },
+    { "fn_set_clips", fn_set_clips },
     { "fn_push_coords", fn_push_coords },
     { "fn_drop_pushed_coords", fn_drop_pushed_coords },
     { "fn_change_session", fn_change_session },

@@ -238,6 +238,10 @@ typedef struct {
     char             next_session[32];      /* +64 */
     char             arrival[32];           /* +96 */
     int32_t          player_hits;           /* +128: the player's "hits" across */
+    /* What the player carries (ICB 0x45b190..0x45b200). */
+    int32_t          clips;                 /* +136: spare clips */
+    int32_t          bullets;               /* +140: in the gun, at most the global bullets_per_clip */
+    int32_t          health_packs;          /* +144: at most 2 picked up */
     uint8_t          change_session;        /* +77952 */
     uint8_t          arrived;               /* +77953 */
     /* +437: the session running, as its hashed file name (the original

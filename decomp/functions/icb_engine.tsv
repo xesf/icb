@@ -471,9 +471,9 @@ addr	size	kind	status	name	match	src	hint
 004277c0	24	game	todo	op_fn_destroy_icon_list			optable[119]@4c69d8
 004277e0	24	game	todo	op_fn_add_inventory_item			optable[43]@4c69d8
 00427800	24	game	todo	op_fn_remove_inventory_item			optable[44]@4c69d8
-00427820	24	game	todo				optable[292]@4c69d8
+00427820	24	game	todo	op_fn_add_health_pack			optable[292]@4c69d8; op 292
 00427840	24	game	todo				optable[293]@4c69d8
-00427860	24	game	todo				optable[294]@4c69d8
+00427860	24	game	todo	op_fn_add_bullets			optable[294]@4c69d8; op 294
 00427880	24	game	todo				optable[295]@4c69d8
 004278a0	43	game	reversed	fn_is_carrying		src/game/opcodes.c:fn_is_carrying	op 45, our name
 004278d0	38	game	reversed	fn_carrying_how_many		src/game/opcodes.c:fn_carrying_how_many	op 178, our name
@@ -482,9 +482,9 @@ addr	size	kind	status	name	match	src	hint
 00427960	15	game	reversed	fn_clear_icon_selected		src/game/opcodes.c:fn_clear_icon_selected	op 60: 0x914710 = 0, our name
 00427970	85	game	reversed	fn_add_inventory_item		src/game/opcodes.c:fn_add_inventory_item	inventory_icon\pc\; op 43, our name
 004279d0	32	game	reversed	fn_remove_inventory_item		src/game/opcodes.c:fn_remove_inventory_item	op 44, our name
-004279f0	141	game	todo				inventory_icon\pc\
+004279f0	141	game	reversed	fn_add_health_pack		src/game/opcodes.c:fn_add_health_pack	inventory_icon\pc\; our name; mission +144
 00427a80	26	game	todo				
-00427aa0	171	game	todo				inventory_icon\pc\
+00427aa0	171	game	reversed	fn_add_bullets		src/game/opcodes.c:fn_add_bullets	inventory_icon\pc\; our name; mission +140
 00427b50	26	game	todo				
 00427b70	83	game	reversed	fn_add_icon_to_icon_list		src/game/opcodes.c:fn_add_icon_to_icon_list	inventory_icon\pc\; op 116, our name
 00427bd0	29	game	reversed	fn_remove_icon_from_icon_list		src/game/opcodes.c:fn_remove_icon_from_icon_list	op 117, our name
@@ -719,7 +719,7 @@ addr	size	kind	status	name	match	src	hint
 0042bdc0	24	game	todo				optable[245]@4c69d8
 0042bde0	24	game	todo	op_fn_set_anim_set			optable[250]@4c69d8
 0042be00	24	game	todo	op_fn_is_crouching			optable[251]@4c69d8
-0042be20	24	game	todo				optable[57]@4c69d8
+0042be20	24	game	todo	op_fn_is_armed			optable[57]@4c69d8; ops 57 and 252
 0042be40	24	game	todo	op_fn_am_i_player			optable[264]@4c69d8
 0042be60	24	game	todo	op_fn_register_conveyor			optable[268]@4c69d8
 0042be80	24	game	todo	op_fn_stop_conveyor			optable[269]@4c69d8
@@ -728,7 +728,7 @@ addr	size	kind	status	name	match	src	hint
 0042bee0	24	game	todo	op_fn_register_ladder			optable[286]@4c69d8
 0042bf00	24	game	todo	op_fn_is_an_object_crouching			optable[288]@4c69d8
 0042bf20	24	game	todo				optable[289]@4c69d8
-0042bf40	24	game	todo				optable[296]@4c69d8
+0042bf40	24	game	todo	op_fn_set_clips			optable[296]@4c69d8; op 296
 0042bf60	24	game	todo				optable[297]@4c69d8
 0042bf80	24	game	todo	op_fn_set_player_pose			optable[298]@4c69d8
 0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
@@ -806,7 +806,7 @@ addr	size	kind	status	name	match	src	hint
 0042e610	205	game	reversed	_game_session_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
 0042e6e0	30	game	reversed	fn_is_crouching		src/game/opcodes.c:fn_is_crouching	op 251, our name
 0042e700	155	game	todo	fn_is_an_object_crouching			This file is not searchable by name and was created as such (name %s)
-0042e7a0	24	game	todo				
+0042e7a0	24	game	reversed	fn_is_armed		src/game/opcodes.c:fn_is_armed	our name
 0042e7c0	302	game	reversed	fn_set_anim_set		src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]; op 250, our name: weapon (+828), player still state (0x4acd28: 0 8 7 9), vox image remade
 0042e8f0	32	game	todo				
 0042e910	32	game	todo				
@@ -867,7 +867,7 @@ addr	size	kind	status	name	match	src	hint
 004316f0	1948	game	reversed	fn_register_stairway		src/game/stairs.c:stairs_register	%s has 0 length; 92-byte entries at session +121932, count +121928, max 32
 00431e90	18	game	todo				
 00431eb0	26	game	todo				
-00431ed0	26	game	todo				
+00431ed0	26	game	reversed	fn_set_clips		src/game/opcodes.c:fn_set_clips	our name
 00431ef0	18	game	todo				
 00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
 00431f50	56	game	reversed	fn_push_coords		src/game/opcodes.c:fn_push_coords	our name; mega +1327, +912..+920
@@ -1135,7 +1135,7 @@ addr	size	kind	status	name	match	src	hint
 004415a0	155	game	reversed	_game_session_fn_get_persons_weapon		src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
 00441640	28	game	todo				
 00441660	29	game	todo				
-00441680	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
+00441680	46	game	reversed	_game_session_Is_armed		src/game/opcodes.c:fn_is_armed	%d not a mega but called Fetch_megas_weapon_type; our name
 004416b0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
 004416e0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
 00441710	46	game	todo				%d not a mega but called Fetch_cur_megas_custom_type
@@ -1403,13 +1403,13 @@ addr	size	kind	status	name	match	src	hint
 0045a830	1108	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
 0045ac90	1040	game	todo				Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d
 0045b0a0	122	game	named	_player_Set_player_id			\nSet_player_id %d
-0045b120	45	game	todo				
-0045b150	64	game	todo				
-0045b190	19	game	todo				
-0045b1b0	18	game	todo				
-0045b1d0	12	game	todo				
+0045b120	45	game	reversed	_player_add_health_packs		src/game/opcodes.c:fn_add_health_pack	our name
+0045b150	64	game	reversed	_player_add_bullets		src/game/opcodes.c:fn_add_bullets	our name; capped at bullets_per_clip
+0045b190	19	game	reversed	_player_set_clips		src/game/opcodes.c:fn_set_clips	our name; mission +136
+0045b1b0	18	game	named	_player_use_clips			our name; mission +136 -= n
+0045b1d0	12	game	named	_player_clips			our name
 0045b1e0	18	game	todo				
-0045b200	12	game	todo				
+0045b200	12	game	named	_player_bullets			our name
 0045b210	18	game	todo				
 0045b230	12	game	todo				
 0045b240	18	game	todo				
@@ -1420,7 +1420,7 @@ addr	size	kind	status	name	match	src	hint
 0045b680	28	game	reversed	fn_is_player_striking		src/game/opcodes.c:fn_is_player_striking	op 351, our name: player state (+8) == 21, the unarmed blow
 0045b6a0	33	game	todo				
 0045b6d0	524	game	todo				no live player - must stop
-0045b8e0	38	game	todo				bullets_per_clip
+0045b8e0	38	game	reversed	_player_bullets_per_clip		src/game/opcodes.c:fn_add_bullets	bullets_per_clip; our name: the global bullets_per_clip
 0045b910	24	game	named	op_fn_start_player_interaction			
 0045b930	1355	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:player_find_target	no live player - must stop
 0045be80	344	game	todo				

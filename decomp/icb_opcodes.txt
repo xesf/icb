@@ -57,7 +57,7 @@
 54	00472980	fn_speak_face_object
 55	004729a0	fn_speak_play_generic_anim
 56	004729c0	fn_speak_wait_for_everyone
-57	0042be20	
+57	0042be20	fn_is_armed
 58	0042b6c0	
 59	004276e0	
 60	00427720	fn_clear_icon_selected
@@ -252,7 +252,7 @@
 249	0040eb10	fn_stop_chi_following
 250	0042bde0	fn_set_anim_set
 251	0042be00	fn_is_crouching
-252	0042be20	
+252	0042be20	fn_is_armed
 253	00456170	fn_hold_player
 254	00456190	fn_release_player
 255	00456190	fn_release_player
@@ -292,11 +292,11 @@
 289	0042bf20	
 290	0042a4e0	fn_sfx_from_object
 291	0042a500	fn_object_sfx_restart
-292	00427820	
+292	00427820	fn_add_health_pack
 293	00427840	
-294	00427860	
+294	00427860	fn_add_bullets
 295	00427880	
-296	0042bf40	
+296	0042bf40	fn_set_clips
 297	0042bf60	
 298	0042bf80	fn_set_player_pose
 299	00472b80	fn_end_conversation
