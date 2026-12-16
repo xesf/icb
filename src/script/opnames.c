@@ -252,7 +252,7 @@ const char *const ed_opnames[357] = {
     "fn_309", "fn_310", "fn_set_sfx",
     "fn_312", "fn_set_as_player", "fn_lock_y",
     "fn_315", "fn_is_current_location", "fn_317",
-    "fn_318", "fn_display_objects_lvar", "fn_320",
+    "fn_set_interact_distance", "fn_display_objects_lvar", "fn_320",
     "fn_321", "fn_322", "fn_323",
     "fn_324", "fn_325", "fn_326",
     "fn_327", "fn_328", "fn_329",

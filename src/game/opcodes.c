@@ -1598,6 +1598,25 @@ static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ED 0x45ace0 (body 0x45b560): op 318, fn_set_interact_distance(object,
+ * distance). How near the player must be to use the prop; 0 means the
+ * default, 500. El Dorado only. */
+static int fn_set_interact_distance(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = linked_find_hash(&s->objects, hash_string(STR(params[0])));
+    int32_t d = (int32_t)params[1];
+
+    (void)result;
+    if (id < 0) {
+        fprintf(stderr, "[%s] callling fn_set_interact_distance finds [%s] is not a legal object\n", cur_name(ctx),
+                STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    s->logic[id].interact_dist2 = d ? (float)(d * d) : 250000.0f;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x4410e0 (body 0x441d00, ED 0x446340): fn_gosub(script). Runs
  * the current object's script of that name as logic level 2; when it
  * ends, level 1 goes on after the call. Called from elsewhere than level
@@ -2671,6 +2690,7 @@ static const struct {
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
     { "fn_gosub", fn_gosub },
+    { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_object_rerun_logic_context", fn_object_rerun_logic_context },
     { "fn_set_neck_bone", fn_set_neck_bone },
     { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },

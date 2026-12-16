@@ -206,6 +206,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
         s->obj[i].data = (uint8_t *)linked_item(&s->objects, i, &s->obj[i].size);
         s->logic[i].far_mode = 5;   /* ICB 0x441360; the rest starts at 0 */
         s->logic[i].conversation = SPEECH_NO_CONVERSATION;
+        s->logic[i].interact_dist2 = 250000.0f;   /* ED 0x445a00: 500 squared */
     }
 
     /* ICB 0x469e20 (pre-initialise): fresh logic records, then the event

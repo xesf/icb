@@ -1198,11 +1198,11 @@ addr	size	kind	status	name	match	src	hint
 0045aaf0	46	game	todo				
 0045ab20	403	game	todo				no live player - must stop
 0045acc0	24	game	named	op_fn_start_player_interaction	0045b910		
-0045ace0	24	game	todo				optable[318]@4b3e88
+0045ace0	24	game	todo	op_fn_set_interact_distance			optable[318]@4b3e88
 0045ad00	1280	game	todo				no live player - must stop
 0045b200	344	game	todo				
 0045b360	501	game	todo		~0045bfe0		Object [%s] has no interact script
-0045b560	166	game	todo				This file is not searchable by name and was created as such (name %s)
+0045b560	166	game	reversed	fn_set_interact_distance		src/game/opcodes.c:fn_set_interact_distance	This file is not searchable by name and was created as such (name %s); logic +164 = d*d, 0: 250000
 0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210	src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045b6a0	74	game	todo				
 0045b6f0	95	game	todo				

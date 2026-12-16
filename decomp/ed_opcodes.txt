@@ -318,7 +318,7 @@
 315	00436530	
 316	0040cb50	fn_is_current_location
 317	0042da30	
-318	0045ace0	
+318	0045ace0	fn_set_interact_distance
 319	00436590	fn_display_objects_lvar
 320	00435a30	
 321	00435a10	

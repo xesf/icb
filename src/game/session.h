@@ -151,6 +151,10 @@ typedef struct {
     float          prop_x, prop_y, prop_z;   /* +148..+156: props only */
     float          prop_pan;         /* +160 */
     float          pan;              /* +164 (ED +176) */
+    /* El Dorado +164: how near the player must be to use this prop,
+     * squared (fn_set_interact_distance). In Cold Blood has the default,
+     * 500, fixed. */
+    float          interact_dist2;
     /* +80..+88: hashes of its own sfx for "gunshot", "ricochet" and
      * "tinkle" (fn_set_sfx); a door's for "open" and "close". 0: the
      * default. */

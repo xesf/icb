@@ -121,7 +121,8 @@ void player_find_target(Session *s)
             continue;
         if (L->image_type == 0 && !is_armed && is_crouching == (L->interact_flags & 1)) {
             /* A prop: on our floor, its point at most 190 above our feet,
-             * between 5 and 500 away and nearer than the best so far. */
+             * between 5 and 500 away (El Dorado: its interact distance)
+             * and nearer than the best so far. */
             float dx, dz, d;
 
             if (!(L->prop_y >= pm->y && L->floor == me->floor && L->prop_y - pm->y < 190.0))
@@ -129,7 +130,7 @@ void player_find_target(Session *s)
             dx = L->prop_x - pm->x;
             dz = L->prop_z - pm->z;
             d = dx * dx + dz * dz;
-            if (!(d > 25.0f && d < 250000.0f && d < best_prop))
+            if (!(d > 25.0f && d < L->interact_dist2 && d < best_prop))
                 continue;
             if (L->interact_flags & 2) {
                 /* fn_three_sixty_interact: we must face it, within a
