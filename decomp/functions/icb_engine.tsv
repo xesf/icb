@@ -326,7 +326,7 @@ addr	size	kind	status	name	match	src	hint
 004228b0	24	game	todo				optable[305]@4c69d8
 004228d0	24	game	reversed	op_fn_easy_play_custom_anim_with_pan		src/game/animate.c:animate_easy_play_custom_anim_with_pan	optable[331]@4c69d8
 004228f0	24	game	todo	op_fn_load_custom_anim			optable[355]@4c69d8; op 355
-00422910	24	game	todo				optable[387]@4c69d8
+00422910	24	game	todo	op_fn_sync_with_object			optable[387]@4c69d8
 00422930	24	game	todo				optable[408]@4c69d8
 00422950	24	game	reversed	op_fn_preload_generic_anim		src/game/animate.c:animate_preload_generic_anim	optable[410]@4c69d8
 00422970	24	game	reversed	op_fn_preload_custom_anim		src/game/animate.c:animate_preload_custom_anim	optable[411]@4c69d8
@@ -357,7 +357,7 @@ addr	size	kind	status	name	match	src	hint
 00424f50	515	game	reversed	fn_reverse_custom_anim		src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425160	401	game	reversed	fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425300	67	game	reversed	fn_gun_flash		src/game/opcodes.c:fn_gun_flash	op 42, our name: one cycle of white dynamic light at (0,150,100) reaching 200, and the gun flash (mega +1345)
-00425350	208	game	todo				This file is not searchable by name and was created as such (name %s)
+00425350	208	game	reversed	fn_sync_with_object		src/game/opcodes.c:fn_sync_with_object	This file is not searchable by name and was created as such (name %s); op 387, our name; logic +36 partner, +40 mark 42 waiting / 43 met
 00425420	1582	game	todo				gun_effects
 00425a50	647	game	todo	fn_apply_anim_y			fn_apply_anim_y [%s] cant find generic anim [%s]
 00425ce0	125	game	todo	fn_add_y			fn_add_y cant be used on a prop - %s

@@ -346,7 +346,7 @@ addr	size	kind	status	name	match	src	hint
 0042d950	24	game	todo				optable[229]@4b3e88
 0042d970	24	game	todo	op_fn_easy_play_custom_anim_with_pan	~004228d0		optable[252]@4b3e88
 0042d990	24	game	todo				optable[271]@4b3e88
-0042d9b0	24	game	todo				optable[299]@4b3e88
+0042d9b0	24	game	todo	op_fn_sync_with_object	~00422910		optable[299]@4b3e88
 0042d9d0	24	game	todo				optable[329]@4b3e88
 0042d9f0	24	game	todo				optable[345]@4b3e88
 0042da10	24	game	todo				optable[346]@4b3e88
@@ -381,7 +381,7 @@ addr	size	kind	status	name	match	src	hint
 00430e30	615	game	reversed	fn_reverse_custom_anim	00424f50	src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 004310a0	625	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00431320	512	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00431520	208	game	todo				This file is not searchable by name and was created as such (name %s)
+00431520	208	game	reversed	fn_sync_with_object	00425350	src/game/opcodes.c:fn_sync_with_object	This file is not searchable by name and was created as such (name %s)
 004315f0	729	game	todo	fn_apply_anim_y	~00425a50		walk_left
 004318d0	125	game	todo	fn_add_y	~00425ce0		fn_add_y cant be used on a prop - %s
 00431950	24	game	reversed	op_fn_register_for_event	00425d60	src/game/opcodes.c:fn_register_for_event	optable[21]@4b3e88

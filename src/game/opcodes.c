@@ -287,6 +287,44 @@ static ObjectLogic *cur_logic(void *ctx)
     return &s->logic[s->cur_id];
 }
 
+/* ICB 0x425350 (thunk 0x422910), ED 0x431520: op 387 (ED 299),
+ * fn_sync_with_object(name, value), our name. Two objects meet: each
+ * marks itself waiting (logic +40 = 42) and remembers the other (+36).
+ * The second to arrive finds the first waiting, marks itself met (43)
+ * and goes on; the first, repeating until then, finds the other met,
+ * clears both marks and goes on. The second parameter is not read. */
+static int fn_sync_with_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx), *P;
+    int32_t *partner = &LOGIC_AREA(L, 36), *mark = &LOGIC_AREA(L, 40);
+
+    (void)result;
+    if (!L->looping) {
+        *partner = object_id(ctx, params[0]);
+        *mark = 42;
+        L->looping = 1;
+    }
+    if (*partner < 0 || (uint32_t)*partner >= s->count) {
+        fprintf(stderr, "fn_sync_with_object: no object %s\n", STR(params[0]));
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    P = &s->logic[*partner];
+    if (LOGIC_AREA(P, 40) == 42) {
+        *mark = 43;
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (LOGIC_AREA(P, 40) == 43) {
+        LOGIC_AREA(P, 40) = 0;
+        *mark = 0;
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
 static const char *cur_name(void *ctx)
 {
     Session *s = ctx;
@@ -3228,6 +3266,7 @@ static const struct {
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
     { "fn_add_inventory_item", fn_add_inventory_item },
+    { "fn_sync_with_object", fn_sync_with_object },
     { "fn_set_shadows", fn_set_shadows },
     { "fn_radial_interact", fn_radial_interact },
     { "fn_link_interact_floors", fn_link_interact_floors },

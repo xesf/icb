@@ -299,7 +299,7 @@
 296	00436450	fn_set_mega_off_camera_hold
 297	00436470	fn_set_mega_slice_hold
 298	00436490	
-299	0042d9b0	
+299	0042d9b0	fn_sync_with_object
 300	004605e0	fn_route_to_xz_straight
 301	004364b0	fn_interact_crouched
 302	00434f50	fn_preload_sting

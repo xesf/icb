@@ -387,7 +387,7 @@
 384	0042c2c0	fn_set_mega_off_camera_hold
 385	0042c2e0	fn_set_mega_slice_hold
 386	0042c300	
-387	00422910	
+387	00422910	fn_sync_with_object
 388	00466f90	fn_route_to_xz_straight
 389	0042c320	fn_interact_crouched
 390	0042aa60	fn_play_music
