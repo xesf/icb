@@ -16,7 +16,9 @@
 
 /* _icon_list (604 bytes). */
 typedef struct {
-    const char *name;                      /* +0: "DELETED_LIST" when free */
+    /* +0: a pointer to the name in the original; a copy here, as the
+     * lists outlive the session's scripts. "DELETED_LIST" when free. */
+    char        name[32];
     uint32_t    hash[ICON_LIST_ICONS];     /* +8 */
     uint8_t     count[ICON_LIST_ICONS];    /* +72: how many of each */
     char        icon[ICON_LIST_ICONS][32]; /* +88 */

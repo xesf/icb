@@ -1748,6 +1748,36 @@ static int fn_reset_remora_icons(void *ctx, ScriptValue *result, ScriptValue *pa
     return SCRIPT_FN_CONTINUE;
 }
 
+/* El Dorado's inventory ops name the list. ED ops 41 and 42 (0x433510,
+ * 0x433580) close an open icon menu first; there is none yet. */
+static int fn_add_item_to_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_add(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_remove_item_from_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    icons_remove(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED ops 43 and 140 (0x433440, 0x433470): fn_is_carrying and
+ * fn_carrying_how_many, with the list named. */
+static int fn_is_carrying_in_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = icons_carrying(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_carrying_how_many_in_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = icons_how_many(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x427720 (body 0x427960): op 60, fn_clear_icon_selected: clears
  * the icon menu's "an icon was chosen" flag (0x914710). */
 static int fn_clear_icon_selected(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -2930,6 +2960,10 @@ static const struct {
     { "fn_remove_remora_icon", fn_remove_remora_icon },
     { "fn_reset_remora_icons", fn_reset_remora_icons },
     { "fn_clear_icon_selected", fn_clear_icon_selected },
+    { "fn_add_item_to_list", fn_add_item_to_list },
+    { "fn_remove_item_from_list", fn_remove_item_from_list },
+    { "fn_is_carrying_in_list", fn_is_carrying_in_list },
+    { "fn_carrying_how_many_in_list", fn_carrying_how_many_in_list },
     { "fn_is_icon_selected", fn_is_icon_selected },
     { "fn_set_player_has_gun", fn_set_player_has_gun },
     { "fn_is_crouching", fn_is_crouching },

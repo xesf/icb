@@ -481,30 +481,30 @@ addr	size	kind	status	name	match	src	hint
 00432ee0	24	game	todo				optable[243]@4b3e88
 00432f00	581	game	todo				
 00433150	330	game	todo				
-004332a0	24	game	todo				optable[182]@4b3e88
-004332c0	24	game	todo				optable[97]@4b3e88
-004332e0	24	game	todo				optable[98]@4b3e88
+004332a0	24	game	todo	op_fn_reset_icon_list	~00427740		optable[182]@4b3e88
+004332c0	24	game	todo	op_fn_add_icon_to_icon_list	~00427760		optable[97]@4b3e88
+004332e0	24	game	todo	op_fn_remove_icon_from_icon_list	~00427780		optable[98]@4b3e88
 00433300	24	game	todo	op_fn_interact_choose	~004277a0		optable[184]@4b3e88
-00433320	24	game	todo				optable[100]@4b3e88
+00433320	24	game	todo	op_fn_destroy_icon_list	~004277c0		optable[100]@4b3e88
 00433340	24	game	todo				optable[55]@4b3e88
 00433360	24	game	todo				optable[57]@4b3e88
 00433380	24	game	todo				optable[56]@4b3e88
-004333a0	24	game	todo				optable[43]@4b3e88
-004333c0	24	game	todo				optable[140]@4b3e88
-004333e0	24	game	todo				optable[41]@4b3e88
-00433400	24	game	todo				optable[42]@4b3e88
+004333a0	24	game	todo	op_fn_is_carrying_in_list			optable[43]@4b3e88
+004333c0	24	game	todo	op_fn_carrying_how_many_in_list			optable[140]@4b3e88
+004333e0	24	game	todo	op_fn_add_item_to_list			optable[41]@4b3e88
+00433400	24	game	todo	op_fn_remove_item_from_list			optable[42]@4b3e88
 00433420	24	game	todo				optable[344]@4b3e88
-00433440	40	game	todo				
-00433470	35	game	todo				
+00433440	40	game	reversed	fn_is_carrying_in_list		src/game/opcodes.c:fn_is_carrying_in_list	op 43, our name
+00433470	35	game	reversed	fn_carrying_how_many_in_list		src/game/opcodes.c:fn_carrying_how_many_in_list	op 140, our name
 004334a0	35	game	todo				
 004334d0	36	game	todo				
 00433500	15	game	todo				
-00433510	102	game	todo				inventory_icon\pc\
-00433580	48	game	todo				
-004335b0	83	game	todo				inventory_icon\pc\
-00433610	29	game	todo				
-00433630	25	game	todo				
-00433650	25	game	todo				
+00433510	102	game	reversed	fn_add_item_to_list		src/game/opcodes.c:fn_add_item_to_list	inventory_icon\pc\; op 41, our name: closes the icon menu first
+00433580	48	game	reversed	fn_remove_item_from_list		src/game/opcodes.c:fn_remove_item_from_list	op 42, our name: closes the icon menu first
+004335b0	83	game	reversed	fn_add_icon_to_icon_list	00427b70	src/game/opcodes.c:fn_add_icon_to_icon_list	inventory_icon\pc\
+00433610	29	game	reversed	fn_remove_icon_from_icon_list	00427bd0	src/game/opcodes.c:fn_remove_icon_from_icon_list	
+00433630	25	game	reversed	fn_reset_icon_list	00427bf0	src/game/opcodes.c:fn_reset_icon_list	
+00433650	25	game	reversed	fn_destroy_icon_list	00427c10	src/game/opcodes.c:fn_destroy_icon_list	
 00433670	185	game	todo	fn_interact_choose	~00427c30		fn_interact_choose() can only be called from an interact script
 00433730	18	game	todo				
 00433750	24	game	todo				optable[19]@4b3e88
@@ -839,24 +839,24 @@ addr	size	kind	status	name	match	src	hint
 0043fe70	68	game	todo				
 0043fec0	111	game	todo				
 0043ff30	932	game	todo				
-004402e0	70	game	todo				
-00440330	120	game	todo	_icon_list_GetDuplicateCount	~0043b420		Empty icon name passed into _icon_list::GetDuplicateCount()
-004403b0	491	game	todo	_icon_list_AddItem	~0043b570		old : %d
-004405a0	282	game	todo				
+004402e0	70	game	reversed	_icon_list_constructor	0043b3d0	src/game/icons.c:list_init	
+00440330	120	game	reversed	_icon_list_GetDuplicateCount	0043b420	src/game/icons.c:duplicate_count	Empty icon name passed into _icon_list::GetDuplicateCount()
+004403b0	491	game	reversed	_icon_list_AddItem	0043b570	src/game/icons.c:add_item	old : %d; with debug prints
+004405a0	282	game	reversed	_icon_list_RemoveIcon	0043b6e0	src/game/icons.c:icons_remove	
 004406c0	133	game	todo				
 00440750	33	game	todo				
 00440780	151	game	todo				
-00440820	265	game	todo		~0043ba30		Run out of list slots adding an icon to list %s
+00440820	265	game	reversed	_icon_list_manager_AddIconToList	0043ba30	src/game/icons.c:icons_add	Run out of list slots adding an icon to list %s
 00440930	210	game	todo		~0043bb40		List %s not found in _icon_list_manager::GetList()
-00440a10	72	game	todo	_icon_list_manager_Carrying	~0043bc20		_icon_list_manager::Carrying(): list %s not found.
-00440a60	72	game	todo	_icon_list_manager_CarryingHowMany	~0043bc70		_icon_list_manager::CarryingHowMany(): list %s not found.
+00440a10	72	game	reversed	_icon_list_manager_Carrying	0043bc20	src/game/icons.c:icons_carrying	_icon_list_manager::Carrying(): list %s not found.
+00440a60	72	game	reversed	_icon_list_manager_CarryingHowMany	0043bc70	src/game/icons.c:icons_how_many	_icon_list_manager::CarryingHowMany(): list %s not found.
 00440ab0	35	game	todo				
-00440ae0	69	game	todo	_icon_list_manager_RemoveIconFromList	~0043bcf0		_icon_list_manager::RemoveIconFromList(): list %s not found.
-00440b30	63	game	todo	_icon_list_manager_DestroyList	~0043bd40		_icon_list_manager::DestroyList(): list %s not found.
-00440b70	81	game	todo				
-00440bd0	36	game	todo				
-00440c00	128	game	todo				
-00440c80	147	game	todo		~0043be10		\A\2DART
+00440ae0	69	game	reversed	_icon_list_manager_RemoveIconFromList	0043bcf0	src/game/icons.c:icons_remove	_icon_list_manager::RemoveIconFromList(): list %s not found.
+00440b30	63	game	reversed	_icon_list_manager_DestroyList	0043bd40	src/game/icons.c:icons_destroy	_icon_list_manager::DestroyList(): list %s not found.
+00440b70	81	game	reversed	_icon_list_manager_ResetList	0043bd80	src/game/icons.c:icons_reset	
+00440bd0	36	game	reversed	_icon_list_manager_add_by_name	0043bde0	src/game/icons.c:icons_add	
+00440c00	128	game	reversed	_icon_list_manager_find_list	0043be10	src/game/icons.c:find_list	
+00440c80	147	game	todo				\A\2DART
 00440d20	978	game	todo		~0043bf30		_icon_list::GetIconHash( %d ) called - list has %d items
 00441100	25	game	todo				
 00441120	100	game	todo		~0043c410		bitmap_pc

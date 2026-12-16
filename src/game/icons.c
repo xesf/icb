@@ -22,7 +22,7 @@ static const char deleted_list[] = "DELETED_LIST";   /* ICB 0x4b5b04 */
 static void list_init(IconList *l)
 {
     memset(l, 0, sizeof(*l));
-    l->name = deleted_list;
+    snprintf(l->name, sizeof(l->name), "%s", deleted_list);
     l->duplicates = 1;
 }
 
@@ -96,7 +96,7 @@ void icons_add(IconLists *m, const char *list, const char *icon)
             return;
         }
         list_init(&m->list[i]);
-        m->list[i].name = list;   /* the original keeps the pointer too */
+        snprintf(m->list[i].name, sizeof(m->list[i].name), "%s", list);
     }
     add_item(&m->list[i], icon, hash_string(icon));
 }
@@ -169,7 +169,7 @@ void icons_destroy(IconLists *m, const char *list)
         fprintf(stderr, "_icon_list_manager::DestroyList(): list %s not found.\n", list);
         return;
     }
-    m->list[i].name = deleted_list;
+    snprintf(m->list[i].name, sizeof(m->list[i].name), "%s", deleted_list);
 }
 
 /* ICB 0x43bd80: empties the list, if there is one of that name. */

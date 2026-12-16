@@ -41,9 +41,9 @@
 38	00435b50	
 39	00435b70	
 40	00431c50	fn_set_field_of_view
-41	004333e0	
-42	00433400	
-43	004333a0	
+41	004333e0	fn_add_item_to_list
+42	00433400	fn_remove_item_from_list
+43	004333a0	fn_is_carrying_in_list
 44	00435b90	
 45	0046c2b0	fn_speak
 46	0046c230	fn_request_speech
@@ -97,10 +97,10 @@
 94	004604e0	fn_route_to_marker
 95	00434ef0	fn_play_common_fx
 96	00434f20	fn_play_mission_fx
-97	004332c0	
-98	004332e0	
+97	004332c0	fn_add_icon_to_icon_list
+98	004332e0	fn_remove_icon_from_icon_list
 99	0040bd80	
-100	00433320	
+100	00433320	fn_destroy_icon_list
 101	004458e0	fn_new_script
 102	00435df0	fn_random
 103	00435e10	
@@ -140,7 +140,7 @@
 137	00410970	fn_set_custom_auto_door
 138	0040caf0	fn_switch_to_manual_camera
 139	0040cb10	fn_release_manual_camera
-140	004333c0	
+140	004333c0	fn_carrying_how_many_in_list
 141	0042d850	
 142	004337f0	fn_register_for_auto_interaction
 143	00431d50	fn_sound_set_hearing_sensitivity
@@ -182,7 +182,7 @@
 179	00435f90	fn_get_objects_y
 180	00435fb0	fn_get_objects_z
 181	00435fd0	fn_are_we_on_screen
-182	004332a0	
+182	004332a0	fn_reset_icon_list
 183	0046c4f0	
 184	00433300	fn_interact_choose
 185	00435ff0	fn_is_mega_within_area
