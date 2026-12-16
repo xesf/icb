@@ -203,7 +203,7 @@
 200	0042bc60	
 201	00429400	
 202	00429480	
-203	004270a0	
+203	004270a0	fn_widescreen
 204	00429460	
 205	0042b540	fn_do_nothing
 206	004294a0	fn_remora_fix_motion_scan_xz
@@ -312,7 +312,7 @@
 309	0040eb50	fn_send_chi_to_named_object
 310	00427170	fn_fade_to_colour
 311	004271a0	fn_fade_from_colour
-312	004272c0	
+312	004272c0	fn_screen_bars
 313	00426220	
 314	00426240	fn_sound_suspend
 315	00426260	fn_sound_unsuspend

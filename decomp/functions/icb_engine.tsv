@@ -446,7 +446,7 @@ addr	size	kind	status	name	match	src	hint
 00426f00	336	game	todo				
 00427050	56	game	reversed	_game_session_fn_sound_link_floors		src/game/opcodes.c:fn_sound_link_floors	fn_sound_link_floors( %s, %s )
 00427090	8	game	reversed	fn_do_nothing		src/game/opcodes.c:fn_do_nothing	op 0 and op 320, our name: returns 1 (CONTINUE)
-004270a0	89	game	todo				optable[203]@4c69d8
+004270a0	89	game	reversed	op_fn_widescreen		src/game/opcodes.c:fn_widescreen	optable[203]@4c69d8; op 203, our name
 00427100	102	game	reversed	fade_args		src/game/opcodes.c:fade_op	our name: packs nine arguments for 0x427550
 00427170	38	game	reversed	op_fn_fade_to_colour		src/game/opcodes.c:fn_fade_to_colour	optable[310]@4c69d8; our name
 004271a0	38	game	reversed	op_fn_fade_from_colour		src/game/opcodes.c:fn_fade_from_colour	optable[311]@4c69d8; our name
@@ -455,9 +455,9 @@ addr	size	kind	status	name	match	src	hint
 00427230	38	game	reversed	op_fn_fade_to_colour_2		src/game/opcodes.c:fn_fade_to_colour_2	optable[325]@4c69d8; our name
 00427260	38	game	reversed	op_fn_fade_from_colour_2		src/game/opcodes.c:fn_fade_from_colour_2	optable[326]@4c69d8; our name
 00427290	44	game	reversed	op_fn_fade_to_two_colours		src/game/opcodes.c:fn_fade_to_two_colours	optable[327]@4c69d8; our name
-004272c0	24	game	todo				optable[312]@4c69d8
+004272c0	24	game	reversed	op_fn_screen_bars		src/game/opcodes.c:fn_screen_bars	optable[312]@4c69d8; op 312, our name
 004272e0	24	game	reversed	op_fn_fade		src/game/opcodes.c:fn_fade	optable[322]@4c69d8; our name
-00427300	581	game	todo				
+00427300	581	game	reversed	bars_cycle		src/game/fade.c:bars_cycle	our name; 0x921d28 +52 top, +60 bottom, +64 colour, +67 alpha, +68 mode; 0x4df7e8 speed, 0x4df7ec alpha step, 0x4df7f0 cycle
 00427550	330	game	reversed	fade_cycle		src/game/fade.c:fade_cycle	our name; state at 0x921d28 +72..+82, step 0x4df7f4; the weather (0x46d340) flashes it too
 004276a0	24	game	todo	op_fn_is_carrying			optable[45]@4c69d8
 004276c0	24	game	todo	op_fn_carrying_how_many			optable[178]@4c69d8

@@ -27,3 +27,17 @@ the fade ends:
 - **From** lowers the alpha and ends by turning the overlay off.
 - El Dorado's inverse ops use 255 minus each component.
 - Blend 3 takes a second colour first: (r2, g2, b2, r, g, b, cycles).
+
+## Screen bars
+
+ICB ops 203 (`fn_widescreen(on)`) and 312 (`fn_screen_bars(mode, r, g,
+b, percent, cycles)`) move bars over the top and bottom of the screen
+(ICB 0x427300; 0x921d28 +48..+68).
+
+- **Size.** Each bar is `480 * percent / 200` lines. `fn_widescreen`
+  uses black bars of 27% (64 lines) in 6 cycles, or 0 to take them
+  away.
+- **Mode 0.** The bars slide at full alpha.
+- **Mode 1.** The bars slide and fade in, or fade out.
+- **Mode 2.** The bars are put in place at once and fade.
+- **Before a camera is loaded,** the change takes one cycle.

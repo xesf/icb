@@ -21,6 +21,22 @@ typedef struct {
     int32_t step;
 } Fade;
 
+/* The bars over the top and bottom of the screen (ICB 0x921d28 +48..+68):
+ * a rectangle between them is the picture. */
+typedef struct {
+    int32_t top, bottom;   /* +52, +60: in lines of 480; 0 and 480 without bars */
+    uint8_t colour[3];     /* +64..+66 */
+    uint8_t alpha;         /* +67 */
+    int32_t mode;          /* +68: 0 bars drawn at once, 1 faded in, 2 ... */
+    int32_t speed;         /* ICB 0x4df7e8: lines a cycle */
+    int32_t alpha_step;    /* ICB 0x4df7ec */
+    int32_t cycle;         /* ICB 0x4df7f0: 0 when no change runs */
+} Bars;
+
+/* ICB 0x427300: one cycle of the bars moving to `percent` of half the
+ * screen (0: away) over `cycles` cycles. Returns the script code. */
+int bars_cycle(Bars *b, int32_t mode, const int32_t colour[3], int32_t percent, int32_t cycles);
+
 /* ICB 0x427550, ED 0x432ce0: one cycle of a fade to (up) or from the
  * overlay over `cycles` cycles. Returns the script code: REPEAT until
  * it ends. Up leaves the overlay on at full alpha; down turns it off. */

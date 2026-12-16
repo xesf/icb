@@ -1977,6 +1977,39 @@ static int fn_fade(void *ctx, ScriptValue *result, ScriptValue *params)
     return fade_op(ctx, (int32_t)params[0], params[1] != 0, params + 2, params + 5, params[8], 0);
 }
 
+/* ICB 0x427300's start: before the camera is loaded, the bars move at
+ * once. */
+static int bars_op(void *ctx, int32_t mode, const int32_t colour[3], int32_t percent, int32_t cycles)
+{
+    Session *s = ctx;
+
+    if (!s->cameras.set.loaded)
+        cycles = 1;
+    return bars_cycle(&s->game->bars, mode, colour, percent, cycles);
+}
+
+/* ICB 0x4272c0: op 312, fn_screen_bars(mode, r, g, b, percent, cycles),
+ * our name: bars over the top and bottom of the screen, each percent of
+ * half its height; mode 0 draws them at once, 1 fades them in or out,
+ * 2 puts them in place and fades them. */
+static int fn_screen_bars(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t c[3] = { (int32_t)params[1], (int32_t)params[2], (int32_t)params[3] };
+
+    (void)result;
+    return bars_op(ctx, (int32_t)params[0], c, (int32_t)params[4], (int32_t)params[5]);
+}
+
+/* ICB 0x4270a0: op 203, fn_widescreen(on), our name: black bars of 27%
+ * (64 lines each) in 6 cycles, or away. */
+static int fn_widescreen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t c[3] = { 0, 0, 0 };
+
+    (void)result;
+    return bars_op(ctx, 0, c, params[0] ? 27 : 0, 6);
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3327,6 +3360,8 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_screen_bars", fn_screen_bars },
+    { "fn_widescreen", fn_widescreen },
     { "fn_sync_with_object", fn_sync_with_object },
     { "fn_set_shadows", fn_set_shadows },
     { "fn_radial_interact", fn_radial_interact },
