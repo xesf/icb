@@ -121,6 +121,16 @@ static void test_flat(void)
     for (k = 0, inside = 0; k < 16 * 16; k++)
         inside += px[k] != 0;
     CHECK(inside == 0);
+    /* The Gouraud filler keeps the first corner's top byte. */
+    v[0].colour = 0x40202020u, v[1].colour = v[2].colour = 0x00202020u;
+    memset(px, 0, sizeof(px));
+    raster_gouraud(&t, v, 3, 9);
+    for (k = 0, inside = 0; k < 16 * 16; k++)
+        if (px[k] != 0) {
+            inside++;
+            CHECK(px[k] >> 24 == 0x40);
+        }
+    CHECK(inside > 0);
 }
 
 /* The gun's effects in front of a camera looking down z, 1000 away. */

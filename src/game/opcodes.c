@@ -1075,6 +1075,38 @@ static int fn_set_mega_dynamic_light(void *ctx, ScriptValue *result, ScriptValue
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x40d880: the puffs start again, one after another, below the
+ * floor of -64. */
+static void smoke_reset(Smoke *k)
+{
+    int i;
+
+    k->floor = -64;
+    for (i = 0; i < 8; i++) {
+        k->done[i] = 0;
+        k->life[i] = (int16_t)(k->floor + (k->mode != 1 ? 2 * i : 4 * i));
+    }
+    k->finished = 0;
+}
+
+/* ICB 0x40d800: fn_set_smoke(mode, x, y, z), our name. The current
+ * character smokes from (x, y, z) in its space: mode 0 none, 1 a steady
+ * trail, 2 one breath out (a guard exhaling his cigarette). */
+static int fn_set_smoke(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL)
+        return SCRIPT_FN_CONTINUE;
+    m->smoke.mode = (uint8_t)params[0];
+    smoke_reset(&m->smoke);
+    m->smoke.pos[0] = (int16_t)params[1];
+    m->smoke.pos[1] = (int16_t)params[2];
+    m->smoke.pos[2] = (int16_t)params[3];
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
  * 150 up and 100 ahead of the current character, reaching 200, and a
  * shot: a flash at its gun and a spent case (stage.c). */
@@ -2118,6 +2150,7 @@ static const struct {
     { "fn_set_dynamic_light", fn_set_dynamic_light },
     { "fn_set_mega_dynamic_light", fn_set_mega_dynamic_light },
     { "fn_gun_flash", fn_gun_flash },
+    { "fn_set_smoke", fn_set_smoke },
     { "fn_floor_and_floor_camera_linked", fn_floor_and_floor_camera_linked },
     { "fn_switch_to_manual_camera", fn_switch_to_manual_camera },
     { "fn_release_manual_camera", fn_release_manual_camera },

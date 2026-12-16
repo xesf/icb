@@ -297,9 +297,14 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
                     } else {
                         for (ch = 0; ch < 3; ch++)
                             out |= (uint32_t)((uint16_t)(lane[ch] + 0x8000) >> 8) << (8 * ch);
+                        /* The fourth lane: the first corner's top byte,
+                         * with no step (gfxlib 0x10002720). It picks how
+                         * the pixel is laid over the scene (depth.c). */
+                        out |= v[0].colour & 0xff000000u;
                     }
-                    /* The top byte is 0, as the colour's fourth lane: it
-                     * picks how the pixel is laid over the scene (depth.c). */
+                    /* Textured, the top byte is 0 here: the original's
+                     * fourth lane goes through its texel span code
+                     * (0x1000b2a8), not reversed. */
                     px[x] = out;
                     if (zb)
                         zb[x] = z;

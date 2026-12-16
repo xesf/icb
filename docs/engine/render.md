@@ -168,7 +168,10 @@ of 128 shows the texel as it is. It writes the depth with no test.
 
 The filler writes the pixel's top byte from the colour's fourth lane,
 which is 0 for the characters: it picks how the pixel is laid over the
-scene, below.
+scene, below. `DrawGouraudUnTexturedPolygon` (gfxlib `0x10002720`)
+starts that lane at the first corner's top byte and never steps it, so
+a whole polygon takes the first corner's mode; the flash and the smoke
+are added this way.
 
 ## Behind the scenery
 
@@ -250,7 +253,7 @@ space, its height less the origin's, and there:
 The flash is 6 triangles from the muzzle: two thin ones 40 ahead and
 four petals 20 ahead, reaching 40 out to the four sides. They are
 Gouraud shaded, (192, 128, 32) at the muzzle and (32, 16, 8) at the
-tips, and added to the scene (E1 mode `0x20`). All 6 go into the
+tips, and added to the scene (E1 word `0xe1000220`: mode 1, add). All 6 go into the
 muzzle's bucket.
 
 The case is a box 2 × 2 × 4 (corners at `0x4a5020`, quads at
@@ -281,9 +284,54 @@ it is gone.
 Not done: when the character turns a bone (aiming, vox `+1798` = 1),
 the original turns the hand's point with it.
 
+## Smoke
+
+A mega can breathe out smoke (mega `+1124`, our name): opcode 342
+(`fn_set_smoke`, our name; ICB `0x40d800`) sets the mode and a point in
+the character's space, and starts 8 puffs again (`0x40d880`). The
+guards smoking a cigarette use mode 2 at `(0, 60, 20)` after
+"dropping_hand_and_exhaling"; a guard in 1qyuoaa turns mode 1 on and
+off at `(0, 50, 20)`.
+
+| Offset | Field |
+|---|---|
+| `+0` | x, y, z (16 bits each) |
+| `+8` | life of each puff (16 bits): drawn while above 0 |
+| `+24` | each puff's offset ahead (signed byte) |
+| `+32` | each puff's offset up (signed byte) |
+| `+40` | each puff's size (signed byte) |
+| `+48` | each puff has started |
+| `+56` | floor (16 bits): -64 |
+| `+58` | mode: 0 none, 1 steady, 2 one breath |
+| `+59` | the breath is finished |
+
+The puffs start below the floor, one after another: puff `i` at
+`floor + 4i` (mode 1) or `floor + 2i` (mode 2). While the mega runs its
+script in view, each cycle (ICB `0x40d8c0`):
+
+- mode 1: each puff drifts ahead by `rand() % 4` and down by
+  `rand() % 2`, grows by 2 and loses 4 of its life;
+- mode 2: each goes 2 ahead and 6 up, grows by 4 and loses 2.
+
+A puff whose life falls to the floor starts again at 32, at the point,
+size 2 (mode 1) or 4 (mode 2). In mode 2 the breath is finished once all
+8 have started, and its puffs no longer start again; once all have
+fallen to the floor, the mode becomes 0. The original then clears the
+"started" marks of puffs 0 and 4 to 7 only.
+
+ICB `0x401ba0` draws the first 4 puffs (mode 1) or all 8 (mode 2). It
+takes 8 random numbers, `rand() % 5 - 2`, each frame, for the corners;
+we take them once a cycle in the stage, so that the logic's random
+numbers do not depend on the window. A puff of depth `d` (the camera's
+z / 4) has size `s = (size << 7) / d` and is drawn when `s` is not 0
+(ICB `0x4019b0`): 12 triangles of grey `2 * life`, added to the scene,
+from the centre to corners `(w cos a, h sin a)`, with `w = 3s / 2` and
+`h = s`, each moved by the next of the random numbers. The angle `a`
+steps by `341 / 4096` of a radian, not of a turn, so the fan only opens
+to about one radian, below and to the right of the centre.
+
 ## On the screen
 
 ICB `0x475ed0` then works out each character's box on the screen
-(`0x401880`), taking in the flash, the case and the mega's `+1124`
-(`0x401ba0`, not done). The box and the screen shake offset are not
-done yet.
+(`0x401880`), taking in the flash, the case and the smoke. The box and
+the screen shake offset are not done yet.

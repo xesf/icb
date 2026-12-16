@@ -79,6 +79,20 @@ typedef struct {
     int32_t back[3];
 } Lights;
 
+/* A character's smoke (mega +1124, our name): 8 puffs from a point
+ * in its space, each rising for a while from it (ICB 0x40d800). */
+typedef struct {
+    int16_t pos[3];    /* +0 */
+    int16_t life[8];   /* +8: drawn while above 0, at brightness 2 * life */
+    uint8_t dz[8];     /* +24: (signed) out from the point, ahead */
+    uint8_t dy[8];     /* +32: (signed) up */
+    uint8_t size[8];   /* +40: (signed) */
+    uint8_t done[8];   /* +48: has had its turn */
+    int16_t floor;     /* +56: a puff starts again below this life; -64 */
+    uint8_t mode;      /* +58: 0 none, 1 steady (4 puffs), 2 one breath (8) */
+    uint8_t finished;  /* +59 */
+} Smoke;
+
 /* A primitive waiting in the ordering table. */
 typedef struct {
     uint8_t              flat;       /* one colour, the first corner's (0x420aa0) */
@@ -123,6 +137,10 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
 void model_flash(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3]);
 /* ICB 0x401e00: a spent case at at, of brightness 0..200. */
 void model_case(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3], uint32_t brightness);
+
+/* ICB 0x401ba0: the smoke's puffs, each with jitter (8 values,
+ * -2..2) on its corners. */
+void model_smoke(PrimList *out, const ActorPlace *a, const Projection *p, const Smoke *smoke, const int32_t jitter[8]);
 
 /* ICB 0x4351a0: draws the list, far to near, and empties it. */
 void prims_draw(PrimList *l, const RasterTarget *dst);

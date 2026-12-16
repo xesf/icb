@@ -27,6 +27,7 @@
 #include "vox.h"
 #include "stage.h"
 #include "../script/globals.h"
+#include "../gfx/model.h"
 #include "../script/object.h"
 #include "../script/vm.h"
 
@@ -77,6 +78,7 @@ typedef struct {
                                 * frame with a hand marker the stage
                                 * throws out a case and flashes the gun
                                 * (ICB 0x475ed0) */
+    Smoke    smoke;            /* +1124: puffs from its mouth (stage.c) */
     /* The spent case (ICB 0x40c880, 0x40c8d0), in its space. */
     uint8_t  case_flying;      /* +1326 */
     int16_t  case_pos[3];      /* +1310 */

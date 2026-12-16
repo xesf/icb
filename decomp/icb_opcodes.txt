@@ -342,7 +342,7 @@
 339	0040d350	
 340	0042c0e0	
 341	0042c100	fn_is_dead_body_on_our_floor
-342	0040d7e0	
+342	0040d7e0	fn_set_smoke
 343	004411c0	fn_set_dynamic_light
 344	004411e0	fn_set_mega_dynamic_light
 345	00466f50	

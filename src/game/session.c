@@ -17,6 +17,7 @@
 #include "custom.h"
 #include "../core/clu.h"
 #include "../core/hash.h"
+#include "../core/random.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -505,6 +506,54 @@ static double player_height_gap(const Session *s)
     return fabs(L->mega->y - s->logic[s->player_id].mega->y);
 }
 
+/* ICB 0x40d8c0: the puffs rise. A steady trail's drift ahead by
+ * 0..3 and down by 0..1 and grow by 2, losing 4 of their life; a
+ * breath's go 2 ahead and 6 up and grow by 4, losing 2. A puff whose
+ * life falls to the floor starts again at 32, unless the breath is
+ * finished. A breath is finished when all 8 have started; when all have
+ * started again since, it stops. The original clears the "started"
+ * marks of puffs 0 and 4..7 only, then. */
+static void smoke_cycle(Smoke *k)
+{
+    int i, started = 0;
+
+    if (!k->mode)
+        return;
+    for (i = 0; i < 8; i++) {
+        if (k->mode == 1) {
+            k->dz[i] = (uint8_t)(k->dz[i] + msvc_rand() % 4);
+            k->dy[i] = (uint8_t)(k->dy[i] - msvc_rand() % 2);
+            k->size[i] = (uint8_t)(k->size[i] + 2);
+            k->life[i] = (int16_t)(k->life[i] - 4);
+        } else {
+            k->dz[i] = (uint8_t)(k->dz[i] + 2);
+            k->dy[i] = (uint8_t)(k->dy[i] + 6);
+            k->size[i] = (uint8_t)(k->size[i] + 4);
+            k->life[i] = (int16_t)(k->life[i] - 2);
+        }
+        if (k->life[i] <= k->floor) {
+            if (!k->finished || k->mode != 2) {
+                k->dz[i] = k->dy[i] = 0;
+                k->size[i] = k->mode == 1 ? 2 : 4;
+                k->life[i] = 32;
+            }
+            k->done[i] = 1;
+        }
+        if (k->done[i])
+            started++;
+    }
+    if (k->mode == 2 && started == 8) {
+        if (k->finished) {
+            k->mode = 0;
+        } else {
+            k->finished = 1;
+            k->done[0] = 0;
+            for (i = 4; i < 8; i++)
+                k->done[i] = 0;
+        }
+    }
+}
+
 /* ICB 0x40c8d0: the current character's spent case moves out 4 (then
  * less) and falls, dimming; the first time it drops below its floor it
  * bounces with the sound "tinkle" (the object's "tinkle_sfx" variable,
@@ -562,6 +611,7 @@ static void mega_update(Session *s)
     if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id)) {
         if (m->lamp_cycles > 0)
             m->lamp_cycles--;
+        smoke_cycle(&m->smoke);
         case_cycle(s);
     }
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);

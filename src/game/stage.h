@@ -31,6 +31,8 @@ typedef struct {
     uint8_t     case_flying;   /* its spent case, as it was then */
     uint8_t     case_bright;
     int16_t     case_pos[3];
+    Smoke       smoke;         /* its smoke, as it was then */
+    int32_t     smoke_jitter[8];
 } StageActor;
 
 typedef struct {

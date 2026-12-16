@@ -8,8 +8,8 @@ addr	size	kind	status	name	match	src	hint
 00401600	592	game	reversed	MulMatrix		src/game/camera.c:mul_matrix	
 00401850	42	game	todo				
 00401880	298	game	named				screen box: the muzzle flash (0x4022b0), the spent case (0x401e00), mega +1124 (0x401ba0); 1 when on the screen; draws via src/game/stage.c:stage_draw_actors
-004019b0	491	game	todo				
-00401ba0	593	game	todo				
+004019b0	491	game	reversed			src/gfx/model.c:puff	a puff: 12 additive G3 (E1 0xe1000220, 0x32) of grey 2*life fanned to an ellipse with jitter; the angle steps 341/4096 radian, so it only opens to ~1 radian
+00401ba0	593	game	reversed			src/gfx/model.c:model_smoke	smoke puffs: 8 rand()%5-2 jitter per frame; 4 (mode 1) or 8 puffs with life > 0 at pos + (0, dy, dz); size (char << 7) / depth, w = 3*size>>1
 00401e00	1195	game	reversed			src/gfx/model.c:model_case	a spent case: box 2x2x4 (0x4a5020, quads 0x4a5050), 6 G4 quads (0x38), ends 255/256 and 100/256 of +1325; bucket of the last corner
 004022b0	1876	game	reversed			src/gfx/model.c:model_flash	muzzle flash: 18 points, 6 additive G3 (E1 0x20, 0x32) from the muzzle, centre (192,128,32), tips (32,16,8); bucket of the muzzle
 00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; neck/jaw turns and the pose bone not yet
@@ -94,11 +94,11 @@ addr	size	kind	status	name	match	src	hint
 0040d540	156	game	todo	fn_set_neck_bone			fn_set_neck_bone called by non mega %s
 0040d5e0	139	game	todo				fn_set_neck_vector called by non mega %s
 0040d670	360	game	todo				This file is not searchable by name and was created as such (name %s)
-0040d7e0	24	game	todo				optable[342]@4c69d8
-0040d800	100	game	todo				
+0040d7e0	24	game	todo	op_fn_set_smoke			optable[342]@4c69d8
+0040d800	100	game	reversed	fn_set_smoke		src/game/opcodes.c:fn_set_smoke	op 342, our name: mega smoke (+1124) mode (+1182: 0 off, 1 steady, 2 one breath) at x, y, z in its space
 0040d870	12	game	todo				
-0040d880	58	game	todo				
-0040d8c0	295	game	todo				
+0040d880	58	game	reversed			src/game/opcodes.c:smoke_reset	smoke reset: floor -64, life floor + 4i (mode 1) or 2i, done and finished cleared
+0040d8c0	295	game	reversed			src/game/session.c:smoke_cycle	smoke per cycle: mode 1 dz += rand%4, dy -= rand%2, size += 2, life -= 4; mode 2 +2, +6, +4, -2; respawn at 32 below the floor; breath ends after two rounds of starts (clears done[0], done[4..7] only)
 0040d9f0	24	game	reversed	op_fn_floor_and_floor_camera_linked		src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[149]@4c69d8
 0040da10	24	game	reversed	op_fn_switch_to_manual_camera		src/game/opcodes.c:fn_switch_to_manual_camera	optable[176]@4c69d8
 0040da30	24	game	reversed	op_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	optable[177]@4c69d8

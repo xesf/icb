@@ -117,7 +117,7 @@ const char *const icb_opnames[419] = {
     "fn_shadows_on", "fn_shadows_off", "fn_set_neck_bone",
     "fn_336", "fn_337", "fn_338",
     "fn_339", "fn_340", "fn_is_dead_body_on_our_floor",
-    "fn_342", "fn_set_dynamic_light", "fn_set_mega_dynamic_light",
+    "fn_set_smoke", "fn_set_dynamic_light", "fn_set_mega_dynamic_light",
     "fn_345", "fn_spectre_route_to_mega", "fn_set_shade_percentage",
     "fn_can_hear_players_feet", "fn_349", "fn_350",
     "fn_351", "fn_do_not_disturb", "fn_has_mega_our_height",

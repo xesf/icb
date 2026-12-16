@@ -831,6 +831,70 @@ void model_flash(PrimList *out, const ActorPlace *a, const Projection *p, const 
     }
 }
 
+/* ICB 0x4019b0: a puff of smoke at (x, y) on the screen, of depth d:
+ * a fan of 12 triangles of one grey, added to the scene, from the
+ * centre to an ellipse of radii w and h with its corners moved by the
+ * jitter. The angle steps 341 / 4096 of a radian, not of a turn, so the
+ * fan only opens to about a radian, below and right of the centre. */
+static void puff(PrimList *out, int16_t x, int16_t y, int32_t d, uint8_t grey, int16_t w, int16_t h,
+                 const int32_t jitter[8])
+{
+    int32_t px = (int32_t)(int64_t)(cos(0.0) * w), py = (int32_t)(int64_t)(sin(0.0) * h), nx, ny;
+    uint32_t colour = 0x40000000u | (uint32_t)grey << 16 | (uint32_t)grey << 8 | grey;
+    uint32_t angle = 0, j = (uint32_t)x & 7;
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        double a;
+        Prim *q;
+
+        angle = (angle + 341) & 0xfff;
+        a = (double)angle * (double)0.000244140625f;
+        nx = (int32_t)(int64_t)(cos(a) * w) + jitter[j];
+        j = (j + 1) & 7;
+        ny = (int32_t)(int64_t)(sin(a) * h) + jitter[j];
+        j = (j + 1) & 7;
+        if ((q = effect_prim(out, d, out->count)) == NULL)
+            return;
+        q->v[0].x = (SCREEN_W / 2 + x) * 65536;
+        q->v[0].y = (SCREEN_H / 2 + y) * 65536;
+        q->v[1].x = (SCREEN_W / 2 + (int16_t)(x + px)) * 65536;
+        q->v[1].y = (SCREEN_H / 2 + (int16_t)(y + py)) * 65536;
+        q->v[2].x = (SCREEN_W / 2 + (int16_t)(x + nx)) * 65536;
+        q->v[2].y = (SCREEN_H / 2 + (int16_t)(y + ny)) * 65536;
+        q->v[0].colour = q->v[1].colour = q->v[2].colour = colour;
+        px = nx, py = ny;
+    }
+}
+
+void model_smoke(PrimList *out, const ActorPlace *a, const Projection *p, const Smoke *smoke, const int32_t jitter[8])
+{
+    int n = smoke->mode == 2 ? 8 : 4, i;
+    Mat s;
+
+    if (smoke->mode == 0)
+        return;
+    screen_matrix(a, p, &s);
+    for (i = 0; i < n; i++) {
+        int32_t v[1][3], d, size;
+        ScreenVertex sv;
+
+        if (smoke->life[i] <= 0)
+            continue;
+        v[0][0] = smoke->pos[0];
+        v[0][1] = (int16_t)(smoke->pos[1] + (int8_t)smoke->dy[i]);
+        v[0][2] = (int16_t)(smoke->pos[2] + (int8_t)smoke->dz[i]);
+        project(&s, p->focal, 0, v, 1, &sv);
+        d = sv.z / 4;
+        if (d == 0)
+            continue;   /* the original divides by it */
+        size = ((int8_t)smoke->size[i] << 7) / d;
+        if (size != 0)
+            puff(out, (int16_t)sv.x, (int16_t)sv.y, d, (uint8_t)(2 * smoke->life[i]), (int16_t)(3 * size >> 1),
+                 (int16_t)size, jitter);
+    }
+}
+
 /* ICB 0x435280: a triangle of 16.16 corners whose high words of the
  * cross products say it faces away, as the clipped polygons test it. */
 static int faces_away(const RasterVertex *v)

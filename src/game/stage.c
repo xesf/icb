@@ -23,6 +23,7 @@
 
 #include "../core/clu.h"
 #include "../core/hash.h"
+#include "../core/random.h"
 #include "../gfx/depth.h"
 #include "../gfx/lights.h"
 #include "../gfx/model.h"
@@ -145,6 +146,13 @@ static void shot(Mega *m, StageActor *a, const uint8_t *raj)
     a->case_flying = m->case_flying;
     a->case_bright = m->case_bright;
     memcpy(a->case_pos, m->case_pos, sizeof(a->case_pos));
+    /* ICB 0x401ba0, drawing the smoke, takes 8 random numbers each
+     * frame; they are taken here, once a cycle, so that the logic's
+     * random numbers do not depend on the window. */
+    a->smoke = m->smoke;
+    if (m->smoke.mode)
+        for (k = 0; k < 8; k++)
+            a->smoke_jitter[k] = msvc_rand() % 5 - 2;
 }
 
 /* ICB 0x474900 (which characters), 0x476450 (their lights) and
@@ -267,6 +275,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             model_flash(&prims, &a->place, &proj, a->flash_at);
         if (a->case_flying)
             model_case(&prims, &a->place, &proj, a->case_pos, a->case_bright);
+        model_smoke(&prims, &a->place, &proj, &a->smoke, a->smoke_jitter);
         drawn++;
     }
     /* Into a buffer of their own, then over the scene, behind what is in

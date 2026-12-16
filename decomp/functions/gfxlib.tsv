@@ -10,7 +10,7 @@ addr	size	kind	status	name	match	src	hint
 10001510	2253	game	todo	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z
 10001de0	2145	game	todo	?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
 10002650	205	game	todo				
-10002720	1846	game	reversed	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud	export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
+10002720	1846	game	reversed	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud	export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z; 4th lane = first corner top byte, no step
 10002e60	81	game	todo				
 10002ec0	280	game	todo				
 10002fe0	2959	game	reversed	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z; part: linear texels, no tiles
@@ -25,7 +25,7 @@ addr	size	kind	status	name	match	src	hint
 10004980	17	game	todo				
 100049a0	232	game	todo				
 10004a88	59	game	reversed			src/gfx/raster.c:raster_flat	flat span: colour and depth, no test
-10004ac3	203	game	todo				
+10004ac3	203	game	reversed			src/gfx/raster.c:raster_gouraud	Gouraud span: 4 MMX lanes biased 0x8000, >> 8, packed; depth word with no test
 10004b8e	1070	game	todo				
 10004fbc	252	game	todo				
 100050b8	3426	game	todo				
