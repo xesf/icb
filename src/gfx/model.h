@@ -83,6 +83,8 @@ typedef struct {
 typedef struct {
     uint8_t              flat;       /* one colour, the first corner's (0x420aa0) */
     uint8_t              textured;
+    uint8_t              cull;       /* tested at drawing (ICB 0x435280) */
+    uint8_t              part;       /* which triangle of a quad */
     uint16_t             z;          /* +6: written to the depth buffer */
     uint32_t             bucket;
     uint32_t             order;
@@ -116,6 +118,11 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
  * byte the blend mode). */
 void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const ActorPlace *a,
                   const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y);
+
+/* ICB 0x4022b0: the muzzle flash at at (the character's space). */
+void model_flash(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3]);
+/* ICB 0x401e00: a spent case at at, of brightness 0..200. */
+void model_case(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3], uint32_t brightness);
 
 /* ICB 0x4351a0: draws the list, far to near, and empties it. */
 void prims_draw(PrimList *l, const RasterTarget *dst);

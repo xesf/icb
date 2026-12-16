@@ -26,6 +26,11 @@ typedef struct {
     Lights      lights;
     int32_t     floor_y; /* its feet's height, where its shadow falls */
     uint8_t     shadow;  /* it casts one (fn_shadows_on) */
+    uint8_t     flash;   /* its gun flashes, at flash_at (its space) */
+    int16_t     flash_at[3];
+    uint8_t     case_flying;   /* its spent case, as it was then */
+    uint8_t     case_bright;
+    int16_t     case_pos[3];
 } StageActor;
 
 typedef struct {

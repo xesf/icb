@@ -7,11 +7,11 @@ addr	size	kind	status	name	match	src	hint
 00401000	1531	game	reversed	box_off_screen		src/game/camera.c:camera_box_off_screen	
 00401600	592	game	reversed	MulMatrix		src/game/camera.c:mul_matrix	
 00401850	42	game	todo				
-00401880	298	game	named				screen box: of the bones (0x4022b0), the gun flash (0x401e00), mega +1124 (0x401ba0); 1 when on the screen
+00401880	298	game	named				screen box: the muzzle flash (0x4022b0), the spent case (0x401e00), mega +1124 (0x401ba0); 1 when on the screen; draws via src/game/stage.c:stage_draw_actors
 004019b0	491	game	todo				
 00401ba0	593	game	todo				
-00401e00	1195	game	todo				
-004022b0	1876	game	todo				
+00401e00	1195	game	reversed			src/gfx/model.c:model_case	a spent case: box 2x2x4 (0x4a5020, quads 0x4a5050), 6 G4 quads (0x38), ends 255/256 and 100/256 of +1325; bucket of the last corner
+004022b0	1876	game	reversed			src/gfx/model.c:model_flash	muzzle flash: 18 points, 6 additive G3 (E1 0x20, 0x32) from the muzzle, centre (192,128,32), tips (32,16,8); bucket of the muzzle
 00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; neck/jaw turns and the pose bone not yet
 00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
 00405010	336	game	todo				
@@ -79,8 +79,8 @@ addr	size	kind	status	name	match	src	hint
 0040c6c0	201	game	reversed	_barrier_handler_Get_anim_barriers		src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
 0040c790	201	game	reversed	barriers_mega_props		src/game/barriers.c:barriers_mega_props	
 0040c860	31	game	todo				
-0040c880	75	game	named				starts the gun flash at a point: mega +1326 = 1, +1310 point, +1318 4, +1320 16, +1325 200
-0040c8d0	415	game	todo				
+0040c880	75	game	reversed			src/game/stage.c:shot	throws out a spent case at a point: mega +1326 = 1, +1310 point, +1318 vx 4, +1320 vy 16, +1322 floor, +1324 bounces 0, +1325 brightness 200
+0040c8d0	415	game	reversed			src/game/session.c:case_cycle	the spent case flies: vy -= 8, moves, dims by 8; below -floor bounces once (vy/-2, vx/2) with sound "tinkle" (lvar tinkle_sfx or cartridge_tinkle), then gone
 0040ca70	295	game	todo				mega %s speaking but has no jaw bone!
 0040cba0	375	game	todo				
 0040cd20	1443	game	todo				state
@@ -927,7 +927,7 @@ addr	size	kind	status	name	match	src	hint
 004351a0	50	game	todo				
 004351e0	25	game	todo				
 00435200	115	game	todo				
-00435280	85	game	todo				
+00435280	85	game	reversed			src/gfx/model.c:faces_away	cull test of a 16.16 triangle from the high words of the cross products
 004352e0	568	game	todo				
 00435520	304	game	todo				
 00435650	1556	game	todo				
@@ -938,8 +938,8 @@ addr	size	kind	status	name	match	src	hint
 004366e0	198	game	todo				
 004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done
 00436930	384	game	todo				
-00436ab0	493	game	todo				
-00436ca0	554	game	todo				
+00436ab0	493	game	named				G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipping (0x437940) not done
+00436ca0	554	game	reversed			src/gfx/model.c:prims_draw	G4 quad: corners 0,1,3,2 fanned into triangles, each culled (0x435280), to DrawGouraudUnTexturedPolygon; clipping (0x437940) not done
 00436ed0	567	game	todo				
 00437110	609	game	todo				
 00437380	683	game	reversed			src/gfx/model.c:add_prim	GT3 to gfxlib vertices
@@ -1805,7 +1805,7 @@ addr	size	kind	status	name	match	src	hint
 004754a0	173	game	todo				
 00475550	62	game	todo				Cant open texture:palette %s:%s\n
 00475590	2365	game	named				Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: mesh, mesh_shadow.rap, pose, bones, then 0x402a10; sets mega +1336 in shadow (stage.c:stage_update)
-00475ed0	1219	game	named				L:\cpp\px\engine\stagedraw_pc_poly.cpp; a character's screen box (0x401880); starts the gun flash at the frame's marker when mega +1345 is set
+00475ed0	1219	game	named				L:\cpp\px\engine\stagedraw_pc_poly.cpp; after a shot (mega +1345), the first frame whose marker 1 is INT/INT0 throws out a case (0x40c880) and flashes the gun there (src/game/stage.c:shot); turned-bone case (vox +1798) not done; then the screen box (0x401880)
 004763a0	173	game	todo				
 00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient; tiles and layers in src/gfx/depth.c:depth_composite
 00477b50	5	thunk	todo				

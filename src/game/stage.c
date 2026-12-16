@@ -113,6 +113,40 @@ static const uint8_t *anim_rab(const VoxImage *v, uint32_t type, uint32_t *size)
     return v->file->data + e->offset;
 }
 
+/* ICB 0x475ed0 (part): after a shot, the first frame whose second
+ * marker is the hand's (INT or INT0) throws out a case from the hand
+ * (ICB 0x40c880) and flashes the gun there, both in the character's
+ * space, the hand's height taken from the origin's. Not done: when the
+ * character turns a bone (vox +1798 == 1, aiming), the original turns
+ * the point with it. */
+static void shot(Mega *m, StageActor *a, const uint8_t *raj)
+{
+    RajMarker hand;
+    int16_t at[3];
+    int k;
+
+    a->flash = 0;
+    if (m->shot && raj_marker_count(raj, a->frame) > 1 &&
+        ((hand = raj_marker(raj, a->frame, 1)).type == RAJ_MARKER_INT || hand.type == RAJ_MARKER_INT0)) {
+        at[0] = (int16_t)hand.x;
+        at[1] = (int16_t)(hand.y - raj_marker(raj, a->frame, 0).y);
+        at[2] = (int16_t)hand.z;
+        m->shot = 0;
+        a->flash = 1;
+        m->case_flying = 1;
+        m->case_floor = 0;
+        for (k = 0; k < 3; k++)
+            a->flash_at[k] = m->case_pos[k] = at[k];
+        m->case_vx = 4;
+        m->case_vy = 16;
+        m->case_bright = 200;
+        m->case_bounces = 0;
+    }
+    a->case_flying = m->case_flying;
+    a->case_bright = m->case_bright;
+    memcpy(a->case_pos, m->case_pos, sizeof(a->case_pos));
+}
+
 /* ICB 0x474900 (which characters), 0x476450 (their lights) and
  * 0x475590 (the shadow flag; ED 0x46f8e0). */
 void stage_update(Session *s)
@@ -160,6 +194,7 @@ void stage_update(Session *s)
             a->anim = (uint32_t)L->anim;
             a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
             model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->pan, L->anim_pan);
+            shot(m, a, raj);
             /* ICB 0x476450: the camera's ambient, plus the character's
              * own: a highlight (ICB 0x46b3d0) behind an option that is
              * always off (0x922371, see render.md). */
@@ -227,6 +262,11 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             if (shadow_data != NULL && rap_read(&shadow, shadow_data, shadow_size))
                 model_shadow(&prims, &mesh, &shadow, &f, &a->place, &proj, down, 0x80808080u, a->floor_y);
         }
+        /* ICB 0x401880: then the gun's flash and its spent case. */
+        if (a->flash)
+            model_flash(&prims, &a->place, &proj, a->flash_at);
+        if (a->case_flying)
+            model_case(&prims, &a->place, &proj, a->case_pos, a->case_bright);
         drawn++;
     }
     /* Into a buffer of their own, then over the scene, behind what is in

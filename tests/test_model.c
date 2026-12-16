@@ -123,6 +123,37 @@ static void test_flat(void)
     CHECK(inside == 0);
 }
 
+/* The gun's effects in front of a camera looking down z, 1000 away. */
+static void test_effects(void)
+{
+    static PrimList l;
+    ActorPlace a;
+    Projection p;
+    const int16_t at[3] = { 0, 0, 0 };
+    int k;
+
+    memset(&a, 0, sizeof(a));
+    memset(&p, 0, sizeof(p));
+    a.m[0] = a.m[4] = a.m[8] = 4096;
+    p.m[0] = p.m[4] = p.m[8] = 4096;
+    p.t[2] = 1000;
+    p.focal = 100;
+    l.count = 0;
+    model_flash(&l, &a, &p, at);
+    CHECK(l.count == 6);
+    for (k = 0; k < 6; k++)
+        CHECK(l.prim[k].v[0].colour == 0x40c08020u && l.prim[k].v[1].colour == 0x40201008u &&
+              l.prim[k].bucket == 1000 / 4 + 5 && l.prim[k].z == 250 >> 2 && !l.prim[k].cull);
+    l.count = 0;
+    model_case(&l, &a, &p, at, 200);
+    CHECK(l.count == 12);
+    /* The near end (z 0) at 199, the far end (z 4) at 78; the bucket
+     * is the last corner's, 1004 / 4 + 5. */
+    CHECK(l.prim[0].v[0].colour == 0xc7c7c7u && l.prim[0].cull && l.prim[0].part == 0 && l.prim[1].part == 1);
+    CHECK(l.prim[10].v[0].colour == 0x4e4e4eu && l.prim[0].bucket == 1004 / 4 + 5);
+    l.count = 0;
+}
+
 static void test_lights(void)
 {
     CameraLights c;
@@ -229,6 +260,7 @@ int main(void)
     test_rab();
     test_raster();
     test_flat();
+    test_effects();
     test_lights();
     test_depth();
     if (failures)

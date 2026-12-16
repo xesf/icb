@@ -493,6 +493,8 @@ static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3
         return;
     p = &out->prim[out->count];
     p->flat = 0;
+    p->cull = 0;
+    p->part = 0;
     p->textured = tex != NULL;
     p->texture = tex;
     for (k = 0; k < 3; k++) {
@@ -528,6 +530,22 @@ static int visible(const ScreenVertex *sv, const uint32_t idx[3], uint32_t n)
     return (c->y - a->y) * (b->x - a->x) - (c->x - a->x) * (b->y - a->y) > 0;
 }
 
+/* The camera times the character's place (the original's 52-byte
+ * record that 0x402a10 and 0x401880 copy to 0x935800). */
+static void screen_matrix(const ActorPlace *a, const Projection *p, Mat *s)
+{
+    int32_t am[9], cm[9];
+    int k;
+
+    for (k = 0; k < 9; k++) {
+        am[k] = a->m[k];
+        cm[k] = p->m[k];
+    }
+    mul(cm, am, s->m);
+    for (k = 0; k < 3; k++)
+        s->t[k] = (cm[3 * k] * a->pos[0] + cm[3 * k + 1] * a->pos[1] + cm[3 * k + 2] * a->pos[2]) / 4096 + p->t[k];
+}
+
 /* ICB 0x405350 (part), with the emitters 0x41f560 (0x0d), 0x41ed30
  * (0x0c) and 0x41e690 (0x4d). */
 void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
@@ -537,21 +555,14 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
     static ScreenVertex sv[MODEL_VERTICES];
     Mat bones[MODEL_BONES], s;
     LocalLights ll;
-    int32_t am[9], cm[9], actor_rot[9], root[9], ident[9];
+    int32_t actor_rot[9], root[9], ident[9];
     uint32_t n, i, k;
     const uint8_t *d = mesh->data;
     static const uint8_t grey[3] = { 128, 128, 128 };
 
     pose_bones(mesh, frame, bones);
 
-    /* The camera times the character's place. */
-    for (k = 0; k < 9; k++) {
-        am[k] = a->m[k];
-        cm[k] = p->m[k];
-    }
-    mul(cm, am, s.m);
-    for (k = 0; k < 3; k++)
-        s.t[k] = (cm[3 * k] * a->pos[0] + cm[3 * k + 1] * a->pos[1] + cm[3 * k + 2] * a->pos[2]) / 4096 + p->t[k];
+    screen_matrix(a, p, &s);
 
     /* The lights in the model's space (ICB 0x402a10): the character's
      * turn, then the root bone's turns about x (plus a quarter turn) and
@@ -748,14 +759,150 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
     }
 }
 
+/* A primitive of the gun's effects: its bucket and depth from one
+ * depth d, as ICB 0x419560 takes them (inlined in 0x4022b0 and
+ * 0x401e00). */
+static Prim *effect_prim(PrimList *out, int32_t d, uint32_t order)
+{
+    Prim *p;
+
+    if (out->count >= PRIM_MAX)
+        return NULL;
+    p = &out->prim[out->count++];
+    memset(p, 0, sizeof(*p));
+    p->bucket = (uint32_t)(d + 5 < 5 ? 5 : d + 5 > 65531 ? 65531 : d + 5);
+    p->z = (uint16_t)(d >> 2);
+    p->order = order;
+    return p;
+}
+
+static void effect_vertex(RasterVertex *v, const ScreenVertex *s, uint32_t colour)
+{
+    v->x = (SCREEN_W / 2 + s->x) * 65536;
+    v->y = (SCREEN_H / 2 + s->y) * 65536;
+    v->u = v->v = 0;
+    v->colour = colour;
+}
+
+/* ICB 0x4022b0: the flash at the gun's muzzle, at (x, y, z) in the
+ * character's space, in the cycle the shot's case flies out: six
+ * triangles from the muzzle, two thin ones 40 ahead and four petals 20
+ * ahead reaching 40 out, orange at the muzzle and dark at the tips,
+ * added to the scene (E1 mode 0x20). All take the muzzle's bucket. */
+void model_flash(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3])
+{
+    enum { LEN = 35, HALF = 5 };
+    const int32_t x = at[0], y = at[1], z = at[2];
+    const int32_t pts[18][3] = {
+        { x, y + HALF, z + 40 }, { x, y, z + 40 }, { x, y - HALF, z + 40 },
+        { x + HALF, y, z + 40 }, { x, y, z + 40 }, { x - HALF, y, z + 40 },
+        { x - HALF, y + LEN, z + 20 }, { x, y + LEN + HALF, z + 20 }, { x + HALF, y + LEN, z + 20 },
+        { x - LEN, y - HALF, z + 20 }, { x - LEN - HALF, y, z + 20 }, { x - LEN, y + HALF, z + 20 },
+        { x - HALF, y - LEN, z + 20 }, { x, y - LEN - HALF, z + 20 }, { x + HALF, y - LEN, z + 20 },
+        { x + LEN, y + HALF, z + 20 }, { x + LEN + HALF, y, z + 20 }, { x + LEN, y - HALF, z + 20 },
+    };
+    int32_t v[19][3];
+    ScreenVertex sv[19];
+    Mat s;
+    int i, k;
+
+    screen_matrix(a, p, &s);
+    v[0][0] = x, v[0][1] = y, v[0][2] = z;
+    for (i = 0; i < 18; i++)
+        for (k = 0; k < 3; k++)
+            v[i + 1][k] = (int16_t)pts[i][k];
+    project(&s, p->focal, 0, v, 19, sv);
+    for (i = 0; i < 6; i++) {
+        const ScreenVertex *c = &sv[0], *e0 = &sv[1 + 3 * i], *e1 = &sv[2 + 3 * i], *e2 = &sv[3 + 3 * i];
+        Prim *q = effect_prim(out, sv[0].z / 4, out->count);
+
+        if (q == NULL)
+            return;
+        /* The tips in the order that faces the muzzle one way round;
+         * the middle of each tip only decides it. */
+        effect_vertex(&q->v[0], c, 0x40c08020u);
+        if ((e1->x - e0->x) * (c->y - e0->y) - (e1->y - e0->y) * (c->x - e0->x) >= 0) {
+            effect_vertex(&q->v[1], e0, 0x40201008u);
+            effect_vertex(&q->v[2], e2, 0x40201008u);
+        } else {
+            effect_vertex(&q->v[1], e2, 0x40201008u);
+            effect_vertex(&q->v[2], e0, 0x40201008u);
+        }
+    }
+}
+
+/* ICB 0x435280: a triangle of 16.16 corners whose high words of the
+ * cross products say it faces away, as the clipped polygons test it. */
+static int faces_away(const RasterVertex *v)
+{
+    int32_t l = (int32_t)(((int64_t)(v[0].x - v[1].x) * (v[2].y - v[1].y)) >> 32);
+    int32_t r = (int32_t)(((int64_t)(v[2].x - v[1].x) * (v[0].y - v[1].y)) >> 32);
+
+    return l >= r;
+}
+
+/* ICB 0x401e00: a spent case, a box 2 by 2 by 4 at (x, y, z) in the
+ * character's space, of 6 Gouraud quads: the end at z brightness *
+ * 255/256, the other * 100/256. All take the bucket of the last
+ * corner. */
+void model_case(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3], uint32_t brightness)
+{
+    static const int16_t corner[8][3] = {
+        { -1, 1, 0 }, { 1, 1, 0 }, { 1, -1, 0 }, { -1, -1, 0 },
+        { -1, 1, 4 }, { 1, 1, 4 }, { 1, -1, 4 }, { -1, -1, 4 },
+    };
+    static const uint8_t quad[6][4] = {
+        { 1, 0, 2, 3 }, { 0, 1, 4, 5 }, { 1, 2, 5, 6 }, { 2, 3, 6, 7 }, { 3, 0, 7, 4 }, { 4, 5, 7, 6 },
+    };
+    int32_t v[8][3], d;
+    ScreenVertex sv[8];
+    uint32_t c[8];
+    Mat s;
+    int i, k;
+
+    screen_matrix(a, p, &s);
+    for (i = 0; i < 8; i++) {
+        uint32_t g = (i < 4 ? 255 : 100) * brightness / 256 & 0xff;
+
+        for (k = 0; k < 3; k++)
+            v[i][k] = (int16_t)(at[k] + corner[i][k]);
+        c[i] = g << 16 | g << 8 | g;
+    }
+    project(&s, p->focal, 0, v, 8, sv);
+    d = sv[7].z / 4;
+    for (i = 0; i < 6; i++) {
+        /* ICB 0x436ca0: the corners 0, 1, 3, 2 as a fan of two. */
+        static const uint8_t fan[2][3] = { { 0, 1, 3 }, { 0, 3, 2 } };
+        uint32_t order = out->count;
+
+        for (k = 0; k < 2; k++) {
+            Prim *q = effect_prim(out, d, order);
+            int j;
+
+            if (q == NULL)
+                return;
+            q->part = (uint8_t)k;
+            q->cull = 1;
+            for (j = 0; j < 3; j++) {
+                uint8_t n = quad[i][fan[k][j]];
+
+                effect_vertex(&q->v[j], &sv[n], c[n]);
+            }
+        }
+    }
+}
+
 static int far_first(const void *a, const void *b)
 {
     const Prim *p = a, *q = b;
 
     if (p->bucket != q->bucket)
         return p->bucket < q->bucket ? 1 : -1;
-    /* In a bucket the last one in is drawn first. */
-    return p->order < q->order ? 1 : -1;
+    /* In a bucket the last one in is drawn first; the triangles of a
+     * quad in their order. */
+    if (p->order != q->order)
+        return p->order < q->order ? 1 : -1;
+    return p->part < q->part ? -1 : 1;
 }
 
 /* ICB 0x481a90 and 0x481ad0 over the table 0x435110 resets. */
@@ -767,6 +914,8 @@ void prims_draw(PrimList *l, const RasterTarget *dst)
     for (i = 0; i < l->count; i++) {
         const Prim *p = &l->prim[i];
 
+        if (p->cull && faces_away(p->v))
+            continue;
         if (p->flat)
             raster_flat(dst, p->v, 3, p->z);
         else if (p->textured)

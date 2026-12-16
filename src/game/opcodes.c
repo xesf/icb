@@ -1077,7 +1077,7 @@ static int fn_set_mega_dynamic_light(void *ctx, ScriptValue *result, ScriptValue
 
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
  * 150 up and 100 ahead of the current character, reaching 200, and a
- * flash at its gun. */
+ * shot: a flash at its gun and a spent case (stage.c). */
 static int fn_gun_flash(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     Mega *m = cur_logic(ctx)->mega;
@@ -1086,7 +1086,7 @@ static int fn_gun_flash(void *ctx, ScriptValue *result, ScriptValue *params)
     (void)params;
     if (m != NULL) {
         mega_lamp(ctx, m, 1, 255, 255, 255, 0, 150, 100, 200);
-        m->gun_flash = 1;
+        m->shot = 1;
     }
     return SCRIPT_FN_CONTINUE;
 }

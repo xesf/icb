@@ -73,8 +73,17 @@ typedef struct {
     uint8_t  shade_percentage; /* +1335: fn_set_shade_percentage; in shadow
                                 * below this much of 12288 brightness */
     uint8_t  shadows;          /* +1346: fn_shadows_on/off; 1 at start */
-    uint8_t  gun_flash;        /* +1345: asks for a flash at the gun
-                                * (ICB 0x475ed0, not done yet) */
+    uint8_t  shot;             /* +1345: a shot was fired; at the next
+                                * frame with a hand marker the stage
+                                * throws out a case and flashes the gun
+                                * (ICB 0x475ed0) */
+    /* The spent case (ICB 0x40c880, 0x40c8d0), in its space. */
+    uint8_t  case_flying;      /* +1326 */
+    int16_t  case_pos[3];      /* +1310 */
+    int16_t  case_vx, case_vy; /* +1318, +1320: 4 and 16 at first */
+    int16_t  case_floor;       /* +1322: bounces below -this; 0 */
+    uint8_t  case_bounces;     /* +1324 */
+    uint8_t  case_bright;      /* +1325: 200 at first, 8 less a cycle */
     /* Its own lamp (+1184): a lamp of the camera's kind, of one state,
      * lighting the points around it (ICB 0x441f40, 0x442060). */
     int32_t  lamp_cycles;      /* +1300: 0 off, else the cycles left + 1 */

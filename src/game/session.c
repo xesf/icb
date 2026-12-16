@@ -505,6 +505,46 @@ static double player_height_gap(const Session *s)
     return fabs(L->mega->y - s->logic[s->player_id].mega->y);
 }
 
+/* ICB 0x40c8d0: the current character's spent case moves out 4 (then
+ * less) and falls, dimming; the first time it drops below its floor it
+ * bounces with the sound "tinkle" (the object's "tinkle_sfx" variable,
+ * or "cartridge_tinkle"), the second time it is gone. */
+static void case_cycle(Session *s)
+{
+    Mega *m = s->logic[s->cur_id].mega;
+
+    if (!m->case_flying)
+        return;
+    m->case_vy = (int16_t)(m->case_vy - 8);
+    m->case_pos[0] = (int16_t)(m->case_pos[0] + m->case_vx);
+    m->case_pos[1] = (int16_t)(m->case_pos[1] + m->case_vy);
+    if (m->case_bright)
+        m->case_bright = (uint8_t)(m->case_bright - 8);
+    if (m->case_pos[1] >= -m->case_floor)
+        return;
+    if (m->case_bounces >= 1) {
+        m->case_flying = 0;
+        return;
+    }
+    m->case_pos[1] = (int16_t)-m->case_floor;
+    m->case_vy = (int16_t)(m->case_vy / -2);
+    m->case_vx = (int16_t)(m->case_vx / 2);
+    m->case_bounces++;
+    {
+        const ScriptObject *obj = &s->obj[s->cur_id];
+        int32_t i = object_var_find(obj, "tinkle_sfx");
+        const char *sfx = "cartridge_tinkle";
+
+        if (i >= 0) {
+            int32_t at = object_var_get(obj, i);
+
+            if (at >= 0 && (uint32_t)at < obj->size && memchr(obj->data + at, 0, obj->size - (uint32_t)at))
+                sfx = (const char *)obj->data + at;
+        }
+        hearing_object_sound(s, (int32_t)s->cur_id, 0, sfx, "tinkle");
+    }
+}
+
 /* After its logic, or instead of it while asleep, a running character
  * moves (not yet), finds its floor, checks whether it is in view, and
  * goes to sleep if it is held off camera. Part of ICB 0x469fa0. Not done
@@ -518,9 +558,12 @@ static void mega_update(Session *s)
     if (L->image_type != 1 || L->status == OBJ_STATUS_HELD || m == NULL)
         return;
     /* ICB 0x442280 (part): in script mode and in view, its own lamp
-     * burns a cycle. */
-    if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id) && m->lamp_cycles > 0)
-        m->lamp_cycles--;
+     * burns a cycle and its spent case flies on. */
+    if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id)) {
+        if (m->lamp_cycles > 0)
+            m->lamp_cycles--;
+        case_cycle(s);
+    }
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     if (!s->first_cycle)
         check_on_floor(s);

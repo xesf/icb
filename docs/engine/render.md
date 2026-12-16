@@ -123,8 +123,8 @@ ICB `0x442060` sets the rest, with the "Dynamic light" message:
 Opcode 343 (`fn_set_dynamic_light`, our name) sets the current mega's
 lamp; opcode 344 (`fn_set_mega_dynamic_light`, our name) a mega's by
 name. Opcode 42 (`fn_gun_flash`, our name) lights a white one for a
-cycle, 150 up and 100 ahead, reaching 200, and asks for the gun flash
-(`+1345`). Scripts use 343 for red lamps of 8 cycles (200, 0, 0 at
+cycle, 150 up and 100 ahead, reaching 200, and marks a shot (`+1345`,
+see "Shots" below). Scripts use 343 for red lamps of 8 cycles (200, 0, 0 at
 `(0, 50, 100)`, reaching 150 or 200).
 
 While the mega runs its script in view, each cycle takes one off
@@ -237,9 +237,53 @@ start from, which only matters for corners between pixels.
 A straight-down shadow lies under the character: from most cameras it
 shows as a dark patch round the feet.
 
+## Shots
+
+A shot (the mega's `+1345`, set by opcode 42 and by the shooting code)
+waits for a frame whose second marker is the hand's (INT or INT0). On
+that frame ICB `0x475ed0` takes the hand's point in the character's
+space, its height less the origin's, and there:
+
+- flashes the gun, in that frame only (ICB `0x4022b0`);
+- throws out a spent case (ICB `0x40c880`).
+
+The flash is 6 triangles from the muzzle: two thin ones 40 ahead and
+four petals 20 ahead, reaching 40 out to the four sides. They are
+Gouraud shaded, (192, 128, 32) at the muzzle and (32, 16, 8) at the
+tips, and added to the scene (E1 mode `0x20`). All 6 go into the
+muzzle's bucket.
+
+The case is a box 2 × 2 × 4 (corners at `0x4a5020`, quads at
+`0x4a5050`), 6 Gouraud quads, its near end at `brightness * 255 / 256`
+and its far end at `brightness * 100 / 256`, all in the bucket of its
+last corner (ICB `0x401e00`). Quads are drawn as the fan of corners 0,
+1, 3, 2, each triangle left out when it faces away (ICB `0x436ca0`,
+`0x435280`).
+
+The case lives in the mega:
+
+| Offset | Field |
+|---|---|
+| `+1326` | flying |
+| `+1310` | x, y, z (16 bits each), in the character's space |
+| `+1318`, `+1320` | x and y speed: 4 and 16 at first |
+| `+1322` | floor: it bounces below `-floor`; always 0 |
+| `+1324` | bounces |
+| `+1325` | brightness: 200 at first |
+
+While the mega runs its script in view, each cycle (ICB `0x40c8d0`)
+takes 8 off the y speed, moves the case, and dims it by 8. The first
+time it drops below the floor, it lands on it, its y speed halves and
+turns, its x speed halves, and the object makes the sound "tinkle"
+with its `tinkle_sfx` variable, or `cartridge_tinkle`. The second time,
+it is gone.
+
+Not done: when the character turns a bone (aiming, vox `+1798` = 1),
+the original turns the hand's point with it.
+
 ## On the screen
 
-ICB `0x475ed0` works out each character's box on the screen
-(`0x401880`), with the gun flash when the mega's `+1345` asks for one:
-`0x40c880` places the flash at the frame's marker. Not done yet, nor the
-screen shake offset.
+ICB `0x475ed0` then works out each character's box on the screen
+(`0x401880`), taking in the flash, the case and the mega's `+1124`
+(`0x401ba0`, not done). The box and the screen shake offset are not
+done yet.
