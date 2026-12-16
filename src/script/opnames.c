@@ -81,7 +81,7 @@ const char *const icb_opnames[419] = {
     "fn_add_to_chi_history", "fn_set_ids_lvar_value", "fn_teleport_to_nico_y",
     "fn_228", "fn_set_to_exclusive_coords", "fn_chi_catch_up",
     "fn_set_evil", "fn_232", "fn_233",
-    "fn_234", "fn_get_objects_x", "fn_get_objects_y",
+    "fn_arrived_by", "fn_get_objects_x", "fn_get_objects_y",
     "fn_get_objects_z", "fn_238", "fn_are_we_on_screen",
     "fn_reset_icon_list", "fn_get_speech_status", "fn_interact_choose",
     "fn_is_mega_within_area", "fn_is_door_open", "fn_245",

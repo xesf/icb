@@ -16,4 +16,13 @@
  * functions; *no_globals is set when the globals file is missing. */
 int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *path, int *real, int *no_globals);
 
+/* ICB 0x4433b0's start: after fn_change_session, closes the session,
+ * opens the one named in the same mission and runs its init scripts,
+ * during which the arrival door can be asked about. The visited
+ * sessions' saved variables and positions ("micro sessions", ICB
+ * 0x443bc0 and 0x443dd0) are not restored yet. Returns 0 without a
+ * change, 1 after one, or -1 when the new session cannot be opened (s
+ * is then closed). */
+int game_change_session(GameState *g, Session *s);
+
 #endif

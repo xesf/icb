@@ -710,7 +710,7 @@ addr	size	kind	status	name	match	src	hint
 0042bca0	24	game	todo	op_fn_set_ids_lvar_value			optable[226]@4c69d8
 0042bcc0	24	game	todo	op_fn_teleport_to_nico_y			optable[227]@4c69d8
 0042bce0	24	game	reversed	op_fn_set_evil		src/game/opcodes.c:fn_set_evil	optable[231]@4c69d8
-0042bd00	24	game	todo				optable[234]@4c69d8
+0042bd00	24	game	todo	op_fn_arrived_by			optable[234]@4c69d8; op 234
 0042bd20	24	game	reversed	op_fn_get_objects_x		src/game/opcodes.c:fn_get_objects_x	optable[235]@4c69d8
 0042bd40	24	game	reversed	op_fn_get_objects_y		src/game/opcodes.c:fn_get_objects_y	optable[236]@4c69d8
 0042bd60	24	game	reversed	op_fn_get_objects_z		src/game/opcodes.c:fn_get_objects_z	optable[237]@4c69d8
@@ -838,9 +838,9 @@ addr	size	kind	status	name	match	src	hint
 004306d0	71	game	reversed	fn_three_sixty_interact		src/game/opcodes.c:fn_three_sixty_interact	fn_three_sixty_interact - object [%s] is not a prop!
 00430720	29	game	reversed	fn_interact_crouched		src/game/opcodes.c:fn_interact_crouched	
 00430740	26	game	reversed	_game_session_fn_random		src/game/opcodes.c:fn_random	
-00430760	231	game	todo	fn_change_session			fn_change_session changing to [%s]
-00430850	583	game	todo	fn_changed_sessions			This file is not searchable by name and was created as such (name %s)
-00430aa0	125	game	todo				
+00430760	231	game	reversed	fn_change_session		src/game/opcodes.c:fn_change_session	fn_change_session changing to [%s]; op 127; mission +64 next session, +96 door, +128 hits, +77952/+77953 flags
+00430850	583	game	reversed	fn_changed_sessions		src/game/opcodes.c:fn_changed_sessions	This file is not searchable by name and was created as such (name %s); op 128; at the door nico, chi 75 ahead
+00430aa0	125	game	reversed	fn_arrived_by		src/game/opcodes.c:fn_arrived_by	our name
 00430b20	253	game	todo				This file is not searchable by name and was created as such (name %s)
 00430c20	211	game	reversed	_game_session_fn_is_object_on_this_floor		src/game/opcodes.c:fn_is_object_on_this_floor	fn_is_object_on_this_floor [%s], [%s]
 00430d00	58	game	todo				\n\n****** switching ON script debugging *******\n\n
@@ -1185,11 +1185,11 @@ addr	size	kind	status	name	match	src	hint
 00442b40	386	game	todo	fn_mega_interacts			fn_mega_interacts with object [%s], script [%s]
 00442cd0	384	game	todo	fn_mega_generic_interact			interact
 00442e50	223	game	reversed	chi_interacts		src/game/chi.c:chi_interacts	chi_interacts - object [%d] dont exist; our name from its message
-00442f30	102	game	todo				
-00442fa0	33	game	todo				
-00442fd0	7	game	todo				
-00442fe0	8	game	todo				
-00442ff0	4	game	todo				
+00442f30	102	game	reversed	_mission_set_next_session		src/game/opcodes.c:fn_change_session	our name
+00442fa0	33	game	reversed	_mission_set_arrival		src/game/opcodes.c:fn_change_session	our name
+00442fd0	7	game	reversed	_mission_arrived		src/game/opcodes.c:fn_arrived_by	our name
+00442fe0	8	game	reversed	_mission_clear_arrival		src/game/start.c:game_change_session	our name
+00442ff0	4	game	reversed	_mission_arrival		src/game/opcodes.c:fn_arrived_by	our name
 00443000	379	game	todo				%sm\%s\%s.SEX
 00443180	405	game	todo				___init_mission %s %s
 00443320	88	game	todo				deleting mission

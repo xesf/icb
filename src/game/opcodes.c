@@ -19,6 +19,7 @@
 #include "../core/random.h"
 #include "../core/hash.h"
 
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -2053,6 +2054,81 @@ static int fn_stop_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x430760 (thunk 0x42ba60): op 127, fn_change_session(session,
+ * door). The session to change to at the next frame (lower case), the
+ * door to arrive by, and the player's "hits" to take along. Pauses. */
+static int fn_change_session(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    GameState *g = s->game;
+    size_t i;
+
+    (void)result;
+    snprintf(g->next_session, sizeof(g->next_session), "%s", STR(params[0]));
+    for (i = 0; g->next_session[i]; i++)
+        g->next_session[i] = (char)tolower((unsigned char)g->next_session[i]);
+    g->change_session = 1;
+    snprintf(g->arrival, sizeof(g->arrival), "%s", STR(params[1]));
+    g->arrived = 1;
+    if (s->player_id >= 0) {
+        const ScriptObject *obj = &s->obj[s->player_id];
+        int32_t v = object_var_find(obj, "hits");
+
+        if (v >= 0)
+            g->player_hits = object_var_get(obj, v);
+    }
+    return SCRIPT_FN_PAUSE;
+}
+
+/* ICB 0x430850 (thunk 0x42ba80): op 128, fn_changed_sessions(). 1 in
+ * the first cycle of a session changed to; the current object (the
+ * player) then stands at the arrival door's nico, facing its way, with
+ * the "hits" it had; chi stands 75 ahead of it. */
+static int fn_changed_sessions(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    GameState *g = s->game;
+    ObjectLogic *L = cur_logic(ctx);
+    Nico n;
+    int32_t v;
+
+    (void)params;
+    *result = g->arrived;
+    if (!g->arrived)
+        return SCRIPT_FN_CONTINUE;
+    if (!nico_find(&s->features, g->arrival, &n)) {
+        fprintf(stderr, "fn_changed_sessions: no nico %s\n", g->arrival);
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (L->mega) {
+        L->mega->x = n.x;
+        L->mega->y = n.floor_y;
+        L->mega->z = n.z;
+    }
+    L->pan = n.pan;
+    v = object_var_find(&s->obj[s->cur_id], "hits");
+    if (v >= 0)
+        object_var_set(&s->obj[s->cur_id], v, g->player_hits);
+    L->position_set = 1;
+    if (L->mega && (int32_t)s->cur_id == linked_find_hash(&s->objects, hash_string("chi"))) {
+        double a = n.pan * (double)6.2831855f;
+
+        L->mega->x = (float)(sin(a) * 75.0 + L->mega->x);
+        L->mega->z = (float)(cos(a) * 75.0 + L->mega->z);
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430aa0 (thunk 0x42bd00): op 234, fn_arrived_by(door), our name:
+ * 1 in the first cycle of a session changed to through that door. */
+static int fn_arrived_by(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    *result = g->arrived && strcmp(STR(params[0]), g->arrival) == 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* The Remora's settings (remora.c); "our names". */
 
 /* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
@@ -3403,6 +3479,9 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_change_session", fn_change_session },
+    { "fn_changed_sessions", fn_changed_sessions },
+    { "fn_arrived_by", fn_arrived_by },
     { "fn_register_conveyor", fn_register_conveyor },
     { "fn_stop_conveyor", fn_stop_conveyor },
     { "fn_screen_bars", fn_screen_bars },

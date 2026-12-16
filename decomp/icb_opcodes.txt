@@ -234,7 +234,7 @@
 231	0042bce0	fn_set_evil
 232	00429280	
 233	004294e0	
-234	0042bd00	
+234	0042bd00	fn_arrived_by
 235	0042bd20	fn_get_objects_x
 236	0042bd40	fn_get_objects_y
 237	0042bd60	fn_get_objects_z

@@ -136,6 +136,17 @@ int main(int argc, char **argv)
         }
         if ((!paused && (int32_t)(now - next) >= 0) || step) {
             session_frame(&s);
+            switch (game_change_session(&game, &s)) {
+            case 1:
+                list_cameras(s.dir);
+                browse = -1;
+                shown = s.cameras.changes - 1;
+                break;
+            case -1:
+                platform_shutdown(p);
+                camera_set_free(&browsed);
+                return 1;
+            }
             next += 1000 / CYCLES_PER_SECOND;
             if ((int32_t)(now - next) > 1000)
                 next = now;   /* fell far behind: do not catch up */

@@ -11,6 +11,7 @@
  *   icbtool script <cluster> [hash]   disassemble the scripts of a session
  *   icbtool objects <session>         objects with their scripts and variables
  *   icbtool run <session> [frames] [-o]  run a session's objects headless, with a trace
+ *   icbtool run <session> <frames> -a <door>  ... as if arriving through a door
  *                                       (-o: the state of each object at the end)
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
@@ -423,7 +424,7 @@ static void run_trace_return(Session *s, int fn, int rc, ScriptValue result, int
     printf("\n");
 }
 
-static int cmd_run(const char *path, unsigned cycles, int list_objects)
+static int cmd_run(const char *path, unsigned cycles, int list_objects, const char *arrive)
 {
     static GameState game;
     static Session s;
@@ -444,12 +445,26 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects)
     printf("# %s: %u objects, %u scripts, %u globals, %d of %d opcode functions reversed (~ = not yet)\n",
            path, s.count, s.scripts.count, game.globals.count, real, game.fn_count);
     printf("# init\n");
+    if (arrive != NULL) {
+        /* As if changed to from another session, through that door. */
+        snprintf(game.arrival, sizeof(game.arrival), "%s", arrive);
+        game.arrived = 1;
+    }
     session_init_objects(&s);
+    game.arrived = 0;
     for (i = 0; i < cycles; i++) {
         unsigned changes = s.cameras.changes;
 
         printf("# frame %u (cycle %u)\n", i, s.cycle);
         session_frame(&s);
+        if (game.change_session) {
+            int r = game_change_session(&game, &s);
+
+            if (r < 0)
+                return 1;
+            printf("# changed session to %s (%s)\n", game.next_session, s.dir);
+            changes = s.cameras.changes - 1;
+        }
         if (s.cameras.changes != changes) {
             const CameraSet *c = &s.cameras.set;
 
@@ -883,8 +898,11 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
         return 1;
     }
     session_init_objects(&s);
-    for (i = 0; i < cycles; i++)
+    for (i = 0; i < cycles; i++) {
         session_frame(&s);
+        if (game_change_session(&game, &s) < 0)
+            return 1;
+    }
     memset(px, 0, sizeof(px));
     if (s.cameras.set.loaded && s.cameras.set.picture != NULL) {
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
@@ -907,6 +925,7 @@ static int usage(void)
           "       icbtool script <cluster> [hash]\n"
           "       icbtool objects <session>\n"
           "       icbtool run <session> [frames] [-o]\n"
+          "       icbtool run <session> <frames> -a <door>\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n"
           "       icbtool backdrop <camera file> <out.png>\n"
@@ -932,8 +951,10 @@ int main(int argc, char **argv)
         int list = argc >= 4 && strcmp(argv[argc - 1], "-o") == 0;
         int has_cycles = argc - list >= 4;
 
-        return cmd_run(argv[2], has_cycles ? (unsigned)strtoul(argv[3], NULL, 10) : 10, list);
+        return cmd_run(argv[2], has_cycles ? (unsigned)strtoul(argv[3], NULL, 10) : 10, list, NULL);
     }
+    if (argc == 6 && strcmp(argv[1], "run") == 0 && strcmp(argv[4], "-a") == 0)
+        return cmd_run(argv[2], (unsigned)strtoul(argv[3], NULL, 10), 0, argv[5]);
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
     if (argc == 4 && strcmp(argv[1], "backdrop") == 0)

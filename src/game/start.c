@@ -48,6 +48,43 @@ static int load_globals(GameState *g, const char *session_path)
     return 0;
 }
 
+int game_change_session(GameState *g, Session *s)
+{
+    char path[1024], name[HASH_NAME_LEN + 1], *slash;
+    SessionTrace trace;
+    SessionTraceReturn trace_return;
+    void (*speech_line)(struct Session *, int32_t, const char *, const char *);
+    int err;
+
+    if (!g->change_session)
+        return 0;
+    g->change_session = 0;
+    snprintf(path, sizeof(path), "%s", s->dir);
+    slash = strrchr(path, '/');
+    if (slash == NULL)
+        return -1;
+    hash_name(g->next_session, name);
+    snprintf(slash + 1, sizeof(path) - (size_t)(slash + 1 - path), "%s.sex", name);
+    fprintf(stderr, "fn_change_session changing to [%s] (%s)\n", g->next_session, path);
+    /* What the caller set up on the session, kept across. */
+    trace = s->trace;
+    trace_return = s->trace_return;
+    speech_line = s->speech_line;
+    session_close(s);
+    if ((err = session_open(s, g, path)) != 0) {
+        fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
+        return -1;
+    }
+    s->vm.host.fns = g->fns;
+    s->vm.host.fn_count = g->fn_count;
+    s->trace = trace;
+    s->trace_return = trace_return;
+    s->speech_line = speech_line;
+    session_init_objects(s);
+    g->arrived = 0;   /* ICB 0x442fe0 */
+    return 1;
+}
+
 int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *path, int *real, int *no_globals)
 {
     int err, n;

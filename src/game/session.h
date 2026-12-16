@@ -227,6 +227,14 @@ typedef struct {
     Fade             fade;                  /* ICB 0x921d28 +72 */
     Bars             bars;                  /* ICB 0x921d28 +48 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
+    /* The mission (ICB 0x921a8c): a session to change to at the start of
+     * the next frame (fn_change_session), and the door the player then
+     * arrives by, which the new session's first cycle can ask about. */
+    char             next_session[32];      /* +64 */
+    char             arrival[32];           /* +96 */
+    int32_t          player_hits;           /* +128: the player's "hits" across */
+    uint8_t          change_session;        /* +77952 */
+    uint8_t          arrived;               /* +77953 */
     /* The screen's shake (ICB 0x939ddc..0x939df8, fn_shake_screen): the
      * offset the scene is drawn at now (x, and y in half pixels), the
      * one it moves to, the range and the cycles left. */
