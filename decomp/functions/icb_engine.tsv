@@ -525,7 +525,7 @@ addr	size	kind	status	name	match	src	hint
 00429100	24	game	todo	op_fn_remora_script_deactivate			optable[209]@4c69d8
 00429120	24	game	todo				optable[65]@4c69d8
 00429140	24	game	todo	op_fn_get_remora_mode			optable[91]@4c69d8
-00429160	24	game	todo				optable[92]@4c69d8
+00429160	24	game	todo	op_fn_set_remora_mode			optable[92]@4c69d8
 00429180	24	game	todo	op_fn_preload_icon			optable[136]@4c69d8
 004291a0	24	game	todo	op_fn_remove_remora_icon			optable[137]@4c69d8
 004291c0	24	game	todo	op_fn_reset_remora_icons			optable[138]@4c69d8
@@ -543,8 +543,8 @@ addr	size	kind	status	name	match	src	hint
 00429340	24	game	todo				optable[381]@4c69d8
 00429360	24	game	todo				optable[123]@4c69d8
 00429380	24	game	todo	op_fn_remora_picture			optable[122]@4c69d8
-004293a0	24	game	todo				optable[246]@4c69d8
-004293c0	24	game	todo				optable[247]@4c69d8
+004293a0	24	game	todo	op_fn_set_remora_max_zoom			optable[246]@4c69d8
+004293c0	24	game	todo	op_fn_set_remora_min_zoom			optable[247]@4c69d8
 004293e0	24	game	todo				optable[129]@4c69d8
 00429400	24	game	todo				optable[201]@4c69d8
 00429420	24	game	todo				optable[120]@4c69d8
@@ -554,14 +554,14 @@ addr	size	kind	status	name	match	src	hint
 004294a0	24	game	todo	op_fn_remora_fix_motion_scan_xz			optable[206]@4c69d8
 004294c0	24	game	todo	op_fn_wait_for_remora			optable[215]@4c69d8
 004294e0	24	game	todo				optable[233]@4c69d8
-00429500	24	game	todo				optable[307]@4c69d8
+00429500	24	game	todo	op_fn_add_remora_floor_range			optable[307]@4c69d8
 00429520	24	game	todo				optable[308]@4c69d8
 00429540	24	game	todo				optable[207]@4c69d8
 00429560	24	game	todo				optable[367]@4c69d8
 00429580	78	game	todo				remora up (0x8ea500): reads input and runs it, returns REPEAT
 004295d0	29	game	todo				is the remora up (0x8ea500)
 004295f0	46	game	reversed	fn_get_remora_mode		src/game/opcodes.c:fn_get_remora_mode	op 91, our name: remora mode (0x8ea504) while up (0x8ea500), else -1
-00429620	25	game	todo				
+00429620	25	game	reversed	fn_set_remora_mode		src/game/opcodes.c:fn_set_remora_mode	op 92, our name
 00429640	66	game	todo	fn_remora_picture			fn_remora_picture( %d, %d, %s )
 00429690	18	game	todo				
 004296b0	85	game	reversed	fn_preload_icon		src/game/opcodes.c:fn_preload_icon	inventory_icon\pc\; op 136, our name: loads an inventory icon into the resource cache
@@ -585,14 +585,14 @@ addr	size	kind	status	name	match	src	hint
 00429f50	126	game	todo				
 00429fd0	392	game	todo				
 0042a160	79	game	todo				
-0042a1b0	29	game	todo				
+0042a1b0	29	game	reversed	fn_add_remora_floor_range		src/game/opcodes.c:fn_add_remora_floor_range	op 307, our name
 0042a1d0	20	game	todo				
 0042a1f0	60	game	todo				
 0042a230	39	game	todo				
 0042a260	36	game	todo				
 0042a290	20	game	todo				
-0042a2b0	72	game	todo	_remora_SetMaximumZoom			Zoom %d out of range %d-%d in _remora::SetMaximumZoom()
-0042a300	72	game	todo	_remora_SetMinimumZoom			Zoom %d out of range %d-%d in _remora::SetMinimumZoom()
+0042a2b0	72	game	reversed	fn_set_remora_max_zoom		src/game/opcodes.c:fn_set_remora_max_zoom	Zoom %d out of range %d-%d in _remora::SetMaximumZoom(); op 246, our name
+0042a300	72	game	reversed	fn_set_remora_min_zoom		src/game/opcodes.c:fn_set_remora_min_zoom	Zoom %d out of range %d-%d in _remora::SetMinimumZoom(); op 247, our name
 0042a350	25	game	todo				
 0042a370	77	game	todo				
 0042a3c0	60	game	todo				
@@ -1452,9 +1452,9 @@ addr	size	kind	status	name	match	src	hint
 0045e090	318	game	todo				resourc1
 0045e1d0	1612	game	todo				WM_CREATE
 0045e820	455	game	todo				\A\2DART
-0045e9f0	184	game	todo				
+0045e9f0	184	game	reversed	_remora_reset		src/game/remora.c:remora_reset	our name: at session construction
 0045eab0	66	game	todo				
-0045eb00	48	game	todo				remora: set mode (+4), keeping the old one in +8
+0045eb00	48	game	reversed			src/game/remora.c:remora_set_mode	remora: set mode (+4), keeping the old one in +8
 0045eb30	39	game	todo				remora: back to the previous mode (+12, 999 none: mode 1)
 0045eb60	126	game	todo	_remora_DisplayCharacterSpeech			_remora::DisplayCharacterSpeech() failed to find text for hash %x
 0045ebe0	51	game	todo				
@@ -1463,7 +1463,7 @@ addr	size	kind	status	name	match	src	hint
 0045ecb0	1172	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
 0045f150	582	game	todo	_remora_SetText			Run out of adding blank line in Remora text - limit %d
 0045f3a0	491	game	todo				You cannot put a picture in the Remora until a heading has been set for the screen.
-0045f590	111	game	todo	_remora_AddFloorRange			Range (%d-%d) greater than maximum %d in _remora::AddFloorRange()
+0045f590	111	game	reversed	_remora_AddFloorRange		src/game/remora.c:remora_add_floor_range	Range (%d-%d) greater than maximum %d in _remora::AddFloorRange(); bytes at +820+4n; count +1030
 0045f600	29	game	todo				
 0045f620	82	game	todo	_remora_Restore			Error restoring email ID string in _remora::Restore()
 0045f680	144	game	todo				

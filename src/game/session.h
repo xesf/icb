@@ -30,6 +30,7 @@
 #include "stairs.h"
 #include "icons.h"
 #include "chi.h"
+#include "remora.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -302,6 +303,8 @@ struct Session {
     void       (*speech_line)(struct Session *s, int32_t who, const char *line, const char *text);
     int32_t      chi_id;                /* +23868, set by fn_register_chi */
     Chi          chi;                   /* +23852..+23936 (chi.c) */
+    /* A global (ICB 0x8ea500) that the session's constructor resets. */
+    Remora       remora;
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;
     uint32_t     cur_id;

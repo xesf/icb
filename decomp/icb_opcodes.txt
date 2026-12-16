@@ -92,7 +92,7 @@
 89	00441040	fn_restart_object
 90	0042b8e0	fn_object_near_nico
 91	00429140	fn_get_remora_mode
-92	00429160	
+92	00429160	fn_set_remora_mode
 93	0042b900	fn_teleport_y_to_id
 94	0042b920	fn_call_socket_id
 95	00466eb0	
@@ -246,8 +246,8 @@
 243	0042bda0	fn_is_mega_within_area
 244	00412850	fn_is_door_open
 245	0042bdc0	
-246	004293a0	
-247	004293c0	
+246	004293a0	fn_set_remora_max_zoom
+247	004293c0	fn_set_remora_min_zoom
 248	00466f10	
 249	0040eb10	fn_stop_chi_following
 250	0042bde0	fn_set_anim_set
@@ -307,7 +307,7 @@
 304	0042bfe0	
 305	004228b0	
 306	00426200	
-307	00429500	
+307	00429500	fn_add_remora_floor_range
 308	00429520	
 309	0040eb50	fn_send_chi_to_named_object
 310	00427170	

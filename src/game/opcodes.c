@@ -15,6 +15,7 @@
 #include "stairs.h"
 #include "icons.h"
 #include "chi.h"
+#include "remora.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -1842,6 +1843,45 @@ static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptV
     return SCRIPT_FN_CONTINUE;
 }
 
+/* The Remora's settings (remora.c); "our names". */
+
+/* ICB 0x429160 (body 0x429620): op 92, fn_set_remora_mode(mode). Only
+ * while the Remora is up. */
+static int fn_set_remora_mode(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    remora_set_mode(&((Session *)ctx)->remora, (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4293a0 and 0x4293c0 (bodies 0x42a2b0, 0x42a300): ops 246 and
+ * 247, fn_set_remora_max_zoom and fn_set_remora_min_zoom(zoom), 100 to
+ * 512. */
+static int fn_set_remora_max_zoom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    remora_set_max_zoom(&((Session *)ctx)->remora, (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_set_remora_min_zoom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    remora_set_min_zoom(&((Session *)ctx)->remora, (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429500 (body 0x42a1b0): op 307, fn_add_remora_floor_range(from,
+ * to): line of sight slices the Remora shows together. */
+static int fn_add_remora_floor_range(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    remora_add_floor_range(&s->remora, (int32_t)params[0], (int32_t)params[1], s->los.slices);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* Icon lists (icons.c): what the player carries, and the Remora's.
  * Adding an icon also loads its picture ("inventory_icon\pc\"), which
  * is not drawn yet. All "our names". */
@@ -3143,6 +3183,10 @@ static const struct {
     { "fn_set_interact_distance", fn_set_interact_distance },
     { "fn_set_visible", fn_set_visible },
     { "fn_add_inventory_item", fn_add_inventory_item },
+    { "fn_set_remora_mode", fn_set_remora_mode },
+    { "fn_set_remora_max_zoom", fn_set_remora_max_zoom },
+    { "fn_set_remora_min_zoom", fn_set_remora_min_zoom },
+    { "fn_add_remora_floor_range", fn_add_remora_floor_range },
     { "fn_remove_inventory_item", fn_remove_inventory_item },
     { "fn_is_carrying", fn_is_carrying },
     { "fn_carrying_how_many", fn_carrying_how_many },

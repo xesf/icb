@@ -114,6 +114,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
 
     memset(s, 0, sizeof(*s));
     s->game = game;
+    remora_reset(&s->remora);   /* ICB 0x45e9f0, from 0x468e20 */
     camera_set_free(&s->cameras.set);
     /* The camera files are in a folder named as the cluster. */
     snprintf(s->dir, sizeof(s->dir), "%s", cluster_path);
