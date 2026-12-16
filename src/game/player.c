@@ -347,6 +347,64 @@ static int gateway(Session *s)
     }
 }
 
+/* ED 0x459900: standing, as ICB's without the height snap, footsteps
+ * and weapon check; the next stride starts with the right foot. */
+static int stood_ed(Session *s)
+{
+    Player *p = &s->player;
+    ObjectLogic *L = &s->logic[s->player_id];
+    Mega *m = L->mega;
+
+    p->step_count = 0;              /* ED player +668 */
+    L->anim = anim_slots(1)->stand;
+    m->motion = 0;                  /* ED 0x43df40 */
+    p->moved = 1;
+    m->right_stride = 1;
+    if (!p->latch_591 && p->menu == 2) {
+        fprintf(stderr, "player: the icon menu is not reversed\n");
+        return 0;
+    }
+    if (p->menu == 0)
+        p->latch_591 = 0;
+    if (p->turn != 0 || p->buttons != 0) {
+        fprintf(stderr, "player: input is not reversed\n");
+        return 0;
+    }
+    L->anim_step = 0;
+    p->latch_inventory = 0;         /* ED 0x457170, player +654 */
+    return 0;
+}
+
+/* ED 0x457840: ICB's gateway; standing runs after the interact check
+ * only (no attack). */
+static int gateway_ed(Session *s)
+{
+    Player *p = &s->player;
+    int again;
+
+    /* States 9 to 11 are the inventory and the menus. */
+    if (p->state < 9 || p->state > 11)
+        p->held_44 = p->held_48;
+    /* ED 0x45b750 reads the controls here: none. */
+    p->turn = 0;
+    p->buttons = 0;
+    for (;;) {
+        switch (p->state) {
+        case PLAYER_STOOD:
+            if (!interact(s))
+                return SCRIPT_FN_TERMINATE;
+            again = stood_ed(s);
+            break;
+        default:
+            fprintf(stderr, "player: state %d is not reversed\n", p->state);
+            return SCRIPT_FN_REPEAT;
+        }
+        if (again != 1)
+            return SCRIPT_FN_REPEAT;
+    }
+}
+
+/* ICB 0x456b60, ED 0x457530. */
 int player_logic(Session *s)
 {
     Player *p = &s->player;
@@ -363,13 +421,19 @@ int player_logic(Session *s)
     if (!L->looping) {
         L->anim_step = 0;
         L->looping = 1;
+        if (s->game->el_dorado) {
+            p->crumb_last[0] = m->x;
+            p->crumb_last[2] = m->z;
+        }
     }
-    rc = gateway(s);
+    rc = s->game->el_dorado ? gateway_ed(s) : gateway(s);
     player_find_target(s);
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     /* Onto another floor (at a floor height): remember it, and where the
-     * last floor was left. Not the first frame the player runs. */
-    if (L->floor != p->last_floor && floors_is_height(&s->floors, m->y) && p->moved_before) {
+     * last floor was left. Not the first frame the player runs; El
+     * Dorado has no such check. */
+    if (L->floor != p->last_floor && floors_is_height(&s->floors, m->y) &&
+        (p->moved_before || s->game->el_dorado)) {
         PlayerHistory *h;
 
         p->history_at = (p->history_at + 1) % PLAYER_HISTORY;

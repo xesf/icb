@@ -101,6 +101,8 @@ differences:
 - **Registering.** Starting and stopping to follow also set and clear
   the "registered" flag.
 
-El Dorado's player logic (ED op 12) is not reversed yet, so the
-player's history does not move on, and the sidekick only bumbles and
-walks up.
+El Dorado's player logic (ED op 12, `fn_player`) keeps the history and
+the crumbs as In Cold Blood's does, but writes the first history entry
+at once, without waiting for the player to move. Its states are In Cold
+Blood's numbers for standing, walking and running (0, 1, 3); only
+standing is reversed.

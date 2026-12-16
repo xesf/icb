@@ -1151,20 +1151,20 @@ addr	size	kind	status	name	match	src	hint
 00456ea0	303	game	todo				no live player - must stop
 00456fd0	47	game	todo				
 00457000	19	game	todo				
-00457020	24	game	todo				optable[12]@4b3e88
+00457020	24	game	todo	op_fn_player	~00456110		optable[12]@4b3e88
 00457040	24	game	reversed	op_fn_prime_player_history	00456130	src/game/opcodes.c:fn_prime_player_history	optable[147]@4b3e88
 00457060	24	game	todo				optable[175]@4b3e88
 00457080	24	game	reversed	op_fn_hold_player		src/game/opcodes.c:fn_hold_player	optable[191]@4b3e88
 004570a0	24	game	reversed	op_fn_release_player		src/game/opcodes.c:fn_release_player	optable[192]@4b3e88
 004570c0	24	game	reversed	op_fn_can_hear_players_feet	004561d0	src/game/opcodes.c:fn_can_hear_players_feet	optable[266]@4b3e88
 004570e0	133	game	todo		~00456210		constructing _player
-00457170	315	game	todo				isplayer
+00457170	315	game	named	_player_Player_inventory_button			isplayer; our name: button 4 brings up the inventory ("isplayer" lvar of tulio)
 004572b0	365	game	reversed	fn_prime_player_history	00456900	src/game/player.c:player_prime_history	fn_prime_player_history hasnt got a legal coordinate from player?
 00457420	80	game	todo				no live player - must stop
 00457470	124	game	reversed	fn_hold_player		src/game/player.c:player_hold	no live player - must stop
 004574f0	63	game	reversed	fn_release_player		src/game/player.c:player_release	no live player - must stop
-00457530	770	game	todo				history.txt
-00457840	1992	game	todo	_player_Gateway	~00456e90		spainmap
+00457530	770	game	reversed	fn_player	00456b60	src/game/player.c:player_logic	history.txt; history at once, no moved check
+00457840	1992	game	reversed	_player_Gateway	~00456e90	src/game/player.c:gateway_ed	spainmap; standing only; states 0-19
 00458010	10	game	reversed	_player_Set_state		src/game/player.c:player_hold	
 00458020	23	game	todo				
 00458040	7	game	reversed	_player_Push_state		src/game/player.c:player_hold	
@@ -1187,7 +1187,7 @@ addr	size	kind	status	name	match	src	hint
 004593a0	243	game	todo		~004593a0		Stair [%s]
 004594a0	761	game	todo				
 004597a0	343	game	todo				
-00459900	720	game	todo				
+00459900	720	game	reversed	_player_Player_stood	00459f50	src/game/player.c:stood_ed	our name
 00459bd0	387	game	todo				
 00459d60	522	game	todo				
 00459f70	414	game	todo				

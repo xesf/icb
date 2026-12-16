@@ -12,7 +12,7 @@
 9	00435ad0	fn_init_from_marker_file
 10	00445ea0	fn_context_chosen_logic
 11	00460520	fn_route_to_xz_and_stand
-12	00457020	
+12	00457020	fn_player
 13	004460d0	fn_pause
 14	0042d7b0	fn_face_coord
 15	0042d7d0	fn_face_object
