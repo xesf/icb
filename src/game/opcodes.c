@@ -12,6 +12,7 @@
 #include "custom.h"
 #include "animate.h"
 #include "route.h"
+#include "stairs.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -1605,6 +1606,41 @@ static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42bea0 (body 0x431620), ED op 207 (0x43a000): op 276,
+ * fn_register_stairway(other end, down, length). Registers the current
+ * object as a stair end; the result is its number of steps. */
+static int fn_register_stairway(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = stairs_register(ctx, STR(params[0]), (uint8_t)params[1] != 0, (uint32_t)params[2], 1, 18);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42bee0 (body 0x4315f0), ED op 216 (0x439fd0): op 286,
+ * fn_register_ladder (our name)(other end, down, length): as
+ * fn_register_stairway, with rungs 24 high. */
+static int fn_register_ladder(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = stairs_register(ctx, STR(params[0]), (uint8_t)params[1] != 0, (uint32_t)params[2], 0, 24);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42c1a0 and 0x42c1c0 (bodies 0x431650, 0x431670), ED ops 283 and
+ * 284: ops 369 and 370, fn_activate_stair_or_ladder and
+ * fn_deactivate_stair_or_ladder (our names)(index). Both ends. */
+static int fn_activate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    stairs_set_state(ctx, (uint32_t)params[0], 1);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    stairs_set_state(ctx, (uint32_t)params[0], 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ED 0x45ace0 (body 0x45b560): op 318, fn_set_interact_distance(object,
  * distance). How near the player must be to use the prop; 0 means the
  * default, 500. El Dorado only. */
@@ -2698,6 +2734,10 @@ static const struct {
     { "fn_do_nothing", fn_do_nothing },
     { "fn_gosub", fn_gosub },
     { "fn_set_interact_distance", fn_set_interact_distance },
+    { "fn_register_stairway", fn_register_stairway },
+    { "fn_register_ladder", fn_register_ladder },
+    { "fn_activate_stair_or_ladder", fn_activate_stair_or_ladder },
+    { "fn_deactivate_stair_or_ladder", fn_deactivate_stair_or_ladder },
     { "fn_object_rerun_logic_context", fn_object_rerun_logic_context },
     { "fn_set_neck_bone", fn_set_neck_bone },
     { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },

@@ -723,9 +723,9 @@ addr	size	kind	status	name	match	src	hint
 0042be40	24	game	todo				optable[264]@4c69d8
 0042be60	24	game	todo				optable[268]@4c69d8
 0042be80	24	game	todo				optable[269]@4c69d8
-0042bea0	24	game	todo				optable[276]@4c69d8
+0042bea0	24	game	todo	op_fn_register_stairway			optable[276]@4c69d8
 0042bec0	24	game	todo	op_fn_set_object_type			optable[285]@4c69d8
-0042bee0	24	game	todo				optable[286]@4c69d8
+0042bee0	24	game	todo	op_fn_register_ladder			optable[286]@4c69d8
 0042bf00	24	game	todo	op_fn_is_an_object_crouching			optable[288]@4c69d8
 0042bf20	24	game	todo				optable[289]@4c69d8
 0042bf40	24	game	todo				optable[296]@4c69d8
@@ -747,8 +747,8 @@ addr	size	kind	status	name	match	src	hint
 0042c140	24	game	todo	op_fn_do_not_disturb			optable[352]@4c69d8
 0042c160	24	game	todo	op_fn_has_mega_our_height			optable[353]@4c69d8
 0042c180	24	game	reversed	op_fn_register_platform_coords		src/game/opcodes.c:fn_register_platform_coords	optable[366]@4c69d8
-0042c1a0	24	game	todo				optable[369]@4c69d8
-0042c1c0	24	game	todo				optable[370]@4c69d8
+0042c1a0	24	game	todo	op_fn_activate_stair_or_ladder			optable[369]@4c69d8
+0042c1c0	24	game	todo	op_fn_deactivate_stair_or_ladder			optable[370]@4c69d8
 0042c1e0	24	game	todo	op_fn_set_door_width			optable[371]@4c69d8
 0042c200	24	game	todo				optable[372]@4c69d8
 0042c220	24	game	todo				optable[374]@4c69d8
@@ -859,12 +859,12 @@ addr	size	kind	status	name	match	src	hint
 004312e0	188	game	todo				too many conveyors!
 004313a0	126	game	todo				no conveyor @ %d,%d
 00431420	462	game	todo				no live player - must stop
-004315f0	38	game	todo				
-00431620	38	game	todo				
-00431650	22	game	todo				
-00431670	22	game	todo				
-00431690	85	game	todo				Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
-004316f0	1948	game	todo	fn_register_stairway			%s has 0 length
+004315f0	38	game	reversed	register_ladder		src/game/opcodes.c:fn_register_ladder	our name: 0x4316f0 as a ladder (unit 24)
+00431620	38	game	reversed	register_stair		src/game/opcodes.c:fn_register_stairway	our name: 0x4316f0 as a stair (unit 18)
+00431650	22	game	reversed	activate_stair_or_ladder		src/game/opcodes.c:fn_activate_stair_or_ladder	our name
+00431670	22	game	reversed	deactivate_stair_or_ladder		src/game/opcodes.c:fn_deactivate_stair_or_ladder	our name
+00431690	85	game	reversed	_game_session_Set_state_of_stair_or_ladder		src/game/stairs.c:stairs_set_state	Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
+004316f0	1948	game	reversed	fn_register_stairway		src/game/stairs.c:stairs_register	%s has 0 length; 92-byte entries at session +121932, count +121928, max 32
 00431e90	18	game	todo				
 00431eb0	26	game	todo				
 00431ed0	26	game	todo				

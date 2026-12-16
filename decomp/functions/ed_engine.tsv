@@ -627,9 +627,9 @@ addr	size	kind	status	name	match	src	hint
 00436070	24	game	todo				optable[197]@4b3e88
 00436090	24	game	todo				optable[199]@4b3e88
 004360b0	24	game	todo				optable[200]@4b3e88
-004360d0	24	game	todo				optable[207]@4b3e88
+004360d0	24	game	todo	op_fn_register_stairway	~0042bea0		optable[207]@4b3e88
 004360f0	24	game	todo				optable[215]@4b3e88
-00436110	24	game	todo				optable[216]@4b3e88
+00436110	24	game	todo	op_fn_register_ladder	~0042bee0		optable[216]@4b3e88
 00436130	24	game	reversed	op_fn_get_persons_weapon	00441060	src/game/opcodes.c:fn_get_persons_weapon	optable[218]@4b3e88
 00436150	24	game	todo				optable[219]@4b3e88
 00436170	24	game	todo	op_fn_set_player_pose	~0042bf80		optable[222]@4b3e88
@@ -646,8 +646,8 @@ addr	size	kind	status	name	match	src	hint
 004362d0	24	game	todo	op_fn_set_shade_percentage	~0042c120		optable[265]@4b3e88
 004362f0	24	game	todo	op_fn_do_not_disturb	~0042c140		optable[269]@4b3e88
 00436310	24	game	todo	op_fn_has_mega_our_height	~0042c160		optable[270]@4b3e88
-00436330	24	game	todo				optable[283]@4b3e88
-00436350	24	game	todo				optable[284]@4b3e88
+00436330	24	game	todo	op_fn_activate_stair_or_ladder	~0042c1a0		optable[283]@4b3e88
+00436350	24	game	todo	op_fn_deactivate_stair_or_ladder	~0042c1c0		optable[284]@4b3e88
 00436370	24	game	todo	op_fn_set_door_width	~0042c1e0		optable[285]@4b3e88
 00436390	24	game	todo				optable[286]@4b3e88
 004363b0	24	game	todo				optable[287]@4b3e88
@@ -751,12 +751,12 @@ addr	size	kind	status	name	match	src	hint
 00439cc0	188	game	todo		~004312e0		too many conveyors!
 00439d80	126	game	todo		~004313a0		no conveyor @ %d,%d
 00439e00	462	game	todo				no live player - must stop
-00439fd0	38	game	todo				
-0043a000	38	game	todo				
-0043a030	22	game	todo				
-0043a050	22	game	todo				
-0043a070	90	game	todo		~00431690		Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
-0043a0d0	1692	game	todo	fn_register_stairway	~004316f0		This file is not searchable by name and was created as such (name %s)
+00439fd0	38	game	reversed	register_ladder	004315f0	src/game/opcodes.c:fn_register_ladder	
+0043a000	38	game	reversed	register_stair	00431620	src/game/opcodes.c:fn_register_stairway	
+0043a030	22	game	reversed	activate_stair_or_ladder	00431650	src/game/opcodes.c:fn_activate_stair_or_ladder	
+0043a050	22	game	reversed	deactivate_stair_or_ladder	00431670	src/game/opcodes.c:fn_deactivate_stair_or_ladder	
+0043a070	90	game	reversed	_game_session_Set_state_of_stair_or_ladder	00431690	src/game/stairs.c:stairs_set_state	Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder(); skips partner 0xff
+0043a0d0	1692	game	reversed	fn_register_stairway	004316f0	src/game/stairs.c:stairs_register	This file is not searchable by name and was created as such (name %s); partner starts at 0xff
 0043a770	26	game	todo				
 0043a790	62	game	todo	fn_set_anim_speed	~00431f10		fn_set_anim_speed says people only!
 0043a7d0	56	game	todo				

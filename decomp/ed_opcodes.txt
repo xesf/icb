@@ -207,7 +207,7 @@
 204	0040d590	
 205	0042d910	fn_add_y
 206	00434a10	fn_sfx_at_point
-207	004360d0	
+207	004360d0	fn_register_stairway
 208	0042d930	fn_reverse_custom_anim
 209	004349b0	
 210	00431db0	fn_sound_new_entry
@@ -216,7 +216,7 @@
 213	00436550	fn_set_manual_interact_object
 214	00436570	
 215	004360f0	
-216	00436110	
+216	00436110	fn_register_ladder
 217	00434650	
 218	00436130	fn_get_persons_weapon
 219	00436150	
@@ -283,8 +283,8 @@
 280	0046c550	fn_speak_reverse_custom_anim
 281	0046c570	
 282	00434a70	fn_sfx_from_object_restart
-283	00436330	
-284	00436350	
+283	00436330	fn_activate_stair_or_ladder
+284	00436350	fn_deactivate_stair_or_ladder
 285	00436370	fn_set_door_width
 286	00436390	
 287	004363b0	

@@ -276,7 +276,7 @@
 273	0040eb30	fn_register_chi
 274	00422870	fn_add_y
 275	0042a4c0	fn_sfx_at_point
-276	0042bea0	
+276	0042bea0	fn_register_stairway
 277	00422890	fn_reverse_custom_anim
 278	0042b540	fn_do_nothing
 279	004561b0	
@@ -286,7 +286,7 @@
 283	00472550	speech_cycles_per_tick
 284	00472550	speech_cycles_per_tick
 285	0042bec0	fn_set_object_type
-286	0042bee0	
+286	0042bee0	fn_register_ladder
 287	00428d80	
 288	0042bf00	fn_is_an_object_crouching
 289	0042bf20	
@@ -369,8 +369,8 @@
 366	0042c180	fn_register_platform_coords
 367	00429560	
 368	0042a520	fn_sfx_from_object_restart
-369	0042c1a0	
-370	0042c1c0	
+369	0042c1a0	fn_activate_stair_or_ladder
+370	0042c1c0	fn_deactivate_stair_or_ladder
 371	0042c1e0	fn_set_door_width
 372	0042c200	
 373	0042b540	fn_do_nothing

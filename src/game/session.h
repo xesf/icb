@@ -27,6 +27,7 @@
 #include "vox.h"
 #include "stage.h"
 #include "route.h"
+#include "stairs.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
 #include "../script/object.h"
@@ -263,6 +264,7 @@ struct Session {
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */
+    Stairs       stairs;         /* +121928 (ED +146100) */
     /* Footstep sounds (ops 360, 361; played by code not reversed yet):
      * the default (+137176), on special floors (+137180), on ladders
      * (+137184), and per floor (+137188, up to 32; count +137444).
