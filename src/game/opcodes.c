@@ -915,7 +915,13 @@ static int fn_start_chi_following(void *ctx, ScriptValue *result, ScriptValue *p
     c->following = 1;
     c->at = ((Session *)ctx)->player.history_at;
     c->mode = CHI_FOLLOWING;
-    c->state = 7;
+    /* The deciding state; El Dorado also counts her registered again. */
+    if (((Session *)ctx)->game->el_dorado) {
+        ((Session *)ctx)->chi_registered = 1;
+        c->state = 3;
+    } else {
+        c->state = 7;
+    }
     c->timer = 100;
     c->fight = 0;
     return SCRIPT_FN_CONTINUE;
@@ -930,6 +936,8 @@ static int fn_stop_chi_following(void *ctx, ScriptValue *result, ScriptValue *pa
     (void)params;
     c->following = 0;
     c->mode = CHI_STOPPED;
+    if (((Session *)ctx)->game->el_dorado)
+        ((Session *)ctx)->chi_registered = 0;
     return SCRIPT_FN_CONTINUE;
 }
 

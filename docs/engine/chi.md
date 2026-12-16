@@ -1,6 +1,6 @@
 # Chi
 
-Code: `src/game/chi.c`. In Cold Blood only.
+Code: `src/game/chi.c`. For El Dorado's version, see the last section.
 
 Chi is the partner who follows the player. Her script registers her
 (`fn_register_chi`), sets two distances (op 376), starts following
@@ -79,3 +79,28 @@ executable; the other names are ours.
 - **A failed interaction.** When an object has no `chi` or `interact`
   script, the original leaves her "interacting", so she would run her
   own script on the object's variables. The reimplementation clears it.
+
+## El Dorado's sidekick
+
+El Dorado has the same partner logic (ED 0x40d8b0), run by Miguel or
+Tulio. The ops are ED 110 (`fn_chi`), 149 and 188 (start and stop), 150,
+172 and 231 (history), 155, 170, 171, 177, 204 (`fn_register_chi`) and
+289 (distances). The step is chi's without the fighting. The
+differences:
+
+- **States.** They are numbered 0 routing, 1 through an object,
+  2 stopping, 3 deciding, 4 bumbling and 5 walking up.
+- **Catching up.** On the player's floor and at the player's height,
+  she catches up with the history at once.
+- **Waiting.** When the player is within 100 of the next history point,
+  she waits there in a stand. When a route to that point finds she is
+  already there, she catches up.
+- **Objects.** She uses an object's `sidekick` script, else its
+  `interact` script.
+- **Stopping.** She stops through `walk_right_to_stand` into `stand`.
+- **Registering.** Starting and stopping to follow also set and clear
+  the "registered" flag.
+
+El Dorado's player logic (ED op 12) is not reversed yet, so the
+player's history does not move on, and the sidekick only bumbles and
+walks up.

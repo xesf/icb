@@ -293,13 +293,190 @@ static int step(Session *s)
     return 1;
 }
 
+/* El Dorado's states (session +25004). */
+enum {
+    ED_ROUTING = 0, ED_THROUGH = 1, ED_STOPPING = 2, ED_DECIDE = 3, ED_BUMBLE = 4, ED_TO_PLAYER = 5
+};
+
+#define ED_ANIM_WALK_RIGHT_TO_STAND 3
+#define ED_ANIM_STAND               6
+
+static void stop_ed(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+
+    L->anim_step = 0;
+    L->anim = ED_ANIM_WALK_RIGHT_TO_STAND;
+    L->mega->next_anim = ED_ANIM_STAND;
+    s->chi.state = ED_STOPPING;
+}
+
+/* ED 0x40d8b0: El Dorado's sidekick. As In Cold Blood's chi, without the
+ * fighting; she catches up at once on the player's floor and height,
+ * waits where the player is near the next history point, and uses an
+ * object's "sidekick" script. */
+static int step_ed(Session *s)
+{
+    Chi *c = &s->chi;
+    Player *p = &s->player;
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega, *pm = player_mega(s);
+    int32_t r = 0, player_floor = pm ? s->logic[s->player_id].floor : -1;
+    float d;
+
+    switch (c->state) {
+    case ED_ROUTING:
+        if (p->history[c->at].floor == L->floor && L->floor == player_floor) {
+            c->at = p->history_at;
+            stop_ed(s);
+            return 1;
+        }
+        if (!route_follow(s))
+            return 1;
+        c->state = ED_DECIDE;
+        c->timer = random_cycles();
+        c->at = (c->at + 1) % PLAYER_HISTORY;
+        L->looping = 0;
+        return 1;
+    case ED_THROUGH:
+        c->state = ED_DECIDE;
+        c->at = (c->at + 2) % PLAYER_HISTORY;
+        c->timer = 12;
+        return 1;
+    case ED_STOPPING:
+        if (motion_frame_or_next(s, s->cur_id))
+            c->state = ED_DECIDE;
+        return 1;
+    case ED_BUMBLE:
+        d = player_dist2(s);
+        if (!route_follow(s) && c->at == p->history_at && d >= c->near2 * 0.5)
+            return 1;
+        c->state = ED_DECIDE;
+        c->timer = random_cycles();
+        L->looping = 0;
+        if (c->at != p->history_at || d >= c->near2)
+            return 1;
+        stop_ed(s);
+        return 1;
+    case ED_TO_PLAYER:
+        d = player_dist2(s);
+        if (!route_follow(s) && c->at == p->history_at && d >= c->near2)
+            return 1;
+        L->looping = 0;
+        if (c->at != p->history_at || d >= c->far2) {
+            c->state = ED_DECIDE;
+            c->timer = 1;
+            return 0;
+        }
+        stop_ed(s);
+        c->timer = random_cycles();
+        return 1;
+    case ED_DECIDE:
+        break;
+    default:
+        return 1;
+    }
+
+    switch (c->mode) {
+    case CHI_FOLLOWING:
+        if (c->at == p->history_at) {
+            if (c->timer) {
+                c->timer--;
+                d = player_dist2(s);
+                if (c->far2 >= d || !pm || pm->y != m->y || !p->moved_before)
+                    return 1;
+                {
+                    int run = !(d < 160000.0f);
+
+                    if (route_near(s, &r, pm->x, pm->z, 450, run, !run)) {
+                        c->state = ED_TO_PLAYER;
+                        return 0;
+                    }
+                    if (!r)
+                        route_make(s, &r, (int32_t)pm->x, (int32_t)pm->z, run, 3, !run);
+                }
+                return 1;
+            }
+            if (p->crumb_count) {
+                int32_t i = msvc_rand() % (int32_t)p->crumb_count;
+
+                if (route_near(s, &r, p->crumb[i][0], p->crumb[i][1], 300, 0, 1)) {
+                    c->state = ED_BUMBLE;
+                    return 1;
+                }
+            }
+            c->timer = 36;
+            return 1;
+        }
+        /* On the player's floor at the player's height: caught up. */
+        if (pm && L->floor == player_floor && pm->y == m->y) {
+            c->mode = CHI_FOLLOWING;
+            c->at = p->history_at;
+            return 1;
+        }
+        {
+            int32_t next = (c->at + 1) % PLAYER_HISTORY;
+            const PlayerHistory *h = &p->history[next];
+
+            if (h->used == 1) {
+                L->looping = 0;
+                m->motion = 1;   /* ED 0x43df40 */
+                if (chi_interacts(s, (uint32_t)h->floor, "sidekick") ||
+                    chi_interacts(s, (uint32_t)h->floor, "interact")) {
+                    c->state = ED_THROUGH;
+                    return 4;
+                }
+                m->interacting = 0;
+                m->interact_target = 0;
+                c->mode = CHI_LOST;
+                fprintf(stderr, "chi can't follow player via %d\n", h->floor);
+                return 1;
+            }
+            if (pm) {
+                float dx = pm->x - h->x, dz = pm->z - h->z;
+
+                if (dx * dx + dz * dz < 10000.0f) {
+                    /* The player is by that point: wait in a stand. */
+                    L->anim_step = 0;
+                    L->anim = ED_ANIM_STAND;
+                    return 1;
+                }
+            }
+            if (!route_make(s, &r, (int32_t)h->x, (int32_t)h->z, !(player_dist2(s) < 160000.0f), 1, 1)) {
+                if (r) {
+                    c->at = p->history_at;
+                    return 1;
+                }
+                route_make(s, &r, (int32_t)h->x, (int32_t)h->z, 1, 3, 1);
+            }
+            c->state = ED_ROUTING;
+            return 1;
+        }
+    case CHI_LOST:
+        if (L->floor == player_floor) {
+            c->mode = CHI_FOLLOWING;
+            c->at = p->history_at;
+        }
+        break;
+    case CHI_STOPPED:
+        break;
+    default:
+        fprintf(stderr, "ilegal chi mode\n");
+        return 1;
+    }
+    L->anim = ED_ANIM_STAND;
+    L->anim_step = 0;
+    return 1;
+}
+
 int chi_cycle(Session *s)
 {
     int n = 0;
+    int (*go)(Session *) = s->game->el_dorado ? step_ed : step;
 
     if (s->logic[s->cur_id].mega == NULL)
         return SCRIPT_FN_CONTINUE;
-    while (!step(s))
+    while (!go(s))
         if (++n == 100)
             break;
     return SCRIPT_FN_REPEAT;

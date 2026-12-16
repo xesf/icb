@@ -110,7 +110,7 @@
 107	0046c3b0	fn_speak_user_chose
 108	0046c390	fn_speak_user_chooser
 109	0046c370	fn_speak_add_chooser_icon
-110	0040d470	
+110	0040d470	fn_chi
 111	0046c410	fn_speak_true
 112	0046c430	fn_speak_menu_choices_remain
 113	0046c3f0	fn_speak_close_menu
@@ -149,13 +149,13 @@
 146	00431d90	fn_sound_heard_something
 147	00457040	fn_prime_player_history
 148	00406940	fn_inherit_prop_anim_height
-149	0040d490	
-150	0040d4b0	
+149	0040d490	fn_start_chi_following
+150	0040d4b0	fn_add_interaction_to_chi_history
 151	00435eb0	fn_snap_to_nico_y
 152	00406960	fn_inherit_prop_anim_height_id
 153	00433810	
 154	00433830	
-155	0040d4d0	
+155	0040d4d0	fn_get_chi_mode
 156	00435ed0	fn_set_interacting
 157	00435ef0	
 158	00432c80	
@@ -170,14 +170,14 @@
 167	0042d8b0	
 168	0046c4b0	fn_speak_set_custom
 169	0046c4d0	fn_speak_play_custom_anim
-170	0040d4f0	
-171	0040d510	
-172	0040d530	
+170	0040d4f0	fn_is_chi_following
+171	0040d510	fn_wait_for_chi
+172	0040d530	fn_add_to_chi_history
 173	00435f30	fn_set_ids_lvar_value
 174	00435f50	fn_teleport_to_nico_y
 175	00457060	
 176	00445920	
-177	0040d550	
+177	0040d550	fn_chi_catch_up
 178	00435f70	fn_get_objects_x
 179	00435f90	fn_get_objects_y
 180	00435fb0	fn_get_objects_z
@@ -188,7 +188,7 @@
 185	00435ff0	fn_is_mega_within_area
 186	00436010	
 187	00460560	
-188	0040d570	
+188	0040d570	fn_stop_chi_following
 189	00436030	fn_set_weapon
 190	00436050	fn_is_crouching
 191	00457080	fn_hold_player
@@ -204,7 +204,7 @@
 201	00447830	fn_interact_with_id
 202	0042d8f0	
 203	00433850	fn_unregister_for_auto_interaction
-204	0040d590	
+204	0040d590	fn_register_chi
 205	0042d910	fn_add_y
 206	00434a10	fn_sfx_at_point
 207	004360d0	fn_register_stairway
@@ -289,7 +289,7 @@
 286	00436390	
 287	004363b0	fn_set_visible
 288	004363d0	fn_set_object_visible
-289	0040d5d0	
+289	0040d5d0	fn_set_chi_distances
 290	004363f0	fn_set_to_dead
 291	00431e70	fn_sound_link_floors
 292	0046c590	fn_set_default_speech_colour
