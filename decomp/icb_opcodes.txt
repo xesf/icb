@@ -390,15 +390,15 @@
 387	00422910	fn_sync_with_object
 388	00466f90	fn_route_to_xz_straight
 389	0042c320	fn_interact_crouched
-390	0042aa60	fn_play_music
-391	0042aa80	
+390	0042aa60	fn_preload_music
+391	0042aa80	fn_play_music
 392	0042aaa0	
 393	0042c340	fn_set_sleep
-394	0042aac0	
-395	0042aae0	
-396	0042ab00	
+394	0042aac0	fn_speak_allocate_music
+395	0042aae0	fn_speak_preload_music
+396	0042ab00	fn_speak_play_music
 397	0042ab20	
-398	0042ab40	
+398	0042ab40	fn_speak_deallocate_music
 399	0042a560	fn_set_sfx
 400	0042c360	
 401	0042b540	fn_do_nothing

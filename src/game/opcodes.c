@@ -1880,15 +1880,72 @@ static int fn_set_floor_footstep_sfx(void *ctx, ScriptValue *result, ScriptValue
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x42aa60 (body 0x42ada0): op 390, fn_play_music (our name)(hash).
- * Waits while music is being loaded (0x4df7fc), stops the stream
- * playing, then starts the named music ("%s\\g\\music.clu", 0x42ab60).
- * There is no sound here: it ends at once. */
-static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
+/* ICB 0x42aa60 (body 0x42ada0) and 0x42aa80 (body 0x42ad60): ops 390
+ * and 391, fn_preload_music and fn_play_music (our names)(hash). Wait
+ * while sound memory is kept for music (fn_speak_allocate_music), stop
+ * the stream playing, then load (0x42ab60) or play (0x42ac70) the music
+ * of that hash from "%s\\g\\music.clu". There is no sound here. */
+static int fn_preload_music(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    (void)ctx;
     (void)result;
     (void)params;
+    return ((Session *)ctx)->game->music_bytes ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+}
+
+static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return ((Session *)ctx)->game->music_bytes ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ae20 (thunk 0x42aac0): op 394, fn_speak_allocate_music(secs,
+ * hz). Keeps 64000 bytes a second of sound memory for music (1 to 20
+ * seconds), leaving 30 - 1.08 a second of speech. */
+static int fn_speak_allocate_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+    int32_t secs = (int32_t)params[0];
+
+    (void)result;
+    if (secs <= 0 || secs > 20)
+        fprintf(stderr, "Invalid parameter to speak_allocate_music(secs, hz): secs = %d\n", (int)secs);
+    g->speech_secs = (float)(30.0 - (double)secs * 1.08);
+    g->music_bytes = 64000 * secs;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42af20 (thunk 0x42ab40): op 398, fn_speak_deallocate_music(),
+ * our name. */
+static int fn_speak_deallocate_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
+    (void)params;
+    g->music_bytes = 0;
+    g->speech_secs = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ae80 and 0x42aec0 (thunks 0x42aae0, 0x42ab00): ops 395 and
+ * 396, fn_speak_preload_music and fn_speak_play_music(hash): as ops 390
+ * and 391 without the wait; they complain without memory kept. */
+static int fn_speak_preload_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (!((Session *)ctx)->game->music_bytes)
+        fprintf(stderr, "speak_preload_music() called before speak_allocate_music()!\n");
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_speak_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (!((Session *)ctx)->game->music_bytes)
+        fprintf(stderr, "speak_play_music() called before speak_allocate_music()!\n");
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -3574,6 +3631,11 @@ static const struct {
     { "fn_fade_from_inverse_colour", fn_fade_from_inverse_colour },
     { "fn_fade_to_two_colours", fn_fade_to_two_colours },
     { "fn_fade", fn_fade },
+    { "fn_preload_music", fn_preload_music },
+    { "fn_speak_allocate_music", fn_speak_allocate_music },
+    { "fn_speak_deallocate_music", fn_speak_deallocate_music },
+    { "fn_speak_preload_music", fn_speak_preload_music },
+    { "fn_speak_play_music", fn_speak_play_music },
     { "fn_add_health_pack", fn_add_health_pack },
     { "fn_is_armed", fn_is_armed },
     { "fn_add_bullets", fn_add_bullets },

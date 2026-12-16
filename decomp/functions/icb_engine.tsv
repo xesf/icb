@@ -619,24 +619,24 @@ addr	size	kind	status	name	match	src	hint
 0042a9e0	32	game	todo	fn_play_mission_vag_music			optable[111]@4c69d8 fn_play_mission_vag_music(%s,%d) no longer supported
 0042aa00	38	game	todo	fn_play_common_fx			optable[114]@4c69d8 fn_play_common_fx(%s,%d,%d) no longer supported
 0042aa30	38	game	todo	fn_play_mission_fx			optable[115]@4c69d8 fn_play_mission_fx(%s,%d,%d) no longer supported
-0042aa60	24	game	todo	op_fn_play_music			optable[390]@4c69d8
-0042aa80	24	game	todo				optable[391]@4c69d8
+0042aa60	24	game	todo	op_fn_preload_music			optable[390]@4c69d8
+0042aa80	24	game	todo	op_fn_play_music			optable[391]@4c69d8
 0042aaa0	24	game	todo				optable[392]@4c69d8
-0042aac0	24	game	todo				optable[394]@4c69d8
-0042aae0	24	game	todo				optable[395]@4c69d8
-0042ab00	24	game	todo				optable[396]@4c69d8
+0042aac0	24	game	todo	op_fn_speak_allocate_music			optable[394]@4c69d8
+0042aae0	24	game	todo	op_fn_speak_preload_music			optable[395]@4c69d8
+0042ab00	24	game	todo	op_fn_speak_play_music			optable[396]@4c69d8
 0042ab20	24	game	todo				optable[397]@4c69d8
-0042ab40	24	game	todo				optable[398]@4c69d8
-0042ab60	266	game	todo				%s\g\music.clu
-0042ac70	230	game	todo				%s\g\music.clu
-0042ad60	55	game	todo				
-0042ada0	55	game	reversed	fn_play_music		src/game/opcodes.c:fn_play_music	op 390, our name: REPEAT while 0x4df7fc; stops stream 0xa5b2d8, plays via 0x42ab60
+0042ab40	24	game	todo	op_fn_speak_deallocate_music			optable[398]@4c69d8, our name
+0042ab60	266	game	named	_music_preload			our name
+0042ac70	230	game	named	_music_play			our name: %s\g\music.clu
+0042ad60	55	game	reversed	fn_play_music		src/game/opcodes.c:fn_play_music	op 391, our name: as op 390, plays via 0x42ac70
+0042ada0	55	game	reversed	fn_preload_music		src/game/opcodes.c:fn_preload_music	op 390, our name: REPEAT while 0x4df7fc; stops stream 0xa5b2d8, preloads via 0x42ab60
 0042ade0	60	game	todo				
-0042ae20	83	game	todo				Invalid parameter to speak_allocate_music(secs, hz): secs = %d
-0042ae80	60	game	todo				speak_preload_music() called before speak_allocate_music()!
-0042aec0	60	game	todo				speak_play_music() called before speak_allocate_music()!
+0042ae20	83	game	reversed	fn_speak_allocate_music		src/game/opcodes.c:fn_speak_allocate_music	Invalid parameter to speak_allocate_music(secs, hz): secs = %d; 0x4df7fc bytes, 0x4df800 speech secs
+0042ae80	60	game	reversed	fn_speak_preload_music		src/game/opcodes.c:fn_speak_preload_music	speak_preload_music() called before speak_allocate_music()!
+0042aec0	60	game	reversed	fn_speak_play_music		src/game/opcodes.c:fn_speak_play_music	speak_play_music() called before speak_allocate_music()!
 0042af00	23	game	todo				
-0042af20	28	game	todo				
+0042af20	28	game	reversed	fn_speak_deallocate_music		src/game/opcodes.c:fn_speak_deallocate_music	our name
 0042af40	14	game	todo				Font_test not yet supported on the PC
 0042af50	24	game	todo	op_fn_set_footstep_sfx			optable[360]@4c69d8
 0042af70	24	game	todo	op_fn_set_floor_footstep_sfx			optable[361]@4c69d8

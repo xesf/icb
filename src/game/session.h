@@ -242,6 +242,11 @@ typedef struct {
     int32_t          clips;                 /* +136: spare clips */
     int32_t          bullets;               /* +140: in the gun, at most the global bullets_per_clip */
     int32_t          health_packs;          /* +144: at most 2 picked up */
+    /* ICB 0x4df7fc: bytes of sound memory kept for music
+     * (fn_speak_allocate_music); 0 when none. 0x4df800: the seconds of
+     * speech that are then left. */
+    int32_t          music_bytes;
+    float            speech_secs;
     uint8_t          change_session;        /* +77952 */
     uint8_t          arrived;               /* +77953 */
     /* +437: the session running, as its hashed file name (the original
