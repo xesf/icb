@@ -229,7 +229,7 @@
 226	0042bca0	fn_set_ids_lvar_value
 227	0042bcc0	fn_teleport_to_nico_y
 228	00456150	
-229	00441100	
+229	00441100	fn_set_to_exclusive_coords
 230	0040eaf0	
 231	0042bce0	fn_set_evil
 232	00429280	
@@ -360,8 +360,8 @@
 357	0047e4d0	
 358	0047e4c0	
 359	0042a540	fn_sfx_volume_pan
-360	0042af50	
-361	0042af70	
+360	0042af50	fn_set_footstep_sfx
+361	0042af70	fn_set_floor_footstep_sfx
 362	0042af90	
 363	0042afb0	
 364	00472bc0	fn_speak_reverse_custom_anim
@@ -390,7 +390,7 @@
 387	00422910	
 388	00466f90	fn_route_to_xz_straight
 389	0042c320	fn_interact_crouched
-390	0042aa60	
+390	0042aa60	fn_play_music
 391	0042aa80	
 392	0042aaa0	
 393	0042c340	fn_set_sleep

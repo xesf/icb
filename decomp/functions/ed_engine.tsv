@@ -979,7 +979,7 @@ addr	size	kind	status	name	match	src	hint
 004460f0	75	game	reversed	_game_session_fn_pause	00441ac0	src/game/opcodes.c:fn_pause	
 00446140	60	game	todo	fn_missing_routine	~00441b10		optable[352]@4b3e88 fn_missing_routine shutting down [%s]
 00446180	37	game	todo		~00441b50		never use fn_pass_flag_to_engine
-004461b0	104	game	todo	fn_object_rerun_logic_context	~00441b80		This file is not searchable by name and was created as such (name %s)
+004461b0	104	game	reversed	fn_object_rerun_logic_context	00441b80	src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s)
 00446220	38	game	todo	fn_restart_object	~00441bf0		fn_restart_object
 00446250	238	game	todo	fn_new_script	~00441c20		fn_new_script - cant find script [%s] in object [%s]
 00446340	253	game	todo	fn_gosub	~00441d00		object [%s] has performed an illegal gosub

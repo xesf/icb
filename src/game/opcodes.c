@@ -1489,6 +1489,103 @@ static int fn_wait_for_remora(void *ctx, ScriptValue *result, ScriptValue *param
     return SCRIPT_FN_REPEAT;
 }
 
+/* ICB 0x441120 (body 0x441b80, ED 0x4461b0): fn_object_rerun_logic_context(object).
+ * That object reruns its logic context next cycle (+199). The original
+ * faults on an unknown name. */
+static int fn_object_rerun_logic_context(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+
+    (void)result;
+    if (L == NULL) {
+        fprintf(stderr, "fn_object_rerun_logic_context - object [%s] does not exist\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->context_request = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40d2d0 (body 0x40d540): fn_set_neck_bone(bone). The bone the
+ * current character turns its head by, in both bone turns (+1758,
+ * +1798 of its animation set). */
+static int fn_set_neck_bone(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "fn_set_neck_bone called by non mega %s\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    m->bone_1758 = m->look_bone = (int16_t)(int8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441100 (body 0x441550): op 229, fn_set_to_exclusive_coords (our
+ * name, from its error message). Sets the current character's +1332. */
+static int fn_set_to_exclusive_coords(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    (void)params;
+    if (m == NULL) {
+        fprintf(stderr, "terminal misuse of fn_set_to_exclusive_coords\n");
+        return SCRIPT_FN_CONTINUE;
+    }
+    m->exclusive_coords = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42af50 (body 0x42afd0): op 360, fn_set_footstep_sfx (our
+ * name)(sfx). The footstep sound on floors without one of their own. */
+static int fn_set_footstep_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    s->footstep_sfx = hash_string(STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42af70 (body 0x42b000): op 361, fn_set_floor_footstep_sfx (our
+ * name)(floor, sfx). "special" and "ladder" set those sounds; any other
+ * name is a floor's (up to 32). The original warns at 32 and writes on;
+ * an unknown floor is index -1. */
+static int fn_set_floor_footstep_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const char *floor = STR(params[0]);
+    uint32_t sfx = hash_string(STR(params[1]));
+
+    (void)result;
+    if (strcmp(floor, "special") == 0) {
+        s->footstep_special = sfx;
+    } else if (strcmp(floor, "ladder") == 0) {
+        s->footstep_ladder = sfx;
+    } else if (s->footstep_floor_count == 32) {
+        fprintf(stderr, "trying to set more than the maximum (32) amount of specific floor footsteps "
+                        "(trying %s=%s)\n", floor, STR(params[1]));
+    } else {
+        s->footstep_floor[s->footstep_floor_count].floor = linked_find_hash(&s->floors.file, hash_string(floor));
+        s->footstep_floor[s->footstep_floor_count].sfx = sfx;
+        s->footstep_floor_count++;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42aa60 (body 0x42ada0): op 390, fn_play_music (our name)(hash).
+ * Waits while music is being loaded (0x4df7fc), stops the stream
+ * playing, then starts the named music ("%s\\g\\music.clu", 0x42ab60).
+ * There is no sound here: it ends at once. */
+static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x425300: fn_gun_flash(), our name. One cycle of white light,
  * 150 up and 100 ahead of the current character, reaching 200, and a
  * shot: a flash at its gun and a spent case (stage.c). */
@@ -2534,6 +2631,12 @@ static const struct {
     { "fn_gun_flash", fn_gun_flash },
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
+    { "fn_object_rerun_logic_context", fn_object_rerun_logic_context },
+    { "fn_set_neck_bone", fn_set_neck_bone },
+    { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },
+    { "fn_set_footstep_sfx", fn_set_footstep_sfx },
+    { "fn_set_floor_footstep_sfx", fn_set_floor_footstep_sfx },
+    { "fn_play_music", fn_play_music },
     { "fn_set_anim_set", fn_set_anim_set },
     { "fn_set_objects_lvar_value", fn_set_objects_lvar_value },
     { "fn_set_custom", fn_set_custom },

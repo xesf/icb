@@ -91,7 +91,7 @@ addr	size	kind	status	name	match	src	hint
 0040d350	24	game	todo				optable[339]@4c69d8
 0040d370	106	game	todo				fn_set_neck_vector called by non mega %s
 0040d3e0	350	game	todo				This file is not searchable by name and was created as such (name %s)
-0040d540	156	game	todo	fn_set_neck_bone			fn_set_neck_bone called by non mega %s
+0040d540	156	game	reversed	fn_set_neck_bone		src/game/opcodes.c:fn_set_neck_bone	fn_set_neck_bone called by non mega %s; vox +1758 and +1798 = bone
 0040d5e0	139	game	todo				fn_set_neck_vector called by non mega %s
 0040d670	360	game	todo				This file is not searchable by name and was created as such (name %s)
 0040d7e0	24	game	todo	op_fn_set_smoke			optable[342]@4c69d8
@@ -294,7 +294,7 @@ addr	size	kind	status	name	match	src	hint
 00421d90	62	game	reversed	_floor_world_IsFloorHeight		src/game/world.c:floors_is_height	
 00421dd0	104	game	reversed	_floor_world_Align_with_floor		src/game/player.c:snap_to_height	
 00421e40	126	game	reversed	_floor_world_Height_level		src/game/world.c:floors_height_level	*_floor_world destructing*
-00421ec0	50	game	reversed	_floor_world_Floor_by_name		src/game/opcodes.c:floor_named	This file is not searchable by name and was created as such (name %s)
+00421ec0	50	game	reversed	floor_by_name		src/game/opcodes.c:fn_set_floor_footstep_sfx	This file is not searchable by name and was created as such (name %s); index of a floor by name
 00421f00	224	game	reversed	_floor_world_FindFloor		src/game/world.c:floors_find	
 00421fe0	173	game	reversed	_floor_world_Holds		src/game/world.c:floors_holds	
 00422090	158	game	todo				no floor
@@ -619,7 +619,7 @@ addr	size	kind	status	name	match	src	hint
 0042a9e0	32	game	todo	fn_play_mission_vag_music			optable[111]@4c69d8 fn_play_mission_vag_music(%s,%d) no longer supported
 0042aa00	38	game	todo	fn_play_common_fx			optable[114]@4c69d8 fn_play_common_fx(%s,%d,%d) no longer supported
 0042aa30	38	game	todo	fn_play_mission_fx			optable[115]@4c69d8 fn_play_mission_fx(%s,%d,%d) no longer supported
-0042aa60	24	game	todo				optable[390]@4c69d8
+0042aa60	24	game	todo	op_fn_play_music			optable[390]@4c69d8
 0042aa80	24	game	todo				optable[391]@4c69d8
 0042aaa0	24	game	todo				optable[392]@4c69d8
 0042aac0	24	game	todo				optable[394]@4c69d8
@@ -630,7 +630,7 @@ addr	size	kind	status	name	match	src	hint
 0042ab60	266	game	todo				%s\g\music.clu
 0042ac70	230	game	todo				%s\g\music.clu
 0042ad60	55	game	todo				
-0042ada0	55	game	todo				
+0042ada0	55	game	reversed	fn_play_music		src/game/opcodes.c:fn_play_music	op 390, our name: REPEAT while 0x4df7fc; stops stream 0xa5b2d8, plays via 0x42ab60
 0042ade0	60	game	todo				
 0042ae20	83	game	todo				Invalid parameter to speak_allocate_music(secs, hz): secs = %d
 0042ae80	60	game	todo				speak_preload_music() called before speak_allocate_music()!
@@ -638,12 +638,12 @@ addr	size	kind	status	name	match	src	hint
 0042af00	23	game	todo				
 0042af20	28	game	todo				
 0042af40	14	game	todo				Font_test not yet supported on the PC
-0042af50	24	game	todo				optable[360]@4c69d8
-0042af70	24	game	todo				optable[361]@4c69d8
+0042af50	24	game	todo	op_fn_set_footstep_sfx			optable[360]@4c69d8
+0042af70	24	game	todo	op_fn_set_floor_footstep_sfx			optable[361]@4c69d8
 0042af90	24	game	todo				optable[362]@4c69d8
 0042afb0	24	game	todo				optable[363]@4c69d8
-0042afd0	33	game	todo				
-0042b000	271	game	todo				trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
+0042afd0	33	game	reversed	fn_set_footstep_sfx		src/game/opcodes.c:fn_set_footstep_sfx	op 360, our name: session +137176 = hash
+0042b000	271	game	reversed	fn_set_floor_footstep_sfx		src/game/opcodes.c:fn_set_floor_footstep_sfx	trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s); op 361, our name: special +137180, ladder +137184, floors +137188 (count +137444)
 0042b110	107	game	todo				Cant set footstep weight for non-mega %s\n
 0042b180	130	game	todo				Cant set special footsteps for non-mega %s\n
 0042b210	770	game	todo				L:\cpp\px\engine\footstep.cpp
@@ -1117,7 +1117,7 @@ addr	size	kind	status	name	match	src	hint
 004410a0	24	game	todo	op_fn_kill_object			optable[103]@4c69d8
 004410c0	24	game	todo	op_fn_new_script			optable[125]@4c69d8
 004410e0	24	game	todo	op_fn_gosub			optable[168]@4c69d8
-00441100	24	game	todo				optable[229]@4c69d8
+00441100	24	game	todo	op_fn_set_to_exclusive_coords			optable[229]@4c69d8
 00441120	24	game	todo	op_fn_object_rerun_logic_context			optable[262]@4c69d8
 00441140	24	game	todo	op_fn_set_strike_overide			optable[266]@4c69d8
 00441160	24	game	todo	op_fn_set_shoot_overide			optable[265]@4c69d8
@@ -1131,7 +1131,7 @@ addr	size	kind	status	name	match	src	hint
 00441340	21	game	todo				
 00441360	183	game	todo				
 00441420	291	game	todo				
-00441550	73	game	todo				terminal misuse of fn_set_to_exclusive_coords
+00441550	73	game	reversed	fn_set_to_exclusive_coords		src/game/opcodes.c:fn_set_to_exclusive_coords	terminal misuse of fn_set_to_exclusive_coords; op 229, our name: mega +1332 = 1
 004415a0	155	game	reversed	_game_session_fn_get_persons_weapon		src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
 00441640	28	game	todo				
 00441660	29	game	todo				
@@ -1157,7 +1157,7 @@ addr	size	kind	status	name	match	src	hint
 00441ac0	75	game	reversed	_game_session_fn_pause		src/game/opcodes.c:fn_pause	
 00441b10	60	game	todo	fn_missing_routine			optable[414]@4c69d8 fn_missing_routine shutting down [%s]
 00441b50	37	game	todo				never use fn_pass_flag_to_engine
-00441b80	104	game	todo	fn_object_rerun_logic_context			This file is not searchable by name and was created as such (name %s)
+00441b80	104	game	reversed	fn_object_rerun_logic_context		src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s); logic +199 = 1
 00441bf0	38	game	todo	fn_restart_object			fn_restart_object
 00441c20	212	game	todo	fn_new_script			fn_new_script - cant find script [%s] in object [%s]
 00441d00	253	game	todo	fn_gosub			object [%s] has performed an illegal gosub

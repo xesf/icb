@@ -123,6 +123,13 @@ typedef struct {
     float    route_pan;
     uint8_t  clearance;
     uint8_t  backwards;
+    /* +1332: fn_set_to_exclusive_coords (op 229); read by 0x443dd0, not
+     * reversed yet. */
+    uint8_t  exclusive_coords;
+    /* The bones the engine turns (vox image +1758 and +1798, each the
+     * bone's number first): fn_set_neck_bone sets both. +1798 is the
+     * head's look (23; 1 while turning on the spot). Not used yet. */
+    int16_t  bone_1758, look_bone;
 } Mega;
 
 /* What the engine keeps per object while it runs (its _logic record; the
@@ -246,6 +253,13 @@ struct Session {
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */
+    /* Footstep sounds (ops 360, 361; played by code not reversed yet):
+     * the default (+137176), on special floors (+137180), on ladders
+     * (+137184), and per floor (+137188, up to 32; count +137444).
+     * Hashes of sfx names. */
+    uint32_t     footstep_sfx, footstep_special, footstep_ladder;
+    struct { int32_t floor; uint32_t sfx; } footstep_floor[32];
+    uint32_t     footstep_floor_count;
     uint8_t      route_made;     /* +19044: a route was made this cycle */
     /* Per object: the frame its prop shows (the original's array at
      * session dword 31219). */
