@@ -326,23 +326,23 @@ addr	size	kind	status	name	match	src	hint
 0042d5d0	58	game	reversed	_floor_world_Level_below	004224f0	src/game/world.c:floors_level_below	
 0042d610	249	game	reversed	_floor_world_Return_floor_level_at	00422530	src/game/sight.c:floor_level_at	
 0042d710	24	game	todo				optable[58]@4b3e88
-0042d730	24	game	todo				optable[63]@4b3e88
+0042d730	24	game	todo	op_fn_play_custom_anim	~00422670		optable[63]@4b3e88
 0042d750	24	game	todo				optable[61]@4b3e88
 0042d770	24	game	todo				optable[76]@4b3e88
 0042d790	24	game	todo	op_fn_snap_face_object	~004226d0		optable[77]@4b3e88
-0042d7b0	24	game	todo				optable[14]@4b3e88
-0042d7d0	24	game	todo				optable[15]@4b3e88
+0042d7b0	24	game	todo	op_fn_face_coord	~004226f0		optable[14]@4b3e88
+0042d7d0	24	game	todo	op_fn_face_object	~00422710		optable[15]@4b3e88
 0042d7f0	24	game	todo				optable[90]@4b3e88
-0042d810	24	game	todo				optable[91]@4b3e88
+0042d810	24	game	todo	op_fn_set_last_frame_custom_anim	~00422750		optable[91]@4b3e88
 0042d830	24	game	todo				optable[16]@4b3e88
 0042d850	24	game	todo				optable[141]@4b3e88
 0042d870	24	game	todo	op_fn_apply_anim_y	~004227d0		optable[162]@4b3e88
 0042d890	24	game	todo				optable[166]@4b3e88
 0042d8b0	24	game	todo				optable[167]@4b3e88
-0042d8d0	24	game	todo				optable[194]@4b3e88
+0042d8d0	24	game	todo	op_fn_face_object_speed	~00422830		optable[194]@4b3e88
 0042d8f0	24	game	todo				optable[202]@4b3e88
 0042d910	24	game	todo	op_fn_add_y	~00422870		optable[205]@4b3e88
-0042d930	24	game	todo				optable[208]@4b3e88
+0042d930	24	game	todo	op_fn_reverse_custom_anim	~00422890		optable[208]@4b3e88
 0042d950	24	game	todo				optable[229]@4b3e88
 0042d970	24	game	todo	op_fn_easy_play_custom_anim_with_pan	~004228d0		optable[252]@4b3e88
 0042d990	24	game	todo				optable[271]@4b3e88
@@ -356,10 +356,10 @@ addr	size	kind	status	name	match	src	hint
 0042da90	24	game	todo	op_fn_preload_megas_custom_anim			optable[350]@4b3e88
 0042dab0	400	game	todo				
 0042dc40	47	game	todo				
-0042dc70	176	game	todo				
+0042dc70	176	game	reversed	fn_face_coord	004229c0	src/game/animate.c:animate_face_coord	
 0042dd20	471	game	todo				This file is not searchable by name and was created as such (name %s)
-0042df00	304	game	todo				This file is not searchable by name and was created as such (name %s)
-0042e030	308	game	todo				This file is not searchable by name and was created as such (name %s)
+0042df00	304	game	reversed	fn_face_object	00422c20	src/game/animate.c:animate_face_object	This file is not searchable by name and was created as such (name %s)
+0042e030	308	game	reversed	fn_face_object_speed	00422d50	src/game/animate.c:animate_face_object_speed	This file is not searchable by name and was created as such (name %s)
 0042e170	181	game	todo				
 0042e230	263	game	todo	fn_snap_face_object	~004231e0		fn_snap_face_object [%s]
 0042e340	270	game	todo		~004232f0		 finished
@@ -372,13 +372,13 @@ addr	size	kind	status	name	match	src	hint
 0042f8f0	2031	game	todo				calc *custom* target anim [%s]
 004300e0	551	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00430310	444	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-004304d0	517	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+004304d0	517	game	reversed	fn_set_last_frame_custom_anim	004248e0	src/game/animate.c:animate_set_last_frame_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 004306e0	253	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004307e0	232	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 004308d0	541	game	todo	fn_preload_megas_custom_anim			This file is not searchable by name and was created as such (name %s)
 00430af0	310	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00430c30	512	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00430e30	615	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00430c30	512	game	reversed	fn_play_custom_anim	00424db0	src/game/animate.c:animate_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
+00430e30	615	game	reversed	fn_reverse_custom_anim	00424f50	src/game/animate.c:animate_reverse_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 004310a0	625	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00431320	512	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 00431520	208	game	todo				This file is not searchable by name and was created as such (name %s)

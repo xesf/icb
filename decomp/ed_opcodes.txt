@@ -14,8 +14,8 @@
 11	00460520	
 12	00457020	
 13	004460d0	fn_pause
-14	0042d7b0	
-15	0042d7d0	
+14	0042d7b0	fn_face_coord
+15	0042d7d0	fn_face_object
 16	0042d830	
 17	00435af0	fn_set_interact
 18	00435b10	fn_stop_interact
@@ -63,7 +63,7 @@
 60	00445860	
 61	0042d750	
 62	00435bb0	fn_teleport
-63	0042d730	
+63	0042d730	fn_play_custom_anim
 64	00435bf0	fn_get_pan_from_nico
 65	00435bd0	fn_teleport_to_nico
 66	00435c10	fn_are_we_on_this_floor
@@ -91,7 +91,7 @@
 88	004458a0	fn_kill_me
 89	004458c0	fn_kill_object
 90	0042d7f0	
-91	0042d810	
+91	0042d810	fn_set_last_frame_custom_anim
 92	00431af0	fn_shut_down_event_processing
 93	00435dd0	fn_three_sixty_interact
 94	004604e0	fn_route_to_marker
@@ -194,7 +194,7 @@
 191	00457080	fn_hold_player
 192	004570a0	fn_release_player
 193	004570a0	fn_release_player
-194	0042d8d0	
+194	0042d8d0	fn_face_object_speed
 195	00445940	fn_object_rerun_logic_context
 196	00460580	
 197	00436070	
@@ -208,7 +208,7 @@
 205	0042d910	fn_add_y
 206	00434a10	fn_sfx_at_point
 207	004360d0	
-208	0042d930	
+208	0042d930	fn_reverse_custom_anim
 209	004349b0	
 210	00431db0	fn_sound_new_entry
 211	00431dd0	fn_sound_remove_entry

@@ -66,7 +66,7 @@ static int face_point(Session *s, ObjectLogic *L, float x, float z)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x4229c0: op 14, fn_face_coord (our name)(x, z). */
+/* ICB 0x4229c0, ED 0x42dc70: op 14, fn_face_coord (our name)(x, z). */
 int animate_face_coord(Session *s, int32_t x, int32_t z)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
@@ -76,7 +76,7 @@ int animate_face_coord(Session *s, int32_t x, int32_t z)
     return face_point(s, L, (float)x, (float)z);
 }
 
-/* ICB 0x422c20: op 15, fn_face_object (our name)(object). A character is
+/* ICB 0x422c20, ED 0x42df00: op 15, fn_face_object (our name)(object). A character is
  * faced at its position, a prop at its own. */
 int animate_face_object(Session *s, const char *name)
 {
@@ -118,6 +118,10 @@ static void ask_generic(Session *s, ObjectLogic *L, const char *name, int named)
     if (named)
         LOGIC_AREA(L, 36) = (int32_t)hash_string(name);
 }
+
+/* El Dorado's animation ops wait a random 0 to 7 cycles (mega +1336)
+ * when the file is not cached yet, like a load that takes time. Every
+ * file is in memory here, so there is no wait. */
 
 /* The first call of a custom animation op: name the custom animation
  * (from the custom set if the character uses one, ICB 0x408800), and if
@@ -312,7 +316,7 @@ int animate_set_first_frame_generic_anim(Session *s, const char *name)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x424db0: op 68, fn_play_custom_anim (our name)(anim). The custom
+/* ICB 0x424db0, ED 0x430c30 (ED op 63): op 68, fn_play_custom_anim (our name)(anim). The custom
  * animation, with barriers, from frame 0. */
 int animate_play_custom_anim(Session *s, const char *name)
 {
@@ -366,7 +370,7 @@ int animate_easy_play_custom_anim_with_pan(Session *s, const char *name)
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x424f50: op 277, fn_reverse_custom_anim (our name)(anim). The
+/* ICB 0x424f50, ED 0x430e30 (ED op 208): op 277, fn_reverse_custom_anim (our name)(anim). The
  * custom animation backwards from its next-to-last frame, with
  * barriers. */
 int animate_reverse_custom_anim(Session *s, const char *name)
@@ -388,7 +392,7 @@ int animate_reverse_custom_anim(Session *s, const char *name)
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x424790 and 0x4248e0: ops 104 and 105, fn_set_first_frame_custom_anim
+/* ICB 0x424790 and 0x4248e0 (ED 0x4304d0, op 91): ops 104 and 105, fn_set_first_frame_custom_anim
  * and fn_set_last_frame_custom_anim (our names)(anim): show a frame of a
  * custom animation. These keep the custom set. */
 static int custom_frame(Session *s, const char *name, int last)
@@ -484,7 +488,7 @@ int animate_face_nico(Session *s, const char *name)
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x422d50: op 256, fn_face_object_speed (our name)(object, speed):
+/* ICB 0x422d50, ED 0x42e030 (ED op 194): op 256, fn_face_object_speed (our name)(object, speed):
  * fn_face_object, turning `speed` times faster. */
 int animate_face_object_speed(Session *s, const char *name, int32_t speed)
 {
