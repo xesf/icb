@@ -1318,7 +1318,7 @@ static int fn_is_mega_near_prop(void *ctx, ScriptValue *result, ScriptValue *par
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x466f90 (body 0x4677f0): op 388, fn_route_to_xz_straight (our
+/* ICB 0x466f90 (body 0x4677f0, ED op 300, 0x460df0): op 388, fn_route_to_xz_straight (our
  * name)(x, z, run, end_stand). Walks (or runs) the current character in
  * a straight line to (x, z), through barriers, and ends stepping into a
  * stand if end_stand. Waits while another character has made a route
@@ -1331,6 +1331,13 @@ static int fn_route_to_xz_straight(void *ctx, ScriptValue *result, ScriptValue *
 
     if (L->mega == NULL)
         return SCRIPT_FN_CONTINUE;
+    if (L->looping == 42) {
+        if (L->turning)
+            return SCRIPT_FN_REPEAT;
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
     if (L->looping < 2) {
         L->looping = 1;   /* ICB 0x409660: the animations are loaded here */
         if (route_busy(s))
@@ -1342,6 +1349,11 @@ static int fn_route_to_xz_straight(void *ctx, ScriptValue *result, ScriptValue *
         }
     }
     if (route_follow(s)) {
+        /* El Dorado waits for a turn under way to finish (looping 42). */
+        if (s->game->el_dorado && L->turning) {
+            L->looping = 42;
+            return SCRIPT_FN_REPEAT;
+        }
         L->looping = 0;
         *result = 1;
         return SCRIPT_FN_CONTINUE;
@@ -1349,7 +1361,7 @@ static int fn_route_to_xz_straight(void *ctx, ScriptValue *result, ScriptValue *
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x466ef0 (body 0x467690): op 170, fn_route_to_xz (our name)(x, z,
+/* ICB 0x466ef0 (body 0x467690, ED op 134, 0x460c90): op 170, fn_route_to_xz (our name)(x, z,
  * run, unused). As op 388, but round the barriers that cross a square
  * about the character as wide as the way is long (on x plus on z); if
  * that finds no way, in a straight line. Never ends in a stand. */

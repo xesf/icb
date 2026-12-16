@@ -116,13 +116,16 @@ typedef struct {
     float    face_pan;
     /* Walking a route (route.c): the route (+928), in use (+924), the pan
      * its leg turns to (+804), the clearance it keeps from barrier ends
-     * (+1384: 25 at start, fn_set_door_width) and walking backwards
-     * (+1344, set by functions not reversed yet). */
+     * (+1384, ED +1324: 25 at start, fn_set_door_width) and walking
+     * backwards (+1344, ED +1286; set by functions not reversed yet). */
     Route    path;
     int32_t  route_active;
     float    route_pan;
     uint8_t  clearance;
     uint8_t  backwards;
+    /* El Dorado (+1333): the half stride playing is the right foot's;
+     * routing alternates them. */
+    uint8_t  right_stride;
     /* +1332: fn_set_to_exclusive_coords (op 229); read by 0x443dd0, not
      * reversed yet. */
     uint8_t  exclusive_coords;

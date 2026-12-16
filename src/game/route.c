@@ -19,6 +19,15 @@
 
 #define TWO_PI ((double)6.2831855f)
 
+/* The animation types routing plays (anim.c). In Cold Blood loops one
+ * walk or run animation; El Dorado alternates half strides, left and
+ * right. */
+enum {
+    ICB_WALK = 0, ICB_WALK_TO_STAND = 1, ICB_WALK_TO_OTHER_STAND = 2, ICB_RUN = 12,
+    ED_WALK_LEFT = 0, ED_RUN_LEFT = 1, ED_WALK_RIGHT = 2, ED_WALK_RIGHT_TO_STAND = 3,
+    ED_WALK_LEFT_TO_STAND = 4, ED_RUN_RIGHT = 14
+};
+
 static float rdf(const uint8_t *p)
 {
     float f;
@@ -635,19 +644,22 @@ int route_busy(const Session *s)
 
 int route_make(Session *s, int32_t *result, int32_t x, int32_t z, int run, int barriers, int end_stand)
 {
+    int ed = s->game->el_dorado;
     ObjectLogic *L = &s->logic[s->cur_id];
     Mega *m = L->mega;
     Route *r = &m->path;
 
     s->route_made = 1;
-    if ((int32_t)s->cur_id == s->player_id && (m->weapon == 1 || m->weapon == 3)  /* ICB 0x441780 */) {
+    /* In Cold Blood only: the armed player makes no route. */
+    if (!ed && (int32_t)s->cur_id == s->player_id && (m->weapon == 1 || m->weapon == 3) /* ICB 0x441780 */) {
         *result = 1;
         return 0;
     }
     /* ICB 0x467430: the old route goes. */
     r->count = 0;
     r->done = 0;
-    r->anim = run ? 12 : 0;   /* run, walk */
+    /* run, walk; El Dorado starts on the right foot */
+    r->anim = ed ? (run ? ED_RUN_RIGHT : ED_WALK_RIGHT) : (run ? ICB_RUN : ICB_WALK);
     m->motion = run ? 1 : 0;  /* ICB 0x435040 */
     r->from_x = m->x;
     r->from_z = m->z;
@@ -667,6 +679,8 @@ int route_make(Session *s, int32_t *result, int32_t x, int32_t z, int run, int b
         return 0;
     }
     L->looping = 2;
+    if (ed)
+        m->right_stride = 1;
     return 1;
 }
 
@@ -691,7 +705,9 @@ static int step(Session *s, Route *r)
         r->at++;
         start_leg(s, m->x, m->z, r);
     }
-    if (L->anim != r->anim) {
+    /* In Cold Blood only: into the walk or run. El Dorado plays out the
+     * animation it has, then strides (below). */
+    if (!s->game->el_dorado && L->anim != r->anim) {
         switch_anim(s, (uint32_t)r->anim, 1000000);
         L->anim = r->anim;
     }
@@ -723,7 +739,19 @@ static int step(Session *s, Route *r)
         m->z = r->point[r->at][1];
         r->left = 0.0f;
     }
-    L->anim_step = (L->anim_step + 1) % (frames - 1);
+    if (!s->game->el_dorado || m->backwards) {
+        L->anim_step = (L->anim_step + 1) % (frames - 1);
+        return 0;
+    }
+    /* ED 0x462400: at the end of a half stride, the other foot's. */
+    if (++L->anim_step != frames - 1)
+        return 0;
+    L->anim_step = 0;
+    if (m->motion != 1)
+        L->anim = m->right_stride ? ED_WALK_LEFT : ED_WALK_RIGHT;
+    else
+        L->anim = m->right_stride ? ED_RUN_LEFT : ED_RUN_RIGHT;
+    m->right_stride = !m->right_stride;
     return 0;
 }
 
@@ -741,13 +769,12 @@ int route_follow(Session *s)
         return r->end_stand ? motion_frame_or_next(s, s->cur_id) : frame_in_place(s);
     if (!step(s, r))
         return 0;
-    if (r->end_stand) {
-        step_into(s, 1, 2, (uint32_t)anim_slots(m->vox.ed)->stand);
-        return motion_frame_or_next(s, s->cur_id);
-    }
-    if (r->end_stand_still) {
-        step_into(s, 1, 2, (uint32_t)anim_slots(m->vox.ed)->stand);
-        return frame_in_place(s);
+    if (r->end_stand || r->end_stand_still) {
+        if (s->game->el_dorado)
+            step_into(s, ED_WALK_RIGHT_TO_STAND, ED_WALK_LEFT_TO_STAND, (uint32_t)anim_slots(1)->stand);
+        else
+            step_into(s, ICB_WALK_TO_STAND, ICB_WALK_TO_OTHER_STAND, (uint32_t)anim_slots(0)->stand);
+        return r->end_stand ? motion_frame_or_next(s, s->cur_id) : frame_in_place(s);
     }
     m->route_active = 0;
     return 1;

@@ -62,16 +62,16 @@ addr	size	kind	status	name	match	src	hint
 004080a0	24	game	todo	op_fn_preload_basics			optable[272]@4b3e88
 004080c0	45	game	todo				
 004080f0	132	game	todo	fn_preload_basics			\C\%s\%s.OFT
-00408180	156	game	todo				
+00408180	156	game	reversed	anim_resident	00408e70	src/game/opcodes.c:fn_route_to_xz	
 00408220	1841	game	todo				no live player - must stop
-00408960	568	game	todo				async1
+00408960	568	game	reversed	preload_route_anims	00409660	src/game/opcodes.c:fn_route_to_xz	async1
 00408ba0	3060	game	named	motion_test	~00409880	src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
 004097a0	627	game	reversed	barrier_test	~0040a2a0	src/game/motion.c:barrier_test	
 00409a20	739	game	reversed	_barrier_handler_Initialise	0040a520	src/game/barriers.c:barriers_init	_barrier_handler
-00409d10	106	game	todo				
-00409d80	3112	game	todo	_barrier_handler_Form_route_barrier_list	~0040a880		_barrier_handler::Form_route_barrier_list start and end not on floor - %s
+00409d10	106	game	reversed	route_box_barriers	0040a810	src/game/route.c:add_box_barriers	
+00409d80	3112	game	reversed	_barrier_handler_Form_route_barrier_list	0040a880	src/game/route.c:route_barrier_list	_barrier_handler::Form_route_barrier_list start and end not on floor - %s
 0040a9b0	140	game	reversed	_barrier_handler_Fetch_barrier	0040b4b0	src/game/barriers.c:barriers_get	illegal barrier request %d
-0040aa40	312	game	todo	_barrier_handler_Fetch_parent_box_for_xyz	~0040b540		_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
+0040aa40	312	game	reversed	_barrier_handler_Fetch_parent_box_for_xyz	0040b540	src/game/barriers.c:barriers_route_box	_barrier_handler::Fetch_parent_box_for_xyz ran out of slices: object [%s] (%3.1f %3.1f %3.
 0040ab80	1216	game	reversed	_game_session_Prepare_megas_route_barriers	~0040b680	src/game/barriers.c:barriers_prepare_mega	Prepare_megas_route_barriers ran out of slices - object [%s] has an illegal marker
 0040b040	2943	game	reversed	_barrier_handler_Prepare_animating_barriers	0040bb40	src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
 0040bbc0	201	game	reversed	_barrier_handler_Get_anim_barriers	0040c6c0	src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
@@ -810,12 +810,12 @@ addr	size	kind	status	name	match	src	hint
 0043d080	1012	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0043d480	1104	game	reversed	_game_session_Animate_turn_to_pan	~004345d0	src/game/motion.c:motion_turn	engine finds anim [%s] '%s' %X missing for object [%s]
 0043d8d0	295	game	reversed	motion_face	00434990	src/game/motion.c:motion_face	
-0043da00	153	game	todo				
-0043daa0	796	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+0043da00	153	game	reversed	step_into	00434ac0	src/game/route.c:step_into	
+0043daa0	796	game	reversed	switch_anim	00434b60	src/game/route.c:switch_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 0043ddc0	190	game	todo				
-0043de80	190	game	todo				
+0043de80	190	game	reversed	frame_in_place	00434f80	src/game/route.c:frame_in_place	
 0043df40	19	game	todo				
-0043df60	13	game	todo				
+0043df60	13	game	reversed	mega_motion		src/game/route.c:step	mega +832, 1 = running
 0043df70	19	game	todo				
 0043df90	76	game	todo				
 0043dfe0	58	game	todo				
@@ -1000,7 +1000,7 @@ addr	size	kind	status	name	match	src	hint
 00446db0	86	game	reversed	_marker_GetMarker	004428c0	src/game/world.c:markers_find	
 00446e10	173	game	reversed	_marker_Initialise	00442920	src/game/world.c:markers_load	\n\n\n-------------*** Init marker file ***-------------
 00446ec0	177	game	todo	_map_SetUpMap			Entered _map::SetUpMap()
-00446f80	712	game	todo				
+00446f80	712	game	reversed	clip_to_square	00464170	src/game/route.c:touches	
 00447250	60	game	todo				
 00447290	69	game	todo				
 004472e0	1048	game	todo				remora\pc\
@@ -1208,15 +1208,15 @@ addr	size	kind	status	name	match	src	hint
 0045b6f0	95	game	todo				
 0045b750	2631	game	todo				bibo
 0045c1a0	1405	game	todo				
-0045c720	11	game	todo				
-0045c730	175	game	todo		~0045d390		extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
-0045c7e0	125	game	todo		~0045d440		multiple calls to Give_barrier_list
-0045c860	176	game	todo	_prim_route_builder_Give_route	~0045d4c0		give route %d points
-0045c910	1215	game	todo		~0045d570		-*-calc route-*-
-0045cdd0	482	game	todo		~0045da30		trout.txt
-0045cfc0	272	game	todo				
-0045d0d0	575	game	todo				
-0045d310	67	game	todo				
+0045c720	11	game	reversed	route_builder_reset	0045d380	src/game/route.c:create	
+0045c730	175	game	reversed	route_builder_add_line	0045d390	src/game/route.c:add_line	extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
+0045c7e0	125	game	reversed	route_builder_give_barriers	0045d440	src/game/route.c:create	multiple calls to Give_barrier_list
+0045c860	176	game	reversed	_prim_route_builder_Give_route	0045d4c0	src/game/route.c:create	give route %d points
+0045c910	1215	game	reversed	route_builder_calc	0045d570	src/game/route.c:calc	-*-calc route-*-
+0045cdd0	482	game	reversed	route_builder_search	0045da30	src/game/route.c:search	trout.txt
+0045cfc0	272	game	reversed	extend_line	0045dc20	src/game/route.c:extend	
+0045d0d0	575	game	reversed	lines_cross	0045dd30	src/game/route.c:lines_cross	
+0045d310	67	game	reversed	touches_square	0045df70	src/game/route.c:touches	
 0045d360	8	game	todo				
 0045d370	31	game	todo				
 0045d390	28	game	todo				
@@ -1268,21 +1268,21 @@ addr	size	kind	status	name	match	src	hint
 004604e0	24	game	todo	op_fn_route_to_marker	~00466e90		optable[94]@4b3e88
 00460500	24	game	todo				optable[86]@4b3e88
 00460520	24	game	todo				optable[11]@4b3e88
-00460540	24	game	todo				optable[134]@4b3e88
+00460540	24	game	todo	op_fn_route_to_xz	00466ef0		optable[134]@4b3e88
 00460560	24	game	todo				optable[187]@4b3e88
 00460580	24	game	todo				optable[196]@4b3e88
 004605a0	24	game	todo				optable[263]@4b3e88
 004605c0	24	game	todo				optable[264]@4b3e88
-004605e0	24	game	todo				optable[300]@4b3e88
+004605e0	24	game	todo	op_fn_route_to_xz_straight	00466f90		optable[300]@4b3e88
 00460600	24	game	todo				optable[340]@4b3e88
 00460620	14	game	todo		~00466fd0		--new sesssion: reseting route manager service--
-00460630	88	game	todo				
-00460690	808	game	todo		~00467040		create_initial_route
-004609c0	192	game	todo				
-00460a80	52	game	todo				
+00460630	88	game	reversed	route_needed	00466fe0	src/game/route.c:create	
+00460690	808	game	reversed	create_initial_route	00467040	src/game/route.c:create	create_initial_route
+004609c0	192	game	reversed	route_follow	00467370	src/game/route.c:route_follow	
+00460a80	52	game	reversed	route_reset	00467430	src/game/route.c:route_make	
 00460ac0	452	game	todo		~00467470		route_async.txt
-00460c90	343	game	todo				
-00460df0	241	game	todo				
+00460c90	343	game	reversed	fn_route_to_xz	00467690	src/game/opcodes.c:fn_route_to_xz	
+00460df0	241	game	reversed	fn_route_to_xz_straight	004677f0	src/game/opcodes.c:fn_route_to_xz_straight	
 00460ef0	388	game	todo				Non mega %d tried to do fn_route_to_nico()
 00461080	441	game	todo		~004679d0		fn_route_to_nico nico found but route failed
 00461240	1629	game	todo				This file is not searchable by name and was created as such (name %s)
@@ -1291,13 +1291,13 @@ addr	size	kind	status	name	match	src	hint
 00461e30	34	game	todo				
 00461e60	762	game	todo		~00468150		This file is not searchable by name and was created as such (name %s)
 00462160	234	game	todo	fn_route_to_marker	~00468450		fn_route_to_marker - object [%s] cant find marker [%s]
-00462250	422	game	todo				route_manager
-00462400	1404	game	todo				 end of seg
-00462980	219	game	todo				
-00462a60	370	game	todo				
-00462be0	8	game	todo				
-00462bf0	8	game	todo				
-00462c00	20	game	todo				
+00462250	422	game	reversed	route_make	00468540	src/game/route.c:route_make	route_manager
+00462400	1404	game	reversed	route_step	00468710	src/game/route.c:step	 end of seg
+00462980	219	game	reversed	route_turn	00468b80	src/game/route.c:route_turn	
+00462a60	370	game	reversed	route_start_leg	00468c60	src/game/route.c:start_leg	
+00462be0	8	game	reversed	route_new_cycle	00468de0	src/game/route.c:route_new_cycle	
+00462bf0	8	game	reversed	route_made	00468df0	src/game/route.c:route_make	
+00462c00	20	game	reversed	route_busy	00468e00	src/game/route.c:route_busy	
 00462c20	1816	game	todo	_game_session__game_session	~00468e20		font.pcfont
 00463340	28	game	todo		~004696d0		WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
 00463360	139	game	todo		~004696f0		*session destructing*

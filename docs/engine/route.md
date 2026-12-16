@@ -117,3 +117,25 @@ when its `+1344` is set):
   way. The character is drawn at a second pan (logic `+176`) that follows
   0.1 of a turn per cycle until it catches up. Logic `+202` is set while
   this pan differs.
+
+## El Dorado
+
+El Dorado routes with the same builder and follower (its functions are
+matched in `decomp/functions/ed_engine.tsv`). The differences:
+
+- The script calls are op 300 (straight, 0x460df0) and op 134 (limited
+  square, 0x460c90). The clearance is mega +1324; walking backwards is
+  mega +1286.
+- An armed player still makes a route.
+- A walk is made of half strides. A route starts on the right foot
+  (`walk_right`, or `run_right` when running) and sets mega +1333 ("our
+  name": `right_stride`). When a half stride ends, the step
+  (0x462400) plays the other foot's: `walk_left` or `walk_right`,
+  `run_left` or `run_right`, and flips the flag. In Cold Blood loops one
+  `walk` or `run` instead.
+- The step does not switch into the walk animation itself; the current
+  animation plays out first.
+- At the end the character stops through `walk_right_to_stand` or
+  `walk_left_to_stand`, whichever has the nearer leg frame.
+- When the route ends while the character is still turning on the spot
+  (logic +460), the call waits with looping = 42 until the turn is done.

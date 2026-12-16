@@ -134,7 +134,7 @@
 131	00435e90	fn_no_logic
 132	00445900	fn_gosub
 133	00410950	fn_set_custom_simple_animator
-134	00460540	
+134	00460540	fn_route_to_xz
 135	00406920	fn_test_prop_anim
 136	00431ad0	fn_post_named_event_to_object_id
 137	00410970	fn_set_custom_auto_door
@@ -300,7 +300,7 @@
 297	00436470	fn_set_mega_slice_hold
 298	00436490	
 299	0042d9b0	
-300	004605e0	
+300	004605e0	fn_route_to_xz_straight
 301	004364b0	fn_interact_crouched
 302	00434f50	fn_preload_sting
 303	00434f70	fn_play_sting
