@@ -1641,6 +1641,35 @@ static int fn_deactivate_stair_or_ladder(void *ctx, ScriptValue *result, ScriptV
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42c220 (body 0x432150), ED op 287 (0x43aa40): op 374,
+ * fn_set_visible(on). Shows or hides the current character (mega +1359,
+ * ED +1299); a hidden one is never in view. */
+static int fn_set_visible(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    if (L->mega == NULL) {
+        fprintf(stderr, "%s fn_set_visible is for megas only\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->mega->visible = (uint8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42be40 (body 0x4312a0), ED op 197 (0x439c80): op 264,
+ * fn_am_i_player (our name). 1 if the current object is the player. */
+static int fn_am_i_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)params;
+    if (!s->player_live)
+        fprintf(stderr, "no live player - must stop\n");
+    *result = (int32_t)s->cur_id == s->player_id;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ED 0x45ace0 (body 0x45b560): op 318, fn_set_interact_distance(object,
  * distance). How near the player must be to use the prop; 0 means the
  * default, 500. El Dorado only. */
@@ -2734,6 +2763,8 @@ static const struct {
     { "fn_do_nothing", fn_do_nothing },
     { "fn_gosub", fn_gosub },
     { "fn_set_interact_distance", fn_set_interact_distance },
+    { "fn_set_visible", fn_set_visible },
+    { "fn_am_i_player", fn_am_i_player },
     { "fn_register_stairway", fn_register_stairway },
     { "fn_register_ladder", fn_register_ladder },
     { "fn_activate_stair_or_ladder", fn_activate_stair_or_ladder },

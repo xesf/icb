@@ -206,7 +206,7 @@ static int no_file(ObjectLogic *L)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x423670: op 16, fn_play_generic_anim (our name)(anim). Plays a
+/* ICB 0x423670, ED 0x42e730: op 16, fn_play_generic_anim (our name)(anim). Plays a
  * generic animation to its end, moving with it; a barrier in the way ends
  * it early. Its first cycle only moves the character by the animation's
  * last step and sets frame 0. */

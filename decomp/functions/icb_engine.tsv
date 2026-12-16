@@ -720,7 +720,7 @@ addr	size	kind	status	name	match	src	hint
 0042bde0	24	game	todo	op_fn_set_anim_set			optable[250]@4c69d8
 0042be00	24	game	todo				optable[251]@4c69d8
 0042be20	24	game	todo				optable[57]@4c69d8
-0042be40	24	game	todo				optable[264]@4c69d8
+0042be40	24	game	todo	op_fn_am_i_player			optable[264]@4c69d8
 0042be60	24	game	todo				optable[268]@4c69d8
 0042be80	24	game	todo				optable[269]@4c69d8
 0042bea0	24	game	todo	op_fn_register_stairway			optable[276]@4c69d8
@@ -751,7 +751,7 @@ addr	size	kind	status	name	match	src	hint
 0042c1c0	24	game	todo	op_fn_deactivate_stair_or_ladder			optable[370]@4c69d8
 0042c1e0	24	game	todo	op_fn_set_door_width			optable[371]@4c69d8
 0042c200	24	game	todo				optable[372]@4c69d8
-0042c220	24	game	todo				optable[374]@4c69d8
+0042c220	24	game	todo	op_fn_set_visible			optable[374]@4c69d8
 0042c240	24	game	todo	op_fn_set_object_visible			optable[375]@4c69d8
 0042c260	24	game	reversed	op_fn_set_to_dead		src/game/opcodes.c:fn_set_to_dead	optable[377]@4c69d8
 0042c280	24	game	reversed	op_fn_set_camera_hold		src/game/opcodes.c:fn_set_camera_hold	optable[382]@4c69d8
@@ -855,7 +855,7 @@ addr	size	kind	status	name	match	src	hint
 00431140	67	game	todo	fn_do_not_disturb			fn_do_not_disturb( %d ) called by object %d
 00431190	229	game	reversed	_game_session_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00431280	21	game	todo				
-004312a0	60	game	todo				no live player - must stop
+004312a0	60	game	reversed	fn_am_i_player		src/game/opcodes.c:fn_am_i_player	no live player - must stop; our name: cur_id == player id
 004312e0	188	game	todo				too many conveyors!
 004313a0	126	game	todo				no conveyor @ %d,%d
 00431420	462	game	todo				no live player - must stop
@@ -877,7 +877,7 @@ addr	size	kind	status	name	match	src	hint
 00432050	57	game	reversed	fn_shadows_off		src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
 00432090	99	game	reversed	fn_set_shade_percentage		src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
 00432100	65	game	todo	fn_set_door_width			fn_set_door_width only for megas [%s]
-00432150	65	game	todo				%s fn_set_visible is for megas only
+00432150	65	game	reversed	fn_set_visible		src/game/opcodes.c:fn_set_visible	%s fn_set_visible is for megas only; mega +1359
 004321a0	127	game	todo	fn_set_object_visible			This file is not searchable by name and was created as such (name %s)
 00432220	26	game	todo				
 00432240	71	game	reversed	_game_session_fn_set_to_dead		src/game/opcodes.c:fn_set_to_dead	fn_set_to_dead called for [%s] but not a mega

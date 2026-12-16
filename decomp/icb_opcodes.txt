@@ -264,7 +264,7 @@
 261	00429320	
 262	00441120	fn_object_rerun_logic_context
 263	00466f30	
-264	0042be40	
+264	0042be40	fn_am_i_player
 265	00441160	fn_set_shoot_overide
 266	00441140	fn_set_strike_overide
 267	0045b910	fn_start_player_interaction
@@ -374,7 +374,7 @@
 371	0042c1e0	fn_set_door_width
 372	0042c200	
 373	0042b540	fn_do_nothing
-374	0042c220	
+374	0042c220	fn_set_visible
 375	0042c240	fn_set_object_visible
 376	0040eb90	
 377	0042c260	fn_set_to_dead

@@ -16,7 +16,7 @@
 13	004460d0	fn_pause
 14	0042d7b0	fn_face_coord
 15	0042d7d0	fn_face_object
-16	0042d830	
+16	0042d830	fn_play_generic_anim
 17	00435af0	fn_set_interact
 18	00435b10	fn_stop_interact
 19	00433750	
@@ -197,7 +197,7 @@
 194	0042d8d0	fn_face_object_speed
 195	00445940	fn_object_rerun_logic_context
 196	00460580	
-197	00436070	
+197	00436070	fn_am_i_player
 198	0045acc0	fn_start_player_interaction
 199	00436090	
 200	004360b0	
@@ -276,8 +276,8 @@
 273	004781e0	
 274	004781d0	
 275	00434a90	fn_sfx_volume_pan
-276	004352d0	
-277	004352f0	
+276	004352d0	fn_set_footstep_sfx
+277	004352f0	fn_set_floor_footstep_sfx
 278	00435310	
 279	00435330	
 280	0046c550	fn_speak_reverse_custom_anim
@@ -287,7 +287,7 @@
 284	00436350	fn_deactivate_stair_or_ladder
 285	00436370	fn_set_door_width
 286	00436390	
-287	004363b0	
+287	004363b0	fn_set_visible
 288	004363d0	fn_set_object_visible
 289	0040d5d0	
 290	004363f0	fn_set_to_dead
@@ -321,7 +321,7 @@
 318	0045ace0	fn_set_interact_distance
 319	00436590	fn_display_objects_lvar
 320	00435a30	
-321	00435a10	
+321	00435a10	fn_get_found_object
 322	0040c5e0	
 323	0040c600	
 324	0040c620	

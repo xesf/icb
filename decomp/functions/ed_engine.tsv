@@ -334,7 +334,7 @@ addr	size	kind	status	name	match	src	hint
 0042d7d0	24	game	todo	op_fn_face_object	~00422710		optable[15]@4b3e88
 0042d7f0	24	game	todo				optable[90]@4b3e88
 0042d810	24	game	todo	op_fn_set_last_frame_custom_anim	~00422750		optable[91]@4b3e88
-0042d830	24	game	todo				optable[16]@4b3e88
+0042d830	24	game	todo	op_fn_play_generic_anim	~00422790		optable[16]@4b3e88
 0042d850	24	game	todo				optable[141]@4b3e88
 0042d870	24	game	todo	op_fn_apply_anim_y	~004227d0		optable[162]@4b3e88
 0042d890	24	game	todo				optable[166]@4b3e88
@@ -364,7 +364,7 @@ addr	size	kind	status	name	match	src	hint
 0042e230	263	game	todo	fn_snap_face_object	~004231e0		fn_snap_face_object [%s]
 0042e340	270	game	todo		~004232f0		 finished
 0042e450	734	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0042e730	970	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+0042e730	970	game	reversed	fn_play_generic_anim	00423670	src/game/animate.c:animate_play_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 0042eb00	1083	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0042ef40	1048	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
 0042f360	631	game	todo	fn_easy_play_custom_anim_with_pan	~00424130		fn_easy_play_custom_anim_with_pan %s %s
@@ -564,16 +564,16 @@ addr	size	kind	status	name	match	src	hint
 00435220	113	game	todo	fn_preload_sting			fn_preload_sting(%s): Invalid sting name!
 004352a0	23	game	todo				
 004352c0	14	game	todo		~0042af40		Font_test not yet supported on the PC
-004352d0	24	game	todo				optable[276]@4b3e88
-004352f0	24	game	todo				optable[277]@4b3e88
+004352d0	24	game	todo	op_fn_set_footstep_sfx	~0042af50		optable[276]@4b3e88
+004352f0	24	game	todo	op_fn_set_floor_footstep_sfx	~0042af70		optable[277]@4b3e88
 00435310	24	game	todo				optable[278]@4b3e88
 00435330	24	game	todo				optable[279]@4b3e88
-00435350	33	game	todo				
-00435380	271	game	todo		~0042b000		trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
+00435350	33	game	reversed	fn_set_footstep_sfx	0042afd0	src/game/opcodes.c:fn_set_footstep_sfx	
+00435380	271	game	reversed	fn_set_floor_footstep_sfx	0042b000	src/game/opcodes.c:fn_set_floor_footstep_sfx	trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
 00435490	107	game	todo		~0042b110		Cant set footstep weight for non-mega %s\n
 00435500	130	game	todo		~0042b180		Cant set special footsteps for non-mega %s\n
 00435590	1141	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-00435a10	24	game	todo				optable[321]@4b3e88
+00435a10	24	game	todo	op_fn_get_found_object	~0042ba20		optable[321]@4b3e88
 00435a30	24	game	todo				optable[320]@4b3e88
 00435a50	24	game	todo	op_fn_set_weapon			optable[0]@4b3e88
 00435a70	24	game	reversed	op_fn_set_voxel_image_path	0042b520	src/game/opcodes.c:fn_set_voxel_image_path	optable[7]@4b3e88
@@ -624,7 +624,7 @@ addr	size	kind	status	name	match	src	hint
 00436010	24	game	todo				optable[186]@4b3e88
 00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
 00436050	24	game	todo				optable[190]@4b3e88
-00436070	24	game	todo				optable[197]@4b3e88
+00436070	24	game	todo	op_fn_am_i_player	~0042be40		optable[197]@4b3e88
 00436090	24	game	todo				optable[199]@4b3e88
 004360b0	24	game	todo				optable[200]@4b3e88
 004360d0	24	game	todo	op_fn_register_stairway	~0042bea0		optable[207]@4b3e88
@@ -650,7 +650,7 @@ addr	size	kind	status	name	match	src	hint
 00436350	24	game	todo	op_fn_deactivate_stair_or_ladder	~0042c1c0		optable[284]@4b3e88
 00436370	24	game	todo	op_fn_set_door_width	~0042c1e0		optable[285]@4b3e88
 00436390	24	game	todo				optable[286]@4b3e88
-004363b0	24	game	todo				optable[287]@4b3e88
+004363b0	24	game	todo	op_fn_set_visible	~0042c220		optable[287]@4b3e88
 004363d0	24	game	todo	op_fn_set_object_visible	~0042c240		optable[288]@4b3e88
 004363f0	24	game	reversed	op_fn_set_to_dead	0042c260	src/game/opcodes.c:fn_set_to_dead	optable[290]@4b3e88
 00436410	24	game	reversed	op_fn_set_camera_hold	0042c280	src/game/opcodes.c:fn_set_camera_hold	optable[294]@4b3e88
@@ -722,7 +722,7 @@ addr	size	kind	status	name	match	src	hint
 00438a30	170	game	reversed	fn_set_custom	0042ea60	src/game/opcodes.c:fn_set_custom	fn_set_custom [%s]; mega +884, +1276 = 1
 00438ae0	108	game	reversed	_game_session_fn_print	0042eb10	src/game/opcodes.c:fn_print	%s - %s
 00438b50	280	game	todo	fn_message_var	~0042eb80		fn_message_var - object %s has no var %s
-00438c70	23	game	todo				
+00438c70	23	game	reversed	fn_get_found_object	00430320	src/game/opcodes.c:fn_get_found_object	
 00438c90	393	game	todo	fn_display_objects_lvar			This file is not searchable by name and was created as such (name %s)
 00438e20	137	game	reversed	_game_session_fn_get_objects_x	0042eca0	src/game/opcodes.c:fn_get_objects_x	This file is not searchable by name and was created as such (name %s)
 00438eb0	137	game	reversed	_game_session_fn_get_objects_y	0042ed30	src/game/opcodes.c:fn_get_objects_y	This file is not searchable by name and was created as such (name %s)
@@ -747,7 +747,7 @@ addr	size	kind	status	name	match	src	hint
 00439b20	67	game	todo	fn_do_not_disturb	~00431140		fn_do_not_disturb( %d ) called by object %d
 00439b70	229	game	reversed	_game_session_fn_is_mega_within_area	00431190	src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
 00439c60	21	game	todo				
-00439c80	60	game	todo				no live player - must stop
+00439c80	60	game	reversed	fn_am_i_player	004312a0	src/game/opcodes.c:fn_am_i_player	no live player - must stop
 00439cc0	188	game	todo		~004312e0		too many conveyors!
 00439d80	126	game	todo		~004313a0		no conveyor @ %d,%d
 00439e00	462	game	todo				no live player - must stop
@@ -767,7 +767,7 @@ addr	size	kind	status	name	match	src	hint
 0043a930	80	game	todo				fn_shadows_off says people only!
 0043a980	99	game	reversed	fn_set_shade_percentage	~00432090	src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
 0043a9f0	65	game	todo	fn_set_door_width	~00432100		fn_set_door_width only for megas [%s]
-0043aa40	65	game	todo		~00432150		%s fn_set_visible is for megas only
+0043aa40	65	game	reversed	fn_set_visible	00432150	src/game/opcodes.c:fn_set_visible	%s fn_set_visible is for megas only; mega +1299
 0043aa90	56	game	todo				Must pass either 0 or 1 into fn_inventory_active
 0043aad0	127	game	todo	fn_set_object_visible	~004321a0		This file is not searchable by name and was created as such (name %s)
 0043ab50	26	game	todo				
