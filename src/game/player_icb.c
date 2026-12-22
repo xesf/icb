@@ -33,7 +33,7 @@ enum {
     A_RUN_UP_LEFT = 44, A_RUN_UP_RIGHT = 45, A_RUN_DOWN_LEFT = 46, A_RUN_DOWN_RIGHT = 47,
     A_CLIMB_UP_LEFT = 48, A_CLIMB_UP_RIGHT = 49, A_CLIMB_DOWN_LEFT = 50, A_CLIMB_DOWN_RIGHT = 51,
     A_CLIMB_UP_END = 52, A_CLIMB_DOWN_END = 53, A_CLIMB_UP_START = 54, A_CLIMB_DOWN_START = 56,
-    A_SLIDE = 58, A_SLIDE_END = 59, A_LOAD = 60
+    A_SLIDE = 58, A_SLIDE_END = 59, A_LOAD = 60, A_LOAD_STOOD = 61, A_LOAD_CROUCHED = 62
 };
 
 /* The weapon sets (mega +828). */
@@ -235,16 +235,23 @@ static int shoot(Session *s)
     return 0;
 }
 
-/* 0x456290 and 0x456310: the inventory and the Remora do not open yet;
- * the latches are kept. */
+/* 0x456290 opens the inventory. 0x456310: the Remora does not open yet;
+ * its latch is kept. */
 static void menu_buttons(Session *s)
 {
     Player *p = &s->player;
 
-    if (!(p->buttons & PLAYER_BUTTON_INVENTORY))
+    if (!(p->buttons & PLAYER_BUTTON_INVENTORY)) {
         p->latch_inventory = 0;
-    else
+    } else if (!p->latch_inventory) {
+        icon_menu_open(s, icon_list_inventory, 1, 1);
+        icon_menu_cycle(s);
         p->latch_inventory = 1;
+        p->held_44 = 0;
+        p->previous = p->state;
+        p->state = PLAYER_INVENTORY;
+        return;
+    }
     if (!(p->buttons & PLAYER_BUTTON_REMORA))
         p->latch_remora = 0;
     else
@@ -907,7 +914,7 @@ int player_take_stairs(Session *s, uint32_t index)
 
 /* 0x45c390, the part for the keyboard. The controls can be held: what
  * is new is up to the states. */
-static void read_controls(Session *s)
+void player_read_controls_icb(Session *s)
 {
     static const uint8_t bits[8][2] = {
         { PCTRL_ATTACK, PLAYER_BUTTON_ATTACK },       { PCTRL_INTERACT, PLAYER_BUTTON_INTERACT },
@@ -944,6 +951,64 @@ static void read_controls(Session *s)
 }
 
 /* 0x456e90: one cycle of the player's state machine. */
+static void use_health_pack(Session *s)
+{
+    ScriptObject *obj = &s->obj[s->player_id];
+    int32_t v = object_var_find(obj, "hits"), hits;
+
+    if (v < 0 || s->game->health_packs <= 0)
+        return;
+    hits = object_var_get(obj, v);
+    if (hits == 10)
+        return;
+    object_var_set(obj, v, hits + 5 > 10 ? 10 : hits + 5);
+    s->game->health_packs--;      /* 0x45b210 */
+    s->show_health = 12;          /* and the sound "use_medi" */
+}
+
+/* 0x456e90, state 19: the inventory is open. Clips load the gun, a
+ * health pack heals, the gun does nothing; any other icon is used on the
+ * target, whose interaction script asks which it was. */
+static int inventory(Session *s)
+{
+    Player *p = &s->player;
+    IconMenu *m = &s->game->menu;
+
+    icon_menu_cycle(s);
+    if (m->active)
+        return SCRIPT_FN_REPEAT;
+    if (!m->chosen) {
+        p->state = p->previous;
+        return SCRIPT_FN_REPEAT;
+    }
+    if (icon_menu_chose(m, "ammo") && p->state == PLAYER_STOOD) {
+        p->latch_interact = 1;
+        m->chosen = 0;
+        if (p->has_gun && s->game->clips && s->game->bullets < bullets_per_clip(s)) {
+            if (p->previous == PLAYER_CROUCHED) {
+                pm_set_weapon(s, W_CROUCHED_GUN);
+                pm_start(s, PLAYER_LOADED_CROUCHED, A_LOAD_CROUCHED);
+            } else {
+                pm_set_weapon(s, W_GUN);
+                pm_start(s, PLAYER_LOADED_STOOD, A_LOAD_STOOD);
+            }
+            return SCRIPT_FN_REPEAT;
+        }
+    }
+    if (icon_menu_chose(m, "health_pack") || icon_menu_chose(m, "gun")) {
+        if (icon_menu_chose(m, "health_pack"))
+            use_health_pack(s);
+        p->latch_interact = 1;
+        m->chosen = 0;
+        p->state = p->previous;
+        return SCRIPT_FN_REPEAT;
+    }
+    if (!interact(s))
+        return SCRIPT_FN_TERMINATE;
+    p->state = p->previous;
+    return SCRIPT_FN_CONTINUE;   /* that state's turn, at once */
+}
+
 int player_gateway_icb(Session *s)
 {
     Player *p = &s->player;
@@ -951,7 +1016,7 @@ int player_gateway_icb(Session *s)
 
     if (p->state != PLAYER_INVENTORY && p->state != PLAYER_REMORA)
         p->held_44 = p->held_48;
-    read_controls(s);
+    player_read_controls_icb(s);
     for (;;) {
         switch (p->state) {
         case PLAYER_STOOD:
@@ -1030,6 +1095,25 @@ int player_gateway_icb(Session *s)
         case PLAYER_ANIM_STILL_REVERSE:
             again = pm_play_still_reverse(s);
             break;
+        case PLAYER_INVENTORY:
+            again = inventory(s);
+            if (again == SCRIPT_FN_TERMINATE)
+                return again;
+            break;
+        case PLAYER_LOADED:
+            reload(s);
+            p->state = p->previous;
+            return SCRIPT_FN_REPEAT;
+        case PLAYER_LOADED_STOOD:
+            reload(s);
+            pm_set_weapon(s, W_NONE);
+            pm_start(s, PLAYER_STOOD, A_STAND);
+            return SCRIPT_FN_PAUSE;
+        case PLAYER_LOADED_CROUCHED:
+            reload(s);
+            pm_set_weapon(s, W_CROUCHED);
+            pm_start(s, PLAYER_CROUCHED, A_STAND);
+            return SCRIPT_FN_PAUSE;
         case PLAYER_STRIKE:
             again = striking(s);
             break;

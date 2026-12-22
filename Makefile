@@ -10,8 +10,8 @@
 #                  is a logic cycle, two when the camera changes.
 #                  SESSION=<path to a .sex file> runs that one session and
 #                  prints its full trace and object list instead.
-#   make play-icb  open In Cold Blood in a window (macOS for now); only the
-#                  camera backgrounds are drawn so far
+#   make play-icb  open In Cold Blood in a window (macOS for now); the
+#                  keys are listed in src/main.c
 #   make play-ed   ... El Dorado
 #                  SESSION=<path to a .sex file> picks the session.
 #   make progress  update docs/PROGRESS.md from decomp/functions/

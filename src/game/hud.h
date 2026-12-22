@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/**
+ * hud.h
+ *
+ * What is drawn over the scene: the spoken lines, the icon menu, and In
+ * Cold Blood's health bar, bullet counts and pickups. The logic keeps
+ * their state (hud_move); a Hud holds the art. See docs/engine/hud.md.
+ */
+#ifndef ICB_GAME_HUD_H
+#define ICB_GAME_HUD_H
+
+#include <stdint.h>
+
+#include "../core/clu.h"
+#include "../core/linked.h"
+
+struct Session;
+
+/* The health bar (globals ICB 0x4b5ad4, 0x922380..0x922388): 10 pixels a
+ * hit, and it slides to a new length. */
+typedef struct {
+    uint8_t started;
+    uint8_t visible;      /* drawn this cycle */
+    int32_t hits;         /* 0x4b5ad4 */
+    int32_t length;       /* 0x922380 */
+    int32_t target;       /* 0x922384 */
+    int32_t step;         /* 0x922388: a cycle */
+    int32_t drawn;        /* the length this cycle */
+} HealthBar;
+
+/* The art and texts, read once per game. */
+typedef struct {
+    uint8_t *art;         /* <game>/a/2dart */
+    uint32_t art_size;
+    Clu      clu;
+    uint8_t *text_data;   /* <game>/g/g, english.ttpc: the labels of icons */
+    Linked   text;
+} Hud;
+
+/* `root` is the game's folder (Session.root). Missing files are said on
+ * stderr; what needs them is then not drawn. */
+void hud_open(Hud *h, const char *root);
+void hud_close(Hud *h);
+/* After each logic cycle. */
+void hud_move(struct Session *s);
+/* Over the finished frame, 640 x 480, 0xAARRGGBB. */
+void hud_draw(const Hud *h, const struct Session *s, uint32_t *screen);
+
+#endif

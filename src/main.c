@@ -3,14 +3,15 @@
  * main.c
  *
  * The game: runs a session and shows the camera's background, its props
- * in their current states and the characters in a window. Text is not
- * drawn yet, and the scenery does not hide the characters yet.
+ * in their current states, the characters, the spoken lines and the icon
+ * menu in a window.
  *
  *   icb <game>/m/<mission>/<session>.sex
  *
  * The player's keys are the original's defaults: the arrows, Z run, X
  * crouch, left Shift sidestep, Control interact, Alt arm, Space attack,
- * Return inventory (loads the gun while armed). Escape quits, P pauses,
+ * Return inventory (left and right choose, Control uses; loads the gun
+ * while armed). Escape quits, P pauses,
  * N runs one cycle while paused, [ and ] show the session's other
  * cameras (the logic keeps its own), M goes back to the logic's camera.
  */
@@ -39,6 +40,7 @@ static ScriptFn table[ICB_OPCODE_COUNT];
 static uint32_t background[BACKDROP_W * BACKDROP_H];
 static uint32_t screen[BACKDROP_W * BACKDROP_H];
 static CameraSet browsed;
+static Hud hud;
 static char cameras[CAMERAS_MAX][600];
 static int camera_count;
 
@@ -83,6 +85,7 @@ static void draw(const CameraSet *c)
         stage_draw_actors(&s, screen);
         stage_shake(&s, screen);
     }
+    hud_draw(&hud, &s, screen);
 }
 
 static int by_name(const void *a, const void *b)
@@ -125,6 +128,7 @@ int main(int argc, char **argv)
         return 1;
     }
     list_cameras(s.dir);
+    hud_open(&hud, s.root);
     p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
     if (p == NULL) {
         fprintf(stderr, "cannot open a window\n");
@@ -187,6 +191,7 @@ int main(int argc, char **argv)
     }
     platform_shutdown(p);
     camera_set_free(&browsed);
+    hud_close(&hud);
     session_close(&s);
     return 0;
 }

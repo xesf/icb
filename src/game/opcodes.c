@@ -2014,7 +2014,7 @@ static int fn_forget_icon_choice(void *ctx, ScriptValue *result, ScriptValue *pa
 {
     (void)result;
     (void)params;
-    ((Session *)ctx)->speech.selected = 0;
+    ((Session *)ctx)->game->menu.chosen = 0;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2022,7 +2022,7 @@ static int fn_forget_icon_choice(void *ctx, ScriptValue *result, ScriptValue *pa
 static int fn_is_icon_chosen(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)params;
-    *result = ((Session *)ctx)->speech.selected;
+    *result = ((Session *)ctx)->game->menu.chosen;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2382,14 +2382,15 @@ static int fn_is_armed(void *ctx, ScriptValue *result, ScriptValue *params)
 
 /* ICB 0x4279f0 (thunk 0x427820): op 292, fn_add_health_pack(_, show),
  * our name. Picks up a health pack unless 2 are carried: 0 when taken,
- * 1 when not. `show` flashes the icon (not drawn yet). */
+ * 1 when not. `show` flashes the icon. */
 static int fn_add_health_pack(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     GameState *g = ((Session *)ctx)->game;
 
-    (void)params;
     if ((uint32_t)g->health_packs < 2) {
         g->health_packs++;   /* ICB 0x45b120 */
+        if (params[1])
+            icon_menu_got_packs(&g->menu, 1);
         *result = 0;
     } else {
         *result = 1;
@@ -2415,6 +2416,8 @@ static int fn_add_clips(void *ctx, ScriptValue *result, ScriptValue *params)
     g->clips += n;   /* ICB 0x45b150 */
     if (g->clips > max)
         g->clips = max;
+    if (params[1])
+        icon_menu_got_clips(&g->menu, n);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2747,11 +2750,85 @@ static int fn_reset_remora_icons(void *ctx, ScriptValue *result, ScriptValue *pa
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x427c30 (op 242), ED 0x433670 (op 184): fn_interact_choose(list).
+ * The player chooses an icon of the list, or none with the inventory
+ * button; the script waits. The original keeps "it is open" in the
+ * object's looping flag (+4). */
+static int fn_interact_choose(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    if (!L->looping) {
+        if (!s->player.has_target)
+            fprintf(stderr, "fn_interact_choose() can only be called from an interact script\n");
+        L->looping = 1;
+        icon_menu_open(s, STR(params[0]), 1, 0);
+        s->player.held_44 = 0;
+        return SCRIPT_FN_REPEAT;
+    }
+    player_read_controls(s);
+    if (icon_menu_cycle(s))
+        return SCRIPT_FN_REPEAT;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427930 (op 59), ED 0x4334d0 (op 55): fn_chose_icon(icon), our
+ * name: is this the icon chosen in the menu? */
+static int fn_chose_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    *result = icon_menu_chose(&((Session *)ctx)->game->menu, STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x433730 (op 344): fn_close_icon_menu(), our name. */
+static int fn_close_icon_menu(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    icon_menu_close(&((Session *)ctx)->game->menu);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a1f0, 0x42a230 and 0x42a290 (ops 120, 118 and 204):
+ * fn_send_mail(name), fn_is_mail_waiting() and fn_clear_mail(), our
+ * names. A mail for the Remora: its icon flashes until it is read. */
+static int fn_send_mail(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
+    snprintf(g->mail, sizeof(g->mail), "%s", STR(params[0]));
+    icon_menu_got_mail(&g->menu);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_is_mail_waiting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->game->mail[0] != '\0';
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_clear_mail(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
+    (void)params;
+    g->mail[0] = '\0';
+    g->menu.mail = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* El Dorado's inventory ops name the list. ED ops 41 and 42 (0x433510,
- * 0x433580) close an open icon menu first; there is none yet. */
+ * 0x433580) close an open icon menu first. */
 static int fn_add_item_to_list(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
+    icon_menu_close(&((Session *)ctx)->game->menu);
     icons_add(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
     return SCRIPT_FN_CONTINUE;
 }
@@ -2759,6 +2836,7 @@ static int fn_add_item_to_list(void *ctx, ScriptValue *result, ScriptValue *para
 static int fn_remove_item_from_list(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
+    icon_menu_close(&((Session *)ctx)->game->menu);
     icons_remove(&((Session *)ctx)->game->icons, STR(params[0]), STR(params[1]));
     return SCRIPT_FN_CONTINUE;
 }
@@ -2783,7 +2861,7 @@ static int fn_clear_icon_selected(void *ctx, ScriptValue *result, ScriptValue *p
 {
     (void)result;
     (void)params;
-    ((Session *)ctx)->speech.selected = 0;
+    ((Session *)ctx)->game->menu.chosen = 0;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2791,7 +2869,7 @@ static int fn_clear_icon_selected(void *ctx, ScriptValue *result, ScriptValue *p
 static int fn_is_icon_selected(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)params;
-    *result = ((Session *)ctx)->speech.selected;
+    *result = ((Session *)ctx)->game->menu.chosen;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -4308,6 +4386,12 @@ static const struct {
     { "fn_add_health_pack", fn_add_health_pack },
     { "fn_is_armed", fn_is_armed },
     { "fn_add_clips", fn_add_clips },
+    { "fn_interact_choose", fn_interact_choose },
+    { "fn_chose_icon", fn_chose_icon },
+    { "fn_close_icon_menu", fn_close_icon_menu },
+    { "fn_send_mail", fn_send_mail },
+    { "fn_is_mail_waiting", fn_is_mail_waiting },
+    { "fn_clear_mail", fn_clear_mail },
     { "fn_set_bullets", fn_set_bullets },
     { "fn_register_for_auto_interaction", fn_register_for_auto_interaction },
     { "fn_unregister_for_auto_interaction", fn_unregister_for_auto_interaction },

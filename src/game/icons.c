@@ -81,9 +81,9 @@ static void add_item(IconList *l, const char *icon, uint32_t hash)
     }
 }
 
-/* ICB 0x43bde0 and 0x43ba30: adds the icon to the list, making the list
- * in the first free slot if there is none of that name. */
-void icons_add(IconLists *m, const char *list, const char *icon)
+/* The list called `name`, made in the first free slot if there is none;
+ * -1 when no slot is free. */
+static int make_list(IconLists *m, const char *list)
 {
     int i = find_list(m, list);
 
@@ -93,12 +93,21 @@ void icons_add(IconLists *m, const char *list, const char *icon)
                 break;
         if (i == ICON_LISTS) {
             fprintf(stderr, "Run out of list slots adding an icon to list %s\n", list);
-            return;
+            return -1;
         }
         list_init(&m->list[i]);
         snprintf(m->list[i].name, sizeof(m->list[i].name), "%s", list);
     }
-    add_item(&m->list[i], icon, hash_string(icon));
+    return i;
+}
+
+/* ICB 0x43bde0 and 0x43ba30: adds the icon to the list. */
+void icons_add(IconLists *m, const char *list, const char *icon)
+{
+    int i = make_list(m, list);
+
+    if (i >= 0)
+        add_item(&m->list[i], icon, hash_string(icon));
 }
 
 /* ICB 0x43b420: _icon_list::GetDuplicateCount. */
@@ -136,8 +145,9 @@ int icons_how_many(const IconLists *m, const char *list, const char *icon)
 }
 
 /* ICB 0x43bcf0 and 0x43b6e0: _icon_list_manager::RemoveIconFromList. One
- * fewer; at none the icon leaves the list and the rest move up. */
-void icons_remove(IconLists *m, const char *list, const char *icon)
+ * fewer, or none left if `all`; at none the icon leaves the list and the
+ * rest move up. */
+static void remove_icon(IconLists *m, const char *list, const char *icon, int all)
 {
     int i = find_list(m, list), j;
     IconList *l;
@@ -149,7 +159,8 @@ void icons_remove(IconLists *m, const char *list, const char *icon)
     l = &m->list[i];
     if ((j = find_icon(l, hash_string(icon))) < 0 || l->count[j] == 0)
         return;
-    if (--l->count[j])
+    l->count[j] = all ? 0 : (uint8_t)(l->count[j] - 1);
+    if (l->count[j])
         return;
     for (; j + 1 < l->icons; j++) {
         memcpy(l->icon[j], l->icon[j + 1], sizeof(l->icon[0]));
@@ -157,6 +168,48 @@ void icons_remove(IconLists *m, const char *list, const char *icon)
         l->count[j] = l->count[j + 1];
     }
     l->icons--;
+}
+
+void icons_remove(IconLists *m, const char *list, const char *icon)
+{
+    remove_icon(m, list, icon, 0);
+}
+
+void icons_remove_all(IconLists *m, const char *list, const char *icon)
+{
+    remove_icon(m, list, icon, 1);
+}
+
+IconList *icons_list(IconLists *m, const char *list)
+{
+    int i = make_list(m, list);
+
+    return i < 0 ? NULL : &m->list[i];
+}
+
+int icons_find(const IconList *l, const char *icon)
+{
+    return find_icon(l, hash_string(icon));
+}
+
+/* ICB 0x43b4a0: _icon_list::SetAbsoluteIconCount. The icon is there even
+ * with a count of 0. */
+void icons_set_count(IconList *l, const char *icon, uint32_t count)
+{
+    int i = icons_find(l, icon);
+
+    if (count > ICON_COUNT_MAX)
+        count = ICON_COUNT_MAX;
+    if (i < 0) {
+        if (l->icons == ICON_LIST_ICONS) {
+            fprintf(stderr, "_icon_list::SetAbsoluteIconCount(): Icon list %s full\n", l->name);
+            return;
+        }
+        i = l->icons++;
+        snprintf(l->icon[i], sizeof(l->icon[0]), "%s", icon);
+        l->hash[i] = hash_string(icon);
+    }
+    l->count[i] = (uint8_t)count;
 }
 
 /* ICB 0x43bd40: _icon_list_manager::DestroyList. Frees the slot; the

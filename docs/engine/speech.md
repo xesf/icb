@@ -81,7 +81,7 @@ player's choice. `fn_speak_user_chose(icon)` (op 133) answers whether
 that icon was chosen, and takes it off the menu.
 `fn_speak_menu_choices_remain` (op 143) counts the choices left;
 `fn_speak_clear_menu` (op 148) and `fn_speak_close_menu` (op 144) end a
-menu. The icon menu itself (drawing and input) is not reversed yet.
+menu. The menu is the icon menu ([icons.md](icons.md#the-icon-menu)).
 
 ## Other functions
 

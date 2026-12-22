@@ -51,6 +51,9 @@
 #define PLAYER_LADDER_OFF_TOP     28
 #define PLAYER_LADDER_OFF_FOOT    29
 #define PLAYER_LADDER_SLIDE       30
+#define PLAYER_LOADED             31   /* has loaded the gun */
+#define PLAYER_LOADED_STOOD       32   /* has loaded it from the inventory */
+#define PLAYER_LOADED_CROUCHED    33
 #define PLAYER_ANIM_STILL_REVERSE 34
 
 /* The controls, held or not (GameState.controls). */
@@ -178,6 +181,11 @@ void player_release(struct Session *s);
 void player_new_frame(Player *p);
 /* ICB 0x456b60: fn_player. Returns a SCRIPT_FN_* code. */
 int  player_logic(struct Session *s);
+/* The controls held, as the player's momentum, turn and buttons: ICB
+ * 0x45c390, ED 0x45b750. The states and the open menus read them. */
+void player_read_controls(struct Session *s);
+void player_read_controls_icb(struct Session *s);
+void player_read_controls_ed(struct Session *s);
 /* ICB 0x456e90 (player_icb.c): one cycle of the state machine. */
 int player_gateway_icb(struct Session *s);
 /* ED 0x457840 (player_ed.c). */

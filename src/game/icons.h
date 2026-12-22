@@ -41,5 +41,12 @@ int  icons_how_many(const IconLists *m, const char *list, const char *icon);
 void icons_remove(IconLists *m, const char *list, const char *icon);
 void icons_destroy(IconLists *m, const char *list);
 void icons_reset(IconLists *m, const char *list);
+/* For the icon menu: the list of that name (made if there is none), an
+ * icon's place in it or -1, a count set at once (ICB 0x43b4a0), and an
+ * icon taken off however many there are. */
+IconList *icons_list(IconLists *m, const char *list);
+int  icons_find(const IconList *l, const char *icon);
+void icons_set_count(IconList *l, const char *icon, uint32_t count);
+void icons_remove_all(IconLists *m, const char *list, const char *icon);
 
 #endif

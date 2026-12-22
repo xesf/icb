@@ -18,6 +18,7 @@ add_library(icbcore STATIC
     src/core/hash.c
     src/core/clu.c
     src/gfx/backdrop.c
+    src/gfx/bitmap.c
     src/gfx/props.c
     src/gfx/raster.c
     src/gfx/model.c
@@ -39,7 +40,7 @@ add_library(icbcore STATIC
     src/game/barriers.c
     src/game/sight.c
     src/game/camera.c src/game/hearing.c src/game/player.c src/game/player_icb.c src/game/player_ed.c src/game/player_moves.c src/game/lift.c src/game/speech.c src/game/anim.c
-    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/chi.c src/game/remora.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
+    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/iconmenu.c src/game/hud.c src/game/chi.c src/game/remora.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)

@@ -319,6 +319,19 @@ int speech_speak(Session *s, const char *who, const char *line)
         memcpy(sp->colour, m->speech_colour, 3);
     else
         memcpy(sp->colour, speech_default_colour, 3);
+    sp->text_placed = 0;
+    if (id >= 0 && s->cameras.set.loaded && (s->logic[id].mega || s->logic[id].position_set)) {
+        const ObjectLogic *L = &s->logic[id];
+        float at[3], film[3];
+
+        at[0] = L->mega ? L->mega->x : L->prop_x;
+        at[1] = L->mega ? L->mega->y + 200.0f : L->prop_y;
+        at[2] = L->mega ? L->mega->z : L->prop_z;
+        camera_world_to_film(&s->cameras.set, at, film);
+        sp->text_placed = 1;
+        sp->text_x = (int32_t)(film[0] + 320.0f);
+        sp->text_y = (int32_t)(240.0f - film[1]);
+    }
     sp->c.timer = SPEECH_LINE_CYCLES;
     sp->c.speaker = id;
     sp->line_cycles = 0;
@@ -391,6 +404,9 @@ void speech_menu_new(Session *s)
     if (++s->speech.menu >= SPEECH_MENUS)
         fprintf(stderr, "too many menus MAX %d\n", SPEECH_MENUS);
     memset(menu(s), 0, sizeof(SpeechMenu));
+    snprintf(menu(s)->list, sizeof(menu(s)->list), "m%02u",
+             s->speech.menu < SPEECH_MENUS ? s->speech.menu % 100 : SPEECH_MENUS - 1);
+    icons_reset(&s->game->icons, menu(s)->list);
 }
 
 /* ICB 0x474530: op 144. */
@@ -403,23 +419,25 @@ void speech_menu_close(Session *s)
  * that is not counted as a choice). */
 void speech_menu_add(Session *s, const char *icon, int counts)
 {
-    SpeechMenu *m = menu(s);
-
-    if (m->icons < SPEECH_MENU_ICONS)
-        snprintf(m->icon[m->icons++], sizeof(m->icon[0]), "%s", icon);
+    icons_add(&s->game->icons, menu(s)->list, icon);
     if (counts)
-        m->choices++;
+        menu(s)->choices++;
 }
 
-/* ICB 0x4745d0: op 134. Shows the menu and waits for the player's
+/* ICB 0x4745d0: op 134. Opens the menu and waits for the player's
  * choice. */
 int speech_menu_choose(Session *s)
 {
     SpeechMenu *m = menu(s);
 
-    if (!m->shown)
+    player_read_controls(s);
+    if (!m->shown) {
+        icon_menu_open(s, m->list, 0, 0);
         m->shown = 1;
-    if (!s->speech.selected)
+        s->player.held_44 = 0;
+    }
+    icon_menu_cycle(s);
+    if (!s->game->menu.chosen)
         return SCRIPT_FN_REPEAT;
     m->shown = 0;
     s->player.latch_interact = 1;
@@ -430,19 +448,11 @@ int speech_menu_choose(Session *s)
  * the menu. */
 int speech_menu_chosen(Session *s, const char *icon)
 {
-    SpeechMenu *m = menu(s);
-    uint32_t i;
-
-    if (hash_string(icon) != s->speech.chosen)
+    if (!icon_menu_chose(&s->game->menu, icon))
         return 0;
-    m->choices--;
-    for (i = 0; i < m->icons; i++)
-        if (hash_string(m->icon[i]) == s->speech.chosen) {
-            memmove(m->icon[i], m->icon[i + 1], (m->icons - i - 1) * sizeof(m->icon[0]));
-            m->icons--;
-            break;
-        }
-    s->speech.selected = 0;
+    menu(s)->choices--;
+    icons_remove(&s->game->icons, menu(s)->list, icon);
+    s->game->menu.chosen = 0;
     return 1;
 }
 
@@ -458,6 +468,6 @@ void speech_menu_clear(Session *s)
     SpeechMenu *m = menu(s);
 
     if (m->choices)
-        m->icons = 0;
+        icons_destroy(&s->game->icons, m->list);
     m->choices = 0;
 }

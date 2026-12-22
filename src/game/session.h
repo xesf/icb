@@ -29,6 +29,8 @@
 #include "route.h"
 #include "stairs.h"
 #include "icons.h"
+#include "iconmenu.h"
+#include "hud.h"
 #include "chi.h"
 #include "remora.h"
 #include "fade.h"
@@ -251,6 +253,9 @@ typedef struct {
     EventManager     events;
     Hearing          hearing;               /* ICB 0x8bd060 */
     IconLists        icons;                 /* ICB 0x8d7988 */
+    IconMenu         menu;                  /* ICB 0x914540 */
+    HealthBar        bar;
+    char             mail[32];              /* ICB 0x8ea87c: a mail for the Remora, or "" */
     Fade             fade;                  /* ICB 0x921d28 +72 */
     uint32_t         strips;                /* ICB 0x9354e4: cycles, for the polygons that change */
     Bars             bars;                  /* ICB 0x921d28 +48 */
@@ -356,6 +361,7 @@ struct Session {
     Player       player;                /* +132768 */
     Lifts        lifts;                 /* +24684 */
     Speech       speech;                /* +19304 */
+    int32_t      show_health;           /* +24928: cycles the health bar shows, after a pack */
     Linked       text;                  /* +135112: the session's "text": lines by name */
     char         root[512];             /* the game folder: the session's, three up */
     VoxOutfits   outfits;               /* outfit clusters read so far */

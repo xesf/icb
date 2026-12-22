@@ -388,6 +388,16 @@ int player_feet_heard(const Session *s, uint32_t id)
 }
 
 /* ICB 0x456b60, ED 0x457530. */
+void player_read_controls(Session *s)
+{
+    if (player_mega(s) == NULL)
+        return;
+    if (s->game->el_dorado)
+        player_read_controls_ed(s);
+    else
+        player_read_controls_icb(s);
+}
+
 int player_logic(Session *s)
 {
     Player *p = &s->player;

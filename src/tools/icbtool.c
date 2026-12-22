@@ -975,6 +975,7 @@ static int cmd_play(const char *path, const char *keys, const char *out)
     static GameState game;
     static Session s;
     static ScriptFn table[ICB_OPCODE_COUNT];
+    static Hud hud;
     static uint32_t px[BACKDROP_W * BACKDROP_H];
     unsigned cycle = 0, changes = 0;
     int32_t state = -1, anim = -1;
@@ -1031,6 +1032,9 @@ static int cmd_play(const char *path, const char *keys, const char *out)
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
         props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
         stage_draw_actors(&s, px);
+        hud_open(&hud, s.root);
+        hud_draw(&hud, &s, px);
+        hud_close(&hud);
         write_png(out, px, BACKDROP_W, BACKDROP_H);
     }
     session_close(&s);

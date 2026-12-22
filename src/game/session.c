@@ -701,6 +701,7 @@ void session_cycle(Session *s)
     sight_cycle(s);   /* ICB 0x440250, first in the cycle */
     hearing_cycle(&s->game->hearing);   /* ICB 0x4716a0 */
     speech_cycle(s);                    /* ICB 0x473640 */
+    icon_menu_new_cycle(s);
     route_new_cycle(s);                 /* ICB 0x468de0 */
     events_cycle(&s->game->events);
     for (i = 0; i < s->count; i++) {
@@ -778,4 +779,5 @@ void session_frame(Session *s)
         session_cycle(s);
     conveyors_cycle(s);
     stage_update(s);
+    hud_move(s);
 }

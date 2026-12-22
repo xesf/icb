@@ -62,6 +62,7 @@ int main(void)
     static const uint8_t running[3] = { 1, 1, 1 };
     static Mega me;
     SpeechMenu *m;
+    IconList *l;
     int32_t r;
     int i;
 
@@ -176,19 +177,22 @@ int main(void)
     CHECK(speech_commands_pending(&s) == SCRIPT_FN_CONTINUE && !me.use_custom);
 
     /* A menu of two choices and a special icon. */
+    icons_init(&g.icons);
     speech_menu_new(&s);
     speech_menu_add(&s, "ask", 1);
     speech_menu_add(&s, "leave", 1);
     speech_menu_add(&s, "special", 0);
     m = &s.speech.menus[1];
-    CHECK(s.speech.menu == 1 && m->icons == 3 && speech_menu_choices(&s) == 2);
+    l = icons_list(&g.icons, "m01");
+    CHECK(s.speech.menu == 1 && l->icons == 3 && speech_menu_choices(&s) == 2);
     CHECK(speech_menu_choose(&s) == SCRIPT_FN_REPEAT && m->shown);
-    s.speech.selected = 1;
-    s.speech.chosen = hash_string("ask");
+    CHECK(g.menu.active && g.menu.list == l);
+    /* The first icon, "ask"; the first cycle let the button go. */
+    g.controls[PCTRL_INTERACT] = 1;
     CHECK(speech_menu_choose(&s) == SCRIPT_FN_CONTINUE && !m->shown);
     CHECK(speech_menu_chosen(&s, "leave") == 0);
-    CHECK(speech_menu_chosen(&s, "ask") == 1 && m->icons == 2 && speech_menu_choices(&s) == 1);
-    CHECK(strcmp(m->icon[0], "leave") == 0 && !s.speech.selected);
+    CHECK(speech_menu_chosen(&s, "ask") == 1 && l->icons == 2 && speech_menu_choices(&s) == 1);
+    CHECK(strcmp(l->icon[0], "leave") == 0 && !g.menu.chosen);
     speech_menu_close(&s);
     CHECK(s.speech.menu == 0);
 

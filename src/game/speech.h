@@ -21,7 +21,6 @@
 /* Cycles a line lasts without its speech sound (ICB 0x472560). */
 #define SPEECH_LINE_CYCLES 36
 #define SPEECH_MENUS       6
-#define SPEECH_MENU_ICONS  16
 
 /* What a scene asks a talker to do (command kind, +264). */
 #define SPEECH_FACE                0
@@ -60,8 +59,7 @@ typedef struct {
 } Conversation;
 
 typedef struct {
-    char     icon[SPEECH_MENU_ICONS][32];
-    uint32_t icons;
+    char     list[4];    /* 0x93c928: its icon list, "m01" and so on */
     uint8_t  shown;      /* 0x93c968: activated by the chooser */
     int32_t  choices;    /* 0x93c940: choices left (special icons excluded) */
 } SpeechMenu;
@@ -77,10 +75,11 @@ typedef struct {
     uint8_t      text_shown;
     const char  *text;
     uint8_t      colour[3];
+    /* Its foot's middle on the screen, above the speaker; not placed for
+     * a voice with no place. */
+    uint8_t      text_placed;
+    int32_t      text_x, text_y;
     SpeechMenu   menus[SPEECH_MENUS];
-    /* The icon menu's answer (ICB 0x914710 and the selected icon). */
-    uint8_t      selected;
-    uint32_t     chosen;       /* hash of the chosen icon */
 } Speech;
 
 /* The default colour of a non-character's lines (ICB 0x4c2dc4..). */

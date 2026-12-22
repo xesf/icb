@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../core/hash.h"
 #include "motion.h"
 #include "player_moves.h"
 #include "session.h"
@@ -63,10 +64,58 @@ static int interact(Session *s)
     return 0;
 }
 
-/* 0x457170: the inventory does not open yet; the latch is kept. */
-static void inventory_button(Player *p)
+static int32_t object_flag(Session *s, const char *object, const char *var)
 {
-    p->latch_inventory = (p->buttons & PLAYER_BUTTON_INVENTORY) != 0;
+    int32_t id = linked_find_hash(&s->objects, hash_string(object)), v;
+
+    if (id < 0 || (v = object_var_find(&s->obj[id], var)) < 0)
+        return 0;
+    return object_var_get(&s->obj[id], v);
+}
+
+/* 0x457170: opens the inventory of Tulio or Miguel, whoever is played. */
+static void inventory_button(Session *s)
+{
+    Player *p = &s->player;
+
+    if (!(p->buttons & PLAYER_BUTTON_INVENTORY)) {
+        p->latch_inventory = 0;
+    } else if (!p->latch_inventory) {
+        icon_menu_open(s, object_flag(s, "tulio", "isplayer") == 1 ? "tulio" : "miguel", 1, 0);
+        icon_menu_cycle(s);
+        p->latch_inventory = 1;
+        p->held_44 = 0;
+        p->previous = p->state;
+        p->state = ED_PLAYER_INVENTORY;
+    }
+}
+
+/* 0x457840, state 9: the inventory is open. Choosing the other friend
+ * swaps the player: the script of the one played sees to it. Any other
+ * icon is used on the target. The map opens a screen of its own (state
+ * 10), not done yet. */
+static int inventory(Session *s)
+{
+    Player *p = &s->player;
+    IconMenu *m = &s->game->menu;
+
+    icon_menu_cycle(s);
+    if (m->active || !m->chosen)
+        return SCRIPT_FN_REPEAT;
+    if (icon_menu_chose(m, "tulio") || icon_menu_chose(m, "miguel")) {
+        const char *who = object_flag(s, "tulio", "isplayer") == 1 ? "tulio" : "miguel";
+        int32_t id = linked_find_hash(&s->objects, hash_string(who)), v;
+
+        if (id >= 0 && (v = object_var_find(&s->obj[id], "run_swap_player")) >= 0)
+            object_var_set(&s->obj[id], v, 1);
+        pm_logic(s)->context_request = 1;
+        p->state = p->previous;
+        return SCRIPT_FN_REPEAT;
+    }
+    if (!interact(s))
+        return SCRIPT_FN_TERMINATE;
+    p->state = p->previous;
+    return SCRIPT_FN_CONTINUE;
 }
 
 static int wants_crouch(Session *s)
@@ -131,7 +180,7 @@ static int stood(Session *s)
         return 0;
     }
     L->anim_step = 0;
-    inventory_button(p);
+    inventory_button(s);
     return 0;
 }
 
@@ -258,7 +307,7 @@ static int crouched(Session *s)
         return 0;
     }
     L->anim_step = 0;
-    inventory_button(p);
+    inventory_button(s);
     return 0;
 }
 
@@ -469,7 +518,7 @@ int player_take_stairs_ed(Session *s, uint32_t index)
 /* ------------------------------------------------------------------ */
 
 /* 0x45b750, the part for the keyboard. */
-static void read_controls(Session *s)
+void player_read_controls_ed(Session *s)
 {
     Player *p = &s->player;
     const uint8_t *held = s->game->controls;
@@ -513,7 +562,7 @@ int player_gateway_ed(Session *s)
 
     if (p->state < ED_PLAYER_INVENTORY || p->state > ED_PLAYER_MENU)
         p->held_44 = p->held_48;
-    read_controls(s);
+    player_read_controls_ed(s);
     for (;;) {
         switch (p->state) {
         case ED_PLAYER_STOOD:
@@ -548,6 +597,11 @@ int player_gateway_ed(Session *s)
             break;
         case ED_PLAYER_ANIM_STILL:
             again = pm_play_still(s);
+            break;
+        case ED_PLAYER_INVENTORY:
+            again = inventory(s);
+            if (again == SCRIPT_FN_TERMINATE)
+                return again;
             break;
         case ED_PLAYER_STAIRS:
             again = on_stairs(s);

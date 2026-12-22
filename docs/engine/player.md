@@ -50,11 +50,12 @@ The names are ours.
 | 13 | steps forward aiming |
 | 4, 5, 6, 10, 11 | changes the weapon set after an animation (got up, put the gun away) |
 | 12, 14, 15, 16, 18, 34 | plays an animation, then goes to the state at +12: normally, two frames a cycle, through barriers, backwards, on the spot, on the spot backwards |
-| 19, 20 | inventory, Remora: not done |
+| 19 | the inventory is open ([icons.md](icons.md#the-icon-menu)) |
+| 20 | the Remora: not done |
 | 21 | strikes |
 | 22 to 25 | on stairs: step by step, running, standing, turned round |
 | 26 to 30 | on a ladder: climbing, on at the top, off at the top, off at the foot, sliding |
-| 31 to 33 | loads the gun from the inventory: not done |
+| 31 to 33 | has loaded the gun from the inventory: 32 stood, 33 crouched |
 
 - **Walking and running** play their animation a frame a cycle and turn
   by 0.02 and 0.04 of a turn. They stop with the one of two animations
@@ -211,7 +212,8 @@ El Dorado's player cannot strike or aim. Its states (+92; our names):
 | 0, 1, 3 | stands, walks, runs |
 | 2, 4 | walks crouching, crouches |
 | 5, 6, 7, 8 | plays an animation, then goes to the state at +96: normally, through barriers, backwards, on the spot |
-| 9, 10, 11 | inventory, map, menu: not done |
+| 9 | the inventory is open |
+| 10, 11 | map, menu: not done |
 | 12, 13, 14 | on stairs: climbing, standing, turned round |
 | 15 to 18 | on a ladder: climbing, on at the top, off at the top, off at the foot |
 | 19 | has got up |

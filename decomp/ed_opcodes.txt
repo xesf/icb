@@ -55,7 +55,7 @@
 52	0046c310	fn_speak_face_object
 53	0046c330	fn_speak_play_generic_anim
 54	0046c350	fn_speak_wait_for_everyone
-55	00433340	
+55	00433340	fn_chose_icon
 56	00433380	fn_forget_icon_choice
 57	00433360	fn_is_icon_chosen
 58	0042d710	
@@ -344,7 +344,7 @@
 341	00457000	
 342	004366d0	fn_radial_interact
 343	004366f0	fn_link_interact_floors
-344	00433420	
+344	00433420	fn_close_icon_menu
 345	0042d9f0	
 346	0042da10	
 347	00436630	

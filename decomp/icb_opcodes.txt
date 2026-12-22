@@ -59,7 +59,7 @@
 56	004729c0	fn_speak_wait_for_everyone
 57	0042be20	fn_is_armed
 58	0042b6c0	
-59	004276e0	
+59	004276e0	fn_chose_icon
 60	00427720	fn_clear_icon_selected
 61	00427700	fn_is_icon_selected
 62	00422650	fn_set_last_frame_generic_anim
@@ -118,9 +118,9 @@
 115	0042aa30	fn_play_mission_fx
 116	00427760	fn_add_icon_to_icon_list
 117	00427780	fn_remove_icon_from_icon_list
-118	00429440	
+118	00429440	fn_is_mail_waiting
 119	004277c0	fn_destroy_icon_list
-120	00429420	
+120	00429420	fn_send_mail
 121	00429260	
 122	00429380	fn_remora_picture
 123	00429360	
@@ -204,7 +204,7 @@
 201	00429400	
 202	00429480	
 203	004270a0	fn_widescreen
-204	00429460	
+204	00429460	fn_clear_mail
 205	0042b540	fn_do_nothing
 206	004294a0	fn_remora_fix_motion_scan_xz
 207	00429540	

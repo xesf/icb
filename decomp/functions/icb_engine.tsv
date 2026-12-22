@@ -461,13 +461,13 @@ addr	size	kind	status	name	match	src	hint
 00427550	330	game	reversed	fade_cycle		src/game/fade.c:fade_cycle	our name; state at 0x921d28 +72..+82, step 0x4df7f4; the weather (0x46d340) flashes it too
 004276a0	24	game	todo	op_fn_is_carrying			optable[45]@4c69d8
 004276c0	24	game	todo	op_fn_carrying_how_many			optable[178]@4c69d8
-004276e0	24	game	todo				optable[59]@4c69d8
+004276e0	24	game	reversed	op_fn_chose_icon		src/game/opcodes.c:fn_chose_icon	optable[59]@4c69d8
 00427700	24	game	todo	op_fn_is_icon_selected			optable[61]@4c69d8
 00427720	24	game	todo	op_fn_clear_icon_selected			optable[60]@4c69d8
 00427740	24	game	todo	op_fn_reset_icon_list			optable[240]@4c69d8
 00427760	24	game	todo	op_fn_add_icon_to_icon_list			optable[116]@4c69d8
 00427780	24	game	todo	op_fn_remove_icon_from_icon_list			optable[117]@4c69d8
-004277a0	24	game	todo	op_fn_interact_choose			optable[242]@4c69d8
+004277a0	24	game	reversed	op_fn_interact_choose		src/game/opcodes.c:fn_interact_choose	optable[242]@4c69d8
 004277c0	24	game	todo	op_fn_destroy_icon_list			optable[119]@4c69d8
 004277e0	24	game	todo	op_fn_add_inventory_item			optable[43]@4c69d8
 00427800	24	game	todo	op_fn_remove_inventory_item			optable[44]@4c69d8
@@ -478,7 +478,7 @@ addr	size	kind	status	name	match	src	hint
 004278a0	43	game	reversed	fn_is_carrying		src/game/opcodes.c:fn_is_carrying	op 45, our name
 004278d0	38	game	reversed	fn_carrying_how_many		src/game/opcodes.c:fn_carrying_how_many	op 178, our name
 00427900	35	game	reversed	fn_is_icon_selected		src/game/opcodes.c:fn_is_icon_selected	op 61: 0x914710, our name
-00427930	36	game	todo				
+00427930	36	game	reversed	fn_chose_icon		src/game/opcodes.c:fn_chose_icon	op 59, our name
 00427960	15	game	reversed	fn_clear_icon_selected		src/game/opcodes.c:fn_clear_icon_selected	op 60: 0x914710 = 0, our name
 00427970	85	game	reversed	fn_add_inventory_item		src/game/opcodes.c:fn_add_inventory_item	inventory_icon\pc\; op 43, our name
 004279d0	32	game	reversed	fn_remove_inventory_item		src/game/opcodes.c:fn_remove_inventory_item	op 44, our name
@@ -490,7 +490,7 @@ addr	size	kind	status	name	match	src	hint
 00427bd0	29	game	reversed	fn_remove_icon_from_icon_list		src/game/opcodes.c:fn_remove_icon_from_icon_list	op 117, our name
 00427bf0	25	game	reversed	fn_reset_icon_list		src/game/opcodes.c:fn_reset_icon_list	op 240, our name
 00427c10	25	game	reversed	fn_destroy_icon_list		src/game/opcodes.c:fn_destroy_icon_list	op 119, our name
-00427c30	185	game	todo	fn_interact_choose			fn_interact_choose() can only be called from an interact script
+00427c30	185	game	reversed	fn_interact_choose		src/game/opcodes.c:fn_interact_choose	fn_interact_choose() can only be called from an interact script; op 242
 00427cf0	24	game	reversed	op_fn_use_prop		src/game/opcodes.c:fn_use_prop	optable[19]@4c69d8
 00427d10	24	game	reversed	op_fn_use_prop_custom		src/game/opcodes.c:fn_use_prop_custom	optable[20]@4c69d8
 00427d30	24	game	todo				optable[130]@4c69d8
@@ -547,9 +547,9 @@ addr	size	kind	status	name	match	src	hint
 004293c0	24	game	todo	op_fn_set_remora_min_zoom			optable[247]@4c69d8
 004293e0	24	game	todo	op_fn_set_remora_zoom			optable[129]@4c69d8; op 129
 00429400	24	game	todo				optable[201]@4c69d8
-00429420	24	game	todo				optable[120]@4c69d8
-00429440	24	game	todo				optable[118]@4c69d8
-00429460	24	game	todo				optable[204]@4c69d8
+00429420	24	game	reversed	op_fn_send_mail		src/game/opcodes.c:fn_send_mail	optable[120]@4c69d8
+00429440	24	game	reversed	op_fn_is_mail_waiting		src/game/opcodes.c:fn_is_mail_waiting	optable[118]@4c69d8
+00429460	24	game	reversed	op_fn_clear_mail		src/game/opcodes.c:fn_clear_mail	optable[204]@4c69d8
 00429480	24	game	todo				optable[202]@4c69d8
 004294a0	24	game	todo	op_fn_remora_fix_motion_scan_xz			optable[206]@4c69d8
 004294c0	24	game	todo	op_fn_wait_for_remora			optable[215]@4c69d8
@@ -587,10 +587,10 @@ addr	size	kind	status	name	match	src	hint
 0042a160	79	game	todo				
 0042a1b0	29	game	reversed	fn_add_remora_floor_range		src/game/opcodes.c:fn_add_remora_floor_range	op 307, our name
 0042a1d0	20	game	todo				
-0042a1f0	60	game	todo				
-0042a230	39	game	todo				
+0042a1f0	60	game	reversed	fn_send_mail		src/game/opcodes.c:fn_send_mail	op 120, our name
+0042a230	39	game	reversed	fn_is_mail_waiting		src/game/opcodes.c:fn_is_mail_waiting	op 118, our name
 0042a260	36	game	todo				
-0042a290	20	game	todo				
+0042a290	20	game	reversed	fn_clear_mail		src/game/opcodes.c:fn_clear_mail	op 204, our name
 0042a2b0	72	game	reversed	fn_set_remora_max_zoom		src/game/opcodes.c:fn_set_remora_max_zoom	Zoom %d out of range %d-%d in _remora::SetMaximumZoom(); op 246, our name
 0042a300	72	game	reversed	fn_set_remora_min_zoom		src/game/opcodes.c:fn_set_remora_min_zoom	Zoom %d out of range %d-%d in _remora::SetMinimumZoom(); op 247, our name
 0042a350	25	game	reversed	fn_set_remora_zoom		src/game/opcodes.c:fn_set_remora_zoom	our name
@@ -998,48 +998,48 @@ addr	size	kind	status	name	match	src	hint
 0043a4b0	453	game	todo				
 0043a680	1046	game	todo				
 0043aaa0	68	game	todo				
-0043aaf0	111	game	todo				
-0043ab60	932	game	todo				
-0043af10	1201	game	todo				no live player - must stop
+0043aaf0	111	game	reversed	bitmap_draw		src/gfx/bitmap.c:bitmap_draw	our name
+0043ab60	932	game	reversed	bitmap_draw_frame		src/gfx/bitmap.c:bitmap_draw	our name
+0043af10	1201	game	reversed	draw_health_bar		src/game/hud.c:draw_bar	no live player - must stop; our name
 0043b3d0	70	game	reversed	_icon_list_constructor		src/game/icons.c:list_init	our name: name DELETED_LIST, duplicates 1
 0043b420	120	game	reversed	_icon_list_GetDuplicateCount		src/game/icons.c:duplicate_count	Empty icon name passed into _icon_list::GetDuplicateCount()
-0043b4a0	203	game	todo	_icon_list_SetAbsoluteIconCount			SetAbsoluteIconCount() called for list %s which doesn't allow duplicates
+0043b4a0	203	game	reversed	_icon_list_SetAbsoluteIconCount		src/game/icons.c:icons_set_count	SetAbsoluteIconCount() called for list %s which doesn't allow duplicates
 0043b570	364	game	reversed	_icon_list_AddItem		src/game/icons.c:add_item	_icon_list::AddItem(): Icon list %s full
 0043b6e0	225	game	reversed	_icon_list_RemoveIcon		src/game/icons.c:icons_remove	our name
-0043b7d0	37	game	todo				
+0043b7d0	37	game	reversed	_icon_list_count_at		src/game/iconmenu.c:icon_menu_open	our name
 0043b800	129	game	reversed	_icon_list_find_icon		src/game/icons.c:find_icon	our name
-0043b890	299	game	todo				health_pack
+0043b890	299	game	reversed	icon_menu_open		src/game/iconmenu.c:icon_menu_open	health_pack; our name
 0043b9c0	101	game	todo				
 0043ba30	265	game	reversed	_icon_list_manager_AddIconToList		src/game/icons.c:icons_add	Run out of list slots adding an icon to list %s; our name; first DELETED_LIST or empty slot
 0043bb40	210	game	todo				List %s not found in _icon_list_manager::GetList()
 0043bc20	72	game	reversed	_icon_list_manager_Carrying		src/game/icons.c:icons_carrying	_icon_list_manager::Carrying(): list %s not found.
 0043bc70	72	game	reversed	_icon_list_manager_CarryingHowMany		src/game/icons.c:icons_how_many	_icon_list_manager::CarryingHowMany(): list %s not found.
-0043bcc0	35	game	todo				
+0043bcc0	35	game	reversed	icon_menu_chose		src/game/iconmenu.c:icon_menu_chose	our name
 0043bcf0	69	game	reversed	_icon_list_manager_RemoveIconFromList		src/game/icons.c:icons_remove	_icon_list_manager::RemoveIconFromList(): list %s not found.
 0043bd40	63	game	reversed	_icon_list_manager_DestroyList		src/game/icons.c:icons_destroy	_icon_list_manager::DestroyList(): list %s not found.
 0043bd80	81	game	reversed	_icon_list_manager_ResetList		src/game/icons.c:icons_reset	loads an icon list (icon_list_remora); our name
 0043bde0	36	game	reversed	_icon_list_manager_add_by_name		src/game/icons.c:icons_add	our name: hashes the icon
 0043be10	288	game	reversed	_icon_list_manager_find_list		src/game/icons.c:find_list	\A\2DART; our name
-0043bf30	977	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
-0043c310	25	game	todo				
-0043c330	221	game	todo				
-0043c410	100	game	todo				bitmap_pc
-0043c480	67	game	todo				_icon_list::GetIconHash( %d ) called - list has %d items
-0043c4d0	21	game	todo				
-0043c4f0	36	game	todo				
-0043c520	139	game	todo				
-0043c5b0	837	game	todo	_icon_menu_Activate			Entered _icon_menu::Activate()
-0043c900	766	game	todo				inventory_icon\pc\
-0043cc00	1188	game	todo	_icon_menu_DrawIconMenu			Entered _icon_menu::DrawIconMenu()
-0043d0b0	172	game	todo	_icon_menu_CloseDownIconMenuDisplay			Entered _icon_menu::CloseDownIconMenuDisplay()
-0043d160	306	game	todo				\A\2DART
-0043d2a0	278	game	todo				inventory_icon\pc\
-0043d3c0	139	game	todo				
-0043d450	37	game	todo				ammo
-0043d480	37	game	todo				health_pack
-0043d4b0	62	game	todo				mail
-0043d4f0	552	game	todo				ammo
-0043d720	787	game	todo				left_arrow
+0043bf30	977	game	reversed	icon_menu_cycle		src/game/iconmenu.c:icon_menu_cycle	_icon_list::GetIconHash( %d ) called - list has %d items; our name
+0043c310	25	game	reversed	icon_menu_forget_choice		src/game/iconmenu.c:icon_menu_new_cycle	our name
+0043c330	221	game	reversed	icon_menu_pickups		src/game/iconmenu.c:pickups	our name
+0043c410	100	game	skip	icon_menu_preload_icon			bitmap_pc; our name: loads an icon into the cache
+0043c480	67	game	reversed	icon_menu_choice		src/game/iconmenu.c:icon_menu_choice	_icon_list::GetIconHash( %d ) called - list has %d items; our name
+0043c4d0	21	game	reversed	icon_menu_close		src/game/iconmenu.c:icon_menu_close	our name
+0043c4f0	36	game	reversed	icon_menu_has_pickups		src/game/iconmenu.c:pickups	our name
+0043c520	139	game	reversed	icon_menu_scroll		src/game/iconmenu.c:icon_menu_move	our name
+0043c5b0	837	game	reversed	_icon_menu_Activate		src/game/iconmenu.c:icon_menu_open	Entered _icon_menu::Activate()
+0043c900	766	game	skip	icon_menu_restore_surfaces			inventory_icon\pc\; our name: makes the icons again after the display was lost
+0043cc00	1188	game	reversed	_icon_menu_DrawIconMenu		src/game/hud.c:draw_menu	Entered _icon_menu::DrawIconMenu()
+0043d0b0	172	game	skip	_icon_menu_CloseDownIconMenuDisplay			Entered _icon_menu::CloseDownIconMenuDisplay(); frees the DirectDraw surfaces
+0043d160	306	game	reversed	icon_menu_transparent_colour		src/game/hud.c:draw_menu	\A\2DART; our name
+0043d2a0	278	game	skip	icon_menu_make_icon			inventory_icon\pc\; our name: a surface with an icon
+0043d3c0	139	game	reversed	icon_menu_draw_pickup		src/game/hud.c:draw_pickup	our name
+0043d450	37	game	reversed	icon_menu_got_clips		src/game/iconmenu.c:icon_menu_got_clips	ammo; our name
+0043d480	37	game	reversed	icon_menu_got_packs		src/game/iconmenu.c:icon_menu_got_packs	health_pack; our name
+0043d4b0	62	game	reversed	icon_menu_got_mail		src/game/iconmenu.c:icon_menu_got_mail	mail; our name
+0043d4f0	552	game	reversed	draw_gun_counts		src/game/hud.c:draw_gun	ammo; our name
+0043d720	787	game	skip	icon_menu_make_arrows			left_arrow; our name: surfaces with the arrows
 0043da40	18	game	todo				
 0043da60	30	game	todo				fntable[0]@4a5720
 0043da80	160	game	todo				
@@ -1354,7 +1354,7 @@ addr	size	kind	status	name	match	src	hint
 004561d0	24	game	reversed	op_fn_can_hear_players_feet		src/game/opcodes.c:fn_can_hear_players_feet	optable[348]@4c69d8
 004561f0	24	game	todo	op_fn_is_player_striking			optable[351]@4c69d8
 00456210	122	game	todo				constructing _player
-00456290	119	game	named	_player_Inventory_button			
+00456290	119	game	reversed	player_inventory_button		src/game/player_icb.c:menu_buttons	our name
 00456310	117	game	named	_player_Remora_button			
 00456390	969	game	reversed			src/game/player_icb.c:shoot	non_evil_interact
 00456760	414	game	reversed	_player_Attack		src/game/player_icb.c:attack	strike script missing
@@ -1768,8 +1768,8 @@ addr	size	kind	status	name	match	src	hint
 00473c70	37	game	reversed	fn_set_default_speech_colour		src/game/opcodes.c:fn_set_default_speech_colour	
 00473ca0	29	game	reversed	fn_reset_default_speech_colour		src/game/opcodes.c:fn_reset_default_speech_colour	
 00473cc0	108	game	todo	text_sprite_AnalyseSentence			text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
-00473d30	215	game	todo				Create_remora_text %d,%d [%s]
-00473e10	47	game	todo				Kill_remora_text - no text block exists!
+00473d30	215	game	reversed	create_remora_text		src/game/hud.c:draw_label	Create_remora_text %d,%d [%s]
+00473e10	47	game	skip	kill_remora_text			Kill_remora_text - no text block exists!
 00473e40	218	game	reversed	fn_speak_face_object		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
 00473f20	215	game	reversed	fn_speak_play_generic_anim		src/game/speech.c:speech_command	speak_play_generic_anim [%s] to face [%s]
 00474000	158	game	reversed	fn_speak_set_custom		src/game/opcodes.c:fn_speak_set_custom	This file is not searchable by name and was created as such (name %s)
@@ -1790,8 +1790,8 @@ addr	size	kind	status	name	match	src	hint
 00474770	12	game	reversed	fn_speak_end_conversation		src/game/opcodes.c:fn_speak_end_conversation	
 00474780	65	game	reversed	fn_speak_clear_menu		src/game/speech.c:speech_menu_clear	
 004747d0	23	game	todo				
-004747f0	215	game	todo				
-004748d0	40	game	todo				
+004747f0	215	game	reversed	text_sprite_blit		src/gfx/bitmap.c:text_draw	our name
+004748d0	40	game	reversed	text_sprite_set_colour		src/gfx/bitmap.c:text_draw	our name
 00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; which characters and where; clears anim_pan (+168)
 004750c0	5	thunk	todo				
 004750d0	18	game	todo				
@@ -1859,16 +1859,16 @@ addr	size	kind	status	name	match	src	hint
 0047d530	82	game	todo				
 0047d590	205	game	todo				fonts\font.tdw
 0047d660	350	game	todo				**destructing text sprite**
-0047d7c0	456	game	todo				GetRenderCoords (x=%d y=%d)
-0047d990	340	game	todo				\n\nmake text sprite
-0047daf0	28	game	todo				check font [%s] %d
-0047db10	400	game	todo				AnalyseSentence
-0047dca0	39	game	todo				
-0047dcd0	28	game	todo				
-0047dcf0	25	game	todo				
-0047dd10	155	game	todo				
-0047ddb0	39	game	todo				
-0047dde0	885	game	todo				BuildTextSprite
+0047d7c0	456	game	reversed	text_sprite_GetRenderCoords		src/gfx/bitmap.c:text_place	GetRenderCoords (x=%d y=%d); alignments 2 and 5 only
+0047d990	340	game	reversed	text_sprite_make		src/gfx/bitmap.c:text_make	\n\nmake text sprite; our name
+0047daf0	28	game	skip	text_sprite_check_font			check font [%s] %d; our name: does nothing
+0047db10	400	game	reversed	text_sprite_AnalyseSentence		src/gfx/bitmap.c:text_make	AnalyseSentence
+0047dca0	39	game	reversed	text_sprite_letter_width		src/gfx/bitmap.c:letter_width	our name
+0047dcd0	28	game	reversed	text_sprite_font_height		src/gfx/bitmap.c:text_make	our name
+0047dcf0	25	game	reversed	text_sprite_letter		src/gfx/bitmap.c:bitmap_frame	our name
+0047dd10	155	game	reversed	text_sprite_copy_letter		src/gfx/bitmap.c:text_draw	our name
+0047ddb0	39	game	skip	text_sprite_open_font			our name: from the cache
+0047dde0	885	game	reversed	text_sprite_BuildTextSprite		src/gfx/bitmap.c:text_draw	BuildTextSprite
 0047e160	301	game	todo				
 0047e290	193	game	todo				
 0047e360	180	game	todo				

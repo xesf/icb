@@ -71,6 +71,7 @@ int game_change_session(GameState *g, Session *s)
     trace = s->trace;
     trace_return = s->trace_return;
     speech_line = s->speech_line;
+    icon_menu_close(&g->menu);
     session_close(s);
     if ((err = session_open(s, g, path)) != 0) {
         fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
