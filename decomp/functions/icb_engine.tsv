@@ -521,82 +521,82 @@ addr	size	kind	status	name	match	src	hint
 00428d80	24	game	todo				optable[287]@4c69d8
 00428da0	102	game	todo				
 00428e10	720	game	todo				Movie stream name must not exceed 8 characters in length!!!
-004290e0	24	game	todo	op_fn_remora_script_activate			optable[208]@4c69d8
-00429100	24	game	todo	op_fn_remora_script_deactivate			optable[209]@4c69d8
-00429120	24	game	todo				optable[65]@4c69d8
-00429140	24	game	todo	op_fn_get_remora_mode			optable[91]@4c69d8
-00429160	24	game	todo	op_fn_set_remora_mode			optable[92]@4c69d8
-00429180	24	game	todo	op_fn_preload_icon			optable[136]@4c69d8
-004291a0	24	game	todo	op_fn_remove_remora_icon			optable[137]@4c69d8
-004291c0	24	game	todo	op_fn_reset_remora_icons			optable[138]@4c69d8
-004291e0	24	game	todo	op_fn_remora_choose			optable[139]@4c69d8
-00429200	24	game	todo				optable[180]@4c69d8
-00429220	24	game	todo				optable[166]@4c69d8
-00429240	24	game	todo				optable[165]@4c69d8
-00429260	24	game	todo				optable[121]@4c69d8
-00429280	24	game	todo				optable[232]@4c69d8
-004292a0	24	game	todo				optable[257]@4c69d8
-004292c0	24	game	todo				optable[258]@4c69d8
-004292e0	24	game	todo				optable[259]@4c69d8
-00429300	24	game	todo				optable[260]@4c69d8
-00429320	24	game	todo				optable[261]@4c69d8
-00429340	24	game	todo				optable[381]@4c69d8
-00429360	24	game	todo				optable[123]@4c69d8
-00429380	24	game	todo	op_fn_remora_picture			optable[122]@4c69d8
-004293a0	24	game	todo	op_fn_set_remora_max_zoom			optable[246]@4c69d8
-004293c0	24	game	todo	op_fn_set_remora_min_zoom			optable[247]@4c69d8
-004293e0	24	game	todo	op_fn_set_remora_zoom			optable[129]@4c69d8; op 129
-00429400	24	game	todo				optable[201]@4c69d8
+004290e0	24	game	reversed	op_fn_remora_script_activate		src/game/opcodes.c:fn_remora_script_activate	optable[208]@4c69d8
+00429100	24	game	reversed	op_fn_remora_script_deactivate		src/game/opcodes.c:fn_remora_script_deactivate	optable[209]@4c69d8
+00429120	24	game	reversed	op_fn_is_remora_up		src/game/opcodes.c:fn_is_remora_up	optable[65]@4c69d8
+00429140	24	game	reversed	op_fn_get_remora_mode		src/game/opcodes.c:fn_get_remora_mode	optable[91]@4c69d8
+00429160	24	game	reversed	op_fn_set_remora_mode		src/game/opcodes.c:fn_set_remora_mode	optable[92]@4c69d8
+00429180	24	game	reversed	op_fn_add_remora_icon		src/game/opcodes.c:fn_add_remora_icon	optable[136]@4c69d8
+004291a0	24	game	reversed	op_fn_remove_remora_icon		src/game/opcodes.c:fn_remove_remora_icon	optable[137]@4c69d8
+004291c0	24	game	reversed	op_fn_reset_remora_icons		src/game/opcodes.c:fn_reset_remora_icons	optable[138]@4c69d8
+004291e0	24	game	reversed	op_fn_remora_choose		src/game/opcodes.c:fn_remora_choose	optable[139]@4c69d8
+00429200	24	game	reversed	op_fn_remora_choose_mode		src/game/opcodes.c:fn_remora_choose_mode	optable[180]@4c69d8
+00429220	24	game	reversed	op_fn_remora_go_to		src/game/opcodes.c:fn_remora_go_to	optable[166]@4c69d8
+00429240	24	game	reversed	op_fn_remora_choose_go_to		src/game/opcodes.c:fn_remora_choose_go_to	optable[165]@4c69d8
+00429260	24	game	reversed	op_fn_remora_back		src/game/opcodes.c:fn_remora_back	optable[121]@4c69d8
+00429280	24	game	reversed	op_fn_remora_choose_back		src/game/opcodes.c:fn_remora_choose_back	optable[232]@4c69d8
+004292a0	24	game	reversed	op_fn_remora_paragraph_text		src/game/opcodes.c:fn_remora_paragraph_text	optable[257]@4c69d8
+004292c0	24	game	reversed	op_fn_remora_main_heading		src/game/opcodes.c:fn_remora_main_heading	optable[258]@4c69d8
+004292e0	24	game	reversed	op_fn_remora_sub_heading		src/game/opcodes.c:fn_remora_sub_heading	optable[259]@4c69d8
+00429300	24	game	reversed	op_fn_remora_option_text		src/game/opcodes.c:fn_remora_option_text	optable[260]@4c69d8
+00429320	24	game	reversed	op_fn_remora_warning_text		src/game/opcodes.c:fn_remora_warning_text	optable[261]@4c69d8
+00429340	24	game	reversed	op_fn_remora_blank_line		src/game/opcodes.c:fn_remora_blank_line	optable[381]@4c69d8
+00429360	24	game	reversed	op_fn_clear_remora_page		src/game/opcodes.c:fn_clear_remora_page	optable[123]@4c69d8
+00429380	24	game	reversed	op_fn_remora_picture		src/game/opcodes.c:fn_remora_picture	optable[122]@4c69d8
+004293a0	24	game	reversed	op_fn_set_remora_max_zoom		src/game/opcodes.c:fn_set_remora_max_zoom	optable[246]@4c69d8
+004293c0	24	game	reversed	op_fn_set_remora_min_zoom		src/game/opcodes.c:fn_set_remora_min_zoom	optable[247]@4c69d8
+004293e0	24	game	reversed	op_fn_set_remora_zoom		src/game/opcodes.c:fn_set_remora_zoom	optable[129]@4c69d8; op 129
+00429400	24	game	reversed	op_fn_remora_noise		src/game/opcodes.c:fn_remora_noise	optable[201]@4c69d8
 00429420	24	game	reversed	op_fn_send_mail		src/game/opcodes.c:fn_send_mail	optable[120]@4c69d8
 00429440	24	game	reversed	op_fn_is_mail_waiting		src/game/opcodes.c:fn_is_mail_waiting	optable[118]@4c69d8
 00429460	24	game	reversed	op_fn_clear_mail		src/game/opcodes.c:fn_clear_mail	optable[204]@4c69d8
-00429480	24	game	todo				optable[202]@4c69d8
-004294a0	24	game	todo	op_fn_remora_fix_motion_scan_xz			optable[206]@4c69d8
-004294c0	24	game	todo	op_fn_wait_for_remora			optable[215]@4c69d8
-004294e0	24	game	todo				optable[233]@4c69d8
-00429500	24	game	todo	op_fn_add_remora_floor_range			optable[307]@4c69d8
-00429520	24	game	todo				optable[308]@4c69d8
-00429540	24	game	todo				optable[207]@4c69d8
-00429560	24	game	todo				optable[367]@4c69d8
-00429580	78	game	todo				remora up (0x8ea500): reads input and runs it, returns REPEAT
-004295d0	29	game	todo				is the remora up (0x8ea500)
+00429480	24	game	reversed	op_fn_is_mail		src/game/opcodes.c:fn_is_mail	optable[202]@4c69d8
+004294a0	24	game	reversed	op_fn_remora_fix_motion_scan_xz		src/game/opcodes.c:fn_remora_fix_motion_scan_xz	optable[206]@4c69d8
+004294c0	24	game	reversed	op_fn_wait_for_remora		src/game/opcodes.c:fn_wait_for_remora	optable[215]@4c69d8
+004294e0	24	game	reversed	op_fn_remora_speak		src/game/opcodes.c:fn_remora_speak	optable[233]@4c69d8
+00429500	24	game	reversed	op_fn_add_remora_floor_range		src/game/opcodes.c:fn_add_remora_floor_range	optable[307]@4c69d8
+00429520	24	game	reversed	op_fn_clear_remora_floor_ranges		src/game/opcodes.c:fn_clear_remora_floor_ranges	optable[308]@4c69d8
+00429540	24	game	reversed	op_fn_use_remora		src/game/opcodes.c:fn_use_remora	optable[207]@4c69d8
+00429560	24	game	reversed	op_fn_remora_progress		src/game/opcodes.c:fn_remora_progress	optable[367]@4c69d8
+00429580	78	game	reversed	fn_use_remora		src/game/opcodes.c:fn_use_remora	remora up (0x8ea500): reads input and runs it, returns REPEAT
+004295d0	29	game	reversed	fn_is_remora_up		src/game/opcodes.c:fn_is_remora_up	is the remora up (0x8ea500)
 004295f0	46	game	reversed	fn_get_remora_mode		src/game/opcodes.c:fn_get_remora_mode	op 91, our name: remora mode (0x8ea504) while up (0x8ea500), else -1
 00429620	25	game	reversed	fn_set_remora_mode		src/game/opcodes.c:fn_set_remora_mode	op 92, our name
-00429640	66	game	todo	fn_remora_picture			fn_remora_picture( %d, %d, %s )
-00429690	18	game	todo				
-004296b0	85	game	reversed	fn_preload_icon		src/game/opcodes.c:fn_preload_icon	inventory_icon\pc\; op 136, our name: loads an inventory icon into the resource cache
+00429640	66	game	reversed	fn_remora_picture		src/game/opcodes.c:fn_remora_picture	fn_remora_picture( %d, %d, %s )
+00429690	18	game	reversed	fn_clear_remora_page		src/game/opcodes.c:fn_clear_remora_page	
+004296b0	85	game	reversed	fn_add_remora_icon		src/game/opcodes.c:fn_add_remora_icon	inventory_icon\pc\; op 136, our name: adds to icon_list_remora
 00429710	32	game	reversed	fn_remove_remora_icon		src/game/opcodes.c:fn_remove_remora_icon	op 137, our name
 00429730	24	game	reversed	fn_reset_remora_icons		src/game/opcodes.c:fn_reset_remora_icons	op 138, our name
-00429750	50	game	todo	fn_remora_choose			fn_remora_choose() cannot be used outside the Remora
-00429790	84	game	todo				Unable to find text for reference %x in fn_remora_paragraph_text()
-004297f0	82	game	todo				Unable to find text for reference %x in fn_remora_main_heading()
-00429850	84	game	todo				Unable to find text for reference %x in fn_remora_sub_heading()
-004298b0	84	game	todo				Unable to find text for reference %x in fn_remora_option_text()
-00429910	84	game	todo				Unable to find text for reference %x in fn_remora_warning_text()
-00429970	26	game	todo				
-00429990	125	game	todo				
-00429a10	21	game	todo	fn_remora_fix_motion_scan_xz			fn_remora_fix_motion_scan_xz();
-00429a30	148	game	todo	fn_remora_script_activate			fn_remora_script_activate(%d);
-00429ad0	360	game	todo	fn_remora_script_deactivate			fn_remora_script_deactivate();
+00429750	50	game	reversed	fn_remora_choose		src/game/opcodes.c:fn_remora_choose	fn_remora_choose() cannot be used outside the Remora
+00429790	84	game	reversed	fn_remora_paragraph_text		src/game/opcodes.c:fn_remora_paragraph_text	Unable to find text for reference %x in fn_remora_paragraph_text()
+004297f0	82	game	reversed	fn_remora_main_heading		src/game/opcodes.c:fn_remora_main_heading	Unable to find text for reference %x in fn_remora_main_heading()
+00429850	84	game	reversed	fn_remora_sub_heading		src/game/opcodes.c:fn_remora_sub_heading	Unable to find text for reference %x in fn_remora_sub_heading()
+004298b0	84	game	reversed	fn_remora_option_text		src/game/opcodes.c:fn_remora_option_text	Unable to find text for reference %x in fn_remora_option_text()
+00429910	84	game	reversed	fn_remora_warning_text		src/game/opcodes.c:fn_remora_warning_text	Unable to find text for reference %x in fn_remora_warning_text()
+00429970	26	game	reversed	fn_remora_blank_line		src/game/opcodes.c:fn_remora_blank_line	
+00429990	125	game	reversed	fn_remora_progress		src/game/opcodes.c:fn_remora_progress	
+00429a10	21	game	reversed	fn_remora_fix_motion_scan_xz		src/game/opcodes.c:fn_remora_fix_motion_scan_xz	fn_remora_fix_motion_scan_xz();
+00429a30	148	game	reversed	fn_remora_script_activate		src/game/opcodes.c:fn_remora_script_activate	fn_remora_script_activate(%d);
+00429ad0	360	game	reversed	fn_remora_script_deactivate		src/game/opcodes.c:fn_remora_script_deactivate	fn_remora_script_deactivate();
 00429c40	151	game	reversed	fn_wait_for_remora		src/game/opcodes.c:fn_wait_for_remora	op 215, our name: waits until the remora is up (0x8ea500), then restores its mode and posts logic_rerun
-00429ce0	44	game	todo				
-00429d10	273	game	todo				
-00429e30	276	game	todo				
-00429f50	126	game	todo				
-00429fd0	392	game	todo				
-0042a160	79	game	todo				
+00429ce0	44	game	reversed	fn_remora_go_to		src/game/opcodes.c:fn_remora_go_to	
+00429d10	273	game	reversed	fn_remora_choose_go_to		src/game/opcodes.c:fn_remora_choose_go_to	
+00429e30	276	game	reversed	fn_remora_choose_mode		src/game/opcodes.c:fn_remora_choose_mode	
+00429f50	126	game	reversed	fn_remora_back		src/game/opcodes.c:fn_remora_back	
+00429fd0	392	game	reversed	fn_remora_choose_back		src/game/opcodes.c:fn_remora_choose_back	
+0042a160	79	game	reversed	fn_remora_speak		src/game/opcodes.c:fn_remora_speak	
 0042a1b0	29	game	reversed	fn_add_remora_floor_range		src/game/opcodes.c:fn_add_remora_floor_range	op 307, our name
-0042a1d0	20	game	todo				
+0042a1d0	20	game	reversed	fn_clear_remora_floor_ranges		src/game/opcodes.c:fn_clear_remora_floor_ranges	
 0042a1f0	60	game	reversed	fn_send_mail		src/game/opcodes.c:fn_send_mail	op 120, our name
 0042a230	39	game	reversed	fn_is_mail_waiting		src/game/opcodes.c:fn_is_mail_waiting	op 118, our name
-0042a260	36	game	todo				
+0042a260	36	game	reversed	fn_is_mail		src/game/opcodes.c:fn_is_mail	
 0042a290	20	game	reversed	fn_clear_mail		src/game/opcodes.c:fn_clear_mail	op 204, our name
 0042a2b0	72	game	reversed	fn_set_remora_max_zoom		src/game/opcodes.c:fn_set_remora_max_zoom	Zoom %d out of range %d-%d in _remora::SetMaximumZoom(); op 246, our name
 0042a300	72	game	reversed	fn_set_remora_min_zoom		src/game/opcodes.c:fn_set_remora_min_zoom	Zoom %d out of range %d-%d in _remora::SetMinimumZoom(); op 247, our name
 0042a350	25	game	reversed	fn_set_remora_zoom		src/game/opcodes.c:fn_set_remora_zoom	our name
-0042a370	77	game	todo				
-0042a3c0	60	game	todo				
-0042a400	118	game	todo				Failed to find the end of the line number in [%s]
+0042a370	77	game	reversed	fn_remora_noise		src/game/opcodes.c:fn_remora_noise	
+0042a3c0	60	game	reversed	remora_new_page		src/game/opcodes.c:remora_new_page	our name
+0042a400	118	game	reversed	remora_skip_number		src/game/remora.c:remora_add_text	Failed to find the end of the line number in [%s]; skips * or & and the line number
 0042a480	24	game	reversed	op_fn_object_sfx		src/game/opcodes.c:fn_object_sfx	optable[217]@4c69d8
 0042a4a0	24	game	reversed	op_fn_stop_object_sfx		src/game/opcodes.c:fn_sfx_only_played	optable[218]@4c69d8
 0042a4c0	24	game	reversed	op_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_only_played	optable[275]@4c69d8
@@ -684,7 +684,7 @@ addr	size	kind	status	name	match	src	hint
 0042b960	24	game	todo	op_fn_object_id_to_list			optable[98]@4c69d8
 0042b980	24	game	reversed	op_fn_object_name_to_list		src/game/opcodes.c:fn_object_name_to_list	optable[97]@4c69d8
 0042b9a0	24	game	todo				optable[99]@4c69d8
-0042b9c0	24	game	todo	op_fn_set_watch			optable[100]@4c69d8
+0042b9c0	24	game	reversed	op_fn_set_watch		src/game/opcodes.c:fn_set_watch	optable[100]@4c69d8
 0042b9e0	24	game	reversed	op_fn_three_sixty_interact		src/game/opcodes.c:fn_three_sixty_interact	optable[107]@4c69d8
 0042ba00	24	game	reversed	op_fn_near_list		src/game/opcodes.c:fn_near_list	optable[112]@4c69d8
 0042ba20	24	game	todo	op_fn_get_found_object			optable[113]@4c69d8
@@ -834,7 +834,7 @@ addr	size	kind	status	name	match	src	hint
 00430180	409	game	reversed	_game_session_fn_near_list		src/game/opcodes.c:fn_near_list	fn_near_list finds [%s] is not a mega
 00430320	23	game	reversed	fn_get_found_object		src/game/opcodes.c:fn_get_found_object	op 113, our name: the object a search left in logic +76
 00430340	428	game	todo				This file is not searchable by name and was created as such (name %s)
-004304f0	480	game	todo	fn_set_watch			This file is not searchable by name and was created as such (name %s)
+004304f0	480	game	reversed	fn_set_watch		src/game/opcodes.c:fn_set_watch	This file is not searchable by name and was created as such (name %s)
 004306d0	71	game	reversed	fn_three_sixty_interact		src/game/opcodes.c:fn_three_sixty_interact	fn_three_sixty_interact - object [%s] is not a prop!
 00430720	29	game	reversed	fn_interact_crouched		src/game/opcodes.c:fn_interact_crouched	
 00430740	26	game	reversed	_game_session_fn_random		src/game/opcodes.c:fn_random	
@@ -995,8 +995,8 @@ addr	size	kind	status	name	match	src	hint
 004393f0	161	game	todo				
 004394a0	924	game	todo				
 00439840	3180	game	reversed	draw_added_line		src/game/weather.c:add_line	our name
-0043a4b0	453	game	todo				
-0043a680	1046	game	reversed	draw_half_line		src/game/hud.c:blend	our name: level lines only
+0043a4b0	453	game	reversed	draw_line_on		src/game/remora_draw.c:thin_line	our name
+0043a680	1046	game	reversed	draw_line		src/game/remora_draw.c:thin_line	our name: level lines only; our name; the mean with the picture
 0043aaa0	68	game	todo				
 0043aaf0	111	game	reversed	bitmap_draw		src/gfx/bitmap.c:bitmap_draw	our name
 0043ab60	932	game	reversed	bitmap_draw_frame		src/gfx/bitmap.c:bitmap_draw	our name
@@ -1115,7 +1115,7 @@ addr	size	kind	status	name	match	src	hint
 00441060	24	game	reversed	op_fn_get_persons_weapon		src/game/opcodes.c:fn_get_persons_weapon	optable[101]@4c69d8
 00441080	24	game	reversed	op_fn_kill_me		src/game/opcodes.c:fn_kill_me	optable[102]@4c69d8
 004410a0	24	game	todo	op_fn_kill_object			optable[103]@4c69d8
-004410c0	24	game	todo	op_fn_new_script			optable[125]@4c69d8
+004410c0	24	game	reversed	op_fn_new_script		src/game/opcodes.c:fn_new_script	optable[125]@4c69d8
 004410e0	24	game	todo	op_fn_gosub			optable[168]@4c69d8
 00441100	24	game	todo	op_fn_set_to_exclusive_coords			optable[229]@4c69d8
 00441120	24	game	todo	op_fn_object_rerun_logic_context			optable[262]@4c69d8
@@ -1159,7 +1159,7 @@ addr	size	kind	status	name	match	src	hint
 00441b50	37	game	todo				never use fn_pass_flag_to_engine
 00441b80	104	game	reversed	fn_object_rerun_logic_context		src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s); logic +199 = 1
 00441bf0	38	game	todo	fn_restart_object			fn_restart_object
-00441c20	212	game	todo	fn_new_script			fn_new_script - cant find script [%s] in object [%s]
+00441c20	212	game	reversed	fn_new_script		src/game/opcodes.c:fn_new_script	fn_new_script - cant find script [%s] in object [%s]
 00441d00	253	game	reversed	fn_gosub		src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub; logic level 2 (+104), returns 4
 00441e00	148	game	reversed	fn_set_strike_overide		src/game/opcodes.c:fn_set_strike_overide	This file is not searchable by name and was created as such (name %s)
 00441ea0	148	game	reversed	fn_set_shoot_overide		src/game/opcodes.c:fn_set_shoot_overide	This file is not searchable by name and was created as such (name %s)
@@ -1355,7 +1355,7 @@ addr	size	kind	status	name	match	src	hint
 004561f0	24	game	todo	op_fn_is_player_striking			optable[351]@4c69d8
 00456210	122	game	todo				constructing _player
 00456290	119	game	reversed	player_inventory_button		src/game/player_icb.c:menu_buttons	our name
-00456310	117	game	named	_player_Remora_button			
+00456310	117	game	reversed	_player_Remora_button		src/game/player_icb.c:menu_buttons	
 00456390	969	game	reversed			src/game/player_icb.c:shoot	non_evil_interact
 00456760	414	game	reversed	_player_Attack		src/game/player_icb.c:attack	strike script missing
 00456900	305	game	reversed	fn_prime_player_history		src/game/player.c:player_prime_history	fn_prime_player_history hasnt got a legal coordinate from player?
@@ -1453,70 +1453,70 @@ addr	size	kind	status	name	match	src	hint
 0045e1d0	1612	game	todo				WM_CREATE
 0045e820	455	game	todo				\A\2DART
 0045e9f0	184	game	reversed	_remora_reset		src/game/remora.c:remora_reset	our name: at session construction
-0045eab0	66	game	todo				
-0045eb00	48	game	reversed			src/game/remora.c:remora_set_mode	remora: set mode (+4), keeping the old one in +8
-0045eb30	39	game	todo				remora: back to the previous mode (+12, 999 none: mode 1)
-0045eb60	126	game	todo	_remora_DisplayCharacterSpeech			_remora::DisplayCharacterSpeech() failed to find text for hash %x
+0045eab0	66	game	reversed	_remora_Close		src/game/remora.c:remora_close	our name
+0045eb00	48	game	reversed	_remora_Set_mode		src/game/remora.c:remora_set_mode	remora: set mode (+4), keeping the old one in +8; our name
+0045eb30	39	game	reversed	_remora_Start_mode		src/game/remora.c:remora_start_mode	remora: back to the previous mode (+12, 999 none: mode 1); our name
+0045eb60	126	game	reversed	_remora_DisplayCharacterSpeech		src/game/remora.c:remora_speak	_remora::DisplayCharacterSpeech() failed to find text for hash %x
 0045ebe0	51	game	reversed	_remora_SetZoom		src/game/remora.c:remora_set_zoom	our name; +752 within +756..+760
-0045ec20	106	game	todo				
-0045ec90	32	game	todo				
-0045ecb0	1172	game	todo				_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
-0045f150	582	game	todo	_remora_SetText			Run out of adding blank line in Remora text - limit %d
-0045f3a0	491	game	todo				You cannot put a picture in the Remora until a heading has been set for the screen.
+0045ec20	106	game	reversed	_remora_Is_mail		src/game/opcodes.c:fn_is_mail	our name
+0045ec90	32	game	reversed	_remora_Noise		src/game/remora.c:remora_noise	our name
+0045ecb0	1172	game	reversed	_remora_CycleRemoraLogic		src/game/remora.c:remora_cycle	_remora::CycleRemoraLogic(m_eGameState=%d, m_eCurrentMode=%d)
+0045f150	582	game	reversed	_remora_SetText		src/game/remora.c:remora_add_text	Run out of adding blank line in Remora text - limit %d
+0045f3a0	491	game	reversed	_remora_Set_picture		src/game/remora.c:remora_add_picture	You cannot put a picture in the Remora until a heading has been set for the screen.; our name
 0045f590	111	game	reversed	_remora_AddFloorRange		src/game/remora.c:remora_add_floor_range	Range (%d-%d) greater than maximum %d in _remora::AddFloorRange(); bytes at +820+4n; count +1030
 0045f600	29	game	todo				
 0045f620	82	game	todo	_remora_Restore			Error restoring email ID string in _remora::Restore()
-0045f680	144	game	todo				
-0045f710	45	game	todo				
-0045f740	93	game	todo				
-0045f7a0	561	game	todo				
-0045f9e0	128	game	todo				email_waiting
-0045fa60	69	game	todo				remora: resets its display state while up
-0045fab0	106	game	todo				
-0045fb20	536	game	todo				no live player - must stop
-0045fd40	366	game	todo				menu_level_*
-0045feb0	732	game	todo				no live player - must stop
-00460190	289	game	todo				
-004602c0	245	game	todo				Activated Remora (mode = %d)
-004603c0	88	game	todo				remora_map
-00460420	34	game	todo				
-00460450	34	game	todo				
-00460480	380	game	todo	_remora_SetUpRemora			Entered _remora::SetUpRemora()
-00460600	183	game	todo				Closing down Remora ...
-004606c0	912	game	todo	_remora_DrawRemora			_remora::DrawRemora()
-00460a50	312	game	todo				
-00460b90	864	game	todo				
-00460ef0	634	game	todo				
-00461170	719	game	todo				
-00461440	1136	game	todo				
-004618b0	357	game	todo				
-00461a20	103	game	todo				
-00461a90	194	game	todo				
-00461b60	22	game	todo				
-00461b80	168	game	todo				
-00461c30	601	game	todo				
-00461e90	304	game	todo				
-00461fc0	391	game	todo				
-00462150	134	game	todo				
-004621e0	803	game	todo				This file is not searchable by name and was created as such (name %s)
-00462510	1321	game	todo				333?
-00462a40	131	game	todo				
-00462ad0	176	game	todo				
-00462b80	5	thunk	todo				
-00462b90	165	game	todo				
-00462c40	727	game	todo				This file is not searchable by name and was created as such (name %s)
-00462f20	928	game	todo				
-004632c0	248	game	todo				
-004633c0	483	game	todo				remora\pc\
-004635b0	137	game	todo				
-00463640	853	game	todo				
-004639a0	178	game	todo				
-00463a60	1801	game	todo				
+0045f680	144	game	reversed	_remora_Scroll		src/game/remora.c:scroll_by	our name
+0045f710	45	game	reversed	_remora_Zoom		src/game/remora.c:scan	our name
+0045f740	93	game	reversed	_remora_Find_text		src/game/remora.c:remora_text	our name
+0045f7a0	561	game	reversed	_remora_Draw_rows		src/game/remora_draw.c:rows	our name
+0045f9e0	128	game	reversed	_remora_Draw_mail_waiting		src/game/remora_draw.c:mail_waits	email_waiting; our name
+0045fa60	69	game	reversed	_remora_Clear		src/game/remora.c:remora_clear	remora: resets its display state while up; our name
+0045fab0	106	game	reversed	_remora_Draw_speech		src/game/remora_draw.c:spoken_line	our name
+0045fb20	536	game	reversed	_remora_Set_up_map		src/game/remora.c:remora_open	no live player - must stop; our name
+0045fd40	366	game	reversed	_remora_Menu_levels		src/game/remora.c:levels	menu_level_*; our name
+0045feb0	732	game	reversed	_remora_Mark		src/game/remora.c:remora_mark	no live player - must stop; our name
+00460190	289	game	reversed	_remora_Find_doors		src/game/remora.c:find_doors	our name
+004602c0	245	game	reversed	_remora_Open		src/game/remora.c:remora_open	Activated Remora (mode = %d); our name
+004603c0	88	game	skip				remora_map; the Remora's memory and surfaces: not needed
+00460420	34	game	skip				the Remora's memory and surfaces: not needed
+00460450	34	game	skip				the Remora's memory and surfaces: not needed
+00460480	380	game	skip	_remora_SetUpRemora			Entered _remora::SetUpRemora(); the Remora's memory and surfaces: not needed
+00460600	183	game	skip				Closing down Remora ...; the Remora's memory and surfaces: not needed
+004606c0	912	game	reversed	_remora_DrawRemora		src/game/remora_draw.c:remora_draw	_remora::DrawRemora()
+00460a50	312	game	reversed	_remora_Draw_scanner		src/game/remora_draw.c:scanner	our name
+00460b90	864	game	reversed	_remora_Draw_floors		src/game/remora_draw.c:floors	our name
+00460ef0	634	game	reversed	_remora_Draw_walls		src/game/remora_draw.c:walls	our name
+00461170	719	game	reversed	_remora_Draw_prop_walls		src/game/remora_draw.c:prop_walls	our name
+00461440	1136	game	reversed	_remora_Draw_marks		src/game/remora_draw.c:marks	our name
+004618b0	357	game	reversed	_remora_Draw_sweep		src/game/remora_draw.c:sweep	our name
+00461a20	103	game	reversed	_remora_Draw_noise_part		src/game/remora_draw.c:noise	our name
+00461a90	194	game	reversed	_remora_Draw_axes		src/game/remora_draw.c:axes	our name
+00461b60	22	game	reversed	_remora_Draw_noise		src/game/remora_draw.c:noise	our name
+00461b80	168	game	reversed	_remora_Draw_heading		src/game/remora_draw.c:heading	our name
+00461c30	601	game	reversed	_remora_Draw_progress		src/game/remora_draw.c:progress	our name
+00461e90	304	game	reversed	_remora_Draw_rule		src/game/remora_draw.c:rule	our name
+00461fc0	391	game	reversed	_remora_Draw_borders		src/game/remora_draw.c:borders	our name
+00462150	134	game	reversed	_remora_Draw_grid		src/game/remora_draw.c:grid	our name
+004621e0	803	game	reversed	_remora_Draw_pulse		src/game/remora_draw.c:pulse	This file is not searchable by name and was created as such (name %s); our name
+00462510	1321	game	reversed	_remora_Draw_signal		src/game/remora_draw.c:signal_lines	333?; our name
+00462a40	131	game	reversed	_remora_Draw_arrows		src/game/remora_draw.c:arrows	our name
+00462ad0	176	game	reversed	_remora_Style_colour		src/game/remora_draw.c:style_colour	our name
+00462b80	5	thunk	reversed	_remora_Find_doors_thunk		src/game/remora.c:find_doors	our name
+00462b90	165	game	reversed	_remora_Draw_locator		src/game/remora_draw.c:locator	our name
+00462c40	727	game	reversed	_remora_Draw_door_numbers		src/game/remora_draw.c:door_numbers	This file is not searchable by name and was created as such (name %s); our name
+00462f20	928	game	reversed	_remora_Draw_locator_marks		src/game/remora_draw.c:marks	our name
+004632c0	248	game	reversed	_remora_Draw_line		src/game/remora_draw.c:line	our name
+004633c0	483	game	reversed	_remora_Load_picture		src/game/remora_draw.c:picture	remora\pc\; our name
+004635b0	137	game	reversed	_remora_Draw_square		src/game/remora_draw.c:marks	our name
+00463640	853	game	reversed	_remora_Draw_disc		src/game/remora_draw.c:disc	our name
+004639a0	178	game	reversed	draw_quad		src/game/remora_draw.c:quad	our name; corners in the order of a Z
+00463a60	1801	game	reversed	draw_triangle		src/game/remora_draw.c:triangle	our name; alpha 255 solid, below 0 added, else the mean with the picture
 00464170	712	game	reversed	clip_to_square		src/game/route.c:touches	
 00464440	60	game	reversed	outcode		src/game/route.c:outcode	
 00464480	204	game	todo				Bitmap %s has no frames.
 00464550	62	game	todo				
-00464590	657	game	todo				Incorrect versions loading [%s] (engine has %d, data has %d
+00464590	657	game	reversed	bitmap_draw_named		src/game/remora_draw.c:picture	Incorrect versions loading [%s] (engine has %d, data has %d; our name
 00464830	61	game	todo				
 00464870	61	game	todo				
 004648b0	409	game	todo				L:\cpp\px\engine\res_man.cpp
@@ -1598,7 +1598,7 @@ addr	size	kind	status	name	match	src	hint
 004696f0	139	game	todo				*session destructing*
 00469780	46	game	reversed	_game_session_Load_camera		src/game/camera.c:camera_set_load	
 004697b0	136	game	reversed	_game_session_Update_props_on_camera		src/game/camera.c:camera_update_props	
-00469840	71	game	named	_game_session_Wake_all_doors		src/game/session.c:session_init_objects	
+00469840	71	game	reversed	_game_session_Wake_all_doors		src/game/player_icb.c:wake_doors	
 00469890	1424	game	named	_game_session_Initialise_objects		src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
 00469e20	383	game	todo				\nPre_Initialise_objects
 00469fa0	2520	game	named	_game_session_Process_game_session		src/game/session.c:session_cycle	no live player - must stop
@@ -1606,7 +1606,7 @@ addr	size	kind	status	name	match	src	hint
 0046aad0	344	game	reversed	_game_session_One_logic_cycle		src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
 0046ac30	379	game	reversed	camera_prop_state		src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
 0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
-0046ae70	124	game	todo	_game_session_Fetch_named_objects_id			Object %s not found in _game_session::Fetch_named_objects_id()
+0046ae70	124	game	reversed	_game_session_Fetch_named_objects_id		src/game/remora.c:find_doors	Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	reversed	_game_session_Check_on_floor		src/game/session.c:check_on_floor	no live player - must stop
 0046aff0	311	game	todo				idle
 0046b130	191	game	todo				no live player - must stop
@@ -1767,7 +1767,7 @@ addr	size	kind	status	name	match	src	hint
 00473bc0	169	game	reversed	fn_speech_colour		src/game/opcodes.c:fn_speech_colour	fn_speech_colour( %d, %d, %d ) called by object ID %d
 00473c70	37	game	reversed	fn_set_default_speech_colour		src/game/opcodes.c:fn_set_default_speech_colour	
 00473ca0	29	game	reversed	fn_reset_default_speech_colour		src/game/opcodes.c:fn_reset_default_speech_colour	
-00473cc0	108	game	todo	text_sprite_AnalyseSentence			text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
+00473cc0	108	game	reversed	text_sprite_AnalyseSentence		src/game/remora.c:remora_add_text	text_sprite::AnalyseSentence( '%s' ) failed with code %d in Format_remora_text
 00473d30	215	game	reversed	create_remora_text		src/game/hud.c:draw_label	Create_remora_text %d,%d [%s]
 00473e10	47	game	skip	kill_remora_text			Kill_remora_text - no text block exists!
 00473e40	218	game	reversed	fn_speak_face_object		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
@@ -1859,7 +1859,7 @@ addr	size	kind	status	name	match	src	hint
 0047d530	82	game	todo				
 0047d590	205	game	todo				fonts\font.tdw
 0047d660	350	game	todo				**destructing text sprite**
-0047d7c0	456	game	reversed	text_sprite_GetRenderCoords		src/gfx/bitmap.c:text_place	GetRenderCoords (x=%d y=%d); alignments 2 and 5 only
+0047d7c0	456	game	reversed	text_sprite_GetRenderCoords		src/gfx/bitmap.c:text_place	GetRenderCoords (x=%d y=%d); alignments 2 and 5 only; now 0 and 3 too
 0047d990	340	game	reversed	text_sprite_make		src/gfx/bitmap.c:text_make	\n\nmake text sprite; our name
 0047daf0	28	game	skip	text_sprite_check_font			check font [%s] %d; our name: does nothing
 0047db10	400	game	reversed	text_sprite_AnalyseSentence		src/gfx/bitmap.c:text_make	AnalyseSentence

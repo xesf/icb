@@ -13,6 +13,7 @@
 
 #include "../core/clu.h"
 #include "../core/linked.h"
+#include "../gfx/bitmap.h"
 
 struct Session;
 
@@ -29,7 +30,7 @@ typedef struct {
 } HealthBar;
 
 /* The art and texts, read once per game. */
-typedef struct {
+typedef struct Hud {
     uint8_t *art;         /* <game>/a/2dart */
     uint32_t art_size;
     Clu      clu;
@@ -45,6 +46,8 @@ typedef struct {
  * stderr; what needs them is then not drawn. */
 void hud_open(Hud *h, const char *root);
 void hud_close(Hud *h);
+/* A picture or font of a/2dart by its path there; 0 if it is not there. */
+int  hud_open_art(const Hud *h, const char *name, Bitmap *b);
 /* sparkle.c: reads the pictures; and draws the sparkles over the props,
  * before the characters. */
 uint8_t *sparkles_load(const char *root);

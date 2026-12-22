@@ -602,7 +602,7 @@ addr	size	kind	status	name	match	src	hint
 00435d50	24	game	todo	op_fn_object_near_nico	~0042b8e0		optable[83]@4b3e88
 00435d70	24	game	reversed	op_fn_teleport_y_to_id	~0042b900	src/game/opcodes.c:fn_teleport_y_to_id	optable[84]@4b3e88
 00435d90	24	game	reversed	op_fn_call_socket_id	0042b920	src/game/opcodes.c:fn_call_socket_id	optable[85]@4b3e88
-00435db0	24	game	todo	op_fn_set_watch	~0042b9c0		optable[87]@4b3e88
+00435db0	24	game	reversed	op_fn_set_watch	0042b9c0	src/game/opcodes.c:fn_set_watch	optable[87]@4b3e88
 00435dd0	24	game	todo	op_fn_three_sixty_interact	~0042b9e0		optable[93]@4b3e88
 00435df0	24	game	reversed	op_fn_random	0042ba40	src/game/opcodes.c:fn_random	optable[102]@4b3e88
 00435e10	24	game	todo				optable[103]@4b3e88
@@ -734,7 +734,7 @@ addr	size	kind	status	name	match	src	hint
 00439410	67	game	reversed	_game_session_fn_hold_if_off_screen	0042f290	src/game/opcodes.c:fn_hold_if_off_screen	fn_hold_if_off_screen only works with megas [%s]
 00439460	378	game	todo	fn_object_near_nico	~0042f2e0		This file is not searchable by name and was created as such (name %s)
 004395e0	414	game	todo				
-00439780	183	game	todo	fn_set_watch	~004304f0		This file is not searchable by name and was created as such (name %s)
+00439780	183	game	reversed	fn_set_watch	004304f0	src/game/opcodes.c:fn_set_watch	This file is not searchable by name and was created as such (name %s)
 00439840	62	game	reversed	fn_three_sixty_interact	~004306d0	src/game/opcodes.c:fn_three_sixty_interact	fn_three_sixty_interact - object [%s] is not a prop!; logic +168 = 1
 00439880	84	game	reversed	fn_radial_interact		src/game/opcodes.c:fn_radial_interact	fn_radial_interact - object [%s] is not a prop!; logic +168 = 3 (kind: 1 three-sixty, 3 radial), +172 radius
 004398e0	29	game	reversed	fn_interact_crouched	00430720	src/game/opcodes.c:fn_interact_crouched	
@@ -943,7 +943,7 @@ addr	size	kind	status	name	match	src	hint
 00445880	24	game	todo	op_fn_restart_object	~00441040		optable[82]@4b3e88
 004458a0	24	game	reversed	op_fn_kill_me	00441080	src/game/opcodes.c:fn_kill_me	optable[88]@4b3e88
 004458c0	24	game	todo	op_fn_kill_object	~004410a0		optable[89]@4b3e88
-004458e0	24	game	todo	op_fn_new_script	~004410c0		optable[101]@4b3e88
+004458e0	24	game	reversed	op_fn_new_script	004410c0	src/game/opcodes.c:fn_new_script	optable[101]@4b3e88
 00445900	24	game	todo	op_fn_gosub	~004410e0		optable[132]@4b3e88
 00445920	24	game	todo				optable[176]@4b3e88
 00445940	24	game	todo	op_fn_object_rerun_logic_context	~00441120		optable[195]@4b3e88
@@ -981,7 +981,7 @@ addr	size	kind	status	name	match	src	hint
 00446180	37	game	todo		~00441b50		never use fn_pass_flag_to_engine
 004461b0	104	game	reversed	fn_object_rerun_logic_context	00441b80	src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s)
 00446220	38	game	todo	fn_restart_object	~00441bf0		fn_restart_object
-00446250	238	game	todo	fn_new_script	~00441c20		fn_new_script - cant find script [%s] in object [%s]
+00446250	238	game	reversed	fn_new_script	00441c20	src/game/opcodes.c:fn_new_script	fn_new_script - cant find script [%s] in object [%s]
 00446340	253	game	reversed	fn_gosub	00441d00	src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub
 00446440	96	game	todo				
 004464a0	54	game	todo				

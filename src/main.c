@@ -11,7 +11,9 @@
  * The player's keys are the original's defaults: the arrows, Z run, X
  * crouch, left Shift sidestep, Control interact, Alt arm, Space attack,
  * Return inventory (left and right choose, Control uses; loads the gun
- * while armed). Escape quits, P pauses,
+ * while armed), Tab the Remora (on its map, up and down zoom, and Shift
+ * with left or right turns; elsewhere up and down scroll). Escape quits,
+ * P pauses,
  * N runs one cycle while paused, [ and ] show the session's other
  * cameras (the logic keeps its own), M goes back to the logic's camera.
  */
@@ -45,10 +47,10 @@ static char cameras[CAMERAS_MAX][600];
 static int camera_count;
 
 /* icb.ini's [Keyboard Mappings] as installed, in the order of PCTRL_*;
- * the Remora (Delete) is not on every keyboard and does not open yet. */
+ * the Remora's, Delete, is not on every keyboard, so it is Tab here. */
 static const uint8_t keys[PCTRL_COUNT] = {
     PKEY_UP, PKEY_DOWN, PKEY_LEFT, PKEY_RIGHT, PKEY_LSHIFT, PKEY_Z, PKEY_X, PKEY_LCTRL,
-    PKEY_LALT, PKEY_SPACE, PKEY_RETURN, 0
+    PKEY_LALT, PKEY_SPACE, PKEY_RETURN, PKEY_TAB
 };
 
 /* Held now, or tapped since the last cycle. */
@@ -130,6 +132,7 @@ int main(int argc, char **argv)
     }
     list_cameras(s.dir);
     hud_open(&hud, s.root);
+    game.hud = &hud;
     p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
     if (p == NULL) {
         fprintf(stderr, "cannot open a window\n");

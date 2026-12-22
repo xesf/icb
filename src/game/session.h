@@ -256,6 +256,16 @@ typedef struct {
     IconMenu         menu;                  /* ICB 0x914540 */
     HealthBar        bar;
     uint32_t         sparkle_count;         /* ICB 0x939dc8 */
+    uint8_t          remora_colours;        /* ICB 0x8ea909: which of its three sets */
+    /* The Hud, for the Remora's text: its rows depend on the font. NULL
+     * when running without art. */
+    const struct Hud *hud;
+    /* +4: the character the camera follows instead of the player, or 0
+     * (fn_set_watch). +8: the mode the Remora was in, to bring it up
+     * again when it is the player's turn; -1 (here 0, and the mode + 1)
+     * when it was down. */
+    int32_t          watch;
+    int32_t          watch_remora;
     char             mail[32];              /* ICB 0x8ea87c: a mail for the Remora, or "" */
     Fade             fade;                  /* ICB 0x921d28 +72 */
     uint32_t         strips;                /* ICB 0x9354e4: cycles, for the polygons that change */

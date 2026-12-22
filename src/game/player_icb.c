@@ -19,6 +19,7 @@
 #include "opcodes.h"
 #include "player_moves.h"
 #include "raj.h"
+#include "remora.h"
 #include "session.h"
 
 /* The animations used (anim.c). */
@@ -235,8 +236,20 @@ static int shoot(Session *s)
     return 0;
 }
 
-/* 0x456290 opens the inventory. 0x456310: the Remora does not open yet;
- * its latch is kept. */
+/* 0x469840: _game_session::Wake_all_doors, for the map to show them as
+ * they are. */
+static void wake_doors(Session *s)
+{
+    uint32_t i;
+
+    for (i = 0; i < s->count; i++)
+        if (s->logic[i].mode == LOGIC_MODE_BUTTON_DOOR || s->logic[i].mode == LOGIC_MODE_AUTO_DOOR) {
+            s->logic[i].asleep = 0;
+            s->logic[i].on_camera = 1;
+        }
+}
+
+/* 0x456290 opens the inventory, 0x456310 brings up the Remora. */
 static void menu_buttons(Session *s)
 {
     Player *p = &s->player;
@@ -252,10 +265,39 @@ static void menu_buttons(Session *s)
         p->state = PLAYER_INVENTORY;
         return;
     }
-    if (!(p->buttons & PLAYER_BUTTON_REMORA))
+    if (!(p->buttons & PLAYER_BUTTON_REMORA)) {
         p->latch_remora = 0;
-    else
+    } else if (!p->latch_remora) {
+        p->previous = p->state;
+        p->state = PLAYER_REMORA;
         p->latch_remora = 1;
+        p->latch_interact = 1;
+        p->held_44 = 0;
+        wake_doors(s);
+        remora_open(s, REMORA_MOTION_SCAN);
+        remora_cycle(s, p->momentum, p->turn, p->buttons);
+    }
+}
+
+/* 0x456e90, state 20: the Remora is up. */
+static int remora(Session *s)
+{
+    Player *p = &s->player;
+
+    if (!(p->buttons & PLAYER_BUTTON_REMORA)) {
+        p->latch_remora = 0;
+    } else if (!p->latch_remora) {
+        remora_close(s, 0);
+        p->latch_remora = 1;
+    }
+    remora_cycle(s, p->momentum, p->turn, p->buttons);
+    if (s->game->menu.active)
+        icon_menu_cycle(s);
+    if (!s->remora.up) {
+        p->state = p->previous;
+        camera_update_props(s);
+    }
+    return SCRIPT_FN_REPEAT;
 }
 
 /* Turning on the spot: the turning animation, and more. */
@@ -1100,6 +1142,8 @@ int player_gateway_icb(Session *s)
             if (again == SCRIPT_FN_TERMINATE)
                 return again;
             break;
+        case PLAYER_REMORA:
+            return remora(s);
         case PLAYER_LOADED:
             reload(s);
             p->state = p->previous;

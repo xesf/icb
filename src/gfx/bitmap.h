@@ -49,6 +49,8 @@ typedef struct {
 
 /* Which point of the text is at the given place. The names are ours. */
 typedef enum {
+    TEXT_TOP_MIDDLE   = 0,   /* the middle of its top: the original goes on into its case 1 */
+    TEXT_LEFT_MIDDLE  = 3,   /* the middle of its left side */
     TEXT_MIDDLE_ABOVE = 2,   /* the text stands on the point */
     TEXT_CORNER       = 5    /* its top left corner; lines are not centred */
 } TextAlign;

@@ -164,6 +164,15 @@ int cameras_link(Cameras *c, int32_t a, int32_t b)
     return 1;
 }
 
+/* The character the camera follows: the player, or the one fn_set_watch
+ * chose. NULL if there is none. */
+static const ObjectLogic *watched(const Session *s)
+{
+    int32_t id = s->game->watch ? s->game->watch : s->player_id;
+
+    return id >= 0 && (uint32_t)id < s->count && s->logic[id].mega ? &s->logic[id] : NULL;
+}
+
 int cameras_object_in_view(Session *s, uint32_t id)
 {
     const ObjectLogic *L = &s->logic[id];
@@ -171,7 +180,7 @@ int cameras_object_in_view(Session *s, uint32_t id)
 
     if (L->status == OBJ_STATUS_HELD || (L->mega && !L->mega->visible) || c->current == CAMERA_NONE)
         return 0;
-    if ((int32_t)id == s->player_id)
+    if ((int32_t)id == s->player_id && !s->game->watch)
         return 1;
     return cameras_shows_floor(c, c->current, L->floor);
 }
@@ -290,9 +299,8 @@ int cameras_direct(Session *s)
     const Mega *m;
     float dx, dz;
 
-    if (s->player_id < 0 || s->logic[s->player_id].mega == NULL)
+    if ((player = watched(s)) == NULL)
         return 0;   /* the original logs "camera director has no player" */
-    player = &s->logic[s->player_id];
     m = player->mega;
     /* ICB 0x40e380 */
     c->player_floor = player->floor;

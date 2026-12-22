@@ -38,6 +38,11 @@ before anything is drawn. A session's first frame always does this, as
 there is no camera before it. `session_frame` does the same, so 100
 frames are often 101 logic cycles.
 
+`fn_set_watch(character)` (ICB 0x4304f0, ED 0x439780) has the director
+follow another character; the player's own name ends that. In In Cold
+Blood the player's script waits meanwhile, and the player is only in view
+when on a floor of the camera.
+
 ## What the logic does with it
 
 - After each character's logic (ICB `0x46aef0`) the engine checks whether

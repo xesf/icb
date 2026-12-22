@@ -12,7 +12,6 @@
 #include <string.h>
 
 #include "../core/hash.h"
-#include "../gfx/bitmap.h"
 #include "session.h"
 
 #define FULL_HITS   10
@@ -87,7 +86,7 @@ void hud_close(Hud *h)
     memset(h, 0, sizeof(*h));
 }
 
-static int open_art(const Hud *h, const char *name, Bitmap *b)
+int hud_open_art(const Hud *h, const char *name, Bitmap *b)
 {
     const CluEntry *e = h->art ? clu_find(&h->clu, hash_string(name)) : NULL;
 
@@ -101,7 +100,7 @@ static int open_icon(const Hud *h, const char *icon, Bitmap *b)
     char name[96];
 
     snprintf(name, sizeof(name), "inventory_icon\\pc\\%s.bitmap_pc", icon);
-    return open_art(h, name, b);
+    return hud_open_art(h, name, b);
 }
 
 /* ------------------------------------------------------------------ */
@@ -151,6 +150,8 @@ void hud_move(Session *s)
     GameState *g = s->game;
 
     icon_menu_move(s);
+    if (!g->el_dorado)
+        remora_move(s);
     /* 0x46d140, 0x939dc8: 12 frames on and 21 off. */
     g->sparkle_count = g->sparkle_count >= 32 ? 0 : g->sparkle_count + 1;
     g->bar.visible = 0;
@@ -193,7 +194,7 @@ static void draw_line(const Hud *h, const Session *s, uint32_t *screen)
     int ed = s->game->el_dorado;
     Bitmap font;
 
-    if (!sp->text_shown || sp->text == NULL || !open_art(h, "fonts\\pc\\font.pcfont", &font))
+    if (!sp->text_shown || sp->text == NULL || !hud_open_art(h, "fonts\\pc\\font.pcfont", &font))
         return;
     if (sp->text_placed) {
         draw_text(&font, screen, sp->text, sp->text_x, sp->text_y, TEXT_MIDDLE_ABOVE, ed ? 30 : 5, 300, 0, 0,
@@ -218,7 +219,7 @@ static void draw_menu(const Hud *h, const Session *s, uint32_t *screen)
 
     if (!m->active || l == NULL || l->icons == 0)
         return;
-    open_art(h, "fonts\\pc\\futura.pcfont", &font);
+    hud_open_art(h, "fonts\\pc\\futura.pcfont", &font);
     if (open_icon(h, "transparent_ref", &b))   /* 0x43d160 */
         clear = bitmap_colour(&b, 0);
     if (m->arrows) {
@@ -322,7 +323,7 @@ static void draw_gun(const Hud *h, const Session *s, uint32_t *screen)
     Bitmap font, b;
     char n[32];
 
-    open_art(h, "fonts\\pc\\futura.pcfont", &font);
+    hud_open_art(h, "fonts\\pc\\futura.pcfont", &font);
     if (open_icon(h, "transparent_ref", &b))
         clear = bitmap_colour(&b, 0);
     if (open_icon(h, "gun", &b))
@@ -381,13 +382,17 @@ static void draw_overlay(Hud *h, const GameState *g, uint32_t *screen)
 void hud_draw(Hud *h, const Session *s, uint32_t *screen)
 {
     draw_overlay(h, s->game, screen);
-    draw_line(h, s, screen);
+    if (s->remora.shown)
+        remora_draw(h, s, screen);   /* instead of the scene */
+    else
+        draw_line(h, s, screen);
     draw_menu(h, s, screen);
     if (s->game->bar.visible)
         draw_bar(&s->game->bar, screen);
     if (!s->game->el_dorado) {
-        if (is_armed(s))
+        if (is_armed(s) && !(s->remora.shown && s->game->menu.active))
             draw_gun(h, s, screen);
-        draw_pickup(h, &s->game->menu, screen);
+        if (!s->remora.shown)
+            draw_pickup(h, &s->game->menu, screen);
     }
 }

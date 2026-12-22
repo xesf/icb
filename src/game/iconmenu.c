@@ -58,7 +58,7 @@ void icon_menu_open(Session *s, const char *name, int escape, int supplies)
     m->first = (uint8_t)at;
     for (i = 0; i < l->icons; i++)
         m->count[i] = l->duplicates ? l->count[i] : 1;   /* 0x43b7d0 */
-    m->y = START_Y;
+    m->y = s->remora.up ? REST_Y : START_Y;
     m->latch = 1;
     m->chosen = 0;
     m->escape = (uint8_t)escape;
@@ -110,24 +110,25 @@ static int press(Session *s, uint32_t buttons)
 {
     IconMenu *m = &s->game->menu;
     Player *p = &s->player;
-    int ed = s->game->el_dorado;
+    int ed = s->game->el_dorado, remora = s->remora.up != REMORA_OFF;
     int inventory = (buttons & PLAYER_BUTTON_INVENTORY) != 0;
     int back = icons_find(m->list, "return"), other = icons_find(m->list, "goback");
 
     if (back < 0 || (other >= 0 && other < back))
         back = other;
     /* The inventory button goes to the way back, and takes it when it is
-     * let go; in a menu that it closes it does that at once. */
+     * let go; in a menu that it closes it does that at once. The Remora's
+     * menus are not closed by it. */
     if (back >= 0 && inventory && !m->scrolling)
         m->cursor = (uint32_t)back;
     if (m->latch)
         return 1;
-    if (m->escape && inventory && !m->was_inventory) {
+    if (m->escape && inventory && !m->was_inventory && !remora) {
         shut(m);
         p->state = PLAYER_STOOD;
         return 0;
     }
-    if (back >= 0 && !inventory && m->was_inventory && (ed || !m->escape)) {
+    if (back >= 0 && !inventory && m->was_inventory && (ed || !m->escape || remora)) {
         m->choice = (uint32_t)back;
         m->chosen = 1;
         m->was_inventory = 0;
@@ -141,7 +142,7 @@ static int press(Session *s, uint32_t buttons)
         } else if (ed) {
             p->state = p->previous;
         }
-        if (!ed)
+        if (!ed && !remora)
             p->state = PLAYER_STOOD;
         shut(m);
         return 0;

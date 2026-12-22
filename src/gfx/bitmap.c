@@ -155,12 +155,16 @@ void text_make(TextBlock *t, const Bitmap *font, const char *text, int max_width
     t->height = t->lines * (int)h + (t->lines - 1) * line_gap;
 }
 
-/* ICB 0x47d7c0 (its other alignments are not used yet). */
+/* ICB 0x47d7c0 (alignments 1, 4 and 6 to 8 are not used yet). */
 void text_place(const TextBlock *t, TextAlign align, int margin, int *x, int *y)
 {
     if (align == TEXT_MIDDLE_ABOVE) {
         *x -= t->width >> 1;
         *y -= t->height;
+    } else if (align == TEXT_TOP_MIDDLE) {
+        *x -= t->width >> 1;
+    } else if (align == TEXT_LEFT_MIDDLE) {
+        *y -= t->height >> 1;
     }
     if (*x < margin)
         *x = margin;

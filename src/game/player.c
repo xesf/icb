@@ -409,6 +409,8 @@ int player_logic(Session *s)
         fprintf(stderr, "fn_player: no live player\n");
         return SCRIPT_FN_REPEAT;
     }
+    if (s->game->watch && !s->game->el_dorado)
+        return SCRIPT_FN_REPEAT;   /* the camera is on someone else */
     L = &s->logic[s->cur_id];
     m = L->mega;
     if (!L->looping) {

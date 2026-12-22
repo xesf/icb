@@ -65,7 +65,7 @@
 62	00422650	fn_set_last_frame_generic_anim
 63	0042a980	fn_play_common_xa_music
 64	00441020	
-65	00429120	
+65	00429120	fn_is_remora_up
 66	00422690	fn_easy_play_generic_anim
 67	0042b6e0	fn_teleport
 68	00422670	fn_play_custom_anim
@@ -121,9 +121,9 @@
 118	00429440	fn_is_mail_waiting
 119	004277c0	fn_destroy_icon_list
 120	00429420	fn_send_mail
-121	00429260	
+121	00429260	fn_remora_back
 122	00429380	fn_remora_picture
-123	00429360	
+123	00429360	fn_clear_remora_page
 124	00422770	
 125	004410c0	fn_new_script
 126	0042ba40	fn_random
@@ -136,7 +136,7 @@
 133	00472a20	fn_speak_user_chose
 134	00472a00	fn_speak_user_chooser
 135	004729e0	fn_speak_add_chooser_icon
-136	00429180	fn_preload_icon
+136	00429180	fn_add_remora_icon
 137	004291a0	fn_remove_remora_icon
 138	004291c0	fn_reset_remora_icons
 139	004291e0	fn_remora_choose
@@ -165,8 +165,8 @@
 162	00426120	fn_can_see_in_dark
 163	00426140	fn_mega_never_in_shadow
 164	0042b820	fn_message_var
-165	00429240	
-166	00429220	
+165	00429240	fn_remora_choose_go_to
+166	00429220	fn_remora_go_to
 167	0042bb60	fn_no_logic
 168	004410e0	fn_gosub
 169	004127d0	fn_set_custom_simple_animator
@@ -180,7 +180,7 @@
 177	0040da30	fn_release_manual_camera
 178	004276c0	fn_carrying_how_many
 179	0042bba0	fn_load_custom_anim
-180	00429200	
+180	00429200	fn_remora_choose_mode
 181	004227b0	fn_reverse_generic_anim
 182	00427d90	fn_register_for_auto_interaction
 183	00426160	fn_sound_set_hearing_sensitivity
@@ -201,13 +201,13 @@
 198	0042bc20	fn_lift_process_list
 199	0042bc40	fn_set_interacting
 200	0042bc60	
-201	00429400	
-202	00429480	
+201	00429400	fn_remora_noise
+202	00429480	fn_is_mail
 203	004270a0	fn_widescreen
 204	00429460	fn_clear_mail
 205	0042b540	fn_do_nothing
 206	004294a0	fn_remora_fix_motion_scan_xz
-207	00429540	
+207	00429540	fn_use_remora
 208	004290e0	fn_remora_script_activate
 209	00429100	fn_remora_script_deactivate
 210	004260c0	fn_line_of_sight_suspend
@@ -232,8 +232,8 @@
 229	00441100	fn_set_to_exclusive_coords
 230	0040eaf0	fn_chi_catch_up
 231	0042bce0	fn_set_evil
-232	00429280	
-233	004294e0	
+232	00429280	fn_remora_choose_back
+233	004294e0	fn_remora_speak
 234	0042bd00	fn_arrived_by
 235	0042bd20	fn_get_objects_x
 236	0042bd40	fn_get_objects_y
@@ -257,11 +257,11 @@
 254	00456190	fn_release_player
 255	00456190	fn_release_player
 256	00422830	fn_face_object_speed
-257	004292a0	
-258	004292c0	
-259	004292e0	
-260	00429300	
-261	00429320	
+257	004292a0	fn_remora_paragraph_text
+258	004292c0	fn_remora_main_heading
+259	004292e0	fn_remora_sub_heading
+260	00429300	fn_remora_option_text
+261	00429320	fn_remora_warning_text
 262	00441120	fn_object_rerun_logic_context
 263	00466f30	
 264	0042be40	fn_am_i_player
@@ -308,7 +308,7 @@
 305	004228b0	
 306	00426200	
 307	00429500	fn_add_remora_floor_range
-308	00429520	
+308	00429520	fn_clear_remora_floor_ranges
 309	0040eb50	fn_send_chi_to_named_object
 310	00427170	fn_fade_to_colour
 311	004271a0	fn_fade_from_colour
@@ -367,7 +367,7 @@
 364	00472bc0	fn_speak_reverse_custom_anim
 365	00472be0	fn_speak_end_custom
 366	0042c180	fn_register_platform_coords
-367	00429560	
+367	00429560	fn_remora_progress
 368	0042a520	fn_sfx_from_object_restart
 369	0042c1a0	fn_activate_stair_or_ladder
 370	0042c1c0	fn_deactivate_stair_or_ladder
@@ -381,7 +381,7 @@
 378	00426280	fn_sound_link_floors
 379	00472c00	fn_set_default_speech_colour
 380	00472c20	fn_reset_default_speech_colour
-381	00429340	
+381	00429340	fn_remora_blank_line
 382	0042c280	fn_set_camera_hold
 383	0042c2a0	fn_set_mega_wait_for_player
 384	0042c2c0	fn_set_mega_off_camera_hold

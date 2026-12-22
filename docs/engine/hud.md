@@ -7,6 +7,9 @@ unless the executable has them.
 The original draws in this order (ICB 0x445510): the scene, the
 [weather](weather.md), the [fades and bars](fade.md), the spoken line, the icon menu, then the gauges and the pickup.
 
+While the [Remora](remora.md) is up, it is drawn instead of the scene and
+the spoken line, and the pickup is not drawn.
+
 The original moves its menus and gauges as it draws them, once a logic
 cycle. The reimplementation's window redraws more often, so `hud_move`
 does this after each cycle, and `hud_draw` changes nothing.
@@ -21,7 +24,8 @@ picture, which is then copied to the screen.
 - Words go on a line while it is no wider than the limit. There are at
   most 48 lines (0x47db10, `AnalyseSentence`).
 - The text is placed from a point (0x47d7c0, `GetRenderCoords`): 2 stands
-  it on the point, centred; 5 puts its top left corner there. It is then
+  it on the point, centred; 5 puts its top left corner there; 3 the middle of its left
+  side; 0 the middle of its top. It is then
   moved to be at least a margin from the edges of the screen.
 - The original treats two spaces together as an error and shows nothing.
   The reimplementation shows the text.

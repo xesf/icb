@@ -904,6 +904,8 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
         fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
         return 1;
     }
+    hud_open(&hud, s.root);
+    game.hud = &hud;
     session_init_objects(&s);
     for (i = 0; i < cycles; i++) {
         session_frame(&s);
@@ -914,15 +916,14 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     if (s.cameras.set.loaded && s.cameras.set.picture != NULL) {
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
         props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
-        hud_open(&hud, s.root);
         sparkles_draw(&hud, &s, px);
         printf("%s: %d characters\n", s.cameras.set.path, stage_draw_actors(&s, px));
         stage_shake(&s, px);
         hud_draw(&hud, &s, px);
-        hud_close(&hud);
     } else {
         fprintf(stderr, "%s: no camera after %u cycles\n", path, cycles);
     }
+    hud_close(&hud);
     session_close(&s);
     return write_png(out, px, BACKDROP_W, BACKDROP_H);
 }
@@ -991,6 +992,8 @@ static int cmd_play(const char *path, const char *keys, const char *out)
         return 1;
     }
     s.trace = play_trace;
+    hud_open(&hud, s.root);
+    game.hud = &hud;
     session_init_objects(&s);
     while (*p) {
         char names[128];
@@ -1000,7 +1003,8 @@ static int cmd_play(const char *path, const char *keys, const char *out)
         if (sscanf(p, "%127[^:,]:%u%n", names, &n, &used) < 2 ||
             (strncmp(names, "at=", 3) == 0 ? !put_player(&s, names + 3) : !hold_keys(&game, names))) {
             fprintf(stderr, "cannot read keys at: %s\n", p);
-            session_close(&s);
+            hud_close(&hud);
+    session_close(&s);
             return 2;
         }
         p += used;
@@ -1036,13 +1040,12 @@ static int cmd_play(const char *path, const char *keys, const char *out)
         memset(px, 0, sizeof(px));
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
         props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
-        hud_open(&hud, s.root);
         sparkles_draw(&hud, &s, px);
         stage_draw_actors(&s, px);
         hud_draw(&hud, &s, px);
-        hud_close(&hud);
         write_png(out, px, BACKDROP_W, BACKDROP_H);
     }
+    hud_close(&hud);
     session_close(&s);
     return 0;
 }

@@ -21,3 +21,8 @@ int msvc_rand(void)
     holdrand = holdrand * 214013u + 2531011u;
     return (int)((holdrand >> 16) & MSVC_RAND_MAX);
 }
+
+uint32_t msvc_seed(void)
+{
+    return holdrand;
+}

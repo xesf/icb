@@ -14,5 +14,7 @@
 
 void msvc_srand(uint32_t seed);
 int msvc_rand(void);
+/* The state, to repeat a sequence from a copy of it. */
+uint32_t msvc_seed(void);
 
 #endif

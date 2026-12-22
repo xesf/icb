@@ -35,7 +35,8 @@ not done):
 
 The keys of the window are the defaults of the original's `icb.ini`: the
 arrows, Z run, X crouch, left Shift sidestep, Control interact, Alt arm,
-Space attack, Return inventory.
+Space attack, Return inventory. The original has the Remora on Delete;
+here it is on Tab.
 
 ## States (+8)
 
@@ -51,7 +52,7 @@ The names are ours.
 | 4, 5, 6, 10, 11 | changes the weapon set after an animation (got up, put the gun away) |
 | 12, 14, 15, 16, 18, 34 | plays an animation, then goes to the state at +12: normally, two frames a cycle, through barriers, backwards, on the spot, on the spot backwards |
 | 19 | the inventory is open ([icons.md](icons.md#the-icon-menu)) |
-| 20 | the Remora: not done |
+| 20 | the Remora is up ([remora.md](remora.md)) |
 | 21 | strikes |
 | 22 to 25 | on stairs: step by step, running, standing, turned round |
 | 26 to 30 | on a ladder: climbing, on at the top, off at the top, off at the foot, sliding |

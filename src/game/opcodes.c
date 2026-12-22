@@ -1518,24 +1518,24 @@ static int fn_get_found_object(void *ctx, ScriptValue *result, ScriptValue *para
 }
 
 /* ICB 0x429140 (body 0x4295f0): op 91, fn_get_remora_mode (our name).
- * The Remora's mode while it is up (0x8ea504), else -1. There is no
- * Remora yet, so -1. The parameter is not read. */
+ * The Remora's mode while it is up (0x8ea504), else -1. The parameter is
+ * not read. */
 static int fn_get_remora_mode(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    (void)ctx;
+    const Remora *r = &((Session *)ctx)->remora;
+
     (void)params;
-    *result = -1;
+    *result = r->up ? r->mode : -1;
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x429180 (body 0x4296b0): op 136, fn_preload_icon (our name).
- * Loads the inventory icon of that name ("inventory_icon\pc\") into
- * the resource cache. Loading is on demand here: nothing to do. */
-static int fn_preload_icon(void *ctx, ScriptValue *result, ScriptValue *params)
+/* ICB 0x429180 (body 0x4296b0): op 136, fn_add_remora_icon(icon) (our
+ * name): to the icons that fn_remora_choose offers. The original also
+ * reads its picture ahead of time. */
+static int fn_add_remora_icon(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    (void)ctx;
     (void)result;
-    (void)params;
+    icons_add(&((Session *)ctx)->game->icons, icon_list_remora, STR(params[0]));
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -1785,10 +1785,10 @@ static int fn_has_mega_our_height(void *ctx, ScriptValue *result, ScriptValue *p
 
 /* ICB 0x4294c0 (body 0x429c40): op 215, fn_wait_for_remora (our name).
  * The Remora object's script waits here until the player brings the
- * Remora up. The first call clears the object's events and loads the
- * Remora's icons ("icon_list_remora"); once it is up, its previous mode
- * comes back, "logic_rerun" is posted to the object and the call ends.
- * There is no Remora yet: it waits. */
+ * Remora up. The first call clears the object's events, the Remora's
+ * icons and its page; once it is up, the mode it was brought up for (or
+ * the scanner) starts, "logic_rerun" is posted to the object and the
+ * call ends. */
 static int fn_wait_for_remora(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     Session *s = ctx;
@@ -1799,8 +1799,16 @@ static int fn_wait_for_remora(void *ctx, ScriptValue *result, ScriptValue *param
     if (!L->looping) {
         L->looping = 1;
         events_clear_all(&s->game->events, s->cur_id);
+        icons_reset(&s->game->icons, icon_list_remora);
+        remora_clear(&s->remora);
+        return SCRIPT_FN_REPEAT;
     }
-    return SCRIPT_FN_REPEAT;
+    if (!s->remora.up)
+        return SCRIPT_FN_REPEAT;
+    remora_start_mode(&s->remora);
+    events_post_to_object(&s->game->events, "logic_rerun", (int32_t)s->cur_id, (int32_t)s->cur_id);
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
 }
 
 /* ICB 0x441120 (body 0x441b80, ED 0x4461b0): fn_object_rerun_logic_context(object).
@@ -2653,6 +2661,444 @@ static int fn_set_remora_min_zoom(void *ctx, ScriptValue *result, ScriptValue *p
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- the Remora's pages (docs/engine/remora.md) ------------------------ */
+
+/* ICB 0x429120 (body 0x4295d0): op 65, fn_is_remora_up (our name). */
+static int fn_is_remora_up(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->remora.up != REMORA_OFF;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429360 (body 0x429690): op 123, fn_clear_remora_page (our name). */
+static int fn_clear_remora_page(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    remora_clear(&((Session *)ctx)->remora);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* The page's texts, by the hash of their name. All but the heading have
+ * a number first, which is not read. */
+static int remora_page_text(void *ctx, ScriptValue text, int style, int tab, int x, const char *fn)
+{
+    const char *t = remora_text(ctx, (uint32_t)text);
+
+    if (t != NULL)
+        remora_add_text(ctx, t, style, tab, x);
+    else if (((Session *)ctx)->game->hud != NULL)
+        fprintf(stderr, "Unable to find text for reference %x in %s()\n", (uint32_t)text, fn);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4292a0 (body 0x429790): op 257, fn_remora_paragraph_text. */
+static int fn_remora_paragraph_text(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return remora_page_text(ctx, params[1], REMORA_PARAGRAPH, 1, 5, "fn_remora_paragraph_text");
+}
+
+/* ICB 0x4292c0 (body 0x4297f0): op 258, fn_remora_main_heading: starts a
+ * new page. */
+static int fn_remora_main_heading(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return remora_page_text(ctx, params[0], REMORA_HEADING, 0, 0, "fn_remora_main_heading");
+}
+
+/* ICB 0x4292e0 (body 0x429850): op 259, fn_remora_sub_heading. */
+static int fn_remora_sub_heading(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return remora_page_text(ctx, params[1], REMORA_HEADING, 0, 5, "fn_remora_sub_heading");
+}
+
+/* ICB 0x429300 (body 0x4298b0): op 260, fn_remora_option_text. */
+static int fn_remora_option_text(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return remora_page_text(ctx, params[1], REMORA_OPTION, 0, 5, "fn_remora_option_text");
+}
+
+/* ICB 0x429320 (body 0x429910): op 261, fn_remora_warning_text. */
+static int fn_remora_warning_text(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return remora_page_text(ctx, params[1], REMORA_WARNING, 0, 0, "fn_remora_warning_text");
+}
+
+/* ICB 0x429340 (body 0x429970): op 381, fn_remora_blank_line (our name). */
+static int fn_remora_blank_line(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    remora_add_text(ctx, "", 0, 0, 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429380 (body 0x429640): op 122, fn_remora_picture(not read, how
+ * far right, name). */
+static int fn_remora_picture(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t x = (int32_t)params[1];
+
+    (void)result;
+    remora_add_picture(ctx, x < 0 ? 0 : x, STR(params[2]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4291e0 (body 0x429750): op 139, fn_remora_choose(): offers the
+ * Remora's icons. */
+static int fn_remora_choose(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (!((Session *)ctx)->remora.up)
+        fprintf(stderr, "fn_remora_choose() cannot be used outside the Remora\n");
+    icon_menu_open(ctx, icon_list_remora, 1, 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4294a0 (body 0x429a10): fn_remora_fix_motion_scan_xz() does
+ * nothing. */
+static int fn_remora_fix_motion_scan_xz(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- the Remora's menus. Where the player is in them is in the "remora"
+ * object's variables menu_level_1 to menu_level_5; its logic context picks
+ * the script for that page, so a new page is new levels and a rerun. */
+
+/* ICB 0x42a3c0 */
+static void remora_new_page(Session *s)
+{
+    s->game->menu.chosen = 0;
+    icons_reset(&s->game->icons, icon_list_remora);
+    remora_clear(&s->remora);
+    s->logic[s->cur_id].context_request = 1;
+}
+
+/* Out of so many levels; 0 if it was at the top. */
+static int remora_levels_up(Session *s, uint32_t by)
+{
+    int32_t level[REMORA_LEVELS];
+    int at = REMORA_LEVELS - 1;
+
+    remora_get_levels(s, level);
+    while (at >= 0 && level[at] == 0)
+        at--;
+    if (at < 0)
+        return 0;
+    for (; by > 0 && at >= 0; by--)
+        level[at--] = 0;
+    remora_set_levels(s, level);
+    return 1;
+}
+
+/* The three calls below offer one icon; when the player takes it a line
+ * is spoken, and then they do what they are for. 0 (go on) once the line
+ * is over; *taken: the icon was taken this cycle. */
+static int remora_icon_then_line(Session *s, const char *icon, uint32_t line, int *taken)
+{
+    ObjectLogic *L = cur_logic(s);
+    Remora *r = &s->remora;
+
+    *taken = 0;
+    if (!L->looping) {
+        icons_reset(&s->game->icons, icon_list_remora);
+        icons_add(&s->game->icons, icon_list_remora, icon);
+        icon_menu_open(s, icon_list_remora, 1, 0);
+        L->looping = 1;
+        r->step = 1;
+        return 1;
+    }
+    if (r->step == 1) {
+        if (s->game->menu.chosen && icon_menu_chose(&s->game->menu, icon)) {
+            s->game->menu.chosen = 0;
+            *taken = 1;
+            remora_speak(s, line);
+            r->step = 2;
+        }
+        return 1;
+    }
+    if (r->speech_cycles)
+        return 1;
+    r->step = 0;
+    L->looping = 0;
+    return 0;
+}
+
+/* ICB 0x429220 (body 0x429ce0): op 166, fn_remora_go_to(level1, ...,
+ * level5), our name: to that page. */
+static int fn_remora_go_to(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t level[REMORA_LEVELS];
+    int i;
+
+    (void)result;
+    for (i = 0; i < REMORA_LEVELS; i++)
+        level[i] = (int32_t)params[i];
+    remora_set_levels(ctx, level);
+    remora_new_page(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429240 (body 0x429d10): op 165, fn_remora_choose_go_to(level1,
+ * ..., level5, icon, line), our name. */
+static int fn_remora_choose_go_to(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t level[REMORA_LEVELS];
+    int i, taken;
+
+    (void)result;
+    if (!cur_logic(ctx)->looping) {
+        for (i = 0; i < REMORA_LEVELS; i++)
+            level[i] = (int32_t)params[i];
+        remora_set_levels(ctx, level);
+    }
+    if (remora_icon_then_line(ctx, STR(params[5]), (uint32_t)params[6], &taken))
+        return SCRIPT_FN_REPEAT;
+    remora_new_page(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429200 (body 0x429e30): op 180, fn_remora_choose_mode(icon, mode,
+ * line), our name. */
+static int fn_remora_choose_mode(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int taken;
+
+    (void)result;
+    if (remora_icon_then_line(ctx, STR(params[0]), (uint32_t)params[2], &taken))
+        return SCRIPT_FN_REPEAT;
+    remora_set_mode(&((Session *)ctx)->remora, (int32_t)params[1]);
+    remora_new_page(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429280 (body 0x429fd0): op 232, fn_remora_choose_back(levels,
+ * icon, line), our name: back that many levels. */
+static int fn_remora_choose_back(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int taken, more = remora_icon_then_line(s, STR(params[1]), (uint32_t)params[2], &taken);
+
+    (void)result;
+    if (taken) {
+        icons_reset(&s->game->icons, icon_list_remora);
+        remora_levels_up(s, (uint32_t)params[0]);
+    }
+    if (more)
+        return SCRIPT_FN_REPEAT;
+    remora_new_page(s);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429260 (body 0x429f50): op 121, fn_remora_back(levels), our name.
+ * It does nothing at the top. */
+static int fn_remora_back(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (remora_levels_up(ctx, (uint32_t)params[0]))
+        remora_new_page(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4294e0 (body 0x42a160): op 233, fn_remora_speak(who, line), our
+ * name: a line in the Remora, and waits for its end. `who` is not read. */
+static int fn_remora_speak(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    if (!L->looping) {
+        L->looping = 1;
+        remora_speak(ctx, (uint32_t)params[1]);
+        return SCRIPT_FN_REPEAT;
+    }
+    if (((Session *)ctx)->remora.speech_cycles)
+        return SCRIPT_FN_REPEAT;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429560 (body 0x429990): op 367, fn_remora_progress(cycles), our
+ * name: a bar that fills up. */
+static int fn_remora_progress(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    Remora *r = &((Session *)ctx)->remora;
+
+    (void)result;
+    if (!L->looping) {
+        L->looping = 1;
+        r->step = 1;
+        r->progress = 0;
+        r->progress_end = (int32_t)params[0];
+        return SCRIPT_FN_REPEAT;
+    }
+    if (r->step == 1) {
+        if (++r->progress >= (int32_t)params[0])
+            r->step = 2;
+        return SCRIPT_FN_REPEAT;
+    }
+    L->looping = 0;
+    r->progress = -1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429400 (body 0x42a370): op 201, fn_remora_noise(), our name: six
+ * cycles of static, if the Remora is up. */
+static int fn_remora_noise(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    Remora *r = &((Session *)ctx)->remora;
+
+    (void)result;
+    (void)params;
+    if (!r->up)
+        return SCRIPT_FN_CONTINUE;
+    L->looping = 1;
+    if (remora_noise(r))
+        return SCRIPT_FN_REPEAT;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429480 (body 0x42a260): op 202, fn_is_mail(name), our name: is
+ * this the mail that waits? Not used by the scripts. */
+static int fn_is_mail(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const char *mail = ((Session *)ctx)->game->mail, *name = STR(params[0]);
+
+    *result = name != NULL && mail[0] != '\0' && strcmp(name, mail) == 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- the Remora brought up by a script --------------------------------- */
+
+/* Up in a mode, at once. */
+static void remora_bring_up(Session *s, int32_t mode)
+{
+    Player *p = &s->player;
+
+    p->held_44 = 0;
+    p->state = PLAYER_REMORA;
+    s->remora.start_mode = mode;
+    remora_open(s, mode);
+    player_read_controls(s);
+    remora_cycle(s, p->momentum, p->turn, p->buttons);
+}
+
+/* Away, at once; the player stands. */
+static void remora_put_away(Session *s)
+{
+    remora_set_mode(&s->remora, REMORA_MOTION_SCAN);
+    remora_close(s, 1);
+    remora_cycle(s, PLAYER_STOP, 0, 0);
+    s->player.state = PLAYER_STOOD;
+}
+
+/* ICB 0x4290e0 (body 0x429a30): op 208, fn_remora_script_activate(mode). */
+static int fn_remora_script_activate(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    s->game->menu.chosen = 0;
+    remora_bring_up(s, (int32_t)params[0]);
+    s->player.latch_remora = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429100 (body 0x429ad0): op 209, fn_remora_script_deactivate():
+ * the player puts it away, and a gun too. */
+static int fn_remora_script_deactivate(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Mega *m;
+
+    (void)result;
+    (void)params;
+    if (!s->remora.up)
+        return SCRIPT_FN_CONTINUE;
+    s->game->menu.chosen = 0;
+    remora_put_away(s);
+    if (s->player_id >= 0 && (m = s->logic[s->player_id].mega) != NULL) {
+        m->weapon = 0;
+        vox_init(&m->vox, s->game->el_dorado, &s->outfits, s->root, m->character, m->outfit, 0);
+    }
+    camera_update_props(s);
+    s->player.latch_remora = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429540 (body 0x429580): op 207, fn_use_remora() (our name), after
+ * fn_remora_script_activate: the player uses it until it is put away. */
+static int fn_use_remora(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Player *p = &s->player;
+
+    (void)result;
+    (void)params;
+    if (!s->remora.up)
+        return SCRIPT_FN_CONTINUE;
+    player_read_controls(s);
+    remora_cycle(s, p->momentum, p->turn, p->buttons);
+    if (s->game->menu.active)
+        icon_menu_cycle(s);
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x42b9c0 (body 0x4304f0), ED 0x435db0 (body 0x439780):
+ * fn_set_watch(character). The camera follows that character; the
+ * player's own name ends it. In In Cold Blood the player stops meanwhile,
+ * and a Remora that was up goes away and comes back. */
+static int fn_set_watch(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    GameState *g = s->game;
+    int32_t id = linked_find_hash(&s->objects, hash_string(STR(params[0])));
+
+    (void)result;
+    if (id < 0 || s->logic[id].mega == NULL) {
+        fprintf(stderr, "fn_set_watch - object [%s] is not a character here\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    g->watch = id == s->player_id ? 0 : id;
+    if (g->el_dorado)
+        return SCRIPT_FN_CONTINUE;
+    if (id == s->player_id) {
+        if (g->watch_remora)
+            remora_bring_up(s, g->watch_remora - 1);
+        g->watch_remora = 0;
+    } else if (s->remora.up) {
+        g->watch_remora = s->remora.mode + 1;
+        remora_put_away(s);
+    } else {
+        g->watch_remora = 0;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x429520 (body 0x42a1d0): op 308, fn_clear_remora_floor_ranges (our
+ * name). Not used by the scripts. */
+static int fn_clear_remora_floor_ranges(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->remora.ranges = 0;
+    ((Session *)ctx)->remora.slices = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x429500 (body 0x42a1b0): op 307, fn_add_remora_floor_range(from,
  * to): line of sight slices the Remora shows together. */
 static int fn_add_remora_floor_range(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -2970,6 +3416,35 @@ static int fn_gosub(void *ctx, ScriptValue *result, ScriptValue *params)
         L->mega->use_custom = 0;
     L->saved_looping = 0;
     return SCRIPT_FN_PAUSE_TOO;
+}
+
+/* ICB 0x4410c0 (body 0x441c20), ED 0x4458e0 (0x446250):
+ * fn_new_script(script). The current object goes over to its script of
+ * that name, which runs from its start at logic level 1 next cycle; the
+ * one that called does not go on. */
+static int fn_new_script(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    const ScriptObject *obj = &s->obj[s->cur_id];
+    int32_t i = object_script_find(obj, hash_string(STR(params[0])));
+
+    (void)result;
+    if (i < 0) {
+        fprintf(stderr, "fn_new_script - cant find script [%s] in object [%s]\n", STR(params[0]), cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->pc[1] = L->chosen = session_script(s, object_script_hash(obj, (uint32_t)i));
+    L->level = 1;
+    L->looping = 0;
+    if (L->mega) {
+        L->mega->use_custom = 0;
+        if (s->game->el_dorado) {
+            L->mega->interact_target = 0;
+            L->mega->interacting = 0;
+        }
+    }
+    return SCRIPT_FN_TERMINATE;
 }
 
 /* ICB 0x442b40 (op 88), ED 0x447960 (81): fn_mega_interacts(object,
@@ -4390,6 +4865,32 @@ static const struct {
     { "fn_chose_icon", fn_chose_icon },
     { "fn_close_icon_menu", fn_close_icon_menu },
     { "fn_send_mail", fn_send_mail },
+    { "fn_new_script", fn_new_script },
+    { "fn_is_remora_up", fn_is_remora_up },
+    { "fn_clear_remora_page", fn_clear_remora_page },
+    { "fn_remora_paragraph_text", fn_remora_paragraph_text },
+    { "fn_remora_main_heading", fn_remora_main_heading },
+    { "fn_remora_sub_heading", fn_remora_sub_heading },
+    { "fn_remora_option_text", fn_remora_option_text },
+    { "fn_remora_warning_text", fn_remora_warning_text },
+    { "fn_remora_blank_line", fn_remora_blank_line },
+    { "fn_remora_picture", fn_remora_picture },
+    { "fn_remora_choose", fn_remora_choose },
+    { "fn_remora_fix_motion_scan_xz", fn_remora_fix_motion_scan_xz },
+    { "fn_remora_go_to", fn_remora_go_to },
+    { "fn_remora_choose_go_to", fn_remora_choose_go_to },
+    { "fn_remora_choose_mode", fn_remora_choose_mode },
+    { "fn_remora_choose_back", fn_remora_choose_back },
+    { "fn_remora_back", fn_remora_back },
+    { "fn_remora_speak", fn_remora_speak },
+    { "fn_remora_progress", fn_remora_progress },
+    { "fn_remora_noise", fn_remora_noise },
+    { "fn_is_mail", fn_is_mail },
+    { "fn_remora_script_activate", fn_remora_script_activate },
+    { "fn_remora_script_deactivate", fn_remora_script_deactivate },
+    { "fn_use_remora", fn_use_remora },
+    { "fn_set_watch", fn_set_watch },
+    { "fn_clear_remora_floor_ranges", fn_clear_remora_floor_ranges },
     { "fn_is_mail_waiting", fn_is_mail_waiting },
     { "fn_clear_mail", fn_clear_mail },
     { "fn_set_bullets", fn_set_bullets },
@@ -4490,7 +4991,7 @@ static const struct {
     { "fn_route_to_xz_and_stand", fn_route_to_xz_and_stand },
     { "fn_get_found_object", fn_get_found_object },
     { "fn_get_remora_mode", fn_get_remora_mode },
-    { "fn_preload_icon", fn_preload_icon },
+    { "fn_add_remora_icon", fn_add_remora_icon },
     { "fn_preload_custom_anims", fn_preload_custom_anims },
     { "fn_set_object_type", fn_set_object_type },
     { "fn_is_player_striking", fn_is_player_striking },

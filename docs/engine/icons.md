@@ -43,6 +43,7 @@ All of these are "our names".
 | 45, 178 | `fn_is_carrying(item)`, `fn_carrying_how_many(item)` |
 | 116, 117 | `fn_add_icon_to_icon_list(list, icon)`, `fn_remove_icon_from_icon_list(list, icon)` |
 | 119, 240 | `fn_destroy_icon_list(list)`, `fn_reset_icon_list(list)` |
+| 136, 139 | `fn_add_remora_icon(icon)`, `fn_remora_choose()`; see [remora.md](remora.md) |
 | 137, 138 | `fn_remove_remora_icon(icon)`, `fn_reset_remora_icons()` |
 | 242 | `fn_interact_choose(list)`: the player chooses an icon (the engine's name) |
 | 59 | `fn_chose_icon(icon)`: is this the icon chosen? |

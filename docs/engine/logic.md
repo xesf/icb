@@ -36,8 +36,8 @@ Script names: every script in a session's `scripts` file is hashed from
 ## Each cycle: `Process_game_session` (0x469fa0)
 
 Before the objects, the session ticks the event timers (`events.md`) and
-runs the conversation (`speech.md`), and updates sound and the Remora
-(not reversed yet). Then, for each object in file order:
+runs the conversation (`speech.md`), and updates sound (not reversed
+yet). Then, for each object in file order:
 
 - A shut-down object (status 1) is skipped.
 - Its logic mode decides what runs:
@@ -105,6 +105,11 @@ position:
 0x4417b0) moves to level 1 with the chosen script, but only if it is not
 the script already chosen. So an object whose context keeps choosing
 `logic` carries on in `logic` where it paused.
+
+`fn_new_script(script)` (ICB 0x441c20, ED 0x446250) sends an object to
+another of its own scripts, at level 1 and from its start. The call ends
+the script that makes it. The Remora's pages, among others, work this
+way.
 
 ## One logic cycle (0x46aad0)
 
