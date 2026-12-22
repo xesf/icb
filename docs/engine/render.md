@@ -384,8 +384,7 @@ outfit cluster. A script can name others there: `fn_set_texture(name)`
 (ICB op 318, ED op 240) and El Dorado's `fn_set_mesh(name)` (op 298);
 both are our names. In Cold Blood uses it for a dead technician
 (`dead_tech`), El Dorado for close views of its heroes (`hires_tulio`,
-`hires_miguel`, `hires_material`). El Dorado's meshes are not drawn yet
-(`docs/formats/rap.md`), so there the names are only kept.
+`hires_miguel`, `hires_material`).
 
 ## Held objects
 
@@ -400,3 +399,24 @@ position in the parent.
 
 When the engine turns the torso (`look.md`), the object is swung round
 with it, about a point 20 to the side and 50 up. Its shadow is not drawn.
+
+## El Dorado's characters
+
+They are drawn by the same steps (`0x401880`), from their own versions
+of the files: `.rap` schema 11, `.rab` schema 8 and `.revtex` version 2.
+What differs:
+
+- **Both sides.** Some polygons are drawn from behind too, turned round
+  and with their normals reversed.
+- **Squash and stretch.** A frame can squash or stretch the whole body
+  (`rab.md`): a step makes it 1/32 taller, and narrower by as much.
+- **Faces.** The jaw, head and eyebrows turn with the mood (`look.md`).
+
+## Polygons that change
+
+A mesh can have a strip of polygons with a version for each of several
+frames (`rap.md`): El Dorado's eyelids (13 frames), and in In Cold Blood
+the robots' lights. While the object's `state` variable is 0, a global
+counter of cycles (ICB `0x9354e4`, ED `0x608318`) picks the frame.
+Otherwise the first frame is drawn, in black if its colours are its own:
+a dead robot's lights are out.

@@ -61,6 +61,66 @@ static void test_rab(void)
     CHECK(!rab_frame(rab, sizeof(rab), 3, &f));
 }
 
+/* El Dorado's schema 8: eight bytes more at the start of a frame. */
+static void test_rab_ed(void)
+{
+    static uint8_t b[64];
+    RabFrame f;
+
+    memcpy(b, "RAB", 4);
+    w32(b, 4, 8);
+    w16(b, 8, 1);
+    b[10] = 1;
+    w32(b, 16, 20);
+    w16(b, 24, 100), w16(b, 26, (uint16_t)-3);
+    w16(b, 28, 7), w16(b, 34, 1);
+    b[36] = 68, b[37] = 1;
+    w32(b, 38, pack(4, 5, 6));
+    CHECK(rab_frames(b, sizeof(b)) == 1);
+    CHECK(rab_frame(b, sizeof(b), 0, &f));
+    CHECK(f.middle == 100 && f.squash == -3 && f.x == 7 && f.parent == 1 && f.rot[0] == pack(4, 5, 6));
+}
+
+/* A schema 11 mesh of one lit triangle, seen from the front, then from
+ * behind: only the type for both sides is drawn then. */
+static void test_both_sides(void)
+{
+    static uint8_t m[400];
+    static PrimList l;
+    static const float pos[3] = { 0, 0, 0 };
+    BoneTurn turn[MODEL_TURNS] = { { 0, 0, { 0 }, { 0 } } };
+    Projection p = { { 4096, 0, 0, 0, 4096, 0, 0, 0, 4096 }, { 0, 0, 1000 }, 500 };
+    Lights lights;
+    ActorPlace a;
+    RabFrame f;
+    Rap r;
+    int type, back;
+
+    memset(&lights, 0, sizeof(lights));
+    memset(&f, 0, sizeof(f));
+    memcpy(m, "RAP", 4);
+    w32(m, 4, 11);
+    w32(m, 24, 3);
+    w32(m, 116, 200), w32(m, 120, 200), w32(m, 192, 300), w32(m, 196, 320);
+    w16(m, 200, 0), w16(m, 202, 0), w16(m, 206, 0);
+    w16(m, 208, 100), w16(m, 210, 0), w16(m, 214, 1);
+    w16(m, 216, 0), w16(m, 218, 100), w16(m, 222, 2);
+    w32(m, 240 + 4, 0u << 16), w32(m, 240 + 8, 1u << 16), w32(m, 240 + 12, 2u << 16);
+    model_place(&a, pos, 0, 0, 0);
+    for (type = 5; type <= 13; type += 8) {
+        memset(m + 36, 0, 64);
+        w32(m, 36 + 4 * (uint32_t)type, 1);
+        w32(m, 124 + 4 * (uint32_t)type, 240);
+        for (back = 0; back < 2; back++) {
+            w32(m, 240 + 8, (back ? 2u : 1u) << 16), w32(m, 240 + 12, (back ? 1u : 2u) << 16);
+            l.count = 0;
+            CHECK(rap_read(&r, m, sizeof(m)));
+            model_draw(&l, &r, NULL, &f, turn, &a, &p, &lights, NULL, 0);
+            CHECK(l.count == (uint32_t)(type == 13 || !back));
+        }
+    }
+}
+
 static uint32_t px[16 * 16];
 static uint16_t depth[16 * 16];
 
@@ -268,6 +328,8 @@ static void test_depth(void)
 int main(void)
 {
     test_rab();
+    test_rab_ed();
+    test_both_sides();
     test_raster();
     test_flat();
     test_effects();

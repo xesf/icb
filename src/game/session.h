@@ -153,6 +153,7 @@ typedef struct {
      * the head and jaw while speaking, and where it looks. look_wish
      * (+1818, ED +2034) is what a script asks the player to look at. */
     BoneTurn neck, jaw, look;
+    BoneTurn brow_r, brow_l;   /* El Dorado (vox +1994, +2014) */
     int16_t  look_wish[3];
     int32_t  height;           /* ED +1260: fn_set_mega_height; 170 at start */
 } Mega;
@@ -246,6 +247,7 @@ typedef struct {
     Hearing          hearing;               /* ICB 0x8bd060 */
     IconLists        icons;                 /* ICB 0x8d7988 */
     Fade             fade;                  /* ICB 0x921d28 +72 */
+    uint32_t         strips;                /* ICB 0x9354e4: cycles, for the polygons that change */
     Bars             bars;                  /* ICB 0x921d28 +48 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
     /* The mission (ICB 0x921a8c): a session to change to at the start of

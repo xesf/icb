@@ -7,12 +7,12 @@ addr	size	kind	status	name	match	src	hint
 00401000	1531	game	reversed	box_off_screen	00401000	src/game/camera.c:camera_box_off_screen	
 00401600	42	game	todo				
 00401630	592	game	reversed	MulMatrix	00401600	src/game/camera.c:mul_matrix	
-00401880	8504	game	todo				ERROR Too many bones %d max %d
+00401880	8504	game	reversed		00402a10	src/gfx/model.c:model_draw	ERROR Too many bones %d max %d; squash and stretch of the root bone; no torso swing of the held object
 004039c0	506	game	todo				
-00403bc0	3805	game	todo		~00405350		ERROR Unknown animating polygon %X
+00403bc0	3805	game	reversed		00405350	src/gfx/model.c:draw_polygons	ERROR Unknown animating polygon %X
 00404aa0	1507	game	todo				
 00405090	450	game	todo				
-00405260	456	game	todo				
+00405260	456	game	reversed		00404e40	src/gfx/model.c:mul	
 00405430	5	thunk	todo				
 00405440	10	game	todo				
 00405450	5	thunk	todo				
@@ -78,7 +78,7 @@ addr	size	kind	status	name	match	src	hint
 0040bc90	201	game	reversed	barriers_mega_props	0040c790	src/game/barriers.c:barriers_mega_props	
 0040bd60	31	game	reversed	clamp	0040c860	src/game/look.c:clamp	
 0040bd80	19	game	todo				optable[99]@4b3e88 don't use breathing any more
-0040bda0	791	game	named	face_cycle			mega %s speaking but has no jaw bone!; our name: jaw, head and eyebrow turns by the mood (mega +1124)
+0040bda0	791	game	reversed	face_cycle		src/game/look.c:face	mega %s speaking but has no jaw bone!; our name: jaw, head and eyebrow turns by the mood (mega +1124)
 0040c0c0	42	game	todo				
 0040c0f0	1121	game	reversed	player_look	0040cd20	src/game/look.c:player_look_ed	state
 0040c560	24	game	reversed	op_fn_set_neck_vector	0040d2f0	src/game/opcodes.c:fn_set_neck_vector	optable[256]@4b3e88
@@ -250,9 +250,9 @@ addr	size	kind	status	name	match	src	hint
 0041aca0	132	game	todo				
 0041ad30	159	game	todo				
 0041add0	5390	game	todo				
-0041c2e0	536	game	todo				
+0041c2e0	536	game	reversed		0041ac60	src/gfx/model.c:light	
 0041c500	336	game	todo				
-0041c650	442	game	todo				
+0041c650	442	game	reversed		0041aaa0	src/gfx/model.c:light	
 0041c810	4618	game	todo				
 0041da20	6377	game	todo				
 0041f310	77	game	todo				
@@ -267,23 +267,23 @@ addr	size	kind	status	name	match	src	hint
 00424b30	6946	game	todo				
 00426660	1766	game	todo				
 00426d50	512	game	todo				
-00426f50	580	game	todo				
+00426f50	580	game	reversed		0041e1e0	src/gfx/model.c:draw_list	
 004271a0	628	game	todo				
-00427420	689	game	todo				
+00427420	689	game	reversed		0041e690	src/gfx/model.c:draw_list	
 004276e0	1075	game	todo				
-00427b20	781	game	todo				
+00427b20	781	game	reversed		0041ed30	src/gfx/model.c:draw_list	
 00427e30	1306	game	todo				
-00428350	839	game	todo				
+00428350	839	game	reversed		0041f560	src/gfx/model.c:draw_list	
 004286a0	4396	game	todo				
 004297d0	62	game	todo				
 00429810	601	game	todo				
-00429a70	694	game	todo				
+00429a70	694	game	reversed			src/gfx/model.c:draw_list	type 0x1004c: both sides
 00429d30	771	game	todo				
-0042a040	871	game	todo				
+0042a040	871	game	reversed			src/gfx/model.c:draw_list	type 0x1004d
 0042a3b0	1327	game	todo				
-0042a8e0	1413	game	todo				
+0042a8e0	1413	game	reversed			src/gfx/model.c:draw_list	type 0x1000c
 0042ae70	1645	game	todo				
-0042b4e0	1538	game	todo				
+0042b4e0	1538	game	reversed			src/gfx/model.c:draw_list	type 0x1000d
 0042baf0	568	game	todo				
 0042bd30	92	game	reversed	_event_list_IsEventInList	00420cd0	src/game/events.c:list_find	
 0042bd90	306	game	reversed	_event_list_AddEventToList	00420d30	src/game/events.c:list_add	
@@ -988,7 +988,7 @@ addr	size	kind	status	name	match	src	hint
 004464e0	117	game	todo				This file is not searchable by name and was created as such (name %s)
 00446560	311	game	reversed		~00442060	src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255)
 004466a0	225	game	todo				
-00446790	291	game	todo				no live player - must stop
+00446790	291	game	reversed		00442280	src/game/look.c:look_cycle	no live player - must stop; part: turns
 004468c0	68	game	todo				
 00446910	284	game	todo				
 00446a30	372	game	todo		~00442570		%smovies\%s.bik
@@ -1340,13 +1340,13 @@ addr	size	kind	status	name	match	src	hint
 00467ec0	326	game	todo				
 00468010	326	game	todo				
 00468160	865	game	todo				
-004684d0	407	game	todo				
+004684d0	407	game	reversed		0046ead0	src/gfx/model.c:model_shadow	
 00468670	2162	game	todo				
 00468ef0	6	game	todo		~0046f500		
 00468f00	8	game	todo		~0046f510		
 00468f10	37	game	reversed	fn_set_screen_offset	~0046f520	src/game/opcodes.c:fn_set_screen_offset	optable[267]@4b3e88
 00468f40	492	game	reversed	fn_shake_screen	~0046f550	src/game/opcodes.c:fn_shake_screen	optable[268]@4b3e88 cycles < 0 in fn_shake_screen???
-00469130	1706	game	todo				
+00469130	1706	game	reversed		0046f740	src/gfx/model.c:transform	
 004697e0	6	game	todo				
 004697f0	6	game	todo				
 00469800	6	game	todo				
@@ -1496,7 +1496,7 @@ addr	size	kind	status	name	match	src	hint
 0046e9f0	23	game	todo				
 0046ea10	375	game	todo				
 0046eb90	40	game	todo				
-0046ebc0	2017	game	todo				Illegal anim type [%s %s %s] for [%s]
+0046ebc0	2017	game	reversed		00474900	src/game/stage.c:stage_update	Illegal anim type [%s %s %s] for [%s]
 0046f3b0	9	game	todo				
 0046f3c0	5	thunk	todo				
 0046f3d0	18	game	todo				
@@ -1506,10 +1506,10 @@ addr	size	kind	status	name	match	src	hint
 0046f460	334	game	todo				
 0046f5b0	71	game	todo				
 0046f600	84	game	todo				
-0046f660	337	game	todo		~00475350		Invalid revtex_API id file %s API %s in file %s
+0046f660	337	game	reversed		00475350	src/gfx/raster.c:raster_texture	Invalid revtex_API id file %s API %s in file %s; version 2
 0046f7c0	205	game	todo				
 0046f890	67	game	todo		~00475550		Cant open texture:palette %s:%s\n
-0046f8e0	2418	game	named		~00475590		Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor; sets mega +1280 in shadow from +1279
+0046f8e0	2418	game	named		00475590		Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor; sets mega +1280 in shadow from +1279
 00470260	5704	game	todo				[STAGE_DRAW_POLY A] - Camera Prop File is out of data.  File %s schema = %d.  This engine 
 004718b0	5	thunk	todo				
 004718c0	133	game	todo				
@@ -1703,7 +1703,7 @@ addr	size	kind	status	name	match	src	hint
 004801d0	57	game	todo				
 00480210	2660	game	todo		~00481ad0		Primitive %X length %d != TILE length %d\n
 00480c80	177	game	todo				
-00480d40	712	game	todo				
+00480d40	712	game	reversed		00482590	src/gfx/model.c:rab_frame	schema 8
 00481010	635	game	todo				%c%c%c%c%c%c%c%c%c%c
 00481290	66	game	todo				<fd:%d>
 004812e0	338	game	todo				%c%c%c%c%c%c%c%c%c%c

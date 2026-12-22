@@ -155,6 +155,7 @@ void stage_update(Session *s)
     int k;
 
     st->count = 0;
+    s->game->strips++;
     if (!set->loaded)
         return;
     if (set->set_size < 12 || rd32(set->set + 8) >= set->set_size ||
@@ -195,6 +196,15 @@ void stage_update(Session *s)
             a->turn[0] = m->neck;
             a->turn[1] = m->jaw;
             a->turn[2] = m->look;
+            a->turn[3] = m->brow_r;
+            a->turn[4] = m->brow_l;
+            {
+                /* The eyelids move while its "state" is 0. */
+                int32_t var = object_var_find(&s->obj[id], "state");
+
+                a->strip = var >= 0 && object_var_get(&s->obj[id], var) == 0 ? (int32_t)(s->game->strips & 0x7fffffff)
+                                                                            : MODEL_STRIP_STILL;
+            }
             shot(m, a, raj);
             /* ICB 0x476450: the camera's ambient, plus the character's
              * own: a highlight (ICB 0x46b3d0) behind an option that is
@@ -253,12 +263,23 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
         {
-            char name[48];
+            char name[96];
 
-            snprintf(name, sizeof(name), "%s\\pose.rap", vox_set_name(v->ed, v->set));
+            /* A custom animation has its own set's. */
+            const AnimSlots *slots = anim_slots(v->ed);
+            const char *set = vox_set_name(v->ed, v->set), *end;
+            int length = (int)strlen(set);
+
+            if (((int)a->anim == slots->custom || (int)a->anim == slots->kept) &&
+                (end = strrchr(v->name[slots->custom], '\\')) != NULL) {
+                set = v->name[slots->custom];
+                length = (int)(end - set);
+            }
+            snprintf(name, sizeof(name), "%.*s\\pose.rap", length, set);
             held_data = vox_file(v, name, &held_size);
         }
-        model_draw(&prims, &mesh, held_data && rap_read(&held, held_data, held_size) ? &held : NULL, &f, a->turn, &a->place, &proj, &a->lights, &textures[drawn]);
+        model_draw(&prims, &mesh, held_data && rap_read(&held, held_data, held_size) ? &held : NULL, &f, a->turn, &a->place, &proj, &a->lights, &textures[drawn],
+                   a->strip);
         /* ICB 0x402a10: then its shadow. "Simple", the player's option
          * at start: one, straight down, taking 128 off each channel. */
         if (a->shadow && shadow_option == -1) {

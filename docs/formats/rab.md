@@ -3,7 +3,7 @@
 The other half of a character animation (see `raj.md`): for each frame,
 the rotation of every bone of the character's mesh. Code:
 `src/gfx/model.c`. Values are little-endian. All `.rab` files of In Cold
-Blood are schema 7.
+Blood are schema 7, and El Dorado's are schema 8.
 
 ## Header
 
@@ -44,3 +44,14 @@ each biased by `1 << (b - 1)`. The difference is added to the angle of
 the frame before and wrapped to 0..1023. The engine decodes a difference
 frame by first decoding the frame before, so the first frame of a
 sequence is never a difference frame.
+
+## Schema 8
+
+El Dorado's frames start with eight bytes more; the fields above follow,
+from +8:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 2 × 2 | not read (signed) |
+| 4 | 2 | the height of the body's middle, for the next field (signed) |
+| 6 | 2 | squash (below 0) or stretch, in steps of 1/32 (signed); 0 in nearly all frames, from -6 to 35 in the others |

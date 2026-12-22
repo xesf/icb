@@ -65,6 +65,26 @@ the other only after the turn is back at 0. El Dorado has only the head.
 Turning to face something within a tenth of a turn does not move the
 feet: the torso turns the rest of the way (ICB `0x434990`).
 
+## El Dorado's faces
+
+El Dorado's characters have five turns (`0x446790`): neck, jaw, look and
+the two eyebrows, whose bones are found by name (`R_eyebrow`,
+`L_eyebrow`). Each cycle (`0x40bda0`) the mood set by
+`fn_speak_set_mood` gives (table `0x49a0e0`):
+
+| Mood | Head x, y, z | Moves | How far | Eyebrows |
+|---|---|---:|---:|---:|
+| neutral | 0, 0, 0 | 16% | 96 | 0 |
+| happy | -64, 0, 0 | 24% | 128 | 256 |
+| sad | 64, 0, 0 | 8% | 64 | -256 |
+| upset | 64, 0, 0 | 8% | 96 | -256 |
+| puzzled | 32, 64, 0 | 16% | 96 | -256 |
+| angry | 64, 0, 0 | 24% | 128 | 128 |
+
+The head rests there. While the character speaks, it moves that often to
+a point within that distance, and the jaw opens to -128 to 127, 40% of
+the time. The eyebrows turn at speed 256.
+
 ## Script functions
 
 | ICB | ED | Function |
@@ -86,5 +106,3 @@ the two simple looks work for everyone.
 ## Not done
 
 - The player's recoil.
-- El Dorado's faces (`0x40bda0`): the jaw, head and eyebrows follow the
-  mood set by `fn_speak_set_mood`. El Dorado's meshes are not drawn yet.

@@ -15,7 +15,7 @@
 #include "gfx/raster.h"
 
 #define MODEL_BONES    64      /* "ERROR Too many bones %d max %d" */
-#define MODEL_VERTICES 512
+#define MODEL_VERTICES 1024
 
 /* A frame of a .rab, decoded (ICB 0x482590): a position and the bone a
  * held object hangs from (bones when none), then each bone's rotation,
@@ -23,11 +23,16 @@
 typedef struct {
     int16_t  x, y, z;
     uint16_t parent;
+    /* El Dorado (schema 8): how much the body is squashed (below 0) or
+     * stretched, 32 a whole height more, and the height of its middle. */
+    int16_t  squash, middle;
     uint32_t rot[MODEL_BONES];
     uint8_t  bones;
 } RabFrame;
 
-/* The header of a .rap, schema 10 (In Cold Blood). */
+/* The header of a .rap, schema 10 (In Cold Blood; the offsets given) or
+ * 11 (El Dorado). */
+#define RAP_TYPES 16   /* the eight types, then the same drawn on both sides */
 typedef struct {
     const uint8_t *data;
     uint32_t       size;
@@ -35,8 +40,17 @@ typedef struct {
     uint32_t       weight_shift;   /* +20 */
     uint32_t       plain, single, weighted;   /* +24, +28, +32: vertex records */
     uint32_t       single_at, weighted_at;    /* +84, +88 */
-    uint32_t       poly_count[8];  /* +36.. */
-    uint32_t       poly_at[8];     /* +92.. */
+    uint32_t       plain_at;       /* 136, or 200 */
+    uint32_t       poly_count[RAP_TYPES];  /* +36.. */
+    uint32_t       poly_at[RAP_TYPES];     /* +92.. */
+    uint32_t       shadow_count;   /* +68 */
+    uint32_t       shadow_at;      /* +124 */
+    /* Polygons that change (eyelids): their lists' types and counts at
+     * strip_at, then the polygons of each of the frames. */
+    uint32_t       strip_frames;   /* +70 */
+    uint32_t       strip_lists;    /* +72 */
+    uint32_t       strip_stride;   /* +76 */
+    uint32_t       strip_at;       /* +126 */
     uint16_t       bones;          /* +80 */
     uint32_t       normals_at;     /* +128 */
     uint32_t       bones_at;       /* +132: per bone x, y, z, parent */
@@ -61,6 +75,7 @@ typedef struct {
     int32_t pos[3];     /* +72: position; y has the ORG marker's height added */
     int16_t m[9];       /* +52: the turn about y */
     int16_t angle[3];   /* +84: (0, pan, 0), 4096 a turn */
+    int32_t org_y;      /* +104: the ORG marker's height */
 } ActorPlace;
 
 /* The lights, in the form the lighting code reads them (ICB 0x41aaa0):
@@ -103,7 +118,11 @@ typedef struct {
     int16_t to[3];   /* +12 */
 } BoneTurn;
 
-#define MODEL_TURNS 3   /* neck, jaw, look; the original has a fourth, a hit's recoil */
+/* Neck, jaw, look and El Dorado's eyebrows, right and left; In Cold Blood
+ * has a fourth, a hit's recoil, not done yet. */
+#define MODEL_TURNS 5
+
+#define MODEL_STRIP_STILL (-1)   /* the strip's first frame, in black */
 
 /* A primitive waiting in the ordering table. */
 typedef struct {
@@ -135,9 +154,10 @@ int  rap_read(Rap *r, const uint8_t *data, uint32_t size);
 void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, float anim_pan);
 
 /* ICB 0x402a10 and 0x405350: puts a character's polygons into the list,
- * and those of what it holds (held, NULL if nothing). */
+ * and those of what it holds (held, NULL if nothing). strip_frame counts
+ * the cycles, for the polygons that change, or MODEL_STRIP_STILL. */
 void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
-                const Projection *p, const Lights *lights, const RasterTexture *texture);
+                const Projection *p, const Lights *lights, const RasterTexture *texture, int32_t strip_frame);
 
 /* ICB 0x46ead0: puts a character's shadow into the list: the shadow
  * mesh (mesh_shadow.rap) on the bones of its mesh, cast along light

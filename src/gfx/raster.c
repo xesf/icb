@@ -59,24 +59,26 @@ static uint32_t rd32(const uint8_t *p)
 int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const uint8_t *palette_file,
                    uint32_t palette_size)
 {
-    uint32_t i, w, h;
+    uint32_t i, w, h, more;
 
     memset(t, 0, sizeof(*t));
-    if (size < 1076 || memcmp(file, "RTX", 4) != 0 || rd32(file + 4) != 1)
+    if (size < 1080 || memcmp(file, "RTX", 4) != 0 || (rd32(file + 4) != 1 && rd32(file + 4) != 2))
         return 0;
-    if (palette_file == NULL || palette_size < 1032 || memcmp(palette_file, "RTX", 4) != 0)
+    if (palette_file == NULL || palette_size < 1036 || memcmp(palette_file, "RTX", 4) != 0)
         palette_file = file;
+    /* Version 2 (El Dorado) has one more value before the palette. */
+    more = rd32(file + 4) == 2 ? 4 : 0;
     for (i = 0; i < 256; i++)
-        t->palette[i] = rd32(palette_file + 8 + 4 * i) & 0xffffff;
-    w = rd32(file + 1032);
-    h = rd32(file + 1036);
+        t->palette[i] = rd32(palette_file + 8 + more + 4 * i) & 0xffffff;
+    w = rd32(file + 1032 + more);
+    h = rd32(file + 1036 + more);
     /* RegisterTexture wants powers of two. */
     if (w == 0 || h == 0 || (w & (w - 1)) || (h & (h - 1)) || w > 1024 || h > 1024)
         return 0;
     t->width = (int)w;
     t->height = (int)h;
     for (i = 0; i < TEXTURE_LEVELS && (w || h); i++) {
-        uint32_t off = rd32(file + 1040 + 4 * i);
+        uint32_t off = rd32(file + 1040 + more + 4 * i);
         uint32_t lw = w ? w : 1, lh = h ? h : 1;
 
         if (off > size || lw * lh > size - off)

@@ -9,6 +9,7 @@
 #include "player.h"
 #include "session.h"
 #include "vox.h"
+#include "../core/hash.h"
 #include "../core/random.h"
 
 #include <math.h>
@@ -101,6 +102,76 @@ static void speak(Mega *m)
     }
     if (msvc_rand() % 100 < 40)
         turn_to(&m->jaw, msvc_rand() % 256, 0, 0);
+}
+
+/* ED 0x49a0e0, by mood: how the head is held (x, y, z) and, while
+ * speaking, how often (percent) and how far it moves; the jaw's rest
+ * and the eyebrows. */
+static const struct { int16_t head[3], often, reach, jaw, brows; } moods[6] = {
+    { { 0, 0, 0 }, 16, 96, 0, 0 },         /* neutral */
+    { { -64, 0, 0 }, 24, 128, 0, 256 },    /* happy */
+    { { 64, 0, 0 }, 8, 64, 0, -256 },      /* sad */
+    { { 64, 0, 0 }, 8, 96, 0, -256 },      /* upset */
+    { { 32, 64, 0 }, 16, 96, 0, -256 },    /* puzzled */
+    { { 64, 0, 0 }, 24, 128, 0, 128 },     /* angry */
+};
+
+static uint32_t rd32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+/* The bone of the mesh with this name: after the bones, schema 11 has
+ * the hash of each one's name. -1 if none. */
+static int bone_named(const Mega *m, const char *name)
+{
+    uint32_t size = 0, at, i, bones, hash = hash_string(name);
+    const uint8_t *rap = vox_file(&m->vox, m->mesh, &size);
+
+    if (rap == NULL || size < 200)
+        return -1;
+    bones = (uint32_t)rap[112] | (uint32_t)rap[113] << 8;
+    at = rd32(rap + 196);
+    if (at > size || bones > (size - at) / 12)
+        return -1;
+    for (i = 0; i < bones; i++)
+        if (rd32(rap + at + 8 * bones + 4 * i) == hash)
+            return (int)i;
+    return -1;
+}
+
+/* ED 0x40bda0: the face, every cycle: the mood holds the head and the
+ * eyebrows; while speaking the head moves about there and the jaw
+ * opens. The original gives y the third number and z the second when it
+ * speaks; kept. */
+static void face(Mega *m, int speaking)
+{
+    int mood = m->mood >= 0 && m->mood < 6 ? m->mood : 0, jaw, head, reach = moods[mood].reach;
+    const int16_t *hold = moods[mood].head;
+
+    pose_bones(m, 1, &jaw, &head);
+    m->jaw.bone = (int16_t)jaw;
+    m->neck.bone = (int16_t)head;
+    m->brow_r.bone = (int16_t)bone_named(m, "R_eyebrow");
+    m->brow_l.bone = (int16_t)bone_named(m, "L_eyebrow");
+    m->brow_r.speed = m->brow_l.speed = 256;
+    m->neck.speed = 8;
+    m->jaw.speed = 32;
+    turn_to(&m->brow_r, moods[mood].brows, 0, 0);
+    turn_to(&m->brow_l, moods[mood].brows, 0, 0);
+    if (!speaking) {
+        turn_to(&m->neck, hold[0], hold[1], hold[2]);
+        turn_to(&m->jaw, moods[mood].jaw, 0, 0);
+        return;
+    }
+    m->jaw.to[1] = m->jaw.to[2] = 0;
+    if (msvc_rand() % 100 < moods[mood].often) {
+        m->neck.to[0] = (int16_t)(hold[0] + msvc_rand() % (2 * reach) - reach);
+        m->neck.to[2] = (int16_t)(hold[1] + msvc_rand() % (2 * reach) - reach);
+        m->neck.to[1] = (int16_t)(hold[2] + msvc_rand() % (2 * reach) - reach);
+    }
+    if (msvc_rand() % 100 < 40)
+        m->jaw.to[0] = (int16_t)(msvc_rand() % 256 - 128);
 }
 
 static int crouched(const Mega *m)
@@ -223,9 +294,16 @@ void look_cycle(Session *s)
     ObjectLogic *L = &s->logic[s->cur_id];
     const Conversation *c = &s->speech.c;
     Mega *m = L->mega;
+    int speaking = (int32_t)s->cur_id == c->speaker && c->count > 1 && c->state == SPEECH_LINE;
 
-    if (!s->game->el_dorado) {
-        if ((int32_t)s->cur_id == c->speaker && c->count > 1 && c->state == SPEECH_LINE) {
+    if (s->game->el_dorado) {
+        face(m, speaking);
+        turn_cycle(&m->jaw);
+        turn_cycle(&m->neck);
+        turn_cycle(&m->brow_r);
+        turn_cycle(&m->brow_l);
+    } else {
+        if (speaking) {
             speak(m);
         } else {
             turn_to(&m->neck, 0, 0, 0);

@@ -11,7 +11,7 @@
  * 4096 = 1, with the original's truncations kept.
  *
  * Not done yet: the camera's real lights (ICB 0x43f6f0; the caller gives
- * lights of its own), the meshes' animated polygons, and the polygon types no mesh uses.
+ * lights of its own) and the polygon types no mesh uses.
  */
 #include "gfx/model.h"
 
@@ -37,7 +37,7 @@ static uint16_t rd16(const uint8_t *p)
 
 uint32_t rab_frames(const uint8_t *rab, uint32_t size)
 {
-    if (size < 16 || memcmp(rab, "RAB", 4) != 0 || rd32(rab + 4) != 7)
+    if (size < 16 || memcmp(rab, "RAB", 4) != 0 || (rd32(rab + 4) != 7 && rd32(rab + 4) != 8))
         return 0;
     if (16 + 4u * rd16(rab + 8) > size)
         return 0;
@@ -48,12 +48,13 @@ uint32_t rab_frames(const uint8_t *rab, uint32_t size)
 static int apply_frame(const uint8_t *rab, uint32_t size, uint32_t f, RabFrame *out)
 {
     uint32_t at = rd32(rab + 16 + 4 * f), i, count;
+    uint32_t extra = rd32(rab + 4) == 8 ? 8 : 0;   /* four more values first */
     const uint8_t *fr, *p, *end = rab + size;
     int8_t type;
 
-    if (at > size || size - at < 10)
+    if (at > size || size - at < 10 + extra)
         return 0;
-    fr = rab + at;
+    fr = rab + at + extra;
     type = (int8_t)fr[8];
     count = fr[9];
     p = fr + 10;
@@ -113,6 +114,8 @@ static int apply_frame(const uint8_t *rab, uint32_t size, uint32_t f, RabFrame *
     out->y = (int16_t)rd16(fr + 2);
     out->z = (int16_t)rd16(fr + 4);
     out->parent = rd16(fr + 6);
+    out->middle = extra ? (int16_t)rd16(fr - 4) : 0;
+    out->squash = extra ? (int16_t)rd16(fr - 2) : 0;
     return 1;
 }
 
@@ -128,7 +131,7 @@ int rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out)
         return 0;
     out->bones = rab[10] < MODEL_BONES ? rab[10] : MODEL_BONES;
     for (start = frame; start > 0; start--) {
-        uint32_t at = rd32(rab + 16 + 4 * start);
+        uint32_t at = rd32(rab + 16 + 4 * start) + (rd32(rab + 4) == 8 ? 8 : 0);
 
         if (at > size - 10 || (int8_t)rab[at + 8] >= 0)
             break;
@@ -144,30 +147,43 @@ int rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out)
 
 int rap_read(Rap *r, const uint8_t *data, uint32_t size)
 {
-    int k;
+    uint32_t k, types, strip, counts, offsets, header;
 
     memset(r, 0, sizeof(*r));
-    if (size < 136 || memcmp(data, "RAP", 4) != 0 || rd32(data + 4) != 10)
+    if (size < 136 || memcmp(data, "RAP", 4) != 0)
+        return 0;
+    if (rd32(data + 4) == 10)
+        types = 8, strip = 68, counts = 80, offsets = 84, header = 136;
+    else if (rd32(data + 4) == 11 && size >= 200)
+        types = 16, strip = 100, counts = 112, offsets = 116, header = 200;
+    else
         return 0;
     r->data = data;
     r->size = size;
     r->shift = rd32(data + 12);
     r->weight_shift = rd32(data + 20);
     r->plain = rd32(data + 24);
+    r->plain_at = header;
     r->single = rd32(data + 28);
     r->weighted = rd32(data + 32);
-    for (k = 0; k < 8; k++) {
+    r->shadow_count = rd16(data + strip);
+    r->strip_frames = rd16(data + strip + 2);
+    r->strip_lists = rd32(data + strip + 4);
+    r->strip_stride = rd32(data + strip + 8);
+    r->bones = rd16(data + counts);
+    r->single_at = rd32(data + offsets);
+    r->weighted_at = rd32(data + offsets + 4);
+    for (k = 0; k < types; k++) {
         r->poly_count[k] = rd32(data + 36 + 4 * k);
-        r->poly_at[k] = rd32(data + 92 + 4 * k);
+        r->poly_at[k] = rd32(data + offsets + 8 + 4 * k);
     }
-    r->bones = rd16(data + 80);
-    r->single_at = rd32(data + 84);
-    r->weighted_at = rd32(data + 88);
-    r->normals_at = rd32(data + 128);
-    r->bones_at = rd32(data + 132);
+    r->shadow_at = rd16(data + header - 12);
+    r->strip_at = rd16(data + header - 10);
+    r->normals_at = rd32(data + header - 8);
+    r->bones_at = rd32(data + header - 4);
     if (r->shift > 12 || r->weight_shift > 24 || r->bones > MODEL_BONES ||
         r->bones_at > size || 8u * r->bones > size - r->bones_at ||
-        r->plain > (size - 136) / 8 || r->single_at > size || r->single > (size - r->single_at) / 12 ||
+        r->plain > (size - header) / 8 || r->single_at > size || r->single > (size - r->single_at) / 12 ||
         r->weighted_at > size || r->weighted > (size - r->weighted_at) / 16 || r->normals_at > size)
         return 0;
     return 1;
@@ -267,6 +283,7 @@ void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, fl
     a->angle[0] = 0;
     a->angle[1] = turn;
     a->angle[2] = 0;
+    a->org_y = org_y;
 }
 
 /* ------------------------------------------------------------------ */
@@ -276,6 +293,31 @@ typedef struct {
     int32_t x, y, z;
     int32_t off;   /* not 0: off the screen or behind the camera */
 } ScreenVertex;
+
+/* ED 0x401880 (part): squashes or stretches the body through its root
+ * bone, keeping its volume: taller by 1/32 for each step, and narrower
+ * by as much, about its middle. The root's own place comes out in the
+ * mesh's finer units, unlike the others'; kept (it is 0 in the meshes). */
+static void squash_root(const RabFrame *f, uint32_t shift, int32_t org_y, Mat *root)
+{
+    int32_t step = f->squash * 128, tall, wide;
+    int k;
+
+    if (step == 0)
+        return;
+    if (step < 0) {
+        wide = 4096 - step;
+        tall = 0x1000000 / wide;
+    } else {
+        tall = 4096 + step;
+        wide = 0x1000000 / tall;
+    }
+    for (k = 0; k < 9; k++)
+        root->m[k] = root->m[k] * (k / 3 == 1 ? tall : wide) / 4096;
+    root->t[0] = root->t[0] * wide / 4096 * (1 << shift);
+    root->t[1] = (root->t[1] * tall / 4096 + ((4096 - tall) * (f->middle - org_y) >> 12)) * (1 << shift);
+    root->t[2] = root->t[2] * wide / 4096 * (1 << shift);
+}
 
 /* ICB 0x402a10 (part): the bone a held object hangs from, one more than
  * the mesh's: its place in the parent bone is the frame's position, its
@@ -316,7 +358,7 @@ static void held_bone(const RabFrame *f, uint32_t bone, const BoneTurn turn[MODE
 }
 
 /* ICB 0x402a10 (part): each bone's place in the model, parents first. */
-static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[MODEL_TURNS],
+static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[MODEL_TURNS], int32_t org_y,
                        Mat out[MODEL_BONES + 1])
 {
     Mat cur[MODEL_BONES];
@@ -343,6 +385,8 @@ static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[M
         cur[i].t[2] = (int16_t)rd16(b + 4);
         parent[i] = up == mesh->bones || up >= mesh->bones ? -1 : up;
     }
+    if (mesh->bones && parent[0] < 0)
+        squash_root(f, mesh->shift, org_y, &cur[0]);
     /* Each bone takes its parents' places in turn; a bone done has its
      * place in the model and no parent any more. */
     for (i = 0; i < mesh->bones; i++) {
@@ -387,7 +431,7 @@ static uint32_t transform(const Rap *mesh, const Mat *bones, uint32_t keep, int3
     uint32_t cur;
 
     for (i = 0; i < mesh->plain; i++) {
-        const uint8_t *r = d + 136 + 8 * i;
+        const uint8_t *r = d + mesh->plain_at + 8 * i;
         uint16_t at = rd16(r + 6);
 
         if (at >= MODEL_VERTICES)
@@ -481,7 +525,7 @@ typedef struct {
 
 /* ICB 0x41aaa0, and 0x41ac60 when a light wraps or lights from behind:
  * a corner's colour from its normal; base is 128 = 1.0. */
-static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_t base[3])
+static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_t base[3], int way)
 {
     const Lights *l = ll->l;
     int32_t n[3], d[3], c[3];
@@ -491,6 +535,8 @@ static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_
     n[0] = (int16_t)rd16(normal);
     n[1] = (int16_t)rd16(normal + 2);
     n[2] = (int16_t)rd16(normal + 4);
+    if (way < 0)   /* seen from behind */
+        n[0] = -n[0], n[1] = -n[1], n[2] = -n[2];
     for (k = 0; k < 3; k++)
         d[k] = (n[0] * ll->dir[3 * k] + n[1] * ll->dir[3 * k + 1] + n[2] * ll->dir[3 * k + 2]) / 4096;
     if (ll->wrap) {
@@ -564,17 +610,20 @@ static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3
     out->count++;
 }
 
-/* Is the triangle on the screen and facing the camera? */
-static int visible(const ScreenVertex *sv, const uint32_t idx[3], uint32_t n)
+/* Which way a triangle on the screen faces: 1 the camera, -1 away, 0
+ * neither or not on the screen. */
+static int facing(const ScreenVertex *sv, const uint32_t idx[3], uint32_t n)
 {
     const ScreenVertex *a, *b, *c;
+    int32_t area;
 
     if (idx[0] >= n || idx[1] >= n || idx[2] >= n)
         return 0;
     a = &sv[idx[0]], b = &sv[idx[1]], c = &sv[idx[2]];
     if (a->off || b->off || c->off)
         return 0;
-    return (c->y - a->y) * (b->x - a->x) - (c->x - a->x) * (b->y - a->y) > 0;
+    area = (c->y - a->y) * (b->x - a->x) - (c->x - a->x) * (b->y - a->y);
+    return (area > 0) - (area < 0);
 }
 
 /* The camera times the character's place (the original's 52-byte
@@ -593,99 +642,128 @@ static void screen_matrix(const ActorPlace *a, const Projection *p, Mat *s)
         s->t[k] = (cm[3 * k] * a->pos[0] + cm[3 * k + 1] * a->pos[1] + cm[3 * k + 2] * a->pos[2]) / 4096 + p->t[k];
 }
 
-/* ICB 0x405350 (part), with the emitters 0x41f560 (0x0d), 0x41ed30
- * (0x0c) and 0x41e690 (0x4d): a mesh's polygons, from its vertices on
- * the screen. */
-static void draw_polygons(PrimList *out, const Rap *mesh, const ScreenVertex *sv, uint32_t n, const LocalLights *ll,
-                          const RasterTexture *texture)
+/* The polygon types, in the header's order; both sides from the ninth on
+ * (0x10000 in a strip's list). */
+#define TYPE_TEXTURE 0x01
+#define TYPE_CORNERS 0x04   /* a normal, or colour, for each corner */
+#define TYPE_COLOUR  0x40   /* colours of its own, not lit */
+#define TYPE_BOTH    0x10000
+static const uint32_t types[8] = { 0x48, 0x4c, 0x49, 0x4d, 0x08, 0x0c, 0x09, 0x0d };
+
+/* The bytes of one polygon, for the types the meshes use; else 0. */
+static uint32_t type_size(uint32_t type)
 {
-    uint32_t i, k;
-    const uint8_t *d = mesh->data;
+    switch (type & 0xffff) {
+    case 0x0d: return 24;
+    case 0x0c: return 16;
+    case 0x4d: return 32;
+    case 0x4c: return 20;
+    default:   return 0;
+    }
+}
+
+/* ICB emitters 0x41f560 (0x0d), 0x41ed30 (0x0c), 0x41e690 (0x4d) and
+ * 0x41e1e0 (0x4c); ED 0x428350, 0x427b20, 0x427420, 0x426f50, and for
+ * both sides 0x42b4e0, 0x42a8e0, 0x42a040, 0x429a70: polygons of one
+ * type. On both sides, one that faces away is turned round, with its
+ * normals. black: own colours are black (a strip that stands still). */
+static void draw_list(PrimList *out, const Rap *mesh, uint32_t type, uint32_t at, uint32_t count, int black,
+                      const ScreenVertex *sv, uint32_t n, const LocalLights *ll, const RasterTexture *texture)
+{
     static const uint8_t grey[3] = { 128, 128, 128 };
+    uint32_t size = type_size(type), i, k;
+    const uint8_t *d = mesh->data;
 
-    /* Type 0x0d (+64): textured triangles lit at each corner. */
-    if (texture != NULL && mesh->poly_count[7] && mesh->poly_at[7] < mesh->size) {
-        uint32_t count = mesh->poly_count[7];
+    if (size == 0 || at > mesh->size || ((type & TYPE_TEXTURE) && texture == NULL))
+        return;
+    if (count > (mesh->size - at) / size)
+        count = (mesh->size - at) / size;
+    for (i = 0; i < count; i++) {
+        const uint8_t *r = d + at + size * i;
+        uint32_t idx[3], colour[3], uv[3] = { 0, 0, 0 }, normal[3] = { 0, 0, 0 };
+        uint8_t base[3];
+        int way;
 
-        if (count > (mesh->size - mesh->poly_at[7]) / 24)
-            count = (mesh->size - mesh->poly_at[7]) / 24;
-        for (i = 0; i < count; i++) {
-            const uint8_t *r = d + mesh->poly_at[7] + 24 * i;
-            uint32_t idx[3], colour[3], uv[3];
-
-            for (k = 0; k < 3; k++) {
-                uint32_t w = rd32(r + 12 + 4 * k);
-
-                uv[k] = rd32(r + 4 * k);
-                idx[k] = w >> 16;
-            }
-            if (!visible(sv, idx, n))
-                continue;
-            for (k = 0; k < 3; k++) {
-                uint32_t normal = rd32(r + 12 + 4 * k) & 0xffff;
-
-                colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
-                                ? light(ll, d + mesh->normals_at + 8 * normal, grey)
-                                : 0x808080;
-            }
-            add_prim(out, sv, idx, colour, uv, texture);
-        }
-    }
-    /* Type 0x0c (+56): plain triangles of one colour, lit at each corner. */
-    if (mesh->poly_count[5] && mesh->poly_at[5] < mesh->size) {
-        uint32_t count = mesh->poly_count[5];
-
-        if (count > (mesh->size - mesh->poly_at[5]) / 16)
-            count = (mesh->size - mesh->poly_at[5]) / 16;
-        for (i = 0; i < count; i++) {
-            const uint8_t *r = d + mesh->poly_at[5] + 16 * i;
-            uint32_t idx[3], colour[3];
-            uint8_t base[3] = { r[0], r[1], r[2] };
-
-            for (k = 0; k < 3; k++)
-                idx[k] = rd32(r + 4 + 4 * k) >> 16;
-            if (!visible(sv, idx, n))
-                continue;
-            for (k = 0; k < 3; k++) {
-                uint32_t normal = rd32(r + 4 + 4 * k) & 0xffff;
-
-                colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
-                                ? light(ll, d + mesh->normals_at + 8 * normal, base)
-                                : 0;
-            }
-            add_prim(out, sv, idx, colour, NULL, NULL);
-        }
-    }
-    /* Type 0x4d (+48): textured triangles with their own corner colours,
-     * not lit. The original takes the green from the blue byte. */
-    if (texture != NULL && mesh->poly_count[3] && mesh->poly_at[3] < mesh->size) {
-        uint32_t count = mesh->poly_count[3];
-
-        if (count > (mesh->size - mesh->poly_at[3]) / 32)
-            count = (mesh->size - mesh->poly_at[3]) / 32;
-        for (i = 0; i < count; i++) {
-            const uint8_t *r = d + mesh->poly_at[3] + 32 * i;
-            uint32_t idx[3], colour[3], uv[3];
-
-            idx[0] = rd32(r + 24) & 0xffff;
-            idx[1] = rd32(r + 28) & 0xffff;
-            idx[2] = rd32(r + 28) >> 16;
-            if (!visible(sv, idx, n))
-                continue;
+        memcpy(base, type & TYPE_TEXTURE ? grey : r, 3);
+        if (type & TYPE_COLOUR) {
             for (k = 0; k < 3; k++) {
                 const uint8_t *c = r + 4 * k;
 
-                colour[k] = (uint32_t)c[0] << 16 | (uint32_t)c[2] << 8 | c[2];
-                uv[k] = rd32(r + 12 + 4 * k);
+                /* With a texture the original takes the green from the
+                 * blue byte. */
+                colour[k] = black ? 0
+                                  : (uint32_t)c[0] << 16 | (uint32_t)c[type & TYPE_TEXTURE ? 2 : 1] << 8 | c[2];
             }
-            add_prim(out, sv, idx, colour, uv, texture);
+            r += 12;
         }
+        if (type & TYPE_TEXTURE)
+            for (k = 0; k < 3; k++, r += 4)
+                uv[k] = rd32(r);
+        if (type & TYPE_COLOUR) {
+            if (type & TYPE_TEXTURE) {
+                idx[0] = rd16(r), idx[1] = rd16(r + 4), idx[2] = rd16(r + 6);
+            } else {
+                idx[0] = rd16(r), idx[1] = rd16(r + 2), idx[2] = rd16(r + 4);
+            }
+        } else {
+            if (!(type & TYPE_TEXTURE))
+                r += 4;
+            for (k = 0; k < 3; k++) {
+                normal[k] = rd16(r + 4 * k);
+                idx[k] = rd16(r + 4 * k + 2);
+            }
+        }
+        way = facing(sv, idx, n);
+        if (way == 0 || (way < 0 && !(type & TYPE_BOTH)))
+            continue;
+        if (!(type & TYPE_COLOUR))
+            for (k = 0; k < 3; k++) {
+                uint32_t from = mesh->normals_at + 8 * normal[k];
+
+                if (from + 6 > mesh->size)
+                    colour[k] = 0;
+                else
+                    colour[k] = light(ll, d + from, base, way);
+            }
+        if (way < 0) {
+            uint32_t s;
+
+            s = idx[1], idx[1] = idx[2], idx[2] = s;
+            s = uv[1], uv[1] = uv[2], uv[2] = s;
+            s = colour[1], colour[1] = colour[2], colour[2] = s;
+        }
+        add_prim(out, sv, idx, colour, type & TYPE_TEXTURE ? uv : NULL, type & TYPE_TEXTURE ? texture : NULL);
+    }
+}
+
+/* ICB 0x405350, ED 0x403bc0 (part): a mesh's polygons, from its vertices
+ * on the screen, then its strip's: strip_frame counts through the
+ * strip's frames. */
+static void draw_polygons(PrimList *out, const Rap *mesh, const ScreenVertex *sv, uint32_t n, const LocalLights *ll,
+                          const RasterTexture *texture, int32_t strip_frame)
+{
+    uint32_t i, at, frames = mesh->strip_frames ? mesh->strip_frames : 1;
+    int still = strip_frame == MODEL_STRIP_STILL;
+
+    for (i = 0; i < RAP_TYPES; i++)
+        if (mesh->poly_count[i])
+            draw_list(out, mesh, types[i % 8] | (i >= 8 ? TYPE_BOTH : 0), mesh->poly_at[i], mesh->poly_count[i], 0, sv,
+                      n, ll, texture);
+    if (mesh->strip_lists == 0 || mesh->strip_at > mesh->size ||
+        mesh->strip_lists > (mesh->size - mesh->strip_at) / 8)
+        return;
+    at = mesh->strip_at + 8 * mesh->strip_lists + (still ? 0 : (uint32_t)strip_frame % frames) * mesh->strip_stride;
+    for (i = 0; i < mesh->strip_lists; i++) {
+        const uint8_t *l = mesh->data + mesh->strip_at + 8 * i;
+
+        draw_list(out, mesh, rd32(l), at, rd32(l + 4), still, sv, n, ll, texture);
+        at += type_size(rd32(l)) * rd32(l + 4);
     }
 }
 
 /* ICB 0x402a10 and 0x405350. */
 void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
-                const Projection *p, const Lights *lights, const RasterTexture *texture)
+                const Projection *p, const Lights *lights, const RasterTexture *texture, int32_t strip_frame)
 {
     static int32_t verts[MODEL_VERTICES][3];
     static ScreenVertex sv[MODEL_VERTICES];
@@ -694,7 +772,7 @@ void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame 
     int32_t actor_rot[9], root[9], ident[9];
     uint32_t n, i, k;
 
-    pose_bones(mesh, frame, turn, bones);
+    pose_bones(mesh, frame, turn, a->org_y, bones);
 
     screen_matrix(a, p, &s);
 
@@ -721,7 +799,7 @@ void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame 
     n = transform(mesh, bones, mesh->shift, verts);
     project(&s, p->focal, mesh->shift, verts, n, sv);
 
-    draw_polygons(out, mesh, sv, n, &ll, texture);
+    draw_polygons(out, mesh, sv, n, &ll, texture, strip_frame);
 
     /* What it holds ("<set>\\pose.rap"), when the frame has a place for
      * it: all its vertices on that one bone, in the body's light. */
@@ -730,7 +808,7 @@ void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame 
 
         n = 0;
         for (i = 0; i < held->plain; i++) {
-            const uint8_t *r = held->data + 136 + 8 * i;
+            const uint8_t *r = held->data + held->plain_at + 8 * i;
             uint16_t at = rd16(r + 6);
             int32_t v[3];
 
@@ -743,7 +821,7 @@ void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame 
                 verts[at][k] = (int16_t)v[k];
         }
         project(&s, p->focal, held->shift, verts, n, sv);
-        draw_polygons(out, held, sv, n, &ll, texture);
+        draw_polygons(out, held, sv, n, &ll, texture, strip_frame);
     }
 }
 
@@ -774,7 +852,7 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
     int32_t world[9], plane[9], plane_t[3], k_[3], dot;
     uint32_t n, i, k, count;
     const uint8_t *d = shadow->data;
-    uint32_t at = rd16(d + 124);
+    uint32_t at = shadow->shadow_at;
 
     /* The plane's matrix: p - light * (normal . p - floor_y) / (normal . light). */
     dot = normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2];
@@ -788,7 +866,7 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
         plane_t[i] = floor_y * k_[i] >> 12;
     }
 
-    pose_bones(mesh, frame, turn, bones);
+    pose_bones(mesh, frame, turn, a->org_y, bones);
     {
         /* Its vertices name the mesh's bones. */
         Rap on_bones = *shadow;
@@ -814,7 +892,7 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
 
     /* The shadow's polygons (+68 count, +124 offset): three vertex
      * numbers and a pad, 8 bytes each. */
-    count = rd16(d + 68);
+    count = shadow->shadow_count;
     if (at > shadow->size || count > (shadow->size - at) / 8)
         return;
     for (i = 0; i < count; i++) {

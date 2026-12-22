@@ -16,7 +16,7 @@ addr	size	kind	status	name	match	src	hint
 00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
 00405010	336	game	todo				
 00405160	481	game	todo				
-00405350	2134	game	todo				ERROR Unknown animating polygon %X
+00405350	2134	game	reversed			src/gfx/model.c:draw_polygons	ERROR Unknown animating polygon %X; a mesh's polygons and its strip; part: the bounding box not kept
 00405bb0	1434	game	todo				
 00406150	445	game	reversed			src/gfx/model.c:project	
 00406310	5	thunk	todo				
@@ -254,7 +254,7 @@ addr	size	kind	status	name	match	src	hint
 0041c090	6259	game	todo				
 0041d910	1741	game	todo				
 0041dfe0	499	game	todo				
-0041e1e0	567	game	todo				
+0041e1e0	567	game	reversed			src/gfx/model.c:draw_list	polygon type 0x4c
 0041e420	615	game	todo				
 0041e690	674	game	reversed			src/gfx/model.c:model_draw	polygon type 0x4d, green from the blue byte
 0041e940	993	game	todo				
