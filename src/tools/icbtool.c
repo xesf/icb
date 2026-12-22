@@ -962,10 +962,10 @@ static int put_player(Session *s, const char *name)
     if (s->player_id < 0 || L->mega == NULL || !nico_find(&s->features, name, &n))
         return 0;
     L->mega->x = n.x;
-    L->mega->y = n.y;
+    L->mega->y = n.floor_y;
     L->mega->z = n.z;
     L->pan = n.pan;
-    L->floor = floors_find(&s->floors, n.x, n.z, n.y, 0);
+    L->floor = floors_find(&s->floors, n.x, n.z, n.floor_y, 0);
     motion_prepare_barriers(s, (uint32_t)s->player_id, 1);
     return 1;
 }

@@ -48,7 +48,7 @@
 /* Characters asleep away from the player (camera.md): */
 #define LOGIC_MODE_SLICE_HOLD      2   /* wakes in view or near in height */
 #define LOGIC_MODE_OFF_CAMERA_HOLD 3   /* wakes in view */
-#define LOGIC_MODE_HOLD_4          4   /* as 3; nothing reversed sets it */
+#define LOGIC_MODE_HOLD_4          4   /* as 3 (fn_set_mega_wait_for_player) */
 #define LOGIC_MODE_SIMPLE_ANIMATOR 5
 #define LOGIC_MODE_BUTTON_DOOR     6
 #define LOGIC_MODE_AUTO_DOOR       7
@@ -325,6 +325,7 @@ struct Session {
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */
+    int32_t      socket_id;      /* +4: the object whose socket was called last */
     /* +135116: objects used by walking into reach (id + 1). */
     uint8_t      auto_interact[AUTO_INTERACT_MAX];
     uint8_t      ladder_top;     /* +135801: the player gets on or off at a ladder's top */

@@ -198,3 +198,26 @@ instead.
 
 Running every session of both games for 100 cycles ends with no script
 errors and no runaway loops.
+
+## Scripts of other objects
+
+- **Sockets.** `fn_call_socket(object, script)` runs a script of another
+  object at once, for the calling object, and gives back its value (ICB
+  `0x42d4d0`). In it, `socket_force_new_logic(script)` (op 39 in both
+  games) makes the object that owns it drop what it does and run another
+  of its own scripts as its logic. This is how a guard falls when struck.
+- **`fn_mega_interacts(object, script)`** makes a character use an object
+  as the player would. The object's script runs as logic level 2, and the
+  character's own script then goes on.
+- **`fn_set_sleep(object, on)`** freezes an object's logic, and
+  `fn_set_mega_wait_for_player()` holds a character until it comes into
+  view (mode 4).
+
+## Teleports
+
+`fn_teleport(object, x, z)` puts a character at an object's place, or
+from the world's origin with `"from_origin"`, moved by (x, z).
+`fn_teleport_to_nico` puts it at a nico, facing as it does;
+`fn_panless_teleport_to_nico` (our name for the op) keeps its pan,
+`fn_teleport_to_nico_y`, `fn_teleport_z` and `fn_teleport_y_to_id` change
+only the height.

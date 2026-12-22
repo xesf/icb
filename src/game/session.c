@@ -371,6 +371,7 @@ int session_call_socket(Session *s, uint32_t id, const char *script, int32_t *re
     *result = 0;
     if (pc == NULL)
         return 0;
+    s->socket_id = (int32_t)id;
     script_run(&s->vm, &pc, &s->obj[id], result, 0);
     return 1;
 }

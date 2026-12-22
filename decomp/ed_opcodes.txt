@@ -39,7 +39,7 @@
 36	004068e0	fn_prop_set_to_last_frame
 37	00406900	fn_prop_set_to_first_frame
 38	00435b50	
-39	00435b70	
+39	00435b70	socket_force_new_logic
 40	00431c50	fn_set_field_of_view
 41	004333e0	fn_add_item_to_list
 42	00433400	fn_remove_item_from_list
@@ -61,7 +61,7 @@
 58	0042d710	
 59	00434ed0	fn_play_common_xa_music
 60	00445860	
-61	0042d750	
+61	0042d750	fn_easy_play_generic_anim
 62	00435bb0	fn_teleport
 63	0042d730	fn_play_custom_anim
 64	00435bf0	fn_get_pan_from_nico
@@ -78,7 +78,7 @@
 75	00435cd0	fn_is_object_near
 76	0042d770	fn_load_custom_anim
 77	0042d790	fn_snap_face_object
-78	00435cf0	
+78	00435cf0	fn_teleport_z
 79	00435d10	fn_are_we_on_camera
 80	00435d30	fn_hold_if_off_screen
 81	004477f0	fn_mega_interacts
@@ -219,7 +219,7 @@
 216	00436110	fn_register_ladder
 217	00434650	
 218	00436130	fn_get_persons_weapon
-219	00436150	
+219	00436150	fn_snap_to_height
 220	00434a30	fn_sfx_from_object
 221	00434a50	fn_object_sfx_restart
 222	00436170	fn_set_player_pose
@@ -227,8 +227,8 @@
 224	00445960	
 225	00445980	
 226	00436190	fn_set_anim_speed
-227	004361b0	
-228	004361d0	
+227	004361b0	fn_push_coords
+228	004361d0	fn_drop_pushed_coords
 229	0042d950	
 230	00431df0	
 231	0040d5b0	fn_send_chi_to_named_object
@@ -260,7 +260,7 @@
 257	0040c580	fn_set_object_neck_vector
 258	0040c5a0	fn_simple_look
 259	0040c5c0	fn_object_simple_look
-260	004362b0	
+260	004362b0	fn_panless_teleport_to_nico
 261	004459a0	
 262	004459c0	
 263	004605a0	

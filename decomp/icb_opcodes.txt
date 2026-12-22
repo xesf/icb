@@ -39,7 +39,7 @@
 36	00407780	fn_prop_set_to_last_frame
 37	004077a0	fn_prop_set_to_first_frame
 38	0042b660	fn_is_mega_near_prop
-39	0042b680	fn_call_socket_id
+39	0042b680	socket_force_new_logic
 40	0042b7c0	fn_set_weapon
 41	00426060	fn_set_field_of_view
 42	00422630	fn_gun_flash
@@ -85,7 +85,7 @@
 82	0042b860	fn_is_object_near
 83	004226b0	fn_easy_play_custom_anim
 84	004226d0	fn_snap_face_object
-85	0042b880	
+85	0042b880	fn_teleport_z
 86	0042b8a0	fn_are_we_on_camera
 87	0042b8c0	fn_hold_if_off_screen
 88	004429d0	fn_mega_interacts
@@ -289,7 +289,7 @@
 286	0042bee0	fn_register_ladder
 287	00428d80	
 288	0042bf00	fn_is_an_object_crouching
-289	0042bf20	
+289	0042bf20	fn_snap_to_height
 290	0042a4e0	fn_sfx_from_object
 291	0042a500	fn_object_sfx_restart
 292	00427820	fn_add_health_pack
@@ -340,7 +340,7 @@
 337	0040d310	fn_set_object_neck_vector
 338	0040d330	fn_simple_look
 339	0040d350	fn_object_simple_look
-340	0042c0e0	
+340	0042c0e0	fn_panless_teleport_to_nico
 341	0042c100	fn_is_dead_body_on_our_floor
 342	0040d7e0	fn_set_smoke
 343	004411c0	fn_set_dynamic_light
