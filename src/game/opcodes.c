@@ -388,6 +388,7 @@ static int fn_set_voxel_image_path(void *ctx, ScriptValue *result, ScriptValue *
     snprintf(L->mega->character, sizeof(L->mega->character), "%s", STR(params[0]));
     snprintf(L->mega->outfit, sizeof(L->mega->outfit), "%s", STR(params[1]));
     snprintf(L->mega->mesh, sizeof(L->mega->mesh), "mesh.rap");
+    L->mega->no_crouch = s->game->el_dorado && (strcmp(L->mega->outfit, "barrel") == 0 || strcmp(L->mega->outfit, "dress") == 0);
     snprintf(L->mega->texture, sizeof(L->mega->texture), "material.revtex");
     vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit, L->mega->weapon);
     L->anim = anim_slots(s->game->el_dorado)->stand;   /* ICB 0x408430, for the current object */

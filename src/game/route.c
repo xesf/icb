@@ -692,7 +692,13 @@ int route_approach(Session *s, float x, float z, int back)
 
     r->count = 0;
     r->done = 0;
-    r->anim = back ? anim_type(0, "step_backward") : m->motion ? ICB_RUN : ICB_WALK;
+    if (s->game->el_dorado) {
+        r->anim = back ? anim_type(1, "step_backward") : m->motion ? ED_RUN_RIGHT : ED_WALK_RIGHT;
+        if (back)
+            s->logic[s->cur_id].anim = r->anim;
+    } else {
+        r->anim = back ? anim_type(0, "step_backward") : m->motion ? ICB_RUN : ICB_WALK;
+    }
     r->from_x = m->x;
     r->from_z = m->z;
     r->to_x = x;

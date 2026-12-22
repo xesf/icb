@@ -125,6 +125,7 @@ typedef struct {
     uint8_t  foot_volume;      /* ours: of the last step, 0..127; for playing it, not done yet */
     char     mesh[32];         /* vox (ED +28828): the .rap to draw, "mesh.rap" at start */
     char     texture[32];      /* vox +23428 (ED +29116): the .revtex, "material.revtex" at start */
+    uint8_t  no_crouch;        /* ED +1335: in the "barrel" and "dress" outfits */
     uint8_t  inventory_active; /* ED +1334: 1 at start */
     int32_t  mood;             /* ED +1124: 0 neutral, 1 happy, 2 sad, 3 upset, 4 puzzled, 5 angry */
     /* Turning on the spot (ICB 0x434990): what is left to turn (+796,

@@ -902,7 +902,7 @@ addr	size	kind	status	name	match	src	hint
 00432f50	397	game	reversed	_tracer_Locate_cube		src/game/sight.c:los_locate	
 004330e0	661	game	reversed	_game_session_Find_interact_marker_in_anim		src/game/raj.c:raj_interact_offset	Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
 00433380	286	game	reversed	interact_place		src/game/animate.c:interact_place	no int marker found in %s; our name
-004334a0	224	game	reversed			src/game/player_icb.c:snap_to_ladder	Snap:: lad %d %d ang %d
+004334a0	224	game	reversed			src/game/player_moves.c:pm_snap_to_ladder	Snap:: lad %d %d ang %d
 00433580	1074	game	reversed	motion_easy_frame_pan		src/game/motion.c:motion_easy_frame_pan	engine finds anim [%s] '%s' %X missing for object [%s]
 004339c0	792	game	reversed	_game_session_Easy_frame_and_motion		src/game/motion.c:motion_easy_frame	engine finds anim [%s] '%s' %X missing for object [%s]
 00433ce0	235	game	reversed	motion_frame_retry		src/game/motion.c:motion_frame_retry	engine finds anim [%s] '%s' %X missing for object [%s]
@@ -1366,31 +1366,31 @@ addr	size	kind	status	name	match	src	hint
 00456b60	809	game	reversed	fn_player		src/game/player.c:player_logic	no live player - must stop
 00456e90	2112	game	reversed	_player_Gateway		src/game/player_icb.c:player_gateway_icb	health_pack
 004576d0	10	game	reversed	_player_Set_state		src/game/player.c:player_hold	
-004576e0	23	game	reversed			src/game/player_icb.c:go_to	
+004576e0	23	game	reversed			src/game/player_moves.c:pm_go_to	
 00457700	7	game	reversed	_player_Push_state		src/game/player.c:player_hold	
 00457710	7	game	reversed	_player_Return_to_previous_state		src/game/speech.c:speech_end	
-00457720	494	game	reversed			src/game/player_icb.c:join	Soft_start_new_mode_no_link missing anim caps %s
-00457910	533	game	reversed			src/game/player_icb.c:start_in_step	start_new_mode missing anim caps %s
-00457b30	129	game	reversed	_player_Start_new_mode		src/game/player_icb.c:start	start_new_mode missing anim caps %s
-00457bc0	239	game	reversed			src/game/player_icb.c:start_easy	start_new_mode missing anim caps %s
-00457cb0	95	game	reversed			src/game/player_icb.c:show_first	Set_to_first_frame missing anim caps %s
-00457d10	165	game	reversed			src/game/player_icb.c:start_still_reverse	Set_to_last_frame missing anim caps %s
-00457dc0	92	game	reversed			src/game/player_icb.c:start_still	
-00457e20	42	game	reversed			src/game/player_icb.c:start_still_reverse	
-00457e50	201	game	reversed			src/game/player_icb.c:start_reverse	Hard_start_reverse_new_mode missing anim caps %s
-00457f20	855	game	reversed			src/game/player_icb.c:start_nearer	L:\cpp\px\engine\player.cpp
+00457720	494	game	reversed			src/game/player_moves.c:pm_join	Soft_start_new_mode_no_link missing anim caps %s
+00457910	533	game	reversed			src/game/player_moves.c:pm_start_in_step	start_new_mode missing anim caps %s
+00457b30	129	game	reversed	_player_Start_new_mode		src/game/player_moves.c:pm_start	start_new_mode missing anim caps %s
+00457bc0	239	game	reversed			src/game/player_moves.c:pm_start_easy	start_new_mode missing anim caps %s
+00457cb0	95	game	reversed			src/game/player_moves.c:pm_show_first	Set_to_first_frame missing anim caps %s
+00457d10	165	game	reversed			src/game/player_moves.c:pm_start_still_reverse	Set_to_last_frame missing anim caps %s
+00457dc0	92	game	reversed			src/game/player_moves.c:pm_start_still	
+00457e20	42	game	reversed			src/game/player_moves.c:pm_start_still_reverse	
+00457e50	201	game	reversed			src/game/player_moves.c:pm_start_reverse	Hard_start_reverse_new_mode missing anim caps %s
+00457f20	855	game	reversed			src/game/player_moves.c:pm_start_nearer	L:\cpp\px\engine\player.cpp
 00458280	1212	game	reversed			src/game/player_icb.c:striking	L:\cpp\px\engine\player.cpp
-00458740	172	game	reversed			src/game/player_icb.c:play_fast	
-004587f0	238	game	reversed			src/game/player_icb.c:play_anim	
-004588e0	140	game	reversed			src/game/player_icb.c:play_easy	
-00458970	123	game	reversed			src/game/player_icb.c:play_still	
-004589f0	35	game	reversed			src/game/player_icb.c:play_still_reverse	
-00458a20	96	game	reversed			src/game/player_icb.c:play_reverse	
+00458740	172	game	reversed			src/game/player_moves.c:pm_play_fast	
+004587f0	238	game	reversed			src/game/player_moves.c:pm_play_anim	
+004588e0	140	game	reversed			src/game/player_moves.c:pm_play_easy	
+00458970	123	game	reversed			src/game/player_moves.c:pm_play_still	
+004589f0	35	game	reversed			src/game/player_moves.c:pm_play_still_reverse	
+00458a20	96	game	reversed			src/game/player_moves.c:pm_play_reverse	
 00458a80	594	game	reversed			src/game/player_icb.c:on_stairs_running	stair correction system ran out of space - please tell Tony
 00458ce0	1210	game	reversed			src/game/player_icb.c:on_stairs	stair correction system ran out of space - please tell Tony
 004591a0	367	game	reversed			src/game/player_icb.c:stood_on_stairs	
 00459310	134	game	reversed			src/game/player_icb.c:leave_stairs	
-004593a0	241	game	reversed			src/game/player_icb.c:stair_history	Stair [%s]
+004593a0	241	game	reversed			src/game/player_moves.c:pm_stair_history	Stair [%s]
 004594a0	877	game	reversed			src/game/player_icb.c:on_ladder	
 00459810	178	game	reversed			src/game/player_icb.c:sliding	
 004598d0	603	game	reversed			src/game/player_icb.c:aiming	

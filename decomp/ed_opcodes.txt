@@ -19,8 +19,8 @@
 16	0042d830	fn_play_generic_anim
 17	00435af0	fn_set_interact
 18	00435b10	fn_stop_interact
-19	00433750	
-20	00433770	
+19	00433750	fn_use_prop
+20	00433770	fn_use_prop_custom
 21	00431950	fn_register_for_event
 22	00431970	fn_unregister_for_event
 23	00431990	fn_register_object_for_event
@@ -153,8 +153,8 @@
 150	0040d4b0	fn_add_interaction_to_chi_history
 151	00435eb0	fn_snap_to_nico_y
 152	00406960	fn_inherit_prop_anim_height_id
-153	00433810	
-154	00433830	
+153	00433810	fn_go_to_prop_custom
+154	00433830	fn_go_to_prop
 155	0040d4d0	fn_get_chi_mode
 156	00435ed0	fn_set_interacting
 157	00435ef0	
@@ -238,8 +238,8 @@
 235	00431e10	
 236	00431e30	fn_sound_suspend
 237	00431e50	fn_sound_unsuspend
-238	00433870	
-239	00433890	
+238	00433870	fn_use_prop_custom_stay
+239	00433890	fn_use_prop_stay
 240	004361f0	fn_set_texture
 241	00436210	
 242	00436230	

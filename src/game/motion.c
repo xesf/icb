@@ -165,6 +165,50 @@ static int player_stairs(Session *s, const ObjectLogic *L, float x, float y, flo
     return 0;
 }
 
+/* ED 0x408ba0 (part): within 45 of the line. Up to 100 past an end of it,
+ * facing within a fifth of a turn, the player is moved 10 along the line
+ * towards it, so that stairs are easy to meet. */
+static int player_stairs_ed(Session *s, ObjectLogic *L, float x, float y, float z, int *result)
+{
+    Mega *m = L->mega;
+    uint32_t i;
+
+    for (i = 0; i < s->stairs.count; i++) {
+        const Stair *t = &s->stairs.s[i];
+        double dist = fabs((double)t->nx * x + (double)t->nz * z - t->c), across = (double)t->nz * x;
+        double along = (double)t->nx * z, a = along - across - t->a, b = across - along - t->b, d, to;
+
+        if (!t->live || y != t->y || !(dist < 45.0 || (!t->is_stair && !t->up && (float)dist < 50.0f)))
+            continue;
+        d = (double)L->pan - t->pan;
+        if (d > 0.5)
+            d -= 1.0;
+        else if (d < -0.5)
+            d += 1.0;
+        if (a < 0.0 || b < 0.0) {
+            if (a < -100.0 || (a >= 0.0 && b < -100.0))
+                continue;
+            if (fabs(d) > 0.2)
+                return 0;
+            L->pan = t->pan;
+            to = ((double)t->pan + (a < 0.0 ? 0.25 : 0.75)) * TWO_PI;
+            m->x = (float)(sin(to) * 10.0 + m->x);
+            m->z = (float)(cos(to) * 10.0 + m->z);
+            *result = MOTION_STAIRS;
+            return 1;
+        }
+        if (m->weapon != 0) {
+            *result = MOTION_BLOCKED;
+            return 1;
+        }
+        if (fabs(d) < 0.1) {
+            *result = player_take_stairs_ed(s, i);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* ICB 0x409880 (part): the barriers that push the player aside, 10 out
  * from them, when it walks into them. */
 static int player_nudged(Session *s, const ObjectLogic *L, float x, float z, float radius)
@@ -233,7 +277,7 @@ int motion_test(Session *s, uint32_t id, float x, float y, float z, int player)
     if (player) {
         if (m->motion == 1)
             radius = 35.0f;
-        if (player_stairs(s, L, x, y, z, &r))
+        if (s->game->el_dorado ? player_stairs_ed(s, L, x, y, z, &r) : player_stairs(s, L, x, y, z, &r))
             return r;
         if (player_nudged(s, L, x, z, radius))
             return MOTION_STAIRS;

@@ -121,6 +121,8 @@ typedef struct {
     uint8_t  stair_left;       /* +606: the left foot is next */
     uint8_t  stair_climbed;    /* +607: a step was climbed: the height changes */
     uint8_t  stair_began_up;   /* +608: got on at the foot */
+    uint8_t  stair_wait;       /* ED +670: cycles hung still on a ladder */
+    uint8_t  stair_shadows;    /* ED: whether it cast a shadow before the ladder */
     uint8_t  stair_place;      /* +611: which of stair_at it is at */
     struct { float x, z; uint8_t used; } stair_at[PLAYER_STAIR_PLACES];   /* +88 */
     uint8_t  sidled;           /* ICB 0x4cc470: turned away from a character last cycle */
@@ -178,8 +180,11 @@ void player_new_frame(Player *p);
 int  player_logic(struct Session *s);
 /* ICB 0x456e90 (player_icb.c): one cycle of the state machine. */
 int player_gateway_icb(struct Session *s);
+/* ED 0x457840 (player_ed.c). */
+int player_gateway_ed(struct Session *s);
 /* The player steps onto stairs or a ladder; a MOTION_ result. */
 int player_take_stairs(struct Session *s, uint32_t index);
+int player_take_stairs_ed(struct Session *s, uint32_t index);
 /* ICB 0x421dd0: onto a floor height within 15. */
 void player_snap_to_height(struct Session *s);
 /* ICB 0x456900: fn_prime_player_history. */

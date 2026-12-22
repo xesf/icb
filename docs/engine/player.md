@@ -2,9 +2,10 @@
 
 The player's script calls `fn_player()` (ICB op 12; the name is ours) in
 a loop. Each call runs one cycle of the player's control. Code:
-`src/game/player.c` for what both games share, from ICB `0x456b60`, and
-`src/game/player_icb.c` for In Cold Blood's controls and states. El
-Dorado's states are different; there the player only stands so far.
+`src/game/player.c` and `player_moves.c` for what both games share, from
+ICB `0x456b60`, `player_icb.c` for In Cold Blood's controls and states,
+and `player_ed.c` for El Dorado's. What follows is In Cold Blood's; the
+last section says what El Dorado does differently.
 
 ## One cycle (ICB `0x456b60`)
 
@@ -200,3 +201,32 @@ it is: crouched (state 7), armed (8) or not (0). It keeps that state as
 the previous one (+16). The second goes back to it. When a
 conversation ends, a talking player also goes back to its previous
 state.
+
+## El Dorado (`0x457840`)
+
+El Dorado's player cannot strike or aim. Its states (+92; our names):
+
+| State | |
+|---:|---|
+| 0, 1, 3 | stands, walks, runs |
+| 2, 4 | walks crouching, crouches |
+| 5, 6, 7, 8 | plays an animation, then goes to the state at +96: normally, through barriers, backwards, on the spot |
+| 9, 10, 11 | inventory, map, menu: not done |
+| 12, 13, 14 | on stairs: climbing, standing, turned round |
+| 15 to 18 | on a ladder: climbing, on at the top, off at the top, off at the foot |
+| 19 | has got up |
+
+- **Strides.** Walking and running are half strides, the right foot's
+  then the left's (mega +1333), as in routes (`route.md`). Both turn by
+  0.02 of a turn a cycle.
+- **Stopping** plays the stand of the foot that is down, from the
+  nearest frame.
+- **Crouching** is not possible in the outfits `barrel` and `dress`, nor
+  for Bibo. `fn_inventory_active(0)` takes away the inventory button.
+- **Meeting stairs** (`0x408ba0`) is easier: within 45 of the line, and
+  up to 100 past an end of it, facing within a fifth of a turn, the
+  player is moved 10 along it towards the stairs.
+- **Stairs** are always climbed two steps at a time. The player comes
+  off 30 further on, still walking.
+- **Ladders** count their rungs from the foot. There is no sliding. A
+  player that hangs still for 240 cycles goes the other way.

@@ -2,9 +2,9 @@
 /**
  * player.c
  *
- * What both games' players share: the target, footsteps and history. In
- * Cold Blood's states are in player_icb.c; El Dorado's player only
- * stands. Addresses are In Cold Blood's.
+ * What both games' players share: the target, footsteps and history. The
+ * states are in player_icb.c and player_ed.c. Addresses are In Cold
+ * Blood's.
  */
 #include "player.h"
 
@@ -387,75 +387,6 @@ int player_feet_heard(const Session *s, uint32_t id)
     return 0;   /* "fn_can_hear_players_feet says you should never see this" */
 }
 
-/* ICB 0x45bfe0: with a target and the interact button, the target's
- * interaction script runs; not at a lift, whose own script takes the
- * button. Without input: nothing. */
-static int interact(Session *s)
-{
-    Player *p = &s->player;
-
-    if (!(p->buttons & PLAYER_BUTTON_INTERACT))
-        p->latch_interact = 0;
-    return 1;
-}
-
-/* ED 0x459900: standing, as ICB's without the height snap, footsteps
- * and weapon check; the next stride starts with the right foot. */
-static int stood_ed(Session *s)
-{
-    Player *p = &s->player;
-    ObjectLogic *L = &s->logic[s->player_id];
-    Mega *m = L->mega;
-
-    p->step_count = 0;              /* ED player +668 */
-    L->anim = anim_slots(1)->stand;
-    m->motion = 0;                  /* ED 0x43df40 */
-    p->moved = 1;
-    m->right_stride = 1;
-    if (!p->latch_forward && p->momentum == PLAYER_FORWARD) {
-        fprintf(stderr, "player: walking is not reversed\n");
-        return 0;
-    }
-    if (p->momentum == PLAYER_STOP)
-        p->latch_forward = 0;
-    if (p->turn != 0 || p->buttons != 0) {
-        fprintf(stderr, "player: input is not reversed\n");
-        return 0;
-    }
-    L->anim_step = 0;
-    p->latch_inventory = 0;         /* ED 0x457170, player +654 */
-    return 0;
-}
-
-/* ED 0x457840: ICB's gateway; standing runs after the interact check
- * only (no attack). */
-static int gateway_ed(Session *s)
-{
-    Player *p = &s->player;
-    int again;
-
-    /* States 9 to 11 are the inventory and the menus. */
-    if (p->state < 9 || p->state > 11)
-        p->held_44 = p->held_48;
-    /* ED 0x45b750 reads the controls here: none. */
-    p->turn = 0;
-    p->buttons = 0;
-    for (;;) {
-        switch (p->state) {
-        case PLAYER_STOOD:
-            if (!interact(s))
-                return SCRIPT_FN_TERMINATE;
-            again = stood_ed(s);
-            break;
-        default:
-            fprintf(stderr, "player: state %d is not reversed\n", p->state);
-            return SCRIPT_FN_REPEAT;
-        }
-        if (again != 1)
-            return SCRIPT_FN_REPEAT;
-    }
-}
-
 /* ICB 0x456b60, ED 0x457530. */
 int player_logic(Session *s)
 {
@@ -479,7 +410,7 @@ int player_logic(Session *s)
             p->crumb_last[2] = m->z;
         }
     }
-    rc = s->game->el_dorado ? gateway_ed(s) : player_gateway_icb(s);
+    rc = s->game->el_dorado ? player_gateway_ed(s) : player_gateway_icb(s);
     player_find_target(s);
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     /* Onto another floor (at a floor height): remember it, and where the
