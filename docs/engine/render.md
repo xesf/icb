@@ -365,3 +365,14 @@ rectangles moved by `0x46b5e0`), the props (`0x46b640`) and the
 characters with the scenery over them (`0x476450`). We move the
 finished frame instead, and fill the strip it uncovers with black;
 the original does not draw that strip.
+
+## Sparkles
+
+An object can have a sparkle: `fn_set_sparkle(x, y, z)` (ICB op 412, our
+name) keeps the point as an offset from the object (logic +192, +194,
++196) and turns it on (+206); `fn_stop_sparkle` (413) turns it off. The
+state is kept, but nothing is drawn yet. In the original (ICB
+`0x46d140`), a counter shared by all sparkles runs from 0 to 31, and on
+its first 12 frames every sparkling object in view gets a 32 × 32 image
+added to the picture at that point. The images (six) are in the
+executable, at `0x4bbd40`.

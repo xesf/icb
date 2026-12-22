@@ -362,8 +362,8 @@
 359	0042a540	fn_sfx_volume_pan
 360	0042af50	fn_set_footstep_sfx
 361	0042af70	fn_set_floor_footstep_sfx
-362	0042af90	
-363	0042afb0	
+362	0042af90	fn_set_footstep_weight
+363	0042afb0	fn_set_special_footsteps
 364	00472bc0	fn_speak_reverse_custom_anim
 365	00472be0	fn_speak_end_custom
 366	0042c180	fn_register_platform_coords
@@ -412,8 +412,8 @@
 409	00466fb0	
 410	00422950	fn_preload_generic_anim
 411	00422970	fn_preload_custom_anim
-412	00441200	
-413	00441220	
+412	00441200	fn_set_sparkle
+413	00441220	fn_stop_sparkle
 414	00441b10	fn_missing_routine
 415	00441b10	fn_missing_routine
 416	00441b10	fn_missing_routine

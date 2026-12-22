@@ -638,15 +638,15 @@ addr	size	kind	status	name	match	src	hint
 0042af00	23	game	todo				
 0042af20	28	game	reversed	fn_speak_deallocate_music		src/game/opcodes.c:fn_speak_deallocate_music	our name
 0042af40	14	game	todo				Font_test not yet supported on the PC
-0042af50	24	game	todo	op_fn_set_footstep_sfx			optable[360]@4c69d8
-0042af70	24	game	todo	op_fn_set_floor_footstep_sfx			optable[361]@4c69d8
-0042af90	24	game	todo				optable[362]@4c69d8
-0042afb0	24	game	todo				optable[363]@4c69d8
+0042af50	24	game	reversed	op_fn_set_footstep_sfx		src/game/opcodes.c:fn_set_footstep_sfx	optable[360]@4c69d8
+0042af70	24	game	reversed	op_fn_set_floor_footstep_sfx		src/game/opcodes.c:fn_set_floor_footstep_sfx	optable[361]@4c69d8
+0042af90	24	game	reversed	op_fn_set_footstep_weight		src/game/opcodes.c:fn_set_footstep_weight	optable[362]@4c69d8
+0042afb0	24	game	reversed	op_fn_set_special_footsteps		src/game/opcodes.c:fn_set_special_footsteps	optable[363]@4c69d8
 0042afd0	33	game	reversed	fn_set_footstep_sfx		src/game/opcodes.c:fn_set_footstep_sfx	op 360, our name: session +137176 = hash
 0042b000	271	game	reversed	fn_set_floor_footstep_sfx		src/game/opcodes.c:fn_set_floor_footstep_sfx	trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s); op 361, our name: special +137180, ladder +137184, floors +137188 (count +137444)
-0042b110	107	game	todo				Cant set footstep weight for non-mega %s\n
-0042b180	130	game	todo				Cant set special footsteps for non-mega %s\n
-0042b210	770	game	todo				L:\cpp\px\engine\footstep.cpp
+0042b110	107	game	reversed	fn_set_footstep_weight		src/game/opcodes.c:fn_set_footstep_weight	Cant set footstep weight for non-mega %s\n; op 362, our name: mega +1357
+0042b180	130	game	reversed	fn_set_special_footsteps		src/game/opcodes.c:fn_set_special_footsteps	Cant set special footsteps for non-mega %s\n; op 363, our name: mega +1358
+0042b210	770	game	reversed	footstep_cycle		src/game/footstep.c:footstep_cycle	L:\cpp\px\engine\footstep.cpp; our name
 0042b520	24	game	reversed	op_fn_set_voxel_image_path		src/game/opcodes.c:fn_set_voxel_image_path	optable[4]@4c69d8
 0042b540	24	game	todo	op_fn_do_nothing			optable[0]@4c69d8
 0042b560	24	game	reversed	op_fn_create_mega		src/game/opcodes.c:fn_create_mega	optable[1]@4c69d8
@@ -1125,10 +1125,10 @@ addr	size	kind	status	name	match	src	hint
 004411a0	24	game	todo				optable[301]@4c69d8
 004411c0	24	game	todo	op_fn_set_dynamic_light			optable[343]@4c69d8
 004411e0	24	game	todo	op_fn_set_mega_dynamic_light			optable[344]@4c69d8
-00441200	24	game	todo				optable[412]@4c69d8
-00441220	24	game	todo				optable[413]@4c69d8
-00441240	255	game	todo				Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d
-00441340	21	game	todo				
+00441200	24	game	reversed	op_fn_set_sparkle		src/game/opcodes.c:fn_set_sparkle	optable[412]@4c69d8
+00441220	24	game	reversed	op_fn_stop_sparkle		src/game/opcodes.c:fn_stop_sparkle	optable[413]@4c69d8
+00441240	255	game	reversed	fn_set_sparkle		src/game/opcodes.c:fn_set_sparkle	Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d; op 412, our name: offset logic +192, on +206
+00441340	21	game	reversed	fn_stop_sparkle		src/game/opcodes.c:fn_stop_sparkle	op 413, our name
 00441360	183	game	todo				
 00441420	291	game	todo				
 00441550	73	game	reversed	fn_set_to_exclusive_coords		src/game/opcodes.c:fn_set_to_exclusive_coords	terminal misuse of fn_set_to_exclusive_coords; op 229, our name: mega +1332 = 1
@@ -1631,7 +1631,7 @@ addr	size	kind	status	name	match	src	hint
 0046c760	2072	game	reversed	draw_props		src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 0046cf80	120	game	reversed	relocate_prop_state		src/gfx/props.c:at	
 0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
-0046d140	501	game	todo				
+0046d140	501	game	named	draw_sparkles			our name: 12 of every 32 frames, a 32x32 image from the executable added at the sparkle point of each object in view
 0046d340	2898	game	named				draws the weather particles
 0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
 0046e4c0	326	game	todo				

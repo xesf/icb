@@ -33,8 +33,8 @@ A sound is made when an object starts a sound effect (ICB `0x4708a0`):
   own sfx (`fn_set_sfx`) or `door_test`;
 - a script's `fn_object_sfx` and `fn_sfx_from_object` (but not a sound
   with no object, or placed relative to a prop);
-- gunshots, ricochets and footsteps (`"foot"`), which come with shooting
-  and animation, not done yet.
+- footsteps (`"foot"`, `footsteps.md`);
+- gunshots and ricochets, which come with shooting, not done yet.
 
 It is made once, when the effect starts, at the object's position. The
 last 24 different names are remembered with where they were made

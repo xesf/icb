@@ -361,6 +361,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     s->megas[s->mega_count].speech_colour[1] = 230;
     s->megas[s->mega_count].speech_colour[2] = 230;
     s->megas[s->mega_count].anim_speed = 1;
+    s->megas[s->mega_count].foot_weight = 100;
     s->megas[s->mega_count].shadows = 1;
     s->megas[s->mega_count].next_anim = anim_slots(s->game->el_dorado)->none;
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
@@ -1877,6 +1878,93 @@ static int fn_set_floor_footstep_sfx(void *ctx, ScriptValue *result, ScriptValue
         s->footstep_floor[s->footstep_floor_count].sfx = sfx;
         s->footstep_floor_count++;
     }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42b110 (op 362), ED 0x435490 (278): fn_set_footstep_weight (our
+ * name)(percent). How loud this character's steps are, 0 to 200. */
+static int fn_set_footstep_weight(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+    int32_t weight = (int32_t)params[0];
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "Cant set footstep weight for non-mega %s\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (weight < 0 || weight > 200)
+        fprintf(stderr, "Cant set %s footstep weight to %d, allowed range is 0-200%%\n", cur_name(ctx), weight);
+    m->foot_weight = (uint8_t)weight;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42b180 (op 363), ED 0x435500 (279): fn_set_special_footsteps
+ * (our name)(on). This character steps with the session's special sound,
+ * whatever the floor. */
+static int fn_set_special_footsteps(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL) {
+        fprintf(stderr, "Cant set special footsteps for non-mega %s\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (params[0] && s->footstep_special == 0)
+        fprintf(stderr, "Mega %s set special footstep on but no special footstep has been specified\n", cur_name(ctx));
+    m->special_footsteps = params[0] != 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441240 (op 412): fn_set_sparkle (our name)(x, y, z). A sparkle
+ * shows at this point of the world, kept as an offset from the object,
+ * so it moves with it. */
+static int fn_set_sparkle(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    int mega = L->image_type == 1 && L->mega != NULL, i;
+    int32_t at[3], d;
+
+    (void)result;
+    at[0] = (int32_t)(mega ? L->mega->x : L->prop_x);
+    at[1] = (int32_t)(mega ? L->mega->y : L->prop_y);
+    at[2] = (int32_t)(mega ? L->mega->z : L->prop_z);
+    d = (int32_t)params[0] - at[0];
+    if (d > 32000 || d < -32000)   /* only x is checked */
+        fprintf(stderr, "Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d\n",
+                (int32_t)params[0], (int32_t)params[1], (int32_t)params[2], at[0], at[1], at[2]);
+    for (i = 0; i < 3; i++)
+        L->sparkle_offset[i] = (int16_t)((int32_t)params[i] - at[i]);
+    L->sparkle = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441340 (op 413): fn_stop_sparkle (our name)(). */
+static int fn_stop_sparkle(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->sparkle = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x433500 (op 56): fn_forget_icon_choice (our name)(). The icon
+ * chosen in a menu (ED 0x5e7114) is not chosen any more. */
+static int fn_forget_icon_choice(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->speech.selected = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x4334a0 (op 57): fn_is_icon_chosen (our name)(). */
+static int fn_is_icon_chosen(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->speech.selected;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -3694,6 +3782,12 @@ static const struct {
     { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },
     { "fn_set_footstep_sfx", fn_set_footstep_sfx },
     { "fn_set_floor_footstep_sfx", fn_set_floor_footstep_sfx },
+    { "fn_set_footstep_weight", fn_set_footstep_weight },
+    { "fn_set_special_footsteps", fn_set_special_footsteps },
+    { "fn_set_sparkle", fn_set_sparkle },
+    { "fn_stop_sparkle", fn_stop_sparkle },
+    { "fn_forget_icon_choice", fn_forget_icon_choice },
+    { "fn_is_icon_chosen", fn_is_icon_chosen },
     { "fn_play_music", fn_play_music },
     { "fn_set_anim_set", fn_set_anim_set },
     { "fn_set_objects_lvar_value", fn_set_objects_lvar_value },

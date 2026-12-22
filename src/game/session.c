@@ -13,6 +13,7 @@
  * not restarted by being chosen again.
  */
 #include "session.h"
+#include "footstep.h"
 #include "motion.h"
 #include "custom.h"
 #include "../core/clu.h"
@@ -599,7 +600,7 @@ static void case_cycle(Session *s)
 /* After its logic, or instead of it while asleep, a running character
  * moves (not yet), finds its floor, checks whether it is in view, and
  * goes to sleep if it is held off camera. Part of ICB 0x469fa0. Not done
- * yet here: footsteps, idle animations (0x46aff0) and the per-character
+ * yet here: idle animations (0x46aff0) and the per-character
  * animation update (0x408f10). */
 static void mega_update(Session *s)
 {
@@ -610,6 +611,8 @@ static void mega_update(Session *s)
         return;
     if (L->mode == LOGIC_MODE_SCRIPT && L->turning)
         route_turn(s);   /* ICB 0x468b80 */
+    if (L->mode == LOGIC_MODE_SCRIPT)
+        footstep_cycle(s);
     /* ICB 0x442280 (part): in script mode and in view, its own lamp
      * burns a cycle and its spent case flies on. */
     if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id)) {

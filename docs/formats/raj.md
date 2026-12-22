@@ -34,7 +34,9 @@ character has one, instead of the weapon set.
 | 0 | 2 | signed: where the legs are in the stride (our guess). Routing starts a new animation on the frame whose value is nearest (ICB `0x434b60`) |
 | 2 | 2 | not read (signed) |
 | 4 | 1 | number of markers |
-| 5 | 3 | not read |
+| 5 | 1 | not 0: one foot comes down on this frame (`docs/engine/footsteps.md`) |
+| 6 | 1 | the same for the other foot |
+| 7 | 1 | not read; always 255 |
 | 8 | 8 × n | the markers |
 
 Exactly one frame in each file has two markers; the others have one.

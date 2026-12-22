@@ -114,6 +114,11 @@ typedef struct {
     VoxImage vox;
     MegaBarriers route;        /* +0..+788: the barriers near it */
     uint8_t  anim_speed;       /* +1343: frames an easy animation moves per cycle; 1 at start */
+    /* Footsteps (footstep.c). */
+    uint8_t  foot_down;        /* +1356: a foot came down on the last frame */
+    uint8_t  foot_weight;      /* +1357: loudness, 0..200%; 100 at start */
+    uint8_t  special_footsteps;   /* +1358: steps with the session's special sound */
+    uint8_t  foot_volume;      /* ours: of the last step, 0..127; for playing it, not done yet */
     /* Turning on the spot (ICB 0x434990): what is left to turn (+796,
      * turns), the pan to end at (+800), which way (+1330: 1 clockwise
      * in pan terms, the pan going up) and the pan aimed at (+808). */
@@ -213,6 +218,10 @@ typedef struct {
     int32_t        looping;          /* +4 */
     int32_t        saved_looping;    /* +8 */
     int32_t        loop_counter;     /* +12 */
+    /* A sparkle (ops 412, 413): drawn at the object's place plus this
+     * offset (+192..+196) while on (+206). Not drawn yet (render.md). */
+    int16_t        sparkle_offset[3];
+    uint8_t        sparkle;
     /* +202: turning while it walks (route.c); then it is drawn at +176,
      * which follows the pan a tenth of a turn a cycle. */
     uint8_t        turning;
@@ -307,7 +316,7 @@ struct Session {
         float   x0, y, z0, x1, z1;  /* +4..+20: the area, at height y */
         float   dx, dz;             /* +24, +28: added every frame */
     } conveyor[10];
-    /* Footstep sounds (ops 360, 361; played by code not reversed yet):
+    /* Footstep sounds (ops 360, 361; footstep.c):
      * the default (+137176), on special floors (+137180), on ladders
      * (+137184), and per floor (+137188, up to 32; count +137444).
      * Hashes of sfx names. */

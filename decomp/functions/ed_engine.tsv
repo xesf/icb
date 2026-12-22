@@ -487,8 +487,8 @@ addr	size	kind	status	name	match	src	hint
 00433300	24	game	todo	op_fn_interact_choose	~004277a0		optable[184]@4b3e88
 00433320	24	game	todo	op_fn_destroy_icon_list	~004277c0		optable[100]@4b3e88
 00433340	24	game	todo				optable[55]@4b3e88
-00433360	24	game	todo				optable[57]@4b3e88
-00433380	24	game	todo				optable[56]@4b3e88
+00433360	24	game	reversed	op_fn_is_icon_chosen		src/game/opcodes.c:fn_is_icon_chosen	optable[57]@4b3e88
+00433380	24	game	reversed	op_fn_forget_icon_choice		src/game/opcodes.c:fn_forget_icon_choice	optable[56]@4b3e88
 004333a0	24	game	todo	op_fn_is_carrying_in_list			optable[43]@4b3e88
 004333c0	24	game	todo	op_fn_carrying_how_many_in_list			optable[140]@4b3e88
 004333e0	24	game	todo	op_fn_add_item_to_list			optable[41]@4b3e88
@@ -496,9 +496,9 @@ addr	size	kind	status	name	match	src	hint
 00433420	24	game	todo				optable[344]@4b3e88
 00433440	40	game	reversed	fn_is_carrying_in_list		src/game/opcodes.c:fn_is_carrying_in_list	op 43, our name
 00433470	35	game	reversed	fn_carrying_how_many_in_list		src/game/opcodes.c:fn_carrying_how_many_in_list	op 140, our name
-004334a0	35	game	todo				
+004334a0	35	game	reversed	fn_is_icon_chosen		src/game/opcodes.c:fn_is_icon_chosen	op 57, our name: 0x5e7114
 004334d0	36	game	todo				
-00433500	15	game	todo				
+00433500	15	game	reversed	fn_forget_icon_choice		src/game/opcodes.c:fn_forget_icon_choice	op 56, our name
 00433510	102	game	reversed	fn_add_item_to_list		src/game/opcodes.c:fn_add_item_to_list	inventory_icon\pc\; op 41, our name: closes the icon menu first
 00433580	48	game	reversed	fn_remove_item_from_list		src/game/opcodes.c:fn_remove_item_from_list	op 42, our name: closes the icon menu first
 004335b0	83	game	reversed	fn_add_icon_to_icon_list	00427b70	src/game/opcodes.c:fn_add_icon_to_icon_list	inventory_icon\pc\
@@ -564,15 +564,15 @@ addr	size	kind	status	name	match	src	hint
 00435220	113	game	todo	fn_preload_sting			fn_preload_sting(%s): Invalid sting name!
 004352a0	23	game	todo				
 004352c0	14	game	todo		~0042af40		Font_test not yet supported on the PC
-004352d0	24	game	todo	op_fn_set_footstep_sfx	~0042af50		optable[276]@4b3e88
-004352f0	24	game	todo	op_fn_set_floor_footstep_sfx	~0042af70		optable[277]@4b3e88
-00435310	24	game	todo				optable[278]@4b3e88
-00435330	24	game	todo				optable[279]@4b3e88
+004352d0	24	game	reversed	op_fn_set_footstep_sfx	0042af50	src/game/opcodes.c:fn_set_footstep_sfx	optable[276]@4b3e88
+004352f0	24	game	reversed	op_fn_set_floor_footstep_sfx	0042af70	src/game/opcodes.c:fn_set_floor_footstep_sfx	optable[277]@4b3e88
+00435310	24	game	reversed	op_fn_set_footstep_weight	0042af90	src/game/opcodes.c:fn_set_footstep_weight	optable[278]@4b3e88
+00435330	24	game	reversed	op_fn_set_special_footsteps	0042afb0	src/game/opcodes.c:fn_set_special_footsteps	optable[279]@4b3e88
 00435350	33	game	reversed	fn_set_footstep_sfx	0042afd0	src/game/opcodes.c:fn_set_footstep_sfx	
 00435380	271	game	reversed	fn_set_floor_footstep_sfx	0042b000	src/game/opcodes.c:fn_set_floor_footstep_sfx	trying to set more than the maximum (%d) amount of specific floor footsteps (trying %s=%s)
-00435490	107	game	todo		~0042b110		Cant set footstep weight for non-mega %s\n
-00435500	130	game	todo		~0042b180		Cant set special footsteps for non-mega %s\n
-00435590	1141	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+00435490	107	game	reversed	fn_set_footstep_weight	0042b110	src/game/opcodes.c:fn_set_footstep_weight	Cant set footstep weight for non-mega %s\n
+00435500	130	game	reversed	fn_set_special_footsteps	0042b180	src/game/opcodes.c:fn_set_special_footsteps	Cant set special footsteps for non-mega %s\n
+00435590	1141	game	reversed	footstep_cycle	0042b210	src/game/footstep.c:footstep_cycle	engine finds anim [%s] '%s' %X missing for object [%s]; tulio and miguel step on frame 2 of walk and run
 00435a10	24	game	todo	op_fn_get_found_object	~0042ba20		optable[321]@4b3e88
 00435a30	24	game	todo	op_fn_load_custom_anim	~0042bba0		optable[320]@4b3e88; op 320
 00435a50	24	game	todo	op_fn_set_weapon			optable[0]@4b3e88
@@ -1384,7 +1384,7 @@ addr	size	kind	status	name	match	src	hint
 0046a9e0	84	game	todo		~00471010		No free sounds! %s
 0046aa40	75	game	todo				
 0046aa90	569	game	named	_sfx_Register	004710c0		Registering sound whilst sound paused!\n
-0046acd0	81	game	todo				
+0046acd0	81	game	named	_sfx_Register_at_object	00471300		
 0046ad30	55	game	todo				
 0046ad70	84	game	todo				
 0046add0	58	game	todo				

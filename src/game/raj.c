@@ -79,6 +79,11 @@ int32_t raj_frame_leg(const uint8_t *raj, uint32_t f)
     return (int16_t)rd16(frame_at(raj, f));
 }
 
+int raj_foot(const uint8_t *raj, uint32_t f, int foot)
+{
+    return frame_at(raj, f)[5 + foot];
+}
+
 /* The engine reads the pan as 2 * pan / 4096. */
 float raj_org_pan(const uint8_t *raj, uint32_t f)
 {

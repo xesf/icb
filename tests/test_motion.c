@@ -143,6 +143,10 @@ int main(void)
     turn_size = make_raj(turn, 9, tx, tz, tpan);
     CHECK(raj_frames(walk, walk_size) == 3);
     CHECK(raj_frames(walk, 12) == 0);
+    /* A foot comes down on frame 1: byte +5 or +6. */
+    CHECK(!raj_foot(walk, 1, 0) && !raj_foot(walk, 1, 1));
+    walk[(walk[12] | walk[13] << 8) + 6] = 21;
+    CHECK(!raj_foot(walk, 1, 0) && raj_foot(walk, 1, 1) && !raj_foot(walk, 0, 1));
     m = raj_marker(walk, 0, 1);
     CHECK(m.type == RAJ_MARKER_INT0 && m.x == 7 && m.y == 150 && m.z == -40 && m.pan == 77);
     m = raj_marker(walk, 2, 0);

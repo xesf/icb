@@ -56,8 +56,8 @@
 53	0046c330	fn_speak_play_generic_anim
 54	0046c350	fn_speak_wait_for_everyone
 55	00433340	
-56	00433380	
-57	00433360	
+56	00433380	fn_forget_icon_choice
+57	00433360	fn_is_icon_chosen
 58	0042d710	
 59	00434ed0	fn_play_common_xa_music
 60	00445860	
@@ -278,8 +278,8 @@
 275	00434a90	fn_sfx_volume_pan
 276	004352d0	fn_set_footstep_sfx
 277	004352f0	fn_set_floor_footstep_sfx
-278	00435310	
-279	00435330	
+278	00435310	fn_set_footstep_weight
+279	00435330	fn_set_special_footsteps
 280	0046c550	fn_speak_reverse_custom_anim
 281	0046c570	
 282	00434a70	fn_sfx_from_object_restart

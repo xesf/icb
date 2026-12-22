@@ -41,6 +41,9 @@ void raj_org_xz(const uint8_t *raj, uint32_t f, int32_t *x, int32_t *z);
  * starts a new animation on the frame whose value is nearest the one
  * shown: by its use, where the legs are in the stride (our guess). */
 int32_t raj_frame_leg(const uint8_t *raj, uint32_t f);
+/* The byte at +5 (foot 0) or +6 (foot 1) of frame f: not 0 on the frame
+ * where that foot comes down. The engine only asks whether it is 0. */
+int raj_foot(const uint8_t *raj, uint32_t f, int foot);
 /* The origin's facing in turns, 0..1. */
 float raj_org_pan(const uint8_t *raj, uint32_t f);
 /* ICB 0x4330e0, the part that reads the file: the interaction marker's
