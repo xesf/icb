@@ -214,7 +214,8 @@ El Dorado's player cannot strike or aim. Its states (+92; our names):
 | 2, 4 | walks crouching, crouches |
 | 5, 6, 7, 8 | plays an animation, then goes to the state at +96: normally, through barriers, backwards, on the spot |
 | 9 | the inventory is open |
-| 10, 11 | map, menu: not done |
+| 10 | the map is up ([map.md](map.md)) |
+| 11 | the dice game ([dice.md](dice.md)); nothing puts the player in it |
 | 12, 13, 14 | on stairs: climbing, standing, turned round |
 | 15 to 18 | on a ladder: climbing, on at the top, off at the top, off at the foot |
 | 19 | has got up |

@@ -55,6 +55,15 @@ const uint8_t *bitmap_frame(const Bitmap *b, uint32_t frame, uint32_t *w, uint32
     return b->data + at + 16;
 }
 
+void bitmap_place(const Bitmap *b, uint32_t frame, int *x, int *y)
+{
+    uint32_t w, h;
+    const uint8_t *px = bitmap_frame(b, frame, &w, &h);
+
+    *x = px ? (int)(int32_t)get32(px - 16) : 0;
+    *y = px ? (int)(int32_t)get32(px - 12) : 0;
+}
+
 /* ICB 0x43ab60, with the colour key that the blit to the screen takes
  * out (0x47bd10). The menu's dark icons have every byte halved (part of
  * 0x43c5b0). */

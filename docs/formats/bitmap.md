@@ -15,7 +15,7 @@ A frame:
 
 | Offset | Size | Field |
 |---:|---:|---|
-| 0 | 8 | not read by the engine |
+| 0 | 8 | x and y of the frame in the whole picture. El Dorado's map uses them |
 | 8 | 4 | width |
 | 12 | 4 | height |
 | 16 | width × height | one palette index a pixel, rows from the top |

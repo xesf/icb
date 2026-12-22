@@ -58,7 +58,7 @@ void icon_menu_open(Session *s, const char *name, int escape, int supplies)
     m->first = (uint8_t)at;
     for (i = 0; i < l->icons; i++)
         m->count[i] = l->duplicates ? l->count[i] : 1;   /* 0x43b7d0 */
-    m->y = s->remora.up ? REST_Y : START_Y;
+    m->y = s->remora.up ? REST_Y : s->map == MAP_UP ? REST_Y_ED : START_Y;
     m->latch = 1;
     m->chosen = 0;
     m->escape = (uint8_t)escape;

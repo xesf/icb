@@ -92,8 +92,8 @@ static void inventory_button(Session *s)
 
 /* 0x457840, state 9: the inventory is open. Choosing the other friend
  * swaps the player: the script of the one played sees to it. Any other
- * icon is used on the target. The map opens a screen of its own (state
- * 10), not done yet. */
+ * icon is used on the target; the maps, with no target to use them on,
+ * open the map screen, but not during a conversation. */
 static int inventory(Session *s)
 {
     Player *p = &s->player;
@@ -114,8 +114,40 @@ static int inventory(Session *s)
     }
     if (!interact(s))
         return SCRIPT_FN_TERMINATE;
+    if ((icon_menu_chose(m, "map") || icon_menu_chose(m, "spainmap")) && !s->speech.active) {
+        if (p->latch_remora) {
+            if (!(p->buttons & PLAYER_BUTTON_REMORA))
+                p->latch_remora = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+        p->state = ED_PLAYER_MAP;   /* +100 keeps the state to go back to */
+        p->latch_remora = 1;
+        p->latch_interact = 1;
+        p->held_44 = 0;
+        s->map = MAP_OPENING;       /* 0x447290 */
+        return SCRIPT_FN_CONTINUE;
+    }
     p->state = p->previous;
     return SCRIPT_FN_CONTINUE;
+}
+
+/* 0x457840, state 10, with 0x446d30 and 0x446d40: the map is up until
+ * interact or inventory. */
+static int map(Session *s)
+{
+    Player *p = &s->player;
+
+    if (!(p->buttons & (PLAYER_BUTTON_INTERACT | PLAYER_BUTTON_INVENTORY))) {
+        p->latch_remora = 0;
+    } else if (!p->latch_remora) {
+        p->latch_remora = 1;
+        s->map = MAP_OFF;
+    }
+    if (s->map == MAP_OPENING)
+        s->map = MAP_UP;
+    if (s->map != MAP_UP)
+        p->state = p->previous;
+    return SCRIPT_FN_REPEAT;
 }
 
 static int wants_crouch(Session *s)
@@ -560,7 +592,7 @@ int player_gateway_ed(Session *s)
     Player *p = &s->player;
     int again;
 
-    if (p->state < ED_PLAYER_INVENTORY || p->state > ED_PLAYER_MENU)
+    if (p->state < ED_PLAYER_INVENTORY || p->state > ED_PLAYER_DICE)
         p->held_44 = p->held_48;
     player_read_controls_ed(s);
     for (;;) {
@@ -603,6 +635,8 @@ int player_gateway_ed(Session *s)
             if (again == SCRIPT_FN_TERMINATE)
                 return again;
             break;
+        case ED_PLAYER_MAP:
+            return map(s);
         case ED_PLAYER_STAIRS:
             again = on_stairs(s);
             break;

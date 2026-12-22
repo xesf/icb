@@ -152,6 +152,8 @@ void hud_move(Session *s)
     icon_menu_move(s);
     if (!g->el_dorado)
         remora_move(s);
+    else if (s->dice.up == DICE_UP)
+        dice_move(s);
     /* 0x46d140, 0x939dc8: 12 frames on and 21 off. */
     g->sparkle_count = g->sparkle_count >= 32 ? 0 : g->sparkle_count + 1;
     g->bar.visible = 0;
@@ -351,6 +353,79 @@ static void draw_pickup(const Hud *h, const IconMenu *m, uint32_t *screen)
         bitmap_draw(&b, 0, screen, 570, 420, 59, 39, clear, 0);
 }
 
+/* ED 0x446ec0 and 0x4472e0: the map, with the places reached so far
+ * (global "location", 1 to 5); the last brings a sixth picture. */
+static void draw_map(const Hud *h, const Session *s, uint32_t *screen)
+{
+    int32_t reached = globals_get(&s->game->globals, hash_string("location"), "location", 1), i;
+    uint32_t clear = BITMAP_OPAQUE;
+    Bitmap b;
+
+    fill(screen, 0, 639, 0, 479, 0);
+    if (open_icon(h, "transparent_ref", &b))
+        clear = bitmap_colour(&b, 0);
+    if (hud_open_art(h, "remora\\pc\\eldorado_map.bitmap_pc", &b))
+        bitmap_draw(&b, 0, screen, 0, 0, 640, 480, clear, 0);
+    if (reached > 5)
+        fprintf(stderr, "Illegal value for global [location]\n");
+    if (!hud_open_art(h, "remora\\pc\\map_locations.bitmap_pc", &b))
+        return;
+    for (i = 0; i < (reached < 5 ? reached : 6); i++) {
+        int x, y;
+
+        bitmap_place(&b, (uint32_t)i, &x, &y);
+        bitmap_draw(&b, (uint32_t)i, screen, x, y, 640, 480, bitmap_colour(&b, 0), 0);
+    }
+}
+
+/* ED 0x4151b0: an icon of the dice game. Those in play are lit, and only
+ * once the row is up. */
+static void draw_die_icon(const Hud *h, const Bitmap *font, const Dice *d, uint32_t *screen, int icon, int x)
+{
+    static const char *const name[DICE_ICONS] = { "peseta_pot", "roll_1", "roll_2",     "roll_3",     "roll_4",
+                                                  "roll_5",     "roll_6", "up",         "down",       "tulio_gold",
+                                                  "one_peseta", "two_pesetas", "three_pesetas", "four_pesetas" };
+    int lit = !d->sliding && (icon <= DICE_ICON_ROLL_6 || icon == DICE_ICON_GOLD || icon == d->cursor);
+    int32_t at;
+    Bitmap b;
+    char n[16];
+
+    if (open_icon(h, name[icon], &b))
+        bitmap_draw(&b, 0, screen, x, d->y, 59, 60, bitmap_colour(&b, 0), !lit);
+    if (!lit)
+        return;
+    if (icon == d->cursor && h->text.count &&
+        (at = linked_find_hash(&h->text, hash_string(name[icon]))) >= 0) {
+        uint32_t size;
+
+        draw_label(font, screen, (const char *)linked_item(&h->text, (uint32_t)at, &size), x, d->y - 17, 300, NULL, 1);
+    }
+    if (icon == DICE_ICON_GOLD || icon == DICE_ICON_POT) {
+        snprintf(n, sizeof(n), "%d", (int)(icon == DICE_ICON_GOLD ? d->mine : d->pot));
+        draw_label(font, screen, n, x + 40, d->y + 5, 300, NULL, 1);
+    }
+}
+
+/* ED 0x4148e0 */
+static void draw_dice(const Hud *h, const Dice *d, uint32_t *screen)
+{
+    Bitmap font;
+    int i;
+
+    hud_open_art(h, "fonts\\pc\\futura.pcfont", &font);
+    if (d->tulio == 2) {
+        draw_die_icon(h, &font, d, screen, DICE_ICON_HIGHER, 4);
+        draw_die_icon(h, &font, d, screen, DICE_ICON_LOWER, 68);
+    } else if (d->tulio == 6) {
+        for (i = 0; i < 4 && i < d->mine; i++)
+            draw_die_icon(h, &font, d, screen, DICE_ICON_ONE + i, 4 + 64 * i);
+    }
+    draw_die_icon(h, &font, d, screen, d->die[0], 260);
+    draw_die_icon(h, &font, d, screen, d->die[1], 324);
+    draw_die_icon(h, &font, d, screen, DICE_ICON_POT, 484);
+    draw_die_icon(h, &font, d, screen, DICE_ICON_GOLD, 548);
+}
+
 /* ICB 0x47c2b0, ED 0x476290: the fade, then the bars. In In Cold Blood
  * a mixing fade leaves no time for the bars. In El Dorado what is faded
  * is a still, taken when the fade starts; the game goes on unseen. */
@@ -384,9 +459,13 @@ void hud_draw(Hud *h, const Session *s, uint32_t *screen)
     draw_overlay(h, s->game, screen);
     if (s->remora.shown)
         remora_draw(h, s, screen);   /* instead of the scene */
+    else if (s->map == MAP_UP)
+        draw_map(h, s, screen);
     else
         draw_line(h, s, screen);
     draw_menu(h, s, screen);
+    if (s->dice.up == DICE_UP)
+        draw_dice(h, &s->dice, screen);
     if (s->game->bar.visible)
         draw_bar(&s->game->bar, screen);
     if (!s->game->el_dorado) {

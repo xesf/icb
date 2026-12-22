@@ -3088,6 +3088,40 @@ static int fn_set_watch(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ED 0x4366b0 (body 0x43b260): op 339, fn_dice_game() (our name): Tulio
+ * plays Zaragoza until one of them has nothing left. */
+static int fn_dice_game(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    (void)params;
+    if (!L->looping) {
+        dice_open(s);
+        L->looping = 1;
+    }
+    player_read_controls(s);
+    dice_cycle(s, s->player.turn, s->player.buttons);
+    if (s->dice.up == DICE_UP)
+        return SCRIPT_FN_REPEAT;
+    L->looping = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x436710 (body 0x43b320): op 348, fn_close_map() (our name): and the
+ * player goes back to what it did before. */
+static int fn_close_map(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+
+    (void)result;
+    (void)params;
+    s->map = MAP_OFF;
+    s->player.state = s->player.previous;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ICB 0x429520 (body 0x42a1d0): op 308, fn_clear_remora_floor_ranges (our
  * name). Not used by the scripts. */
 static int fn_clear_remora_floor_ranges(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -4865,6 +4899,8 @@ static const struct {
     { "fn_chose_icon", fn_chose_icon },
     { "fn_close_icon_menu", fn_close_icon_menu },
     { "fn_send_mail", fn_send_mail },
+    { "fn_dice_game", fn_dice_game },
+    { "fn_close_map", fn_close_map },
     { "fn_new_script", fn_new_script },
     { "fn_is_remora_up", fn_is_remora_up },
     { "fn_clear_remora_page", fn_clear_remora_page },

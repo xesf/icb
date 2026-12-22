@@ -30,6 +30,8 @@ int bitmap_open(Bitmap *b, const uint8_t *data, uint32_t size);
 uint32_t bitmap_colour(const Bitmap *b, uint32_t i);
 /* A frame's pixels and size; NULL if there is no such frame. */
 const uint8_t *bitmap_frame(const Bitmap *b, uint32_t frame, uint32_t *w, uint32_t *h);
+/* Where a frame goes in the whole picture. */
+void bitmap_place(const Bitmap *b, uint32_t frame, int *x, int *y);
 /* Draws at most w x h pixels of a frame at x, y of a 640 x 480 screen
  * (0xAARRGGBB), without those of the colour `clear`; at half the
  * brightness if `dim`. */

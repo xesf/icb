@@ -259,10 +259,10 @@ const char *const ed_opnames[357] = {
     "fn_330", "fn_331", "fn_332",
     "fn_333", "fn_334", "fn_335",
     "fn_336", "fn_337", "fn_inventory_active",
-    "fn_339", "fn_340", "fn_341",
+    "fn_dice_game", "fn_340", "fn_341",
     "fn_radial_interact", "fn_link_interact_floors", "fn_close_icon_menu",
     "fn_345", "fn_346", "fn_347",
-    "fn_348", "fn_set_shadows", "fn_preload_megas_custom_anim",
+    "fn_close_map", "fn_set_shadows", "fn_preload_megas_custom_anim",
     "fn_set_shadows", "fn_missing_routine", "fn_missing_routine",
     "fn_missing_routine", "fn_missing_routine", "fn_missing_routine",
 };

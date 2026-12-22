@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "../core/hash.h"
+#include "player_moves.h"
 #include "session.h"
 
 uint8_t speech_default_colour[3] = { 255, 245, 100 };
@@ -116,8 +117,20 @@ int speech_status(Session *s, int32_t *result)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* A player who begins to talk puts the icon menu away, and in El Dorado
+ * the map. */
+static void put_away(Session *s, int32_t id)
+{
+    if (!is_player(s, id))
+        return;
+    if (s->game->el_dorado && s->player.state == ED_PLAYER_MAP)
+        s->map = MAP_OFF;
+    icon_menu_close(&s->game->menu);
+}
+
 /* ICB 0x472d30: fn_request_speech(scene), op 48. Waits while another
- * conversation goes on or the player is in the remora. */
+ * conversation goes on or the player is in the remora; in In Cold Blood
+ * others wait while the player has an icon menu open. */
 int speech_request(Session *s, const char *scene, int32_t *result)
 {
     Speech *sp = &s->speech;
@@ -126,6 +139,9 @@ int speech_request(Session *s, const char *scene, int32_t *result)
     uint32_t i;
 
     if (sp->active || (!s->game->el_dorado && s->player.state == PLAYER_REMORA))
+        return SCRIPT_FN_REPEAT;
+    put_away(s, (int32_t)s->cur_id);
+    if (!s->game->el_dorado && s->game->menu.active)
         return SCRIPT_FN_REPEAT;
     c->state = SPEECH_WAITING;
     sp->active++;
@@ -157,6 +173,7 @@ int speech_add_talker(Session *s, const char *name)
         fprintf(stderr, "tried to add non existent object [%s] to conversation\n", name);
         return SCRIPT_FN_CONTINUE;
     }
+    put_away(s, id);
     if (c->count >= talkers_max(s)) {
         fprintf(stderr, "fn_add_talker [%s] too many talkers\n", name);
         return SCRIPT_FN_CONTINUE;   /* the original writes past the list */

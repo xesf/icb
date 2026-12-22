@@ -198,18 +198,18 @@ addr	size	kind	status	name	match	src	hint
 00411ca0	1365	game	todo		~00413680		%d Lamps
 00412200	58	game	todo				
 00412240	5	thunk	todo				
-00412250	878	game	todo				
-004125c0	186	game	todo				
-00412680	73	game	todo				
-004126d0	8480	game	todo				zaragoza
-004147f0	18	game	todo				
-00414810	50	game	todo				This file is not searchable by name and was created as such (name %s)
-00414850	110	game	todo				
-004148c0	20	game	todo				
-004148e0	1614	game	todo				zaragoza
-00414f30	634	game	todo				inventory_icon\pc\
-004151b0	758	game	todo				
-004154b0	59	game	todo				
+00412250	878	game	reversed	dice_construct		src/game/hud.c:draw_die_icon	our name: the icons' names
+004125c0	186	game	reversed	dice_open		src/game/dice.c:dice_open	our name
+00412680	73	game	reversed	dice_throw		src/game/dice.c:throw_dice	our name
+004126d0	8480	game	reversed	dice_cycle		src/game/dice.c:dice_cycle	zaragoza; our name
+004147f0	18	game	reversed	linked_item_at		src/core/linked.c:linked_item	our name
+00414810	50	game	reversed	linked_find_name		src/core/linked.c:linked_find_hash	This file is not searchable by name and was created as such (name %s); our name
+00414850	110	game	reversed	object_var_find_name		src/script/object.c:object_var_find	our name
+004148c0	20	game	reversed	object_var_set_at		src/script/object.c:object_var_set	our name
+004148e0	1614	game	reversed	dice_draw		src/game/dice.c:dice_move	zaragoza; our name; drawn by hud.c:draw_dice
+00414f30	634	game	reversed	dice_load_icon		src/game/hud.c:draw_die_icon	inventory_icon\pc\; our name
+004151b0	758	game	reversed	dice_draw_icon		src/game/hud.c:draw_die_icon	our name
+004154b0	59	game	skip				frees the dice game's surfaces
 004154f0	134	game	todo				
 00415580	35	game	todo				
 004155b0	46	game	todo				
@@ -674,10 +674,10 @@ addr	size	kind	status	name	match	src	hint
 00436650	24	game	todo				optable[334]@4b3e88
 00436670	24	game	todo				optable[336]@4b3e88
 00436690	24	game	reversed	op_fn_inventory_active		src/game/opcodes.c:fn_inventory_active	optable[338]@4b3e88
-004366b0	24	game	todo				optable[339]@4b3e88
+004366b0	24	game	reversed	op_fn_dice_game		src/game/opcodes.c:fn_dice_game	optable[339]@4b3e88
 004366d0	24	game	todo	op_fn_radial_interact			optable[342]@4b3e88
 004366f0	24	game	todo	op_fn_link_interact_floors			optable[343]@4b3e88
-00436710	24	game	todo				optable[348]@4b3e88
+00436710	24	game	reversed	op_fn_close_map		src/game/opcodes.c:fn_close_map	optable[348]@4b3e88
 00436730	24	game	todo				optable[306]@4b3e88
 00436750	24	game	todo	op_fn_set_shadows			optable[349]@4b3e88; ops 349, 351
 00436770	192	game	reversed	_game_session_fn_create_mega	0042c440	src/game/opcodes.c:fn_create_mega	FN_create_mega
@@ -785,9 +785,9 @@ addr	size	kind	status	name	match	src	hint
 0043afa0	129	game	todo				.rap
 0043b030	129	game	todo				.revtex
 0043b0c0	403	game	todo				.raj
-0043b260	128	game	todo				
+0043b260	128	game	reversed	fn_dice_game		src/game/opcodes.c:fn_dice_game	op 339, our name
 0043b2e0	54	game	reversed	fn_link_interact_floors		src/game/opcodes.c:fn_link_interact_floors	our name
-0043b320	57	game	todo				
+0043b320	57	game	reversed	fn_close_map		src/game/opcodes.c:fn_close_map	op 348, our name
 0043b360	29	game	todo				
 0043b380	15	game	todo				
 0043b390	3	game	todo				
@@ -994,18 +994,18 @@ addr	size	kind	status	name	match	src	hint
 00446a30	372	game	todo		~00442570		%smovies\%s.bik
 00446bb0	284	game	todo				
 00446cd0	17	game	todo				\A\2DART
-00446cf0	54	game	todo				
-00446d30	12	game	todo				
-00446d40	112	game	todo				Invalid Map state
+00446cf0	54	game	skip				map constructor
+00446d30	12	game	reversed	_map_Close		src/game/player_ed.c:map	our name
+00446d40	112	game	reversed	_map_Cycle		src/game/player_ed.c:map	Invalid Map state; our name
 00446db0	86	game	reversed	_marker_GetMarker	004428c0	src/game/world.c:markers_find	
 00446e10	173	game	reversed	_marker_Initialise	00442920	src/game/world.c:markers_load	\n\n\n-------------*** Init marker file ***-------------
-00446ec0	177	game	todo	_map_SetUpMap			Entered _map::SetUpMap()
+00446ec0	177	game	reversed	_map_SetUpMap		src/game/hud.c:draw_map	Entered _map::SetUpMap()
 00446f80	712	game	reversed	clip_to_square	00464170	src/game/route.c:touches	
 00447250	60	game	todo				
-00447290	69	game	todo				
-004472e0	1048	game	todo				remora\pc\
-00447700	35	game	todo				
-00447730	45	game	todo				Closing down Map ...
+00447290	69	game	reversed	_map_Open		src/game/player_ed.c:inventory	our name
+004472e0	1048	game	reversed	_map_Load_picture		src/game/hud.c:draw_map	remora\pc\; our name
+00447700	35	game	reversed	_map_Draw		src/game/hud.c:draw_map	our name
+00447730	45	game	skip				Closing down Map ...; frees the map's surface
 00447760	139	game	todo				
 004477f0	24	game	reversed	op_fn_mega_interacts	~004429d0	src/game/opcodes.c:fn_mega_interacts	optable[81]@4b3e88
 00447810	24	game	todo	op_fn_mega_generic_interact	~004429f0		optable[121]@4b3e88

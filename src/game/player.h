@@ -109,7 +109,7 @@ typedef struct {
      * so holding a button acts once. */
     uint8_t  latch_back;       /* +590: never set */
     uint8_t  latch_forward;    /* +591: after a bump, forward must be let go first */
-    uint8_t  latch_remora;     /* +592 */
+    uint8_t  latch_remora;     /* +592; ED +652, for the map */
     uint8_t  latch_interact;   /* +593 */
     uint8_t  latch_attack;     /* +594 */
     uint8_t  latch_inventory;  /* +595 */

@@ -779,7 +779,7 @@ void session_frame(Session *s)
     if (cameras_direct(s))
         session_cycle(s);
     conveyors_cycle(s);
-    if (!s->remora.up) {   /* the Remora is drawn instead of the scene */
+    if (!s->remora.up && s->map != MAP_UP) {   /* they are drawn instead of the scene */
         stage_update(s);
         weather_move(s);
     }

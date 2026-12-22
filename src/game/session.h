@@ -33,6 +33,7 @@
 #include "hud.h"
 #include "chi.h"
 #include "remora.h"
+#include "dice.h"
 #include "fade.h"
 #include "micro.h"
 #include "../script/globals.h"
@@ -57,6 +58,11 @@
 /* 2..4: a character far from the player (in height) waits; 5..7: built-in
  * logic for simple animators, button-operated doors and automatic doors.
  * Not yet reversed. */
+
+/* El Dorado's map screen (Session.map). */
+#define MAP_OFF     0
+#define MAP_OPENING 1
+#define MAP_UP      2
 
 #define MEGA_MAX 24
 #define AUTO_INTERACT_MAX 20
@@ -389,6 +395,10 @@ struct Session {
     Chi          chi;                   /* +23852..+23936 (chi.c) */
     /* A global (ICB 0x8ea500) that the session's constructor resets. */
     Remora       remora;
+    /* El Dorado's own (globals in the original, reset by a new session):
+     * the map screen (0x5a7dc8) and the dice game. */
+    uint8_t      map;
+    Dice         dice;
     uint8_t      chi_registered;        /* +135805 */
     uint32_t     mega_count;
     uint32_t     cur_id;
