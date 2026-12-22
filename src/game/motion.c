@@ -389,10 +389,14 @@ int motion_face(Session *s, uint32_t id, float x, float z)
 
     m->face_pan = to;
     d = (double)to - L->pan;
-    /* Close enough: the original turns the head the rest of the way
-     * (a drawing matter). */
-    if (fabs(d) <= 0.1)
+    /* Close enough: the torso turns the rest of the way. */
+    if (fabs(d) <= 0.1) {
+        m->look.bone = 1;
+        m->look.speed = 128;
+        m->look.to[2] = (int16_t)(int32_t)(d * 4096.0);
         return 0;
+    }
+    m->look.to[2] = 0;
     if (d > 0.5)
         d -= 1.0;
     else if (d < -0.5)

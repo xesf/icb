@@ -9,6 +9,7 @@
  */
 #include "opcodes.h"
 #include "session.h"
+#include "look.h"
 #include "custom.h"
 #include "animate.h"
 #include "route.h"
@@ -362,6 +363,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     s->megas[s->mega_count].speech_colour[2] = 230;
     s->megas[s->mega_count].anim_speed = 1;
     s->megas[s->mega_count].foot_weight = 100;
+    s->megas[s->mega_count].height = 170;
     s->megas[s->mega_count].inventory_active = 1;
     s->megas[s->mega_count].shadows = 1;
     s->megas[s->mega_count].next_anim = anim_slots(s->game->el_dorado)->none;
@@ -1827,7 +1829,58 @@ static int fn_set_neck_bone(void *ctx, ScriptValue *result, ScriptValue *params)
         fprintf(stderr, "fn_set_neck_bone called by non mega %s\n", cur_name(ctx));
         return SCRIPT_FN_CONTINUE;
     }
-    m->bone_1758 = m->look_bone = (int16_t)(int8_t)params[0];
+    m->neck.bone = m->look.bone = (int16_t)(int8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40d5e0 (op 336), ED 0x40c8f0 (256): fn_set_neck_vector(x, y, z,
+ * speed). */
+static int fn_set_neck_vector(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    look_vector(ctx, (int32_t)CUR(ctx), (int32_t)params[0], (int32_t)params[1], (int32_t)params[2], (int32_t)params[3]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40d670 (op 337), ED 0x40c980 (257): fn_set_object_neck_vector (our
+ * name)(object, x, y, z, speed). */
+static int fn_set_object_neck_vector(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    look_vector(ctx, object_id(ctx, params[0]), (int32_t)params[1], (int32_t)params[2], (int32_t)params[3],
+                (int32_t)params[4]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40d370 (op 338), ED 0x40c6b0 (258): fn_simple_look (our name)
+ * (direction). */
+static int fn_simple_look(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    look_simple(ctx, (int32_t)CUR(ctx), (int32_t)params[0]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40d3e0 (op 339), ED 0x40c720 (259): fn_object_simple_look (our
+ * name)(object, direction). */
+static int fn_object_simple_look(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    look_simple(ctx, object_id(ctx, params[0]), (int32_t)params[1]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x40c660 (op 307): fn_set_mega_height(height). Where the player's
+ * eyes look for this character's head. */
+static int fn_set_mega_height(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m == NULL)
+        fprintf(stderr, "fn_set_mega_height called for %s which is not a mega!\n", cur_name(ctx));
+    else
+        m->height = (int32_t)params[0];
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -3871,6 +3924,11 @@ static const struct {
     { "fn_deactivate_stair_or_ladder", fn_deactivate_stair_or_ladder },
     { "fn_object_rerun_logic_context", fn_object_rerun_logic_context },
     { "fn_set_neck_bone", fn_set_neck_bone },
+    { "fn_set_neck_vector", fn_set_neck_vector },
+    { "fn_set_object_neck_vector", fn_set_object_neck_vector },
+    { "fn_simple_look", fn_simple_look },
+    { "fn_object_simple_look", fn_object_simple_look },
+    { "fn_set_mega_height", fn_set_mega_height },
     { "fn_set_to_exclusive_coords", fn_set_to_exclusive_coords },
     { "fn_set_footstep_sfx", fn_set_footstep_sfx },
     { "fn_set_floor_footstep_sfx", fn_set_floor_footstep_sfx },

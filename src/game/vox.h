@@ -76,6 +76,8 @@ void vox_init_custom(VoxImage *v, const char *anim, const char *custom, int use_
 void vox_keep_custom(VoxImage *v);
 /* The animation's .raj (the resource manager's Res_open), or NULL. */
 const uint8_t *vox_raj(const VoxImage *v, uint32_t type, uint32_t *size);
+/* A file of the outfit cluster by name, or NULL. */
+const uint8_t *vox_file(const VoxImage *v, const char *name, uint32_t *size);
 /* Frees the outfit clusters. */
 void vox_outfits_free(VoxOutfits *o);
 

@@ -171,3 +171,14 @@ const uint8_t *vox_raj(const VoxImage *v, uint32_t type, uint32_t *size)
         *size = e->size;
     return v->file->data + e->offset;
 }
+
+const uint8_t *vox_file(const VoxImage *v, const char *name, uint32_t *size)
+{
+    const CluEntry *e;
+
+    if (v->file == NULL || (e = clu_find(&v->file->clu, hash_string(name))) == NULL ||
+        e->offset > v->file->size || e->size > v->file->size - e->offset)
+        return NULL;
+    *size = e->size;
+    return v->file->data + e->offset;
+}

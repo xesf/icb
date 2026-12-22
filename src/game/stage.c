@@ -91,17 +91,6 @@ static uint32_t rd32(const uint8_t *p)
 }
 static RasterTexture textures[MEGA_MAX];
 
-static const uint8_t *outfit_file(const VoxImage *v, const char *name, uint32_t *size)
-{
-    const CluEntry *e;
-
-    if (v->file == NULL || (e = clu_find(&v->file->clu, hash_string(name))) == NULL ||
-        e->offset > v->file->size || e->size > v->file->size - e->offset)
-        return NULL;
-    *size = e->size;
-    return v->file->data + e->offset;
-}
-
 static const uint8_t *anim_rab(const VoxImage *v, uint32_t type, uint32_t *size)
 {
     const CluEntry *e;
@@ -203,6 +192,9 @@ void stage_update(Session *s)
             a->frame = L->anim_step < frames ? L->anim_step : frames - 1;
             model_place(&a->place, pos, raj_marker(raj, a->frame, 0).y, L->turning ? L->draw_pan : L->pan,
                         L->anim_pan);
+            a->turn[0] = m->neck;
+            a->turn[1] = m->jaw;
+            a->turn[2] = m->look;
             shot(m, a, raj);
             /* ICB 0x476450: the camera's ambient, plus the character's
              * own: a highlight (ICB 0x46b3d0) behind an option that is
@@ -253,23 +245,23 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             continue;
         v = &s->logic[a->id].mega->vox;
         rab = anim_rab(v, a->anim, &rab_size);
-        mesh_data = outfit_file(v, s->logic[a->id].mega->mesh, &mesh_size);
-        tex_data = outfit_file(v, s->logic[a->id].mega->texture, &tex_size);
+        mesh_data = vox_file(v, s->logic[a->id].mega->mesh, &mesh_size);
+        tex_data = vox_file(v, s->logic[a->id].mega->texture, &tex_size);
         if (rab == NULL || mesh_data == NULL || tex_data == NULL || (frames = rab_frames(rab, rab_size)) == 0)
             continue;
         if (!rap_read(&mesh, mesh_data, mesh_size) || !rab_frame(rab, rab_size, a->frame < frames ? a->frame : frames - 1, &f) ||
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
-        model_draw(&prims, &mesh, &f, &a->place, &proj, &a->lights, &textures[drawn]);
+        model_draw(&prims, &mesh, &f, a->turn, &a->place, &proj, &a->lights, &textures[drawn]);
         /* ICB 0x402a10: then its shadow. "Simple", the player's option
          * at start: one, straight down, taking 128 off each channel. */
         if (a->shadow && shadow_option == -1) {
             static const int32_t down[3] = { 0, -4096, 0 };
-            const uint8_t *shadow_data = outfit_file(v, "mesh_shadow.rap", &shadow_size);
+            const uint8_t *shadow_data = vox_file(v, "mesh_shadow.rap", &shadow_size);
             Rap shadow;
 
             if (shadow_data != NULL && rap_read(&shadow, shadow_data, shadow_size))
-                model_shadow(&prims, &mesh, &shadow, &f, &a->place, &proj, down, 0x80808080u, a->floor_y);
+                model_shadow(&prims, &mesh, &shadow, &f, a->turn, &a->place, &proj, down, 0x80808080u, a->floor_y);
         }
         /* ICB 0x401880: then the gun's flash and its spent case. */
         if (a->flash)

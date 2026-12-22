@@ -256,10 +256,10 @@
 253	00436270	fn_shadows_on
 254	00436290	fn_shadows_off
 255	004349b0	fn_do_nothing
-256	0040c560	
-257	0040c580	
-258	0040c5a0	
-259	0040c5c0	
+256	0040c560	fn_set_neck_vector
+257	0040c580	fn_set_object_neck_vector
+258	0040c5a0	fn_simple_look
+259	0040c5c0	fn_object_simple_look
 260	004362b0	
 261	004459a0	
 262	004459c0	

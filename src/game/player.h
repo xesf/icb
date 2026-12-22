@@ -30,6 +30,11 @@
 #define PLAYER_REMORA       20
 #define PLAYER_STRIKE       21   /* an unarmed blow (attack with no gun, ICB 0x456760) */
 
+/* What the player's look turn does (look.c, ICB 0x4cc474). */
+#define PLAYER_LOOK_NONE 0
+#define PLAYER_LOOK_AIM  1   /* the torso aims the gun */
+#define PLAYER_LOOK_HEAD 2   /* the head follows the target */
+
 /* Input bits (+28), from the keyboard or joystick (ICB 0x45c390). The
  * names are ours, from what the states do with them. */
 #define PLAYER_BUTTON_INTERACT  0x01
@@ -68,6 +73,7 @@ typedef struct {
     uint8_t  has_target;       /* +597: target is valid */
     uint8_t  target_low;       /* +598 */
     uint8_t  target_body;      /* +599: the target is a dead body, searched crouching */
+    int32_t  look;             /* ICB 0x4cc474: PLAYER_LOOK_*, what its look turn does */
     uint8_t  step_count;       /* +612: steps taken creeping */
     /* +613: the player stands at a lift's controls (lift.c); interact
      * then works the lift, not the target. Cleared by fn_player. */

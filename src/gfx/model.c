@@ -12,8 +12,7 @@
  *
  * Not done yet: the camera's real lights (ICB 0x43f6f0; the caller gives
  * lights of its own), the held object's mesh ("pose.rap") and its extra
- * bone, the shadow mesh, the neck and jaw bones the scripts turn, the
- * meshes' animated polygons, and the polygon types no mesh uses.
+ * bone, the meshes' animated polygons, and the polygon types no mesh uses.
  */
 #include "gfx/model.h"
 
@@ -280,7 +279,7 @@ typedef struct {
 } ScreenVertex;
 
 /* ICB 0x402a10 (part): each bone's place in the model, parents first. */
-static void pose_bones(const Rap *mesh, const RabFrame *f, Mat *out)
+static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[MODEL_TURNS], Mat *out)
 {
     Mat cur[MODEL_BONES];
     int parent[MODEL_BONES];
@@ -290,9 +289,17 @@ static void pose_bones(const Rap *mesh, const RabFrame *f, Mat *out)
         const uint8_t *b = mesh->data + mesh->bones_at + 8 * i;
         uint32_t p = i < f->bones ? f->rot[i] : 0;
         uint16_t up = rd16(b + 6);
+        int32_t x = (int32_t)(4 * ((p >> 20) & 0x3ff)), y = (int32_t)(4 * ((p >> 10) & 0x3ff));
+        int32_t z = (int32_t)(4 * (p & 0x3ff));
+        int k;
 
-        rot_xyz(cur[i].m, (int32_t)(4 * ((p >> 20) & 0x3ff)), (int32_t)(4 * ((p >> 10) & 0x3ff)),
-                (int16_t)(4 * (p & 0x3ff)));
+        for (k = 0; k < MODEL_TURNS; k++)
+            if (turn[k].bone == (int32_t)i) {
+                x += turn[k].at[0];
+                y += turn[k].at[1];
+                z += turn[k].at[2];
+            }
+        rot_xyz(cur[i].m, (int16_t)x, (int16_t)y, (int16_t)z);
         cur[i].t[0] = (int16_t)rd16(b);
         cur[i].t[1] = (int16_t)rd16(b + 2);
         cur[i].t[2] = (int16_t)rd16(b + 4);
@@ -548,7 +555,7 @@ static void screen_matrix(const ActorPlace *a, const Projection *p, Mat *s)
 
 /* ICB 0x405350 (part), with the emitters 0x41f560 (0x0d), 0x41ed30
  * (0x0c) and 0x41e690 (0x4d). */
-void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
+void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
                 const Projection *p, const Lights *lights, const RasterTexture *texture)
 {
     static int32_t verts[MODEL_VERTICES][3];
@@ -560,7 +567,7 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Act
     const uint8_t *d = mesh->data;
     static const uint8_t grey[3] = { 128, 128, 128 };
 
-    pose_bones(mesh, frame, bones);
+    pose_bones(mesh, frame, turn, bones);
 
     screen_matrix(a, p, &s);
 
@@ -684,8 +691,8 @@ static int32_t clamp_15(int32_t v)
  * goes into the world, then along the light onto the floor's plane
  * (normal (0, 1, 0), at floor_y), then onto the screen, and its
  * polygons are drawn flat in colour, both faces. */
-void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const ActorPlace *a,
-                  const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y)
+void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS],
+                  const ActorPlace *a, const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y)
 {
     static int32_t verts[MODEL_VERTICES][3];
     static ScreenVertex sv[MODEL_VERTICES];
@@ -708,7 +715,7 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
         plane_t[i] = floor_y * k_[i] >> 12;
     }
 
-    pose_bones(mesh, frame, bones);
+    pose_bones(mesh, frame, turn, bones);
     {
         /* Its vertices name the mesh's bones. */
         Rap on_bones = *shadow;

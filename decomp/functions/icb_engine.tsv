@@ -12,7 +12,7 @@ addr	size	kind	status	name	match	src	hint
 00401ba0	593	game	reversed			src/gfx/model.c:model_smoke	smoke puffs: 8 rand()%5-2 jitter per frame; 4 (mode 1) or 8 puffs with life > 0 at pos + (0, dy, dz); size (char << 7) / depth, w = 3*size>>1
 00401e00	1195	game	reversed			src/gfx/model.c:model_case	a spent case: box 2x2x4 (0x4a5020, quads 0x4a5050), 6 G4 quads (0x38), ends 255/256 and 100/256 of +1325; bucket of the last corner
 004022b0	1876	game	reversed			src/gfx/model.c:model_flash	muzzle flash: 18 points, 6 additive G3 (E1 0x20, 0x32) from the muzzle, centre (192,128,32), tips (32,16,8); bucket of the muzzle
-00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; neck/jaw turns and the pose bone not yet
+00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; the pose bone not yet
 00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
 00405010	336	game	todo				
 00405160	481	game	todo				
@@ -78,22 +78,22 @@ addr	size	kind	status	name	match	src	hint
 0040bb40	2941	game	reversed	_barrier_handler_Prepare_animating_barriers		src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
 0040c6c0	201	game	reversed	_barrier_handler_Get_anim_barriers		src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
 0040c790	201	game	reversed	barriers_mega_props		src/game/barriers.c:barriers_mega_props	
-0040c860	31	game	todo				
+0040c860	31	game	reversed	clamp		src/game/look.c:clamp	our name
 0040c880	75	game	reversed			src/game/stage.c:shot	throws out a spent case at a point: mega +1326 = 1, +1310 point, +1318 vx 4, +1320 vy 16, +1322 floor, +1324 bounces 0, +1325 brightness 200
 0040c8d0	415	game	reversed			src/game/session.c:case_cycle	the spent case flies: vy -= 8, moves, dims by 8; below -floor bounces once (vy/-2, vx/2) with sound "tinkle" (lvar tinkle_sfx or cartridge_tinkle), then gone
-0040ca70	295	game	todo				mega %s speaking but has no jaw bone!
-0040cba0	375	game	todo				
-0040cd20	1443	game	todo				state
-0040d2d0	24	game	todo	op_fn_set_neck_bone			optable[335]@4c69d8
-0040d2f0	24	game	todo				optable[336]@4c69d8
-0040d310	24	game	todo				optable[337]@4c69d8
-0040d330	24	game	todo				optable[338]@4c69d8
-0040d350	24	game	todo				optable[339]@4c69d8
-0040d370	106	game	todo				fn_set_neck_vector called by non mega %s
-0040d3e0	350	game	todo				This file is not searchable by name and was created as such (name %s)
+0040ca70	295	game	reversed	speak		src/game/look.c:speak	mega %s speaking but has no jaw bone!; our name: neck and jaw turns of the speaker
+0040cba0	375	game	named	player_recoil			our name: a shot the player takes turns bone 1 (session +133336)
+0040cd20	1443	game	reversed	player_look		src/game/look.c:player_look	state; our name
+0040d2d0	24	game	reversed	op_fn_set_neck_bone		src/game/opcodes.c:fn_set_neck_bone	optable[335]@4c69d8
+0040d2f0	24	game	reversed	op_fn_set_neck_vector		src/game/opcodes.c:fn_set_neck_vector	optable[336]@4c69d8
+0040d310	24	game	reversed	op_fn_set_object_neck_vector		src/game/opcodes.c:fn_set_object_neck_vector	optable[337]@4c69d8
+0040d330	24	game	reversed	op_fn_simple_look		src/game/opcodes.c:fn_simple_look	optable[338]@4c69d8
+0040d350	24	game	reversed	op_fn_object_simple_look		src/game/opcodes.c:fn_object_simple_look	optable[339]@4c69d8
+0040d370	106	game	reversed	fn_simple_look		src/game/opcodes.c:fn_simple_look	fn_set_neck_vector called by non mega %s; op 338, our name
+0040d3e0	350	game	reversed	fn_object_simple_look		src/game/look.c:look_simple	This file is not searchable by name and was created as such (name %s); op 339, our name
 0040d540	156	game	reversed	fn_set_neck_bone		src/game/opcodes.c:fn_set_neck_bone	fn_set_neck_bone called by non mega %s; vox +1758 and +1798 = bone
-0040d5e0	139	game	todo				fn_set_neck_vector called by non mega %s
-0040d670	360	game	todo				This file is not searchable by name and was created as such (name %s)
+0040d5e0	139	game	reversed	fn_set_neck_vector		src/game/opcodes.c:fn_set_neck_vector	fn_set_neck_vector called by non mega %s; op 336
+0040d670	360	game	reversed	fn_set_object_neck_vector		src/game/look.c:look_vector	This file is not searchable by name and was created as such (name %s); op 337, our name
 0040d7e0	24	game	todo	op_fn_set_smoke			optable[342]@4c69d8
 0040d800	100	game	reversed	fn_set_smoke		src/game/opcodes.c:fn_set_smoke	op 342, our name: mega smoke (+1124) mode (+1182: 0 off, 1 steady, 2 one breath) at x, y, z in its space
 0040d870	12	game	todo				
@@ -1896,9 +1896,9 @@ addr	size	kind	status	name	match	src	hint
 0047fe30	79	game	todo				
 0047fe80	15	game	todo				
 0047fe90	807	game	reversed	_lines_intersect		src/game/sight.c:segments_cross	
-004801c0	61	game	todo				
-00480200	15	game	todo				
-00480210	53	game	todo				
+004801c0	61	game	reversed			src/game/look.c:approach	
+00480200	15	game	reversed			src/game/look.c:turn_to	clears a turn target
+00480210	53	game	reversed			src/game/look.c:turn_cycle	
 00480250	5	thunk	todo				
 00480260	10	game	todo				
 00480270	5	thunk	todo				

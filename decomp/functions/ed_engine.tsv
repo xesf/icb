@@ -76,25 +76,25 @@ addr	size	kind	status	name	match	src	hint
 0040b040	2943	game	reversed	_barrier_handler_Prepare_animating_barriers	0040bb40	src/game/barriers.c:prepare_prop_barriers	Preparing animating barriers
 0040bbc0	201	game	reversed	_barrier_handler_Get_anim_barriers	0040c6c0	src/game/barriers.c:barriers_add_props	Get_anim_barriers - illegal barrier request %d
 0040bc90	201	game	reversed	barriers_mega_props	0040c790	src/game/barriers.c:barriers_mega_props	
-0040bd60	31	game	todo				
+0040bd60	31	game	reversed	clamp	0040c860	src/game/look.c:clamp	
 0040bd80	19	game	todo				optable[99]@4b3e88 don't use breathing any more
-0040bda0	791	game	todo				mega %s speaking but has no jaw bone!
+0040bda0	791	game	named	face_cycle			mega %s speaking but has no jaw bone!; our name: jaw, head and eyebrow turns by the mood (mega +1124)
 0040c0c0	42	game	todo				
-0040c0f0	1121	game	todo				state
-0040c560	24	game	todo				optable[256]@4b3e88
-0040c580	24	game	todo				optable[257]@4b3e88
-0040c5a0	24	game	todo				optable[258]@4b3e88
-0040c5c0	24	game	todo				optable[259]@4b3e88
+0040c0f0	1121	game	reversed	player_look	0040cd20	src/game/look.c:player_look_ed	state
+0040c560	24	game	reversed	op_fn_set_neck_vector	0040d2f0	src/game/opcodes.c:fn_set_neck_vector	optable[256]@4b3e88
+0040c580	24	game	reversed	op_fn_set_object_neck_vector	0040d310	src/game/opcodes.c:fn_set_object_neck_vector	optable[257]@4b3e88
+0040c5a0	24	game	reversed	op_fn_simple_look	0040d330	src/game/opcodes.c:fn_simple_look	optable[258]@4b3e88
+0040c5c0	24	game	reversed	op_fn_object_simple_look	0040d350	src/game/opcodes.c:fn_object_simple_look	optable[259]@4b3e88
 0040c5e0	24	game	reversed	op_fn_speak_set_mood		src/game/opcodes.c:fn_speak_set_mood	optable[322]@4b3e88
 0040c600	24	game	todo				optable[323]@4b3e88
 0040c620	24	game	todo				optable[324]@4b3e88
-0040c640	24	game	todo	op_fn_set_mega_height			optable[307]@4b3e88
-0040c660	71	game	todo	fn_set_mega_height			fn_set_mega_height called for %s which is not a mega!
-0040c6b0	106	game	todo				fn_set_neck_vector called by non mega %s
-0040c720	435	game	todo				This file is not searchable by name and was created as such (name %s)
+0040c640	24	game	reversed	op_fn_set_mega_height		src/game/opcodes.c:fn_set_mega_height	optable[307]@4b3e88
+0040c660	71	game	reversed	fn_set_mega_height		src/game/opcodes.c:fn_set_mega_height	fn_set_mega_height called for %s which is not a mega!; op 307: mega +1260
+0040c6b0	106	game	reversed	fn_simple_look	0040d370	src/game/opcodes.c:fn_simple_look	fn_set_neck_vector called by non mega %s
+0040c720	435	game	reversed	fn_object_simple_look	0040d3e0	src/game/look.c:look_simple	This file is not searchable by name and was created as such (name %s)
 0040c8e0	8	game	reversed	fn_do_nothing	00427090	src/game/opcodes.c:fn_do_nothing	
-0040c8f0	139	game	todo				fn_set_neck_vector called by non mega %s
-0040c980	336	game	todo				This file is not searchable by name and was created as such (name %s)
+0040c8f0	139	game	reversed	fn_set_neck_vector	0040d5e0	src/game/opcodes.c:fn_set_neck_vector	fn_set_neck_vector called by non mega %s
+0040c980	336	game	reversed	fn_set_object_neck_vector	0040d670	src/game/look.c:look_vector	This file is not searchable by name and was created as such (name %s)
 0040cad0	24	game	reversed	op_fn_floor_and_floor_camera_linked	0040d9f0	src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[118]@4b3e88
 0040caf0	24	game	reversed	op_fn_switch_to_manual_camera	0040da10	src/game/opcodes.c:fn_switch_to_manual_camera	optable[138]@4b3e88
 0040cb10	24	game	reversed	op_fn_release_manual_camera	0040da30	src/game/opcodes.c:fn_release_manual_camera	optable[139]@4b3e88

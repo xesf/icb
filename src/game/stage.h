@@ -25,6 +25,7 @@ typedef struct {
     ActorPlace  place;
     Lights      lights;
     int32_t     floor_y; /* its feet's height, where its shadow falls */
+    BoneTurn    turn[MODEL_TURNS];   /* bones the engine turns (look.c) */
     uint8_t     shadow;  /* it casts one (fn_shadows_on) */
     uint8_t     flash;   /* its gun flashes, at flash_at (its space) */
     int16_t     flash_at[3];

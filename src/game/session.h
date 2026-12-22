@@ -149,10 +149,12 @@ typedef struct {
      * micro session saves those instead of where the character is. */
     uint8_t  coords_saved;
     float    saved_x, saved_y, saved_z;
-    /* The bones the engine turns (vox image +1758 and +1798, each the
-     * bone's number first): fn_set_neck_bone sets both. +1798 is the
-     * head's look (23; 1 while turning on the spot). Not used yet. */
-    int16_t  bone_1758, look_bone;
+    /* The bones the engine turns (look.c), at vox +1758, +1778 and +1798:
+     * the head and jaw while speaking, and where it looks. look_wish
+     * (+1818, ED +2034) is what a script asks the player to look at. */
+    BoneTurn neck, jaw, look;
+    int16_t  look_wish[3];
+    int32_t  height;           /* ED +1260: fn_set_mega_height; 170 at start */
 } Mega;
 
 /* What the engine keeps per object while it runs (its _logic record; the

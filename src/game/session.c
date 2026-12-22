@@ -14,6 +14,7 @@
  */
 #include "session.h"
 #include "footstep.h"
+#include "look.h"
 #include "motion.h"
 #include "custom.h"
 #include "../core/clu.h"
@@ -615,12 +616,13 @@ static void mega_update(Session *s)
     if (L->mode == LOGIC_MODE_SCRIPT)
         footstep_cycle(s);
     /* ICB 0x442280 (part): in script mode and in view, its own lamp
-     * burns a cycle and its spent case flies on. */
+     * burns a cycle, its spent case flies on and its turned bones move. */
     if (L->mode == LOGIC_MODE_SCRIPT && cameras_object_in_view(s, s->cur_id)) {
         if (m->lamp_cycles > 0)
             m->lamp_cycles--;
         smoke_cycle(&m->smoke);
         case_cycle(s);
+        look_cycle(s);
     }
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     if (!s->first_cycle)

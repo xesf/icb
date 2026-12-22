@@ -93,6 +93,18 @@ typedef struct {
     uint8_t finished;  /* +59 */
 } Smoke;
 
+/* A bone the engine turns on top of the animation (20 bytes in the
+ * original): its angles go to a target, at most speed a cycle, 4096 a
+ * turn. */
+typedef struct {
+    int16_t bone;    /* +0: -1 none */
+    int16_t speed;   /* +2 */
+    int16_t at[3];   /* +4: x, y, z now, added to the animation's */
+    int16_t to[3];   /* +12 */
+} BoneTurn;
+
+#define MODEL_TURNS 3   /* neck, jaw, look; the original has a fourth, a hit's recoil */
+
 /* A primitive waiting in the ordering table. */
 typedef struct {
     uint8_t              flat;       /* one colour, the first corner's (0x420aa0) */
@@ -123,15 +135,15 @@ int  rap_read(Rap *r, const uint8_t *data, uint32_t size);
 void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, float anim_pan);
 
 /* ICB 0x402a10 and 0x405350: puts a character's polygons into the list. */
-void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const ActorPlace *a,
+void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
                 const Projection *p, const Lights *lights, const RasterTexture *texture);
 
 /* ICB 0x46ead0: puts a character's shadow into the list: the shadow
  * mesh (mesh_shadow.rap) on the bones of its mesh, cast along light
  * (4096 = 1) onto the plane y = floor_y, in colour (0xTTRRGGBB, the top
  * byte the blend mode). */
-void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const ActorPlace *a,
-                  const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y);
+void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS],
+                  const ActorPlace *a, const Projection *p, const int32_t light[3], uint32_t colour, int32_t floor_y);
 
 /* ICB 0x4022b0: the muzzle flash at at (the character's space). */
 void model_flash(PrimList *out, const ActorPlace *a, const Projection *p, const int16_t at[3]);
