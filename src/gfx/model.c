@@ -11,8 +11,7 @@
  * 4096 = 1, with the original's truncations kept.
  *
  * Not done yet: the camera's real lights (ICB 0x43f6f0; the caller gives
- * lights of its own), the held object's mesh ("pose.rap") and its extra
- * bone, the meshes' animated polygons, and the polygon types no mesh uses.
+ * lights of its own), the meshes' animated polygons, and the polygon types no mesh uses.
  */
 #include "gfx/model.h"
 
@@ -278,8 +277,47 @@ typedef struct {
     int32_t off;   /* not 0: off the screen or behind the camera */
 } ScreenVertex;
 
+/* ICB 0x402a10 (part): the bone a held object hangs from, one more than
+ * the mesh's: its place in the parent bone is the frame's position, its
+ * turn the frame's last. When the torso (bone 1) is turned, the object
+ * is swung round with it, about a point 20 to the side and 50 up from
+ * the parent. The original works out x, y and z in place, each from the
+ * ones already changed; kept. */
+static void held_bone(const RabFrame *f, uint32_t bone, const BoneTurn turn[MODEL_TURNS], const Mat *parent, Mat *out)
+{
+    uint32_t p = f->rot[bone];
+    int32_t t[3] = { f->x, f->y, f->z }, m[9];
+    int16_t angle[3] = { 0, 0, 0 };
+    int turned = 0, k;
+
+    for (k = 0; k < MODEL_TURNS; k++)
+        if (turn[k].bone == 1) {
+            angle[0] = (int16_t)(angle[0] + turn[k].at[0]);
+            angle[1] = (int16_t)(angle[1] + turn[k].at[1]);
+            angle[2] = (int16_t)(angle[2] + turn[k].at[2]);
+            turned = 1;
+        }
+    rot_xyz(out->m, (int16_t)(4 * ((p >> 20) & 0x3ff)), (int16_t)(4 * ((p >> 10) & 0x3ff)), (int16_t)(4 * (p & 0x3ff)));
+    if (turned) {
+        rot_xyz(m, angle[0], angle[1], (int16_t)(48 * angle[2] / 64));
+        t[0] += 20;
+        t[2] -= 50;
+        for (k = 0; k < 3; k++)
+            t[k] = (m[3 * k] * t[0] + m[3 * k + 1] * t[1] + m[3 * k + 2] * t[2]) / 4096;
+        t[0] -= 20;
+        t[2] += 50;
+        rot_xyz(m, angle[0], angle[1], angle[2]);
+        mul(m, out->m, out->m);
+    }
+    for (k = 0; k < 3; k++)
+        out->t[k] = (parent->m[3 * k] * t[0] + parent->m[3 * k + 1] * t[1] + parent->m[3 * k + 2] * t[2]) / 4096 +
+                    parent->t[k];
+    mul(parent->m, out->m, out->m);
+}
+
 /* ICB 0x402a10 (part): each bone's place in the model, parents first. */
-static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[MODEL_TURNS], Mat *out)
+static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[MODEL_TURNS],
+                       Mat out[MODEL_BONES + 1])
 {
     Mat cur[MODEL_BONES];
     int parent[MODEL_BONES];
@@ -326,6 +364,8 @@ static void pose_bones(const Rap *mesh, const RabFrame *f, const BoneTurn turn[M
         cur[i] = m;
         out[i] = m;
     }
+    if (f->parent < mesh->bones && mesh->bones < MODEL_BONES)
+        held_bone(f, mesh->bones, turn, &out[f->parent], &out[mesh->bones]);
 }
 
 /* Applies a bone to a point: (m x v) / 4096 + t. */
@@ -554,45 +594,14 @@ static void screen_matrix(const ActorPlace *a, const Projection *p, Mat *s)
 }
 
 /* ICB 0x405350 (part), with the emitters 0x41f560 (0x0d), 0x41ed30
- * (0x0c) and 0x41e690 (0x4d). */
-void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
-                const Projection *p, const Lights *lights, const RasterTexture *texture)
+ * (0x0c) and 0x41e690 (0x4d): a mesh's polygons, from its vertices on
+ * the screen. */
+static void draw_polygons(PrimList *out, const Rap *mesh, const ScreenVertex *sv, uint32_t n, const LocalLights *ll,
+                          const RasterTexture *texture)
 {
-    static int32_t verts[MODEL_VERTICES][3];
-    static ScreenVertex sv[MODEL_VERTICES];
-    Mat bones[MODEL_BONES], s;
-    LocalLights ll;
-    int32_t actor_rot[9], root[9], ident[9];
-    uint32_t n, i, k;
+    uint32_t i, k;
     const uint8_t *d = mesh->data;
     static const uint8_t grey[3] = { 128, 128, 128 };
-
-    pose_bones(mesh, frame, turn, bones);
-
-    screen_matrix(a, p, &s);
-
-    /* The lights in the model's space (ICB 0x402a10): the character's
-     * turn, then the root bone's turns about x (plus a quarter turn) and
-     * about its z angle, used as a turn about y. */
-    rot_xyz(actor_rot, a->angle[0], a->angle[1], a->angle[2]);
-    {
-        uint32_t r0 = frame->rot[0];
-        int32_t ry[9];
-
-        rot_x(root, (int16_t)(4 * ((r0 >> 20) & 0x3ff) + 1024));
-        rot_y(ry, (int16_t)(4 * (r0 & 0x3ff)));
-        mul(root, ry, root);
-        rot_z(ident, 0);
-        mul(root, ident, root);
-    }
-    mul(actor_rot, root, actor_rot);
-    mul(lights->dir, actor_rot, ll.dir);
-    ll.l = lights;
-    ll.wrap = lights->wrap[0] || lights->wrap[1] || lights->wrap[2];
-    ll.back = lights->back[0] || lights->back[1] || lights->back[2];
-
-    n = transform(mesh, bones, mesh->shift, verts);
-    project(&s, p->focal, mesh->shift, verts, n, sv);
 
     /* Type 0x0d (+64): textured triangles lit at each corner. */
     if (texture != NULL && mesh->poly_count[7] && mesh->poly_at[7] < mesh->size) {
@@ -616,7 +625,7 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Bon
                 uint32_t normal = rd32(r + 12 + 4 * k) & 0xffff;
 
                 colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
-                                ? light(&ll, d + mesh->normals_at + 8 * normal, grey)
+                                ? light(ll, d + mesh->normals_at + 8 * normal, grey)
                                 : 0x808080;
             }
             add_prim(out, sv, idx, colour, uv, texture);
@@ -641,7 +650,7 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Bon
                 uint32_t normal = rd32(r + 4 + 4 * k) & 0xffff;
 
                 colour[k] = mesh->normals_at + 8 * normal + 6 <= mesh->size
-                                ? light(&ll, d + mesh->normals_at + 8 * normal, base)
+                                ? light(ll, d + mesh->normals_at + 8 * normal, base)
                                 : 0;
             }
             add_prim(out, sv, idx, colour, NULL, NULL);
@@ -674,6 +683,70 @@ void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const Bon
     }
 }
 
+/* ICB 0x402a10 and 0x405350. */
+void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
+                const Projection *p, const Lights *lights, const RasterTexture *texture)
+{
+    static int32_t verts[MODEL_VERTICES][3];
+    static ScreenVertex sv[MODEL_VERTICES];
+    Mat bones[MODEL_BONES + 1], s;
+    LocalLights ll;
+    int32_t actor_rot[9], root[9], ident[9];
+    uint32_t n, i, k;
+
+    pose_bones(mesh, frame, turn, bones);
+
+    screen_matrix(a, p, &s);
+
+    /* The lights in the model's space (ICB 0x402a10): the character's
+     * turn, then the root bone's turns about x (plus a quarter turn) and
+     * about its z angle, used as a turn about y. */
+    rot_xyz(actor_rot, a->angle[0], a->angle[1], a->angle[2]);
+    {
+        uint32_t r0 = frame->rot[0];
+        int32_t ry[9];
+
+        rot_x(root, (int16_t)(4 * ((r0 >> 20) & 0x3ff) + 1024));
+        rot_y(ry, (int16_t)(4 * (r0 & 0x3ff)));
+        mul(root, ry, root);
+        rot_z(ident, 0);
+        mul(root, ident, root);
+    }
+    mul(actor_rot, root, actor_rot);
+    mul(lights->dir, actor_rot, ll.dir);
+    ll.l = lights;
+    ll.wrap = lights->wrap[0] || lights->wrap[1] || lights->wrap[2];
+    ll.back = lights->back[0] || lights->back[1] || lights->back[2];
+
+    n = transform(mesh, bones, mesh->shift, verts);
+    project(&s, p->focal, mesh->shift, verts, n, sv);
+
+    draw_polygons(out, mesh, sv, n, &ll, texture);
+
+    /* What it holds ("<set>\\pose.rap"), when the frame has a place for
+     * it: all its vertices on that one bone, in the body's light. */
+    if (held != NULL && held->plain && frame->parent < mesh->bones && mesh->bones < MODEL_BONES) {
+        const Mat *b = &bones[mesh->bones];
+
+        n = 0;
+        for (i = 0; i < held->plain; i++) {
+            const uint8_t *r = held->data + 136 + 8 * i;
+            uint16_t at = rd16(r + 6);
+            int32_t v[3];
+
+            if (at >= MODEL_VERTICES)
+                continue;
+            bone_apply(b, (int16_t)rd16(r), (int16_t)rd16(r + 2), (int16_t)rd16(r + 4), v);
+            for (; n <= at; n++)
+                memset(verts[n], 0, sizeof(verts[n]));
+            for (k = 0; k < 3; k++)
+                verts[at][k] = (int16_t)v[k];
+        }
+        project(&s, p->focal, held->shift, verts, n, sv);
+        draw_polygons(out, held, sv, n, &ll, texture);
+    }
+}
+
 /* A row of a matrix times a point, each row truncated (the engine's
  * 4096 = 1 products). */
 static int32_t row_dot(const int32_t *m, const int32_t *p)
@@ -697,7 +770,7 @@ void model_shadow(PrimList *out, const Rap *mesh, const Rap *shadow, const RabFr
     static int32_t verts[MODEL_VERTICES][3];
     static ScreenVertex sv[MODEL_VERTICES];
     static const int32_t normal[3] = { 0, 1, 0 };
-    Mat bones[MODEL_BONES], cam;
+    Mat bones[MODEL_BONES + 1], cam;
     int32_t world[9], plane[9], plane_t[3], k_[3], dot;
     uint32_t n, i, k, count;
     const uint8_t *d = shadow->data;

@@ -386,3 +386,17 @@ both are our names. In Cold Blood uses it for a dead technician
 (`dead_tech`), El Dorado for close views of its heroes (`hires_tulio`,
 `hires_miguel`, `hires_material`). El Dorado's meshes are not drawn yet
 (`docs/formats/rap.md`), so there the names are only kept.
+
+## Held objects
+
+What a character holds (a rifle, a card, the gun on its back) is a mesh
+of its own, `<weapon set>\pose.rap` in the outfit cluster; many are
+empty. It is drawn after the body, with the same texture and lights
+(ICB `0x402a10`, the second call of `0x405350`), when the animation's
+frame has a place for it: the frame's parent bone (`docs/formats/rab.md`)
+is then one of the mesh's, and the frame has one rotation more than the
+mesh has bones. The object hangs from that extra bone, at the frame's
+position in the parent.
+
+When the engine turns the torso (`look.md`), the object is swung round
+with it, about a point 20 to the side and 50 up. Its shadow is not drawn.

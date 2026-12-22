@@ -21,8 +21,8 @@ animation's for that bone.
 | +1798 | look: the head or the torso |
 
 The player has a fourth, for a hit's recoil (session +133336, ICB
-`0x40cba0`), not done yet. A turn of bone 1, the torso, also carries the
-object in the character's hand; not done, as those are not drawn yet.
+`0x40cba0`), not done yet. A turn of bone 1, the torso, also swings the
+object the character holds (`render.md`).
 
 They move only while the character is in the camera's view and its
 scripts run (ICB `0x442280`).
@@ -85,6 +85,6 @@ the two simple looks work for everyone.
 
 ## Not done
 
-- The player's recoil and the turn of a held object.
+- The player's recoil.
 - El Dorado's faces (`0x40bda0`): the jaw, head and eyebrows follow the
   mood set by `fn_speak_set_mood`. El Dorado's meshes are not drawn yet.

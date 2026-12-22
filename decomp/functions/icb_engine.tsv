@@ -12,7 +12,7 @@ addr	size	kind	status	name	match	src	hint
 00401ba0	593	game	reversed			src/gfx/model.c:model_smoke	smoke puffs: 8 rand()%5-2 jitter per frame; 4 (mode 1) or 8 puffs with life > 0 at pos + (0, dy, dz); size (char << 7) / depth, w = 3*size>>1
 00401e00	1195	game	reversed			src/gfx/model.c:model_case	a spent case: box 2x2x4 (0x4a5020, quads 0x4a5050), 6 G4 quads (0x38), ends 255/256 and 100/256 of +1325; bucket of the last corner
 004022b0	1876	game	reversed			src/gfx/model.c:model_flash	muzzle flash: 18 points, 6 additive G3 (E1 0x20, 0x32) from the muzzle, centre (192,128,32), tips (32,16,8); bucket of the muzzle
-00402a10	9260	game	reversed			src/gfx/model.c:pose_bones	ERROR Too many bones %d max %d; part: bones and light matrix; the pose bone not yet
+00402a10	9260	game	reversed			src/gfx/model.c:model_draw	ERROR Too many bones %d max %d; part: bones, held object and light matrix
 00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
 00405010	336	game	todo				
 00405160	481	game	todo				

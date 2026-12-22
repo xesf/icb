@@ -134,8 +134,9 @@ int  rap_read(Rap *r, const uint8_t *data, uint32_t size);
  * and the pan of the frame's ORG marker (both in turns). */
 void model_place(ActorPlace *a, const float pos[3], int32_t org_y, float pan, float anim_pan);
 
-/* ICB 0x402a10 and 0x405350: puts a character's polygons into the list. */
-void model_draw(PrimList *out, const Rap *mesh, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
+/* ICB 0x402a10 and 0x405350: puts a character's polygons into the list,
+ * and those of what it holds (held, NULL if nothing). */
+void model_draw(PrimList *out, const Rap *mesh, const Rap *held, const RabFrame *frame, const BoneTurn turn[MODEL_TURNS], const ActorPlace *a,
                 const Projection *p, const Lights *lights, const RasterTexture *texture);
 
 /* ICB 0x46ead0: puts a character's shadow into the list: the shadow

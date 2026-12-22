@@ -236,10 +236,10 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
     for (i = 0; i < st->count; i++) {
         const StageActor *a = &st->actor[i];
         VoxImage *v;
-        const uint8_t *rab, *mesh_data, *tex_data;
-        uint32_t rab_size, mesh_size, tex_size, shadow_size, frames;
+        const uint8_t *rab, *mesh_data, *tex_data, *held_data;
+        uint32_t rab_size, mesh_size, tex_size, held_size, shadow_size, frames;
         RabFrame f;
-        Rap mesh;
+        Rap mesh, held;
 
         if (a->id >= s->count || s->logic[a->id].mega == NULL)
             continue;
@@ -252,7 +252,13 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
         if (!rap_read(&mesh, mesh_data, mesh_size) || !rab_frame(rab, rab_size, a->frame < frames ? a->frame : frames - 1, &f) ||
             !raster_texture(&textures[drawn], tex_data, tex_size, NULL, 0))
             continue;
-        model_draw(&prims, &mesh, &f, a->turn, &a->place, &proj, &a->lights, &textures[drawn]);
+        {
+            char name[48];
+
+            snprintf(name, sizeof(name), "%s\\pose.rap", vox_set_name(v->ed, v->set));
+            held_data = vox_file(v, name, &held_size);
+        }
+        model_draw(&prims, &mesh, held_data && rap_read(&held, held_data, held_size) ? &held : NULL, &f, a->turn, &a->place, &proj, &a->lights, &textures[drawn]);
         /* ICB 0x402a10: then its shadow. "Simple", the player's option
          * at start: one, straight down, taking 128 off each channel. */
         if (a->shadow && shadow_option == -1) {
