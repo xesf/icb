@@ -35,5 +35,9 @@ int animate_preload_custom_anim(struct Session *s, const char *name);
 int animate_face_nico(struct Session *s, const char *name, int away);
 int animate_face_object_speed(struct Session *s, const char *name, int32_t speed);
 int animate_face_id(struct Session *s, int32_t id);
+/* The character goes to the prop it uses, faces it and plays an
+ * animation on it (or a custom one). snap: ends exactly where the
+ * animation should; only_go: does not play it. */
+int animate_interact(struct Session *s, const char *name, int custom, int snap, int only_go);
 
 #endif

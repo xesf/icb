@@ -2,8 +2,9 @@
 /**
  * player.c
  *
- * The player's logic, as far as it goes without input. Addresses are In
- * Cold Blood's.
+ * What both games' players share: the target, footsteps and history. In
+ * Cold Blood's states are in player_icb.c; El Dorado's player only
+ * stands. Addresses are In Cold Blood's.
  */
 #include "player.h"
 
@@ -13,6 +14,7 @@
 
 #include "../core/hash.h"
 #include "../core/linked.h"
+#include "motion.h"
 #include "session.h"
 
 /* ICB 0x441780 and 0x441790 (ED 0x445dc0): by the character's weapon (+828). El
@@ -61,7 +63,7 @@ void player_release(Session *s)
 
 void player_reset(Player *p)
 {
-    p->latch_590 = p->latch_591 = p->latch_interact = 0;
+    p->latch_back = p->latch_forward = p->latch_interact = 0;
     p->state = PLAYER_STOOD;
 }
 
@@ -95,6 +97,11 @@ static double wrap_turn(double a)
     if (a < -0.5)
         return a + 1.0;
     return a;
+}
+
+void player_snap_to_height(Session *s)
+{
+    snap_to_height(&s->floors, player_mega(s));
 }
 
 /* ICB 0x4465a0: the direction of (dx, dz) as a fraction of a turn. Note
@@ -392,74 +399,6 @@ static int interact(Session *s)
     return 1;
 }
 
-/* ICB 0x456760: the attack button. Without input: nothing. */
-static int attack(Session *s)
-{
-    Player *p = &s->player;
-
-    if (!(p->buttons & PLAYER_BUTTON_ATTACK))
-        p->latch_attack = 0;
-    return 1;
-}
-
-/* ICB 0x459f50: standing. Returns 1 to run the gateway again. */
-static int stood(Session *s)
-{
-    Player *p = &s->player;
-    ObjectLogic *L = &s->logic[s->player_id];
-    Mega *m = L->mega;
-
-    p->step_count = 0;
-    L->anim = anim_slots(s->game->el_dorado)->stand;
-    m->motion = 0;          /* ICB 0x435040 */
-    p->moved = 1;
-    snap_to_height(&s->floors, m);
-    player_footsteps(s, 0, 0);
-    if (armed(m))
-        m->weapon = 0;      /* "just caught player in armed set" */
-    if (!p->latch_591 && p->menu == 2) {
-        fprintf(stderr, "player: the icon menu is not reversed\n");
-        return 0;
-    }
-    if (p->menu == 0)
-        p->latch_591 = 0;
-    if (p->turn != 0 || p->buttons != 0) {
-        fprintf(stderr, "player: input is not reversed\n");
-        return 0;
-    }
-    L->anim_step = 0;
-    p->latch_inventory = 0;     /* ICB 0x456290 */
-    p->latch_remora = 0;        /* ICB 0x456310 */
-    return 0;
-}
-
-/* ICB 0x456e90: one cycle of the player's state machine. */
-static int gateway(Session *s)
-{
-    Player *p = &s->player;
-    int again;
-
-    if (p->state != PLAYER_INVENTORY && p->state != PLAYER_REMORA)
-        p->held_44 = p->held_48;
-    /* ICB 0x45c390 reads the controls here: none. */
-    p->turn = 0;
-    p->buttons = 0;
-    for (;;) {
-        switch (p->state) {
-        case PLAYER_STOOD:
-            if (!interact(s) || !attack(s))
-                return SCRIPT_FN_TERMINATE;
-            again = stood(s);
-            break;
-        default:
-            fprintf(stderr, "player: state %d is not reversed\n", p->state);
-            return SCRIPT_FN_REPEAT;
-        }
-        if (again != 1)
-            return SCRIPT_FN_REPEAT;
-    }
-}
-
 /* ED 0x459900: standing, as ICB's without the height snap, footsteps
  * and weapon check; the next stride starts with the right foot. */
 static int stood_ed(Session *s)
@@ -473,12 +412,12 @@ static int stood_ed(Session *s)
     m->motion = 0;                  /* ED 0x43df40 */
     p->moved = 1;
     m->right_stride = 1;
-    if (!p->latch_591 && p->menu == 2) {
-        fprintf(stderr, "player: the icon menu is not reversed\n");
+    if (!p->latch_forward && p->momentum == PLAYER_FORWARD) {
+        fprintf(stderr, "player: walking is not reversed\n");
         return 0;
     }
-    if (p->menu == 0)
-        p->latch_591 = 0;
+    if (p->momentum == PLAYER_STOP)
+        p->latch_forward = 0;
     if (p->turn != 0 || p->buttons != 0) {
         fprintf(stderr, "player: input is not reversed\n");
         return 0;
@@ -534,12 +473,13 @@ int player_logic(Session *s)
     if (!L->looping) {
         L->anim_step = 0;
         L->looping = 1;
+        motion_prepare_barriers(s, s->cur_id, 1);   /* ICB 0x45b0a0 */
         if (s->game->el_dorado) {
             p->crumb_last[0] = m->x;
             p->crumb_last[2] = m->z;
         }
     }
-    rc = s->game->el_dorado ? gateway_ed(s) : gateway(s);
+    rc = s->game->el_dorado ? gateway_ed(s) : player_gateway_icb(s);
     player_find_target(s);
     floors_update(&s->floors, &L->floor, m->x, m->floor_y_set ? m->floor_y : m->y, m->z);
     /* Onto another floor (at a floor height): remember it, and where the

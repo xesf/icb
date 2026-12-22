@@ -57,6 +57,7 @@
  * Not yet reversed. */
 
 #define MEGA_MAX 24
+#define AUTO_INTERACT_MAX 20
 
 /* A character (the original _mega, 1400 bytes in ICB, 1348 in ED; only
  * the fields used so far). */
@@ -114,6 +115,9 @@ typedef struct {
     VoxImage vox;
     MegaBarriers route;        /* +0..+788: the barriers near it */
     uint8_t  anim_speed;       /* +1343: frames an easy animation moves per cycle; 1 at start */
+    float    use_x, use_z;     /* +816, +824: where to stand to use the prop (animate_interact) */
+    uint8_t  strike_override;  /* +1337: fn_set_strike_overide: the player's blow runs its "strike" */
+    uint8_t  shoot_override;   /* +1338: fn_set_shoot_overide: a shot runs its "shoot" */
     /* Footsteps (footstep.c). */
     uint8_t  foot_down;        /* +1356: a foot came down on the last frame */
     uint8_t  foot_weight;      /* +1357: loudness, 0..200%; 100 at start */
@@ -250,6 +254,7 @@ typedef struct {
     uint32_t         strips;                /* ICB 0x9354e4: cycles, for the polygons that change */
     Bars             bars;                  /* ICB 0x921d28 +48 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
+    uint8_t          controls[PCTRL_COUNT];   /* held; set by whoever runs the game */
     /* The mission (ICB 0x921a8c): a session to change to at the start of
      * the next frame (fn_change_session), and the door the player then
      * arrives by, which the new session's first cycle can ask about. */
@@ -257,8 +262,9 @@ typedef struct {
     char             arrival[32];           /* +96 */
     int32_t          player_hits;           /* +128: the player's "hits" across */
     /* What the player carries (ICB 0x45b190..0x45b200). */
-    int32_t          clips;                 /* +136: spare clips */
-    int32_t          bullets;               /* +140: in the gun, at most the global bullets_per_clip */
+    int32_t          bullets;               /* +136: in the gun */
+    int32_t          clips;                 /* +140: spare clips; each fills the gun with
+                                             * the global bullets_per_clip */
     int32_t          health_packs;          /* +144: at most 2 picked up */
     /* ICB 0x4df7fc: bytes of sound memory kept for music
      * (fn_speak_allocate_music); 0 when none. 0x4df800: the seconds of
@@ -318,6 +324,9 @@ struct Session {
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */
+    /* +135116: objects used by walking into reach (id + 1). */
+    uint8_t      auto_interact[AUTO_INTERACT_MAX];
+    uint8_t      ladder_top;     /* +135801: the player gets on or off at a ladder's top */
     Stairs       stairs;         /* +121928 (ED +146100) */
     /* +24324: areas that carry the player along (ICB op 268). */
     struct {
@@ -384,5 +393,14 @@ const uint8_t *session_script(const Session *s, uint32_t hash);
 /* Calls on the current object, for opcode functions. */
 int session_context_chosen_logic(Session *s, uint32_t script_hash);
 int session_start_player_interaction(Session *s, uint32_t script_hash);
+/* ICB 0x45bfe0 (part): the player uses an object: its interaction script
+ * runs now, and may start one for the player. */
+void session_run_interact(Session *s, uint32_t id);
+/* ICB 0x45c2a0: the current character runs object id's script of this
+ * name; 0 if it has none. */
+int session_start_interaction(Session *s, const char *script, uint32_t id);
+/* ICB 0x42d4d0: Call_socket: runs object id's script of this name now,
+ * for the current object; 0 if it has none. *result: its value. */
+int session_call_socket(Session *s, uint32_t id, const char *script, int32_t *result);
 
 #endif

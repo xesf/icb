@@ -2,16 +2,15 @@
 
 The player's script calls `fn_player()` (ICB op 12; the name is ours) in
 a loop. Each call runs one cycle of the player's control. Code:
-`src/game/player.c`, from ICB `0x456b60` and the functions it calls.
-El Dorado's player code is different and not reversed. There is no input
-yet, so the player stands; the states that need input or animations
-report that they are not reversed.
+`src/game/player.c` for what both games share, from ICB `0x456b60`, and
+`src/game/player_icb.c` for In Cold Blood's controls and states. El
+Dorado's states are different; there the player only stands so far.
 
 ## One cycle (ICB `0x456b60`)
 
 1. The first call clears the animation step.
 2. The *gateway* (ICB `0x456e90`) runs the state machine. It reads the
-   controls first (ICB `0x45c390`): none here. It loops while a state
+   controls first (ICB `0x45c390`). It loops while a state
    hands over to another in the same cycle. The call returns "repeat",
    so the script stays on `fn_player`.
 3. It picks the object the player would interact with (below).
@@ -21,27 +20,117 @@ report that they are not reversed.
 6. It clears the "at a lift" mark (+613). Lifts set it while the
    player stands at them (`lift.md`).
 
-## Standing (state 0, ICB `0x459f50`)
+## Controls
 
-Before the stood state, two button checks run: interact (ICB `0x45bfe0`)
-and attack (ICB `0x456760`). Each acts once per press. Without input
-they only forget the last press. Standing then:
+Each control is held or not. They come to two values and a set of
+buttons (ICB `0x45c390`, the part for the keyboard; the joystick's is
+not done):
 
-- sets the stand animation (type 4, motion 0);
-- marks that a player state ran this frame (session byte 0). At the start
-  of each frame the main loop (ICB `0x4433b0`) copies it to byte 1 and
-  clears it;
-- moves the player onto a floor height within 15 (ICB `0x421dd0`);
-- checks the footsteps, kind 0;
-- if the character holds a gun, puts it away: weapon 0, "just caught
-  player in armed set";
-- otherwise follows the buttons and the icon menu (inventory, remora,
-  crouch, draw the gun). None are pressed here.
+- **Forward or back** (+20): 0 stop, 1 back, 2 forward, 3 run. The run
+  key alone runs; from standing it starts as a walk.
+- **Turn** (+24): 1 left, 2 right.
+- **Buttons** (+28): interact 1, attack 2, inventory 4, arm 8, Remora
+  16, crouch 32, sidestep 64, run 128.
 
-The attack button with no gun out, and no target or one that cannot be
-struck (its `_mega` `+1337` clear), starts state 21: an unarmed blow (animation 28, or 29 one time
-in ten when the target is a character). Guards ask for it with op 351
-(`fn_is_player_striking`, our name).
+The keys of the window are the defaults of the original's `icb.ini`: the
+arrows, Z run, X crouch, left Shift sidestep, Control interact, Alt arm,
+Space attack, Return inventory.
+
+## States (+8)
+
+The names are ours.
+
+| State | |
+|---:|---|
+| 0 | stands |
+| 1, 3 | walks, runs |
+| 2, 7 | walks crouching, crouches |
+| 8, 9 | aims standing, crouching |
+| 13 | steps forward aiming |
+| 4, 5, 6, 10, 11 | changes the weapon set after an animation (got up, put the gun away) |
+| 12, 14, 15, 16, 18, 34 | plays an animation, then goes to the state at +12: normally, two frames a cycle, through barriers, backwards, on the spot, on the spot backwards |
+| 19, 20 | inventory, Remora: not done |
+| 21 | strikes |
+| 22 to 25 | on stairs: step by step, running, standing, turned round |
+| 26 to 30 | on a ladder: climbing, on at the top, off at the top, off at the foot, sliding |
+| 31 to 33 | loads the gun from the inventory: not done |
+
+- **Walking and running** play their animation a frame a cycle and turn
+  by 0.02 and 0.04 of a turn. They stop with the one of two animations
+  whose legs are nearer (`raj.md`, the frame's first value). When
+  something is in the way the player stops, and forward must be let go
+  before it walks again (+591).
+- **On the spot** the turning animation is 0.031 a cycle, plus 0.01
+  (0.02 aiming).
+- **Crouching and aiming** last as long as their button. Each changes
+  the weapon set (unarmed, gun, crouched, crouched_gun), and with it all
+  the animations.
+
+## Moving
+
+The player tests its way as others do (`animation.md`), with more (ICB
+`0x409880`):
+
+- Its radius is 35 when running, 20 otherwise.
+- It steps onto stairs or a ladder within 25 of the foot line (50 at a
+  ladder's top), facing within a tenth of a turn of it, and with neither
+  the gun out nor crouching.
+- Barriers of type 7 and 8 push it 10 aside when it walks into them.
+- It never crosses a wall's line.
+- Coming within 120 of its target, a character, it turns 0.03 aside
+  every other cycle until within 50.
+
+## Interacting (ICB `0x45bfe0`)
+
+The interact button runs the target's `InteractContext` script, which
+starts a script for the player on the target (`logic.md`). Objects
+registered with `fn_register_for_auto_interaction` need no button: the
+player walks or runs into reach. At a lift the lift's script takes the
+button.
+
+Such a script then calls, for example, `fn_use_prop("push_button")`
+(ICB `0x428310`):
+
+1. The animation's interaction marker says where to stand so that the
+   hand meets the prop. Within 35, the player is put there. Otherwise it
+   takes a route there, or steps back when it is too close.
+2. It turns to face the prop.
+3. It plays the animation. On the marker's frame the prop's `trigger`
+   script runs.
+
+| ICB op | Our name | |
+|---:|---|---|
+| 19, 20 | `fn_use_prop`, `fn_use_prop_custom` | ends exactly at the place worked out |
+| 317, 316 | `fn_use_prop_stay`, `fn_use_prop_custom_stay` | ends where the animation does |
+| 196, 195 | `fn_go_to_prop`, `fn_go_to_prop_custom` | only goes there |
+
+## Striking and shooting
+
+- **Attack with no gun out** (ICB `0x456760`): an unarmed blow. It does
+  nothing to a friend within 200. On the frame of the hand's marker, an
+  evil character within 150 of the hand gets its `ko` script, or `see_ko`
+  if it sees the player. `fn_set_strike_overide` makes a character's
+  `strike` script run instead of the blow. Guards ask for a blow with op
+  351 (`fn_is_player_striking`, our name).
+- **Attack while aiming** (ICB `0x456390`) uses a bullet. If the target
+  has a `give_state` script and it answers 0, its `gun_shot` script runs;
+  otherwise the shot is a ricochet. A character that is not evil gets
+  `non_evil_interact` instead, and `fn_set_shoot_overide` makes `shoot`
+  run.
+- **The gun** holds a clip (mission +136, the global
+  `bullets_per_clip`). With none left, attack loads a spare clip (+140);
+  while aiming, the inventory button does too.
+- Evil characters that see the gun out or a blow run their scripts again.
+
+## Stairs and ladders
+
+Each step of 18 (or rung of 24) is one animation, and the height changes
+when the next begins (ICB `0x458ce0`, `0x4594a0`). Going up, the place
+of every step is kept; going up again uses it, so that the player ends
+where it began. Running takes two steps at a time (`0x458a80`). On
+stairs, back or nothing stops, and turning turns round. On a ladder, back
+and forward go down and up, and run slides down. The stairs' object goes
+into the floor history below.
 
 ## The interact target (ICB `0x45b930`)
 

@@ -473,7 +473,7 @@ addr	size	kind	status	name	match	src	hint
 00427800	24	game	todo	op_fn_remove_inventory_item			optable[44]@4c69d8
 00427820	24	game	todo	op_fn_add_health_pack			optable[292]@4c69d8; op 292
 00427840	24	game	todo				optable[293]@4c69d8
-00427860	24	game	todo	op_fn_add_bullets			optable[294]@4c69d8; op 294
+00427860	24	game	reversed	op_fn_add_clips		src/game/opcodes.c:fn_add_clips	optable[294]@4c69d8; op 294
 00427880	24	game	todo				optable[295]@4c69d8
 004278a0	43	game	reversed	fn_is_carrying		src/game/opcodes.c:fn_is_carrying	op 45, our name
 004278d0	38	game	reversed	fn_carrying_how_many		src/game/opcodes.c:fn_carrying_how_many	op 178, our name
@@ -484,40 +484,40 @@ addr	size	kind	status	name	match	src	hint
 004279d0	32	game	reversed	fn_remove_inventory_item		src/game/opcodes.c:fn_remove_inventory_item	op 44, our name
 004279f0	141	game	reversed	fn_add_health_pack		src/game/opcodes.c:fn_add_health_pack	inventory_icon\pc\; our name; mission +144
 00427a80	26	game	todo				
-00427aa0	171	game	reversed	fn_add_bullets		src/game/opcodes.c:fn_add_bullets	inventory_icon\pc\; our name; mission +140
+00427aa0	171	game	reversed	fn_add_clips		src/game/opcodes.c:fn_add_clips	inventory_icon\pc\; our name; mission +140
 00427b50	26	game	todo				
 00427b70	83	game	reversed	fn_add_icon_to_icon_list		src/game/opcodes.c:fn_add_icon_to_icon_list	inventory_icon\pc\; op 116, our name
 00427bd0	29	game	reversed	fn_remove_icon_from_icon_list		src/game/opcodes.c:fn_remove_icon_from_icon_list	op 117, our name
 00427bf0	25	game	reversed	fn_reset_icon_list		src/game/opcodes.c:fn_reset_icon_list	op 240, our name
 00427c10	25	game	reversed	fn_destroy_icon_list		src/game/opcodes.c:fn_destroy_icon_list	op 119, our name
 00427c30	185	game	todo	fn_interact_choose			fn_interact_choose() can only be called from an interact script
-00427cf0	24	game	todo				optable[19]@4c69d8
-00427d10	24	game	todo				optable[20]@4c69d8
+00427cf0	24	game	reversed	op_fn_use_prop		src/game/opcodes.c:fn_use_prop	optable[19]@4c69d8
+00427d10	24	game	reversed	op_fn_use_prop_custom		src/game/opcodes.c:fn_use_prop_custom	optable[20]@4c69d8
 00427d30	24	game	todo				optable[130]@4c69d8
 00427d50	24	game	todo				optable[131]@4c69d8
 00427d70	24	game	todo	op_fn_is_object_interact_object			optable[132]@4c69d8
-00427d90	24	game	todo	op_fn_register_for_auto_interaction			optable[182]@4c69d8
-00427db0	24	game	todo				optable[195]@4c69d8
-00427dd0	24	game	todo				optable[196]@4c69d8
+00427d90	24	game	reversed	op_fn_register_for_auto_interaction		src/game/opcodes.c:fn_register_for_auto_interaction	optable[182]@4c69d8
+00427db0	24	game	reversed	op_fn_go_to_prop_custom		src/game/opcodes.c:fn_go_to_prop_custom	optable[195]@4c69d8
+00427dd0	24	game	reversed	op_fn_go_to_prop		src/game/opcodes.c:fn_go_to_prop	optable[196]@4c69d8
 00427df0	24	game	todo	op_fn_sony_door_interact			optable[213]@4c69d8
-00427e10	24	game	todo	op_fn_unregister_for_auto_interaction			optable[272]@4c69d8
-00427e30	24	game	todo				optable[316]@4c69d8
-00427e50	24	game	todo				optable[317]@4c69d8
+00427e10	24	game	reversed	op_fn_unregister_for_auto_interaction		src/game/opcodes.c:fn_unregister_for_auto_interaction	optable[272]@4c69d8
+00427e30	24	game	reversed	op_fn_use_prop_custom_stay		src/game/opcodes.c:fn_use_prop_custom_stay	optable[316]@4c69d8
+00427e50	24	game	reversed	op_fn_use_prop_stay		src/game/opcodes.c:fn_use_prop_stay	optable[317]@4c69d8
 00427e70	115	game	todo	fn_set_interacting			This file is not searchable by name and was created as such (name %s)
 00427ef0	18	game	todo				
-00427f10	166	game	todo				
-00427fc0	171	game	todo				
+00427f10	166	game	reversed			src/game/animate.c:animate_interact	
+00427fc0	171	game	reversed			src/game/animate.c:animate_interact	
 00428070	543	game	todo	fn_sony_door_interact			fn_sony_door_interact - %d is illegal number of buttons, can be 1 or 2
-00428290	22	game	todo				
-004282b0	22	game	todo				
-004282d0	22	game	todo				
-004282f0	22	game	todo				
-00428310	2193	game	todo				calc *generic* target anim [%s]
+00428290	22	game	reversed			src/game/animate.c:animate_interact	
+004282b0	22	game	reversed			src/game/animate.c:animate_interact	
+004282d0	22	game	reversed			src/game/animate.c:animate_interact	
+004282f0	22	game	reversed			src/game/animate.c:animate_interact	
+00428310	2193	game	reversed	_game_session_Core_prop_interact		src/game/animate.c:animate_interact	calc *generic* target anim [%s]
 00428bb0	22	game	todo				
 00428bd0	20	game	todo				
 00428bf0	111	game	todo	fn_is_object_interact_object			This file is not searchable by name and was created as such (name %s)
-00428c60	113	game	todo	fn_unregister_for_auto_interaction			fn_unregister_for_auto_interaction cant unregister non registered object [%s]
-00428ce0	158	game	todo	fn_register_for_auto_interaction			fn_register_for_auto_interaction finds double registration of %s
+00428c60	113	game	reversed	fn_unregister_for_auto_interaction		src/game/opcodes.c:fn_unregister_for_auto_interaction	fn_unregister_for_auto_interaction cant unregister non registered object [%s]
+00428ce0	158	game	reversed	fn_register_for_auto_interaction		src/game/opcodes.c:fn_register_for_auto_interaction	fn_register_for_auto_interaction finds double registration of %s
 00428d80	24	game	todo				optable[287]@4c69d8
 00428da0	102	game	todo				
 00428e10	720	game	todo				Movie stream name must not exceed 8 characters in length!!!
@@ -656,9 +656,9 @@ addr	size	kind	status	name	match	src	hint
 0042b5e0	24	game	reversed	op_fn_init_from_marker_file		src/game/opcodes.c:fn_init_from_marker_file	optable[8]@4c69d8
 0042b600	24	game	reversed	op_fn_set_interact		src/game/opcodes.c:fn_set_interact	optable[17]@4c69d8
 0042b620	24	game	reversed	op_fn_stop_interact		src/game/opcodes.c:fn_stop_interact	optable[18]@4c69d8
-0042b640	24	game	todo	op_fn_call_socket			optable[35]@4c69d8
+0042b640	24	game	reversed	op_fn_call_socket		src/game/opcodes.c:fn_call_socket	optable[35]@4c69d8
 0042b660	24	game	todo	op_fn_is_mega_near_prop			optable[38]@4c69d8
-0042b680	24	game	todo				optable[39]@4c69d8
+0042b680	24	game	reversed	op_fn_call_socket_id		src/game/opcodes.c:fn_call_socket_id	optable[39]@4c69d8
 0042b6a0	24	game	todo				optable[46]@4c69d8
 0042b6c0	24	game	todo				optable[58]@4c69d8
 0042b6e0	24	game	todo	op_fn_teleport			optable[67]@4c69d8
@@ -728,7 +728,7 @@ addr	size	kind	status	name	match	src	hint
 0042bee0	24	game	todo	op_fn_register_ladder			optable[286]@4c69d8
 0042bf00	24	game	todo	op_fn_is_an_object_crouching			optable[288]@4c69d8
 0042bf20	24	game	todo				optable[289]@4c69d8
-0042bf40	24	game	todo	op_fn_set_clips			optable[296]@4c69d8; op 296
+0042bf40	24	game	reversed	op_fn_set_bullets		src/game/opcodes.c:fn_set_bullets	optable[296]@4c69d8; op 296
 0042bf60	24	game	todo				optable[297]@4c69d8
 0042bf80	24	game	todo	op_fn_set_player_pose			optable[298]@4c69d8
 0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
@@ -785,9 +785,9 @@ addr	size	kind	status	name	match	src	hint
 0042d1a0	189	game	todo	fn_get_pan_from_nico			fn_get_pan_from_nico - %s (nico %s)
 0042d260	37	game	reversed	_game_session_fn_set_interact		src/game/opcodes.c:fn_set_interact	set interact
 0042d290	38	game	reversed	_game_session_fn_stop_interact		src/game/opcodes.c:fn_stop_interact	stop interact
-0042d2c0	464	game	todo	fn_call_socket			fn_call_socket - obj %s, script %s
-0042d490	63	game	todo	fn_call_socket_id			fn_call_socket_id id=%d
-0042d4d0	267	game	todo				internal Call_socket - named object dont exist
+0042d2c0	464	game	reversed	fn_call_socket		src/game/opcodes.c:fn_call_socket	fn_call_socket - obj %s, script %s
+0042d490	63	game	reversed	fn_call_socket_id		src/game/opcodes.c:fn_call_socket_id	fn_call_socket_id id=%d
+0042d4d0	267	game	reversed	_game_session_Call_socket		src/game/session.c:session_call_socket	internal Call_socket - named object dont exist
 0042d5e0	198	game	reversed	fn_is_mega_near_prop		src/game/opcodes.c:fn_is_mega_near_prop	op 38, our name: a live mega within 200 in y and range in x and z of the prop (+148)
 0042d6b0	19	game	todo				
 0042d6d0	792	game	todo	fn_teleport			\nfn_teleport to %s x%d z%d
@@ -867,7 +867,7 @@ addr	size	kind	status	name	match	src	hint
 004316f0	1948	game	reversed	fn_register_stairway		src/game/stairs.c:stairs_register	%s has 0 length; 92-byte entries at session +121932, count +121928, max 32
 00431e90	18	game	todo				
 00431eb0	26	game	todo				
-00431ed0	26	game	reversed	fn_set_clips		src/game/opcodes.c:fn_set_clips	our name
+00431ed0	26	game	reversed	fn_set_bullets		src/game/opcodes.c:fn_set_bullets	our name
 00431ef0	18	game	todo				
 00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
 00431f50	56	game	reversed	fn_push_coords		src/game/opcodes.c:fn_push_coords	our name; mega +1327, +912..+920
@@ -901,8 +901,8 @@ addr	size	kind	status	name	match	src	hint
 00432e70	211	game	reversed	_linked_data_file_tracer_SetUpParameters		src/game/sight.c:los_map_load	
 00432f50	397	game	reversed	_tracer_Locate_cube		src/game/sight.c:los_locate	
 004330e0	661	game	reversed	_game_session_Find_interact_marker_in_anim		src/game/raj.c:raj_interact_offset	Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
-00433380	286	game	todo				no int marker found in %s
-004334a0	224	game	todo				Snap:: lad %d %d ang %d
+00433380	286	game	reversed	interact_place		src/game/animate.c:interact_place	no int marker found in %s; our name
+004334a0	224	game	reversed			src/game/player_icb.c:snap_to_ladder	Snap:: lad %d %d ang %d
 00433580	1074	game	reversed	motion_easy_frame_pan		src/game/motion.c:motion_easy_frame_pan	engine finds anim [%s] '%s' %X missing for object [%s]
 004339c0	792	game	reversed	_game_session_Easy_frame_and_motion		src/game/motion.c:motion_easy_frame	engine finds anim [%s] '%s' %X missing for object [%s]
 00433ce0	235	game	reversed	motion_frame_retry		src/game/motion.c:motion_frame_retry	engine finds anim [%s] '%s' %X missing for object [%s]
@@ -1119,8 +1119,8 @@ addr	size	kind	status	name	match	src	hint
 004410e0	24	game	todo	op_fn_gosub			optable[168]@4c69d8
 00441100	24	game	todo	op_fn_set_to_exclusive_coords			optable[229]@4c69d8
 00441120	24	game	todo	op_fn_object_rerun_logic_context			optable[262]@4c69d8
-00441140	24	game	todo	op_fn_set_strike_overide			optable[266]@4c69d8
-00441160	24	game	todo	op_fn_set_shoot_overide			optable[265]@4c69d8
+00441140	24	game	reversed	op_fn_set_strike_overide		src/game/opcodes.c:fn_set_strike_overide	optable[266]@4c69d8
+00441160	24	game	reversed	op_fn_set_shoot_overide		src/game/opcodes.c:fn_set_shoot_overide	optable[265]@4c69d8
 00441180	24	game	todo				optable[300]@4c69d8
 004411a0	24	game	todo				optable[301]@4c69d8
 004411c0	24	game	todo	op_fn_set_dynamic_light			optable[343]@4c69d8
@@ -1161,8 +1161,8 @@ addr	size	kind	status	name	match	src	hint
 00441bf0	38	game	todo	fn_restart_object			fn_restart_object
 00441c20	212	game	todo	fn_new_script			fn_new_script - cant find script [%s] in object [%s]
 00441d00	253	game	reversed	fn_gosub		src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub; logic level 2 (+104), returns 4
-00441e00	148	game	todo	fn_set_strike_overide			This file is not searchable by name and was created as such (name %s)
-00441ea0	148	game	todo	fn_set_shoot_overide			This file is not searchable by name and was created as such (name %s)
+00441e00	148	game	reversed	fn_set_strike_overide		src/game/opcodes.c:fn_set_strike_overide	This file is not searchable by name and was created as such (name %s)
+00441ea0	148	game	reversed	fn_set_shoot_overide		src/game/opcodes.c:fn_set_shoot_overide	This file is not searchable by name and was created as such (name %s)
 00441f40	96	game	named				resets a mega's own lamp (+1184): 1 state, point, d2 0..10000 fade-in, 128, dir (4096,0,0)
 00441fa0	54	game	reversed	fn_set_dynamic_light		src/game/opcodes.c:fn_set_dynamic_light	op 343, our name: the current mega's dynamic light (0x442060)
 00441fe0	117	game	reversed	fn_set_mega_dynamic_light		src/game/opcodes.c:fn_set_mega_dynamic_light	This file is not searchable by name and was created as such (name %s); op 344, our name: a named mega's dynamic light (0x442060)
@@ -1356,66 +1356,66 @@ addr	size	kind	status	name	match	src	hint
 00456210	122	game	todo				constructing _player
 00456290	119	game	named	_player_Inventory_button			
 00456310	117	game	named	_player_Remora_button			
-00456390	969	game	todo				non_evil_interact
-00456760	414	game	named	_player_Attack			strike script missing
+00456390	969	game	reversed			src/game/player_icb.c:shoot	non_evil_interact
+00456760	414	game	reversed	_player_Attack		src/game/player_icb.c:attack	strike script missing
 00456900	305	game	reversed	fn_prime_player_history		src/game/player.c:player_prime_history	fn_prime_player_history hasnt got a legal coordinate from player?
 00456a40	80	game	todo				no live player - must stop
 00456a90	138	game	reversed	fn_hold_player		src/game/player.c:player_hold	no live player - must stop
 00456b20	19	game	reversed	fn_release_player		src/game/player.c:player_release	
 00456b40	20	game	reversed	fn_set_player_has_gun		src/game/opcodes.c:fn_set_player_has_gun	op 279, our name: player +596
 00456b60	809	game	reversed	fn_player		src/game/player.c:player_logic	no live player - must stop
-00456e90	2112	game	named	_player_Gateway			health_pack
+00456e90	2112	game	reversed	_player_Gateway		src/game/player_icb.c:player_gateway_icb	health_pack
 004576d0	10	game	reversed	_player_Set_state		src/game/player.c:player_hold	
-004576e0	23	game	todo				
+004576e0	23	game	reversed			src/game/player_icb.c:go_to	
 00457700	7	game	reversed	_player_Push_state		src/game/player.c:player_hold	
 00457710	7	game	reversed	_player_Return_to_previous_state		src/game/speech.c:speech_end	
-00457720	494	game	todo				Soft_start_new_mode_no_link missing anim caps %s
-00457910	533	game	todo				start_new_mode missing anim caps %s
-00457b30	129	game	named	_player_Start_new_mode			start_new_mode missing anim caps %s
-00457bc0	239	game	todo				start_new_mode missing anim caps %s
-00457cb0	95	game	todo				Set_to_first_frame missing anim caps %s
-00457d10	165	game	todo				Set_to_last_frame missing anim caps %s
-00457dc0	92	game	todo				
-00457e20	42	game	todo				
-00457e50	201	game	todo				Hard_start_reverse_new_mode missing anim caps %s
-00457f20	855	game	todo				L:\cpp\px\engine\player.cpp
-00458280	1212	game	todo				L:\cpp\px\engine\player.cpp
-00458740	172	game	todo				
-004587f0	238	game	todo				
-004588e0	140	game	todo				
-00458970	123	game	todo				
-004589f0	35	game	todo				
-00458a20	96	game	todo				
-00458a80	594	game	todo				stair correction system ran out of space - please tell Tony
-00458ce0	1210	game	todo				stair correction system ran out of space - please tell Tony
-004591a0	367	game	todo				
-00459310	134	game	todo				
-004593a0	241	game	todo				Stair [%s]
-004594a0	877	game	todo				
-00459810	178	game	todo				
-004598d0	603	game	todo				
-00459b30	553	game	todo				
-00459d60	489	game	todo				just caught crouching player in armed set!
-00459f50	867	game	named	_player_Player_stood			just caught player in armed set!
-0045a2c0	358	game	todo				
-0045a430	544	game	todo				player_walking  - just caught player in armed set!
-0045a650	472	game	todo				player_running  - just caught player in armed set!
-0045a830	1108	game	todo				Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
-0045ac90	1040	game	todo				Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d
+00457720	494	game	reversed			src/game/player_icb.c:join	Soft_start_new_mode_no_link missing anim caps %s
+00457910	533	game	reversed			src/game/player_icb.c:start_in_step	start_new_mode missing anim caps %s
+00457b30	129	game	reversed	_player_Start_new_mode		src/game/player_icb.c:start	start_new_mode missing anim caps %s
+00457bc0	239	game	reversed			src/game/player_icb.c:start_easy	start_new_mode missing anim caps %s
+00457cb0	95	game	reversed			src/game/player_icb.c:show_first	Set_to_first_frame missing anim caps %s
+00457d10	165	game	reversed			src/game/player_icb.c:start_still_reverse	Set_to_last_frame missing anim caps %s
+00457dc0	92	game	reversed			src/game/player_icb.c:start_still	
+00457e20	42	game	reversed			src/game/player_icb.c:start_still_reverse	
+00457e50	201	game	reversed			src/game/player_icb.c:start_reverse	Hard_start_reverse_new_mode missing anim caps %s
+00457f20	855	game	reversed			src/game/player_icb.c:start_nearer	L:\cpp\px\engine\player.cpp
+00458280	1212	game	reversed			src/game/player_icb.c:striking	L:\cpp\px\engine\player.cpp
+00458740	172	game	reversed			src/game/player_icb.c:play_fast	
+004587f0	238	game	reversed			src/game/player_icb.c:play_anim	
+004588e0	140	game	reversed			src/game/player_icb.c:play_easy	
+00458970	123	game	reversed			src/game/player_icb.c:play_still	
+004589f0	35	game	reversed			src/game/player_icb.c:play_still_reverse	
+00458a20	96	game	reversed			src/game/player_icb.c:play_reverse	
+00458a80	594	game	reversed			src/game/player_icb.c:on_stairs_running	stair correction system ran out of space - please tell Tony
+00458ce0	1210	game	reversed			src/game/player_icb.c:on_stairs	stair correction system ran out of space - please tell Tony
+004591a0	367	game	reversed			src/game/player_icb.c:stood_on_stairs	
+00459310	134	game	reversed			src/game/player_icb.c:leave_stairs	
+004593a0	241	game	reversed			src/game/player_icb.c:stair_history	Stair [%s]
+004594a0	877	game	reversed			src/game/player_icb.c:on_ladder	
+00459810	178	game	reversed			src/game/player_icb.c:sliding	
+004598d0	603	game	reversed			src/game/player_icb.c:aiming	
+00459b30	553	game	reversed			src/game/player_icb.c:aiming	
+00459d60	489	game	reversed			src/game/player_icb.c:crouched	just caught crouching player in armed set!
+00459f50	867	game	reversed	_player_Player_stood		src/game/player_icb.c:stood	just caught player in armed set!
+0045a2c0	358	game	reversed			src/game/player_icb.c:creeping	
+0045a430	544	game	reversed			src/game/player_icb.c:walking	player_walking  - just caught player in armed set!
+0045a650	472	game	reversed			src/game/player_icb.c:running	player_running  - just caught player in armed set!
+0045a830	1108	game	reversed			src/game/motion.c:motion_player_turn	Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
+0045ac90	1040	game	reversed			src/game/motion.c:motion_player_turn	Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d; backwards
 0045b0a0	122	game	named	_player_Set_player_id			\nSet_player_id %d
 0045b120	45	game	reversed	_player_add_health_packs		src/game/opcodes.c:fn_add_health_pack	our name
-0045b150	64	game	reversed	_player_add_bullets		src/game/opcodes.c:fn_add_bullets	our name; capped at bullets_per_clip
-0045b190	19	game	reversed	_player_set_clips		src/game/opcodes.c:fn_set_clips	our name; mission +136
-0045b1b0	18	game	named	_player_use_clips			our name; mission +136 -= n
-0045b1d0	12	game	named	_player_clips			our name
-0045b1e0	18	game	todo				
-0045b200	12	game	named	_player_bullets			our name
+0045b150	64	game	reversed	_player_add_clips		src/game/opcodes.c:fn_add_clips	our name; capped at bullets_per_clip
+0045b190	19	game	reversed	_player_set_bullets		src/game/opcodes.c:fn_set_bullets	our name; mission +136
+0045b1b0	18	game	reversed	_player_use_bullets		src/game/player_icb.c:shoot	our name; mission +136 -= n
+0045b1d0	12	game	reversed	_player_bullets		src/game/player_icb.c:shoot	our name
+0045b1e0	18	game	reversed			src/game/player_icb.c:reload	
+0045b200	12	game	reversed	_player_clips		src/game/player_icb.c:shoot	our name
 0045b210	18	game	todo				
 0045b230	12	game	todo				
-0045b240	18	game	todo				
+0045b240	18	game	reversed			src/game/player_icb.c:feet_quiet	
 0045b260	574	game	reversed	_player_Footsteps		src/game/player.c:player_footsteps	no live player - must stop
-0045b4a0	196	game	todo				no live player - must stop
-0045b570	178	game	todo				no live player - must stop
+0045b4a0	196	game	reversed			src/game/player_icb.c:alert	no live player - must stop
+0045b570	178	game	reversed			src/game/player_icb.c:alert	no live player - must stop
 0045b630	74	game	reversed	fn_can_hear_players_feet		src/game/player.c:player_feet_heard	fn_can_hear_players_feet says you should never see this
 0045b680	28	game	reversed	fn_is_player_striking		src/game/opcodes.c:fn_is_player_striking	op 351, our name: player state (+8) == 21, the unarmed blow
 0045b6a0	33	game	todo				
@@ -1424,10 +1424,10 @@ addr	size	kind	status	name	match	src	hint
 0045b910	24	game	named	op_fn_start_player_interaction			
 0045b930	1355	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:player_find_target	no live player - must stop
 0045be80	344	game	todo				
-0045bfe0	558	game	named	_player_Interact			Object [%s] has no interact script
+0045bfe0	558	game	reversed	_player_Interact		src/game/player_icb.c:interact	Object [%s] has no interact script
 0045c210	143	game	named	_game_session_fn_start_player_interaction		src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
-0045c2a0	235	game	todo				Engine_start_interaction - named object dont exist
-0045c390	2666	game	named	_player_Update_input_state			
+0045c2a0	235	game	reversed	_game_session_Engine_start_interaction		src/game/session.c:session_start_interaction	Engine_start_interaction - named object dont exist
+0045c390	2666	game	reversed	_player_Update_input_state		src/game/player_icb.c:read_controls	part: the keyboard
 0045ce00	1405	game	todo				
 0045d380	11	game	reversed	route_builder_reset		src/game/route.c:create	
 0045d390	175	game	reversed	route_builder_add_line		src/game/route.c:add_line	extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
@@ -1436,7 +1436,7 @@ addr	size	kind	status	name	match	src	hint
 0045d570	1215	game	reversed	route_builder_calc		src/game/route.c:calc	-*-calc route-*-
 0045da30	482	game	reversed	route_builder_search		src/game/route.c:search	trout.txt
 0045dc20	272	game	reversed	extend_line		src/game/route.c:extend	pushes both ends out by the clearance
-0045dd30	575	game	reversed	lines_cross		src/game/route.c:lines_cross	
+0045dd30	575	game	reversed	lines_cross		src/game/motion.c:crosses	
 0045df70	67	game	reversed	touches_square		src/game/route.c:touches	
 0045dfc0	8	game	todo				
 0045dfd0	31	game	todo				

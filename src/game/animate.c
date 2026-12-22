@@ -13,6 +13,7 @@
 
 #include "../core/hash.h"
 #include "motion.h"
+#include "route.h"
 #include "raj.h"
 #include "session.h"
 
@@ -575,4 +576,130 @@ int animate_face_id(Session *s, int32_t id)
     }
     motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, 1);
     return 1;
+}
+
+/* ICB 0x433380 (and 0x4330e0): where to stand so that the hand of the
+ * animation, on the frame of its interaction marker, meets the prop. */
+static void interact_place(Session *s, Mega *m, uint32_t anim, float *x, float *z)
+{
+    const ObjectLogic *prop = &s->logic[m->interact_target];
+    uint32_t size = 0;
+    const uint8_t *raj = vox_raj(&m->vox, anim, &size);
+    uint32_t frames = raj_frames(raj, size);
+    float ox = 0.0f, oz = 0.0f;
+    double a = ((double)prop->prop_pan + 0.5) * 6.2831855;
+
+    if (frames == 0 || !raj_interact_offset(raj, frames, &ox, &oz))
+        fprintf(stderr, "no int marker found in %s\n", m->vox.name[anim]);
+    *x = (float)(cos(a) * ox + sin(a) * oz + prop->prop_x);
+    *z = (float)(cos(a) * oz - sin(a) * ox + prop->prop_z);
+}
+
+static int stand_done(Session *s, ObjectLogic *L, int snap)
+{
+    Mega *m = L->mega;
+
+    L->looping = 0;
+    m->backwards = 0;
+    if (snap) {
+        m->x = m->use_x;
+        m->z = m->use_z;
+    }
+    L->anim = anim_slots(s->game->el_dorado)->stand;
+    L->anim_step = 0;
+    m->use_custom = 0;   /* 0x441750 */
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428310. Looping: 1 walks to the place, 2 is there and turns to
+ * face the prop, 3 and 4 play the animation; on the frame where the hand
+ * meets the prop, the prop's "trigger" script runs. */
+int animate_interact(Session *s, const char *name, int custom, int snap, int only_go)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+    const ObjectLogic *prop;
+    const AnimSlots *slots = anim_slots(s->game->el_dorado);
+    uint32_t anim, frames, k, size = 0;
+    const uint8_t *raj;
+    double d;
+
+    if (m == NULL || m->interact_target >= s->count)
+        return SCRIPT_FN_CONTINUE;
+    prop = &s->logic[m->interact_target];
+    anim = custom ? (uint32_t)slots->custom : (uint32_t)anim_type(s->game->el_dorado, name);
+    if (only_go && L->looping == 2) {   /* 0x427f10, 0x427fc0 */
+        L->pan = prop->prop_pan;
+        return stand_done(s, L, 1);
+    }
+    if (L->looping == 0) {
+        double dx, dz, px, pz, tx, tz;
+
+        if (custom)
+            vox_init_custom(&m->vox, name, m->custom, m->use_custom);
+        if (!vox_has(&m->vox, anim) || anim_frames(m, anim) == 0) {
+            fprintf(stderr, "%s: Core_prop_interact - no animation %s\n", who(s), name);
+            return SCRIPT_FN_CONTINUE;   /* the original waits for ever */
+        }
+        L->looping = 1;
+        interact_place(s, m, anim, &m->use_x, &m->use_z);
+        dx = m->use_x - m->x;
+        dz = m->use_z - m->z;
+        if (dx * dx + dz * dz < 1225.0) {
+            m->x = m->use_x;
+            m->z = m->use_z;
+            L->looping = 2;
+            return SCRIPT_FN_REPEAT;
+        }
+        /* Too close to the prop: back off. */
+        px = prop->prop_x - m->x;
+        pz = prop->prop_z - m->z;
+        tx = m->use_x - prop->prop_x;
+        tz = m->use_z - prop->prop_z;
+        if (tx * tx + tz * tz > px * px + pz * pz)
+            m->backwards = 1;
+        if (!route_approach(s, m->use_x, m->use_z, m->backwards)) {
+            L->looping = 2;
+            return SCRIPT_FN_REPEAT;
+        }
+    }
+    switch (L->looping) {
+    case 1:
+        if (route_follow(s))
+            L->looping = 2;
+        return SCRIPT_FN_REPEAT;
+    case 2:
+        d = (double)prop->prop_pan - L->pan;
+        if (d > 0.5)
+            d -= 1.0;
+        else if (d < -0.5)
+            d += 1.0;
+        m->turn_up = d >= 0.0;
+        m->turn_left = (float)fabs(d);
+        m->route_pan = prop->prop_pan;
+        L->draw_pan = L->pan;
+        L->turning = 1;
+        L->looping = 3;
+        return SCRIPT_FN_REPEAT;
+    case 3:
+        L->anim = (int32_t)anim;
+        L->anim_step = 0;
+        L->looping = 4;
+        return SCRIPT_FN_REPEAT;
+    }
+    frames = anim_frames(m, (uint32_t)L->anim);
+    if (frames == 0 || m->anim_speed + L->anim_step >= frames - 1)
+        return stand_done(s, L, snap);
+    motion_easy_frame(s, s->cur_id, (uint32_t)L->anim, m->anim_speed);
+    raj = vox_raj(&m->vox, (uint32_t)L->anim, &size);
+    for (k = 0; k < m->anim_speed && L->anim_step + k < frames; k++)
+        if (raj_marker_count(raj, L->anim_step + k) > 1 &&
+            raj_marker(raj, L->anim_step + k, 1).type == RAJ_MARKER_INT) {
+            int32_t r;
+
+            if (!session_call_socket(s, m->interact_target, "trigger", &r))
+                fprintf(stderr, "%s: interact marker, but the object has no trigger script\n", who(s));
+            break;
+        }
+    return SCRIPT_FN_REPEAT;
 }

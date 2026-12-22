@@ -65,6 +65,18 @@ int main(void)
     s.game = &g;
     s.count = 4;
     s.logic = logic;
+    {
+        /* Records with no name, script or variable. */
+        static ScriptObject obj[sizeof(logic) / sizeof(logic[0])];
+        static uint8_t record[64];
+        uint32_t k;
+
+        for (k = 0; k < sizeof(obj) / sizeof(obj[0]); k++) {
+            obj[k].data = record;
+            obj[k].size = sizeof(record);
+        }
+        s.obj = obj;
+    }
     CHECK(floors_init(&s.floors, floors, sizeof(floors)) == 0 && s.floors.count == 2);
     s.cameras.current = 0;
     s.cameras.of_floor[0] = s.cameras.of_floor[1] = 0;

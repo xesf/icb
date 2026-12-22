@@ -1407,7 +1407,7 @@ static int fn_shake_screen(void *ctx, ScriptValue *result, ScriptValue *params)
 /* ICB 0x442060 (ED 0x446560): turns a character's own lamp on for
  * cycles (0: off), of colour r, g, b (0..255), at an offset from its
  * feet, ahead of it in z, reaching reach units (0: none given). */
-static void mega_lamp(void *ctx, Mega *m, int32_t cycles, int32_t r, int32_t g, int32_t b,
+void mega_lamp(void *ctx, Mega *m, int32_t cycles, int32_t r, int32_t g, int32_t b,
                       int32_t ox, int32_t oy, int32_t oz, int32_t reach)
 {
     uint16_t c[3];
@@ -2395,14 +2395,14 @@ static int fn_add_health_pack(void *ctx, ScriptValue *result, ScriptValue *param
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x427aa0 (thunk 0x427860): op 294, fn_add_bullets(count, show),
- * our name. Loads up to the global bullets_per_clip (ICB 0x45b8e0); the
- * result is what is left over. */
-static int fn_add_bullets(void *ctx, ScriptValue *result, ScriptValue *params)
+/* ICB 0x427aa0 (thunk 0x427860): op 294, fn_add_clips(count, show), our
+ * name. Spare clips, at most as many as the global bullets_per_clip (ICB
+ * 0x45b8e0; so in the original); the result is what is left over. */
+static int fn_add_clips(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     GameState *g = ((Session *)ctx)->game;
     int32_t max = globals_get(&g->globals, hash_string("bullets_per_clip"), "bullets_per_clip", 1);
-    int32_t room = max - g->bullets, n = (int32_t)params[0];
+    int32_t room = max - g->clips, n = (int32_t)params[0];
 
     if (room < n) {
         *result = n - room;
@@ -2410,18 +2410,145 @@ static int fn_add_bullets(void *ctx, ScriptValue *result, ScriptValue *params)
     } else {
         *result = 0;
     }
-    g->bullets += n;   /* ICB 0x45b150 */
-    if (g->bullets > max)
-        g->bullets = max;
+    g->clips += n;   /* ICB 0x45b150 */
+    if (g->clips > max)
+        g->clips = max;
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x431ed0 (thunk 0x42bf40): op 296, fn_set_clips(count), our name:
- * the player's spare clips (ICB 0x45b190). */
-static int fn_set_clips(void *ctx, ScriptValue *result, ScriptValue *params)
+/* ICB 0x431ed0 (thunk 0x42bf40): op 296, fn_set_bullets(count), our name:
+ * the bullets in the player's gun (ICB 0x45b190). */
+static int fn_set_bullets(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    ((Session *)ctx)->game->clips = (int32_t)params[0];
+    ((Session *)ctx)->game->bullets = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428ce0 (op 182): fn_register_for_auto_interaction(). The player
+ * uses this object by walking or running into reach. */
+static int fn_register_for_auto_interaction(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int i;
+
+    (void)result;
+    (void)params;
+    for (i = 0; i < AUTO_INTERACT_MAX; i++) {
+        if (s->auto_interact[i] == s->cur_id + 1)
+            fprintf(stderr, "fn_register_for_auto_interaction finds double registration of %s\n", cur_name(ctx));
+        if (s->auto_interact[i] == 0) {
+            s->auto_interact[i] = (uint8_t)(s->cur_id + 1);
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    fprintf(stderr, "%s: no room for auto interaction\n", cur_name(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428c60 (op 272): fn_unregister_for_auto_interaction(). */
+static int fn_unregister_for_auto_interaction(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int i;
+
+    (void)result;
+    (void)params;
+    for (i = 0; i < AUTO_INTERACT_MAX; i++)
+        if (s->auto_interact[i] == s->cur_id + 1) {
+            s->auto_interact[i] = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    fprintf(stderr, "fn_unregister_for_auto_interaction cant unregister non registered object [%s]\n", cur_name(ctx));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441e00 (thunk 0x441140), 0x441ea0 (0x441160): the player's blow
+ * or shot at this character runs its "strike" or "shoot" script instead. */
+static int fn_set_strike_overide(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+
+    (void)result;
+    if (L && L->mega)
+        L->mega->strike_override = (uint8_t)params[1];
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_set_shoot_overide(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = named_logic(ctx, params[0]);
+
+    (void)result;
+    if (L && L->mega)
+        L->mega->shoot_override = (uint8_t)params[1];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Using a prop, from its interaction script (animate_interact); our
+ * names. The "stay" ones end where the animation does, the "go to" ones
+ * only walk there. */
+/* ICB 0x427cf0 (op 19) */
+static int fn_use_prop(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 0, 1, 0);
+}
+
+/* ICB 0x427d10 (op 20) */
+static int fn_use_prop_custom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 1, 1, 0);
+}
+
+/* ICB 0x427db0 (op 195) */
+static int fn_go_to_prop_custom(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 1, 0, 1);
+}
+
+/* ICB 0x427dd0 (op 196) */
+static int fn_go_to_prop(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 0, 0, 1);
+}
+
+/* ICB 0x427e30 (op 316) */
+static int fn_use_prop_custom_stay(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 1, 0, 0);
+}
+
+/* ICB 0x427e50 (op 317) */
+static int fn_use_prop_stay(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_interact(ctx, STR(params[0]), 0, 0, 0);
+}
+
+/* ICB 0x42d490 (op 39): fn_call_socket_id(id, script). */
+static int fn_call_socket_id(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t r = 0;
+
+    if ((uint32_t)params[0] < ((Session *)ctx)->count)
+        session_call_socket(ctx, (uint32_t)params[0], STR(params[1]), &r);
+    *result = r;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42d2c0 (op 35): fn_call_socket(object, script). */
+static int fn_call_socket(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]), r = 0;
+
+    if (id >= 0 && !session_call_socket(ctx, (uint32_t)id, STR(params[1]), &r))
+        fprintf(stderr, "fn_call_socket couldnt find script %s in object %s\n", STR(params[1]), STR(params[0]));
+    *result = r;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -3880,8 +4007,20 @@ static const struct {
     { "fn_speak_play_music", fn_speak_play_music },
     { "fn_add_health_pack", fn_add_health_pack },
     { "fn_is_armed", fn_is_armed },
-    { "fn_add_bullets", fn_add_bullets },
-    { "fn_set_clips", fn_set_clips },
+    { "fn_add_clips", fn_add_clips },
+    { "fn_set_bullets", fn_set_bullets },
+    { "fn_register_for_auto_interaction", fn_register_for_auto_interaction },
+    { "fn_unregister_for_auto_interaction", fn_unregister_for_auto_interaction },
+    { "fn_set_strike_overide", fn_set_strike_overide },
+    { "fn_set_shoot_overide", fn_set_shoot_overide },
+    { "fn_call_socket", fn_call_socket },
+    { "fn_call_socket_id", fn_call_socket_id },
+    { "fn_use_prop", fn_use_prop },
+    { "fn_use_prop_custom", fn_use_prop_custom },
+    { "fn_go_to_prop_custom", fn_go_to_prop_custom },
+    { "fn_go_to_prop", fn_go_to_prop },
+    { "fn_use_prop_custom_stay", fn_use_prop_custom_stay },
+    { "fn_use_prop_stay", fn_use_prop_stay },
     { "fn_push_coords", fn_push_coords },
     { "fn_drop_pushed_coords", fn_drop_pushed_coords },
     { "fn_change_session", fn_change_session },

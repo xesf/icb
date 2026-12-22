@@ -38,7 +38,7 @@ add_library(icbcore STATIC
     src/game/custom.c
     src/game/barriers.c
     src/game/sight.c
-    src/game/camera.c src/game/hearing.c src/game/player.c src/game/lift.c src/game/speech.c src/game/anim.c
+    src/game/camera.c src/game/hearing.c src/game/player.c src/game/player_icb.c src/game/lift.c src/game/speech.c src/game/anim.c
     src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/chi.c src/game/remora.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
     src/game/opcodes.c
 )

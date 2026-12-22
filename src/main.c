@@ -8,9 +8,11 @@
  *
  *   icb <game>/m/<mission>/<session>.sex
  *
- * Keys: Escape quits, P pauses, Space runs one cycle while paused,
- * Left and Right show the session's other cameras (the logic keeps its
- * own), Return goes back to the logic's camera.
+ * The player's keys are the original's defaults: the arrows, Z run, X
+ * crouch, left Shift sidestep, Control interact, Alt arm, Space attack,
+ * Return inventory (loads the gun while armed). Escape quits, P pauses,
+ * N runs one cycle while paused, [ and ] show the session's other
+ * cameras (the logic keeps its own), M goes back to the logic's camera.
  */
 #include <dirent.h>
 #include <stdio.h>
@@ -39,6 +41,25 @@ static uint32_t screen[BACKDROP_W * BACKDROP_H];
 static CameraSet browsed;
 static char cameras[CAMERAS_MAX][600];
 static int camera_count;
+
+/* icb.ini's [Keyboard Mappings] as installed, in the order of PCTRL_*;
+ * the Remora (Delete) is not on every keyboard and does not open yet. */
+static const uint8_t keys[PCTRL_COUNT] = {
+    PKEY_UP, PKEY_DOWN, PKEY_LEFT, PKEY_RIGHT, PKEY_LSHIFT, PKEY_Z, PKEY_X, PKEY_LCTRL,
+    PKEY_LALT, PKEY_SPACE, PKEY_RETURN, 0
+};
+
+/* Held now, or tapped since the last cycle. */
+static void read_keys(platform_t *p)
+{
+    int i;
+
+    for (i = 0; i < PCTRL_COUNT; i++) {
+        int tapped = keys[i] && platform_key_hit(p, keys[i]);
+
+        game.controls[i] = (uint8_t)(keys[i] && (platform_key_down(p, keys[i]) || tapped));
+    }
+}
 
 /* Loads a camera file to look at, and decodes its background (or black). */
 static void show_camera(const char *path)
@@ -120,21 +141,22 @@ int main(int argc, char **argv)
             break;
         if (platform_key_hit(p, PKEY_P))
             paused = !paused;
-        if (paused && platform_key_hit(p, PKEY_SPACE))
+        if (paused && platform_key_hit(p, PKEY_N))
             step = 1;
-        if (camera_count > 0 && platform_key_hit(p, PKEY_RIGHT)) {
+        if (camera_count > 0 && platform_key_hit(p, PKEY_RBRACKET)) {
             browse = (browse + 1) % camera_count;
             show_camera(cameras[browse]);
         }
-        if (camera_count > 0 && platform_key_hit(p, PKEY_LEFT)) {
+        if (camera_count > 0 && platform_key_hit(p, PKEY_LBRACKET)) {
             browse = browse <= 0 ? camera_count - 1 : browse - 1;
             show_camera(cameras[browse]);
         }
-        if (browse >= 0 && platform_key_hit(p, PKEY_RETURN)) {
+        if (browse >= 0 && platform_key_hit(p, PKEY_M)) {
             browse = -1;
             shown = s.cameras.changes - 1;
         }
         if ((!paused && (int32_t)(now - next) >= 0) || step) {
+            read_keys(p);
             session_frame(&s);
             switch (game_change_session(&game, &s)) {
             case 1:

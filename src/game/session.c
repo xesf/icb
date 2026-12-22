@@ -95,7 +95,7 @@ static uint8_t *load(FILE *f, const Clu *clu, const char *name, uint32_t *size)
     const CluEntry *e = clu_find(clu, hash_string(name));
     uint8_t *buf;
 
-    if (e == NULL || (buf = malloc(e->size ? e->size : 1)) == NULL)
+    if (e == NULL || (buf = calloc(1, (size_t)e->size + 4)) == NULL)   /* 4: script_run looks for a header */
         return NULL;
     if (fseek(f, (long)e->offset, SEEK_SET) != 0 || fread(buf, 1, e->size, f) != e->size) {
         free(buf);
@@ -323,6 +323,56 @@ int session_start_player_interaction(Session *s, uint32_t script_hash)
     L->level = 1;
     L->looping = 0;
     return 2;
+}
+
+void session_run_interact(Session *s, uint32_t id)
+{
+    const uint8_t *script = object_script_count(&s->obj[id]) > OBJ_SCRIPT_INTERACT_CONTEXT
+                                ? session_script(s, object_script_hash(&s->obj[id], OBJ_SCRIPT_INTERACT_CONTEXT))
+                                : NULL;
+    Mega *m = s->logic[s->cur_id].mega;
+
+    if (script == NULL) {
+        fprintf(stderr, "Object [%s] has no interact script\n", object_name(&s->obj[id]));
+        return;
+    }
+    if (m)
+        m->interact_target = id;
+    run(s, &script, &s->obj[id]);
+}
+
+static const uint8_t *named_script(Session *s, uint32_t id, const char *name)
+{
+    int32_t i = object_script_find(&s->obj[id], hash_string(name));
+
+    return i < 0 ? NULL : session_script(s, object_script_hash(&s->obj[id], (uint32_t)i));
+}
+
+int session_start_interaction(Session *s, const char *script, uint32_t id)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const uint8_t *pc = named_script(s, id, script);
+
+    if (pc == NULL || L->mega == NULL)
+        return 0;
+    L->mega->interact_target = id;
+    L->mega->interacting = 1;
+    L->pc[1] = pc;
+    L->chosen = pc;
+    L->level = 1;
+    L->looping = 0;
+    return 1;
+}
+
+int session_call_socket(Session *s, uint32_t id, const char *script, int32_t *result)
+{
+    const uint8_t *pc = named_script(s, id, script);
+
+    *result = 0;
+    if (pc == NULL)
+        return 0;
+    script_run(&s->vm, &pc, &s->obj[id], result, 0);
+    return 1;
 }
 
 /* The LogicContext script of the current object, from the start. */

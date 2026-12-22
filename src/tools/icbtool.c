@@ -13,6 +13,11 @@
  *   icbtool run <session> [frames] [-o]  run a session's objects headless, with a trace
  *   icbtool run <session> <frames> -a <door>  ... as if arriving through a door
  *                                       (-o: the state of each object at the end)
+ *   icbtool play <session> <keys> [out.png]  play it: keys is a list like
+ *                                     wait:60,up:20,up+left:5,run:30 (names
+ *                                     and cycles); prints where the player goes and
+ *                                     what its scripts call. at=<nico>:1 puts
+ *                                     the player at a prop's place first
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
@@ -23,6 +28,7 @@
 #include "../script/opnames.h"
 #include "../script/globals.h"
 #include "../script/object.h"
+#include "../game/motion.h"
 #include "../game/opcodes.h"
 #include "../game/session.h"
 #include "../game/stage.h"
@@ -916,6 +922,121 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     return write_png(out, px, BACKDROP_W, BACKDROP_H);
 }
 
+/* Sets the controls from "up+left"; 0 for a name that is none. */
+static int hold_keys(GameState *g, const char *names)
+{
+    static const char *const name[PCTRL_COUNT] = { "up",       "down", "left",   "right",     "sidestep", "run", "crouch",
+                                                   "interact", "arm",  "attack", "inventory", "remora" };
+    char buf[128], *k;
+    int i;
+
+    memset(g->controls, 0, sizeof(g->controls));
+    snprintf(buf, sizeof(buf), "%s", names);
+    for (k = strtok(buf, "+"); k != NULL; k = strtok(NULL, "+")) {
+        if (strcmp(k, "wait") == 0)
+            continue;
+        for (i = 0; i < PCTRL_COUNT && strcmp(k, name[i]) != 0; i++)
+            ;
+        if (i == PCTRL_COUNT)
+            return 0;
+        g->controls[i] = 1;
+    }
+    return 1;
+}
+
+/* The player's script calls, but not the one that runs every cycle. */
+static void play_trace(Session *s, int fn, int argc, const ScriptValue *params)
+{
+    if ((int32_t)s->cur_id == s->player_id && strcmp(s->game->fn_names[fn], "fn_player") != 0) {
+        run_trace(s, fn, argc, params);
+        putchar('\n');
+    }
+}
+
+/* Puts the player at a nico, facing as it does. */
+static int put_player(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->player_id];
+    Nico n;
+
+    if (s->player_id < 0 || L->mega == NULL || !nico_find(&s->features, name, &n))
+        return 0;
+    L->mega->x = n.x;
+    L->mega->y = n.y;
+    L->mega->z = n.z;
+    L->pan = n.pan;
+    L->floor = floors_find(&s->floors, n.x, n.z, n.y, 0);
+    motion_prepare_barriers(s, (uint32_t)s->player_id, 1);
+    return 1;
+}
+
+static int cmd_play(const char *path, const char *keys, const char *out)
+{
+    static GameState game;
+    static Session s;
+    static ScriptFn table[ICB_OPCODE_COUNT];
+    static uint32_t px[BACKDROP_W * BACKDROP_H];
+    unsigned cycle = 0, changes = 0;
+    int32_t state = -1, anim = -1;
+    const char *p = keys;
+
+    if (game_start_session(&game, &s, table, path, NULL, NULL)) {
+        fprintf(stderr, "%s: cannot open session\n", path);
+        return 1;
+    }
+    s.trace = play_trace;
+    session_init_objects(&s);
+    while (*p) {
+        char names[128];
+        unsigned n = 1;
+        int used = 0;
+
+        if (sscanf(p, "%127[^:,]:%u%n", names, &n, &used) < 2 ||
+            (strncmp(names, "at=", 3) == 0 ? !put_player(&s, names + 3) : !hold_keys(&game, names))) {
+            fprintf(stderr, "cannot read keys at: %s\n", p);
+            session_close(&s);
+            return 2;
+        }
+        p += used;
+        if (*p == ',')
+            p++;
+        printf("# %u: %s for %u\n", cycle, names, n);
+        for (; n > 0; n--, cycle++) {
+            const ObjectLogic *L;
+
+            session_frame(&s);
+            if (game.change_session)
+                printf("# %u: changed session to %s\n", cycle, game.next_session);
+            if (game_change_session(&game, &s) < 0)
+                return 1;
+            if (s.cameras.changes != changes) {
+                changes = s.cameras.changes;
+                printf("# %u: camera %s\n", cycle, s.cameras.set.loaded ? s.cameras.set.path : "none");
+            }
+            if (s.player_id < 0 || s.logic[s.player_id].mega == NULL)
+                continue;
+            L = &s.logic[s.player_id];
+            if (s.player.state != state || L->anim != anim || n == 1) {
+                printf("%5u state %2d %-34s frame %2u at %.1f %.1f %.1f pan %.3f floor %d target %s\n", cycle,
+                       s.player.state, anim_name(game.el_dorado, L->anim), L->anim_step, L->mega->x, L->mega->y,
+                       L->mega->z, L->pan, L->floor,
+                       s.player.has_target ? object_name(&s.obj[s.player.target]) : "-");
+                state = s.player.state;
+                anim = L->anim;
+            }
+        }
+    }
+    if (out != NULL && s.cameras.set.loaded && s.cameras.set.picture != NULL) {
+        memset(px, 0, sizeof(px));
+        backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
+        props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
+        stage_draw_actors(&s, px);
+        write_png(out, px, BACKDROP_W, BACKDROP_H);
+    }
+    session_close(&s);
+    return 0;
+}
+
 static int usage(void)
 {
     fputs("usage: icbtool hash <name>...\n"
@@ -929,7 +1050,8 @@ static int usage(void)
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n"
           "       icbtool backdrop <camera file> <out.png>\n"
-          "       icbtool scene <session> <cycles> <out.png>\n", stderr);
+          "       icbtool scene <session> <cycles> <out.png>\n"
+          "       icbtool play <session> <keys> [out.png]\n", stderr);
     return 2;
 }
 
@@ -961,6 +1083,8 @@ int main(int argc, char **argv)
         return cmd_backdrop(argv[2], argv[3]);
     if (argc == 5 && strcmp(argv[1], "scene") == 0)
         return cmd_scene(argv[2], (unsigned)strtoul(argv[3], NULL, 10), argv[4]);
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "play") == 0)
+        return cmd_play(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();

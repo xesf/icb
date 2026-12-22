@@ -72,6 +72,9 @@ int route_busy(const struct Session *s);
  * when no way was found. */
 int route_make(struct Session *s, int32_t *result, int32_t x, int32_t z, int run, int barriers,
                int end_stand);
+/* ICB 0x428310 (part): the route up to a prop to use it, stepping
+ * backwards (back) when too close; 0 when already there. */
+int route_approach(struct Session *s, float x, float z, int back);
 /* ICB 0x467370: one cycle along the route; 1 at its end. */
 int route_follow(struct Session *s);
 /* ICB 0x468b80: a character turning while it walks turns its drawn pan

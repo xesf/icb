@@ -54,6 +54,9 @@ int motion_frame_or_next(struct Session *s, uint32_t id);
 /* ICB 0x4340f0: wraps the frame of a looping animation; returns how many
  * times it went round. */
 uint32_t motion_wrap_frame(struct Session *s, uint32_t id);
+/* ICB 0x45a830 and 0x45ac90: the player turns on the spot by a frame of
+ * anim, forwards or back. */
+void motion_player_turn(struct Session *s, uint32_t id, uint32_t anim, int back);
 /* ICB 0x434990, ED 0x43d8d0: aims the character at (x, z). Returns 0 when it already
  * faces it (within 0.1 of a turn), else 1 and sets up the turn. */
 int motion_face(struct Session *s, uint32_t id, float x, float z);

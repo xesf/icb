@@ -684,6 +684,36 @@ int route_make(Session *s, int32_t *result, int32_t x, int32_t z, int run, int b
     return 1;
 }
 
+int route_approach(Session *s, float x, float z, int back)
+{
+    Mega *m = s->logic[s->cur_id].mega;
+    Route *r = &m->path;
+    RouteBuilder *b = &s->route_builder;
+
+    r->count = 0;
+    r->done = 0;
+    r->anim = back ? anim_type(0, "step_backward") : m->motion ? ICB_RUN : ICB_WALK;
+    r->from_x = m->x;
+    r->from_z = m->z;
+    r->to_x = x;
+    r->to_z = z;
+    r->y = m->y;
+    r->end_stand = 0;
+    r->end_stand_still = 1;
+    r->state = 2;
+    b->limited = 1;
+    b->limit[0] = (int32_t)x - 500;
+    b->limit[1] = (int32_t)z - 500;
+    b->limit[2] = (int32_t)x + 500;
+    b->limit[3] = (int32_t)z + 500;
+    create(s, 0);
+    b->limited = 0;
+    s->route_made = 1;
+    if (r->result == 0)
+        create(s, 3);   /* straight at it */
+    return r->result != 2;
+}
+
 /* ICB 0x468710: one frame along the route: the animation's step, turned
  * by the pan, unless it would pass the point, which is then taken. Next
  * point at the end of a leg; 1 at the end of the route. */

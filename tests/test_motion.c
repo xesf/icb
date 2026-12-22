@@ -232,6 +232,32 @@ int main(void)
         motion_turn(&s, 0, (uint32_t)anim_slots(0)->turn, 1);
     CHECK(i == 6 && NEAR(logic[0].pan, -0.2) && me.turn_left == 0.0f);
 
+    /* The player: forward starts it walking (at once, this outfit has no
+     * stand_to_walk), 10 a cycle and turning left 0.02; at the wall it
+     * stops, and forward does nothing until let go. */
+    s.player_id = 0;
+    me.x = 0, me.z = -300;
+    logic[0].pan = 0;
+    logic[0].anim_step = 0;
+    g.controls[PCTRL_UP] = 1;
+    CHECK(player_gateway_icb(&s) == SCRIPT_FN_REPEAT && s.player.state == PLAYER_WALKING);
+    player_gateway_icb(&s);
+    CHECK(NEAR(me.z, -290));
+    g.controls[PCTRL_LEFT] = 1;
+    player_gateway_icb(&s);
+    CHECK(NEAR(logic[0].pan, 0.02));
+    g.controls[PCTRL_LEFT] = 0;
+    logic[0].pan = 0;
+    me.x = 0;
+    for (i = 0; i < 60 && s.player.state == PLAYER_WALKING; i++)
+        player_gateway_icb(&s);
+    CHECK(i < 60 && s.player.state == PLAYER_STOOD && me.z < 25 && me.z > -10 && s.player.latch_forward);
+    player_gateway_icb(&s);
+    CHECK(s.player.state == PLAYER_STOOD);
+    g.controls[PCTRL_UP] = 0;
+    player_gateway_icb(&s);
+    CHECK(!s.player.latch_forward);
+
     clu_free(&f->clu);
     if (failures == 0)
         printf("motion: all tests passed\n");

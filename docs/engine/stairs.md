@@ -49,7 +49,8 @@ The two games differ when an entry has no partner:
   entry also switches entry 0.
 - El Dorado starts the partner field at 0xff and skips it.
 
-## Not reversed yet
+## Using them
 
-What uses the table: the player climbing and the stair correction
-(ICB 0x458a80, 0x458ce0, 0x4593a0).
+The player steps onto a live end by walking to its line
+(`player.md`). For everyone the lines also stop movement, except while
+the player walks or runs.

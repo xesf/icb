@@ -19,16 +19,55 @@
 #define PLAYER_CRUMBS    3      /* points on the floor the player is on */
 #define PLAYER_FLOOR_MAX 48
 
-/* Player states (+8). Only those met so far are named. */
-#define PLAYER_STOOD        0
-#define PLAYER_WALKING      1
-#define PLAYER_RUNNING      3
-#define PLAYER_CROUCHED     7    /* still, crouching */
-#define PLAYER_ARMED        8    /* still, gun out */
-#define PLAYER_NEW_ANIM     12   /* plays an animation, then goes to +12 */
-#define PLAYER_INVENTORY    19
-#define PLAYER_REMORA       20
-#define PLAYER_STRIKE       21   /* an unarmed blow (attack with no gun, ICB 0x456760) */
+/* Player states (+8), In Cold Blood's; our names. */
+#define PLAYER_STOOD              0
+#define PLAYER_WALKING            1
+#define PLAYER_CREEPING           2    /* walking crouched */
+#define PLAYER_RUNNING            3
+#define PLAYER_CROUCHED_STRIKE    4    /* has got up to strike */
+#define PLAYER_RISE               5    /* has got up */
+#define PLAYER_ARMED_RISE         6
+#define PLAYER_CROUCHED           7    /* still, crouching */
+#define PLAYER_ARMED              8    /* still, gun out */
+#define PLAYER_ARMED_CROUCHED     9
+#define PLAYER_HOLSTER            10   /* has put the gun away */
+#define PLAYER_HOLSTER_CROUCHED   11
+/* 12 to 18 and 34 play an animation, then go to the state at +12. */
+#define PLAYER_NEW_ANIM           12
+#define PLAYER_ARMED_STEP         13   /* a step forward; it can shoot */
+#define PLAYER_ANIM_FAST          14   /* two frames a cycle */
+#define PLAYER_ANIM_EASY          15   /* through barriers */
+#define PLAYER_ANIM_REVERSE       16
+#define PLAYER_ANIM_STILL         18   /* without moving */
+#define PLAYER_INVENTORY          19
+#define PLAYER_REMORA             20
+#define PLAYER_STRIKE             21   /* an unarmed blow */
+#define PLAYER_STAIRS             22
+#define PLAYER_STAIRS_RUN         23
+#define PLAYER_STAIR_STOOD        24
+#define PLAYER_STAIR_TURNED       25   /* has turned round on the stairs */
+#define PLAYER_LADDER             26
+#define PLAYER_LADDER_ON_TOP      27   /* has got on at the top */
+#define PLAYER_LADDER_OFF_TOP     28
+#define PLAYER_LADDER_OFF_FOOT    29
+#define PLAYER_LADDER_SLIDE       30
+#define PLAYER_ANIM_STILL_REVERSE 34
+
+/* The controls, held or not (GameState.controls). */
+enum {
+    PCTRL_UP, PCTRL_DOWN, PCTRL_LEFT, PCTRL_RIGHT, PCTRL_SIDESTEP, PCTRL_RUN, PCTRL_CROUCH, PCTRL_INTERACT,
+    PCTRL_ARM, PCTRL_ATTACK, PCTRL_INVENTORY, PCTRL_REMORA, PCTRL_COUNT
+};
+
+/* What the controls ask for: +20 and +24. */
+#define PLAYER_STOP       0
+#define PLAYER_BACK       1
+#define PLAYER_FORWARD    2
+#define PLAYER_RUN        3
+#define PLAYER_TURN_LEFT  1
+#define PLAYER_TURN_RIGHT 2
+
+#define PLAYER_STAIR_PLACES 40
 
 /* What the player's look turn does (look.c, ICB 0x4cc474). */
 #define PLAYER_LOOK_NONE 0
@@ -44,6 +83,7 @@
 #define PLAYER_BUTTON_REMORA    0x10
 #define PLAYER_BUTTON_CROUCH    0x20
 #define PLAYER_BUTTON_SIDESTEP  0x40
+#define PLAYER_BUTTON_RUN       0x80
 
 /* One floor the player went onto (session +23688, 16 bytes each). */
 typedef struct {
@@ -57,14 +97,15 @@ typedef struct {
     int32_t  state;            /* +8 */
     int32_t  after_anim;       /* +12: the state after PLAYER_NEW_ANIM */
     int32_t  previous;         /* +16: the state to go back to (0x457710) */
-    int32_t  menu;             /* +20: the icon menu's result; 0 none */
-    int32_t  turn;             /* +24: from input: 1..4 turn or step */
+    int32_t  momentum;         /* +20: PLAYER_STOP, _BACK, _FORWARD or _RUN */
+    int32_t  turn;             /* +24: 0, PLAYER_TURN_LEFT or _RIGHT */
     uint32_t buttons;          /* +28: PLAYER_BUTTON_* held */
     int32_t  target;           /* +36: the object to interact with */
     int32_t  held_44, held_48; /* +44, +48: input kept across cycles */
     /* Set when a held button has been acted on, cleared when released,
      * so holding a button acts once. */
-    uint8_t  latch_590, latch_591;
+    uint8_t  latch_back;       /* +590: never set */
+    uint8_t  latch_forward;    /* +591: after a bump, forward must be let go first */
     uint8_t  latch_remora;     /* +592 */
     uint8_t  latch_interact;   /* +593 */
     uint8_t  latch_attack;     /* +594 */
@@ -73,6 +114,16 @@ typedef struct {
     uint8_t  has_target;       /* +597: target is valid */
     uint8_t  target_low;       /* +598 */
     uint8_t  target_body;      /* +599: the target is a dead body, searched crouching */
+    /* On stairs or a ladder (+603..+611). */
+    uint8_t  stair;            /* +603: which (session stairs) */
+    uint8_t  stair_up;         /* +604: going up */
+    uint8_t  stair_step;       /* +605: steps climbed this way */
+    uint8_t  stair_left;       /* +606: the left foot is next */
+    uint8_t  stair_climbed;    /* +607: a step was climbed: the height changes */
+    uint8_t  stair_began_up;   /* +608: got on at the foot */
+    uint8_t  stair_place;      /* +611: which of stair_at it is at */
+    struct { float x, z; uint8_t used; } stair_at[PLAYER_STAIR_PLACES];   /* +88 */
+    uint8_t  sidled;           /* ICB 0x4cc470: turned away from a character last cycle */
     int32_t  look;             /* ICB 0x4cc474: PLAYER_LOOK_*, what its look turn does */
     uint8_t  step_count;       /* +612: steps taken creeping */
     /* +613: the player stands at a lift's controls (lift.c); interact
@@ -125,6 +176,12 @@ void player_release(struct Session *s);
 void player_new_frame(Player *p);
 /* ICB 0x456b60: fn_player. Returns a SCRIPT_FN_* code. */
 int  player_logic(struct Session *s);
+/* ICB 0x456e90 (player_icb.c): one cycle of the state machine. */
+int player_gateway_icb(struct Session *s);
+/* The player steps onto stairs or a ladder; a MOTION_ result. */
+int player_take_stairs(struct Session *s, uint32_t index);
+/* ICB 0x421dd0: onto a floor height within 15. */
+void player_snap_to_height(struct Session *s);
 /* ICB 0x456900: fn_prime_player_history. */
 void player_prime_history(struct Session *s);
 /* ICB 0x45b930: picks the object the player would interact with. */
