@@ -101,7 +101,7 @@ static int32_t ceil16(int32_t v)
 
 static int32_t slope(int32_t delta, int32_t dy)
 {
-    return (int32_t)(((int64_t)delta << 16) / dy);
+    return (int32_t)(((int64_t)delta * 65536) / dy);
 }
 
 /* Fills the edge records from the top vertex round; returns the number
