@@ -362,6 +362,7 @@ static int fn_create_mega(void *ctx, ScriptValue *result, ScriptValue *params)
     s->megas[s->mega_count].speech_colour[2] = 230;
     s->megas[s->mega_count].anim_speed = 1;
     s->megas[s->mega_count].foot_weight = 100;
+    s->megas[s->mega_count].inventory_active = 1;
     s->megas[s->mega_count].shadows = 1;
     s->megas[s->mega_count].next_anim = anim_slots(s->game->el_dorado)->none;
     cur_logic(ctx)->mega = &s->megas[s->mega_count++];
@@ -384,6 +385,8 @@ static int fn_set_voxel_image_path(void *ctx, ScriptValue *result, ScriptValue *
     }
     snprintf(L->mega->character, sizeof(L->mega->character), "%s", STR(params[0]));
     snprintf(L->mega->outfit, sizeof(L->mega->outfit), "%s", STR(params[1]));
+    snprintf(L->mega->mesh, sizeof(L->mega->mesh), "mesh.rap");
+    snprintf(L->mega->texture, sizeof(L->mega->texture), "material.revtex");
     vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit, L->mega->weapon);
     L->anim = anim_slots(s->game->el_dorado)->stand;   /* ICB 0x408430, for the current object */
     L->anim_step = 0;
@@ -3318,7 +3321,96 @@ static int fn_load_custom_anim(void *ctx, ScriptValue *result, ScriptValue *para
 static int fn_face_nico(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    return animate_face_nico(ctx, STR(params[0]));
+    return animate_face_nico(ctx, STR(params[0]), 0);
+}
+
+/* ED 0x42dd20 (op 202): fn_face_nico_or_away (our name)(nico, away).
+ * As fn_face_nico, or half a turn from it. */
+static int fn_face_nico_or_away(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_nico(ctx, STR(params[0]), params[1] != 0);
+}
+
+/* ICB 0x432220 (op 372), ED 0x43ab50 (286): fn_set_look_height (our
+ * name)(height). How far above this prop's place the player's head turns
+ * to look at it; 170 when not set (-1). */
+static int fn_set_look_height(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    cur_logic(ctx)->look_height = (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* A file of the character's outfit cluster to draw it with. */
+static int set_outfit_file(void *ctx, char *to, size_t size, const char *name, const char *extension)
+{
+    if (cur_logic(ctx)->mega == NULL) {
+        fprintf(stderr, "%s: only a character has a mesh and a texture\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if ((size_t)snprintf(to, size, "%s.%s", name, extension) >= size)
+        fprintf(stderr, "_vox_image::Set_texture [%s] string too long\n", name);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42e8f0 (op 318; 0x408c00), ED 0x438880 (240): fn_set_texture (our
+ * name)(name). "material" at first. */
+static int fn_set_texture(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    return set_outfit_file(ctx, m ? m->texture : NULL, sizeof(m->texture), STR(params[0]), "revtex");
+}
+
+/* ED 0x4388c0 (op 298; 0x407e40): fn_set_mesh (our name)(name). "mesh" at
+ * first. */
+static int fn_set_mesh(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    return set_outfit_file(ctx, m ? m->mesh : NULL, sizeof(m->mesh), STR(params[0]), "rap");
+}
+
+/* ED 0x43aa90 (op 338): fn_inventory_active(on). Whether the player may
+ * open the inventory as this character (read by ED 0x45b750, the
+ * controls, not reversed yet). */
+static int fn_inventory_active(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (params[0] != 0 && params[0] != 1)
+        fprintf(stderr, "Must pass either 0 or 1 into fn_inventory_active\n");
+    if (m)
+        m->inventory_active = (uint8_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x46ccd0 (op 322): fn_speak_set_mood(object, mood). The face of an
+ * El Dorado hero while it talks (mega +1124). The original waits for the
+ * expression that plays to end (mega +1248, +1252), but expressions are
+ * not reversed yet. */
+static int fn_speak_set_mood(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    static const char *const moods[] = { "neutral", "happy", "sad", "upset", "puzzled", "angry" };   /* 0x4b0038 */
+    ObjectLogic *L = named_logic(ctx, params[0]);
+    int i;
+
+    (void)result;
+    if (L == NULL || L->mega == NULL) {
+        fprintf(stderr, "speak_set_mood(%s) object not found!\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    for (i = 0; i < 6; i++)
+        if (strcmp(moods[i], STR(params[1])) == 0) {
+            L->mega->mood = i;
+            return SCRIPT_FN_CONTINUE;
+        }
+    fprintf(stderr, "Unrecognised mood %s for mega %s\n", STR(params[1]), STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
 }
 
 static int fn_face_coord(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -3864,6 +3956,12 @@ static const struct {
     { "fn_preload_custom_anim", fn_preload_custom_anim },
     { "fn_face_object_speed", fn_face_object_speed },
     { "fn_face_nico", fn_face_nico },
+    { "fn_face_nico_or_away", fn_face_nico_or_away },
+    { "fn_set_look_height", fn_set_look_height },
+    { "fn_set_texture", fn_set_texture },
+    { "fn_set_mesh", fn_set_mesh },
+    { "fn_inventory_active", fn_inventory_active },
+    { "fn_speak_set_mood", fn_speak_set_mood },
     { "fn_set_anim_speed", fn_set_anim_speed },
     { "fn_set_last_frame_generic_anim", fn_set_last_frame_generic_anim },
     { "fn_release_player", fn_release_player },

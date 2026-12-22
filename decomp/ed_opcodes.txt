@@ -90,7 +90,7 @@
 87	00435db0	fn_set_watch
 88	004458a0	fn_kill_me
 89	004458c0	fn_kill_object
-90	0042d7f0	
+90	0042d7f0	fn_set_first_frame_custom_anim
 91	0042d810	fn_set_last_frame_custom_anim
 92	00431af0	fn_shut_down_event_processing
 93	00435dd0	fn_three_sixty_interact
@@ -158,14 +158,14 @@
 155	0040d4d0	fn_get_chi_mode
 156	00435ed0	fn_set_interacting
 157	00435ef0	
-158	00432c80	
+158	00432c80	fn_widescreen
 159	00431cb0	fn_line_of_sight_suspend
 160	00431cd0	fn_line_of_sight_unsuspend
 161	00435f10	fn_has_nico
 162	0042d870	fn_apply_anim_y
 163	00431cf0	fn_line_of_sight_now
 164	004349d0	fn_object_sfx
-165	004349f0	
+165	004349f0	fn_stop_object_sfx
 166	0042d890	
 167	0042d8b0	
 168	0046c4b0	fn_speak_set_custom
@@ -183,7 +183,7 @@
 180	00435fb0	fn_get_objects_z
 181	00435fd0	fn_are_we_on_screen
 182	004332a0	fn_reset_icon_list
-183	0046c4f0	
+183	0046c4f0	fn_get_speech_status
 184	00433300	fn_interact_choose
 185	00435ff0	fn_is_mega_within_area
 186	00436010	
@@ -202,7 +202,7 @@
 199	00436090	fn_register_conveyor
 200	004360b0	fn_stop_conveyor
 201	00447830	fn_interact_with_id
-202	0042d8f0	
+202	0042d8f0	fn_face_nico_or_away
 203	00433850	fn_unregister_for_auto_interaction
 204	0040d590	fn_register_chi
 205	0042d910	fn_add_y
@@ -240,10 +240,10 @@
 237	00431e50	fn_sound_unsuspend
 238	00433870	
 239	00433890	
-240	004361f0	
+240	004361f0	fn_set_texture
 241	00436210	
 242	00436230	
-243	00432ee0	
+243	00432ee0	fn_fade
 244	00432db0	fn_fade_to_colour_1
 245	00432de0	fn_fade_from_colour_1
 246	00432e10	fn_fade_to_inverse_colour
@@ -271,7 +271,7 @@
 268	00468f40	fn_shake_screen
 269	004362f0	fn_do_not_disturb
 270	00436310	fn_has_mega_our_height
-271	0042d990	
+271	0042d990	fn_load_custom_anim
 272	004080a0	fn_preload_basics
 273	004781e0	
 274	004781d0	
@@ -286,7 +286,7 @@
 283	00436330	fn_activate_stair_or_ladder
 284	00436350	fn_deactivate_stair_or_ladder
 285	00436370	fn_set_door_width
-286	00436390	
+286	00436390	fn_set_look_height
 287	004363b0	fn_set_visible
 288	004363d0	fn_set_object_visible
 289	0040d5d0	fn_set_chi_distances
@@ -298,7 +298,7 @@
 295	00436430	fn_set_mega_wait_for_player
 296	00436450	fn_set_mega_off_camera_hold
 297	00436470	fn_set_mega_slice_hold
-298	00436490	
+298	00436490	fn_set_mesh
 299	0042d9b0	fn_sync_with_object
 300	004605e0	fn_route_to_xz_straight
 301	004364b0	fn_interact_crouched
@@ -322,7 +322,7 @@
 319	00436590	fn_display_objects_lvar
 320	00435a30	fn_load_custom_anim
 321	00435a10	fn_get_found_object
-322	0040c5e0	
+322	0040c5e0	fn_speak_set_mood
 323	0040c600	
 324	0040c620	
 325	004349b0	fn_do_nothing
@@ -338,7 +338,7 @@
 335	00436650	
 336	00436670	
 337	0042da70	
-338	00436690	
+338	00436690	fn_inventory_active
 339	004366b0	
 340	00460600	
 341	00457000	

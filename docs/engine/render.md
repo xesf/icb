@@ -376,3 +376,13 @@ state is kept, but nothing is drawn yet. In the original (ICB
 its first 12 frames every sparkling object in view gets a 32 × 32 image
 added to the picture at that point. The images (six) are in the
 executable, at `0x4bbd40`.
+
+## Mesh and texture
+
+A character is drawn with `mesh.rap` and `material.revtex` from its
+outfit cluster. A script can name others there: `fn_set_texture(name)`
+(ICB op 318, ED op 240) and El Dorado's `fn_set_mesh(name)` (op 298);
+both are our names. In Cold Blood uses it for a dead technician
+(`dead_tech`), El Dorado for close views of its heroes (`hires_tulio`,
+`hires_miguel`, `hires_material`). El Dorado's meshes are not drawn yet
+(`docs/formats/rap.md`), so there the names are only kept.

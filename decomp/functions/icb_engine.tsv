@@ -59,7 +59,7 @@ addr	size	kind	status	name	match	src	hint
 00408a70	73	game	reversed	vox_keep_custom		src/game/vox.c:vox_keep_custom	
 00408ac0	114	game	todo				walk
 00408b40	186	game	reversed	_game_session_Fetch_generic_anim_type		src/game/anim.c:anim_type	Fetch_generic_anim_from_ascii cant find %s
-00408c00	145	game	todo	_vox_image_Set_texture			%s.revtex
+00408c00	145	game	reversed	_vox_image::Set_texture		src/game/opcodes.c:fn_set_texture	%s.revtex
 00408ca0	165	game	todo				_vox_image::___init mesh_name [%s] string too long
 00408d50	185	game	todo	_vox_image_Set_palette			%s.revtex
 00408e10	24	game	todo	op_fn_preload_custom_anims			optable[356]@4c69d8
@@ -734,7 +734,7 @@ addr	size	kind	status	name	match	src	hint
 0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
 0042bfc0	24	game	todo	op_fn_push_coords			optable[303]@4c69d8; op 303
 0042bfe0	24	game	todo	op_fn_drop_pushed_coords			optable[304]@4c69d8; op 304
-0042c000	24	game	todo				optable[318]@4c69d8
+0042c000	24	game	reversed	op_fn_set_texture		src/game/opcodes.c:fn_set_texture	optable[318]@4c69d8
 0042c020	24	game	todo				optable[319]@4c69d8
 0042c040	24	game	todo				optable[321]@4c69d8
 0042c060	24	game	reversed	op_fn_is_mega_near_mega		src/game/opcodes.c:fn_is_mega_near_mega	optable[330]@4c69d8
@@ -750,7 +750,7 @@ addr	size	kind	status	name	match	src	hint
 0042c1a0	24	game	todo	op_fn_activate_stair_or_ladder			optable[369]@4c69d8
 0042c1c0	24	game	todo	op_fn_deactivate_stair_or_ladder			optable[370]@4c69d8
 0042c1e0	24	game	todo	op_fn_set_door_width			optable[371]@4c69d8
-0042c200	24	game	todo				optable[372]@4c69d8
+0042c200	24	game	reversed	op_fn_set_look_height		src/game/opcodes.c:fn_set_look_height	optable[372]@4c69d8
 0042c220	24	game	todo	op_fn_set_visible			optable[374]@4c69d8
 0042c240	24	game	todo	op_fn_set_object_visible			optable[375]@4c69d8
 0042c260	24	game	reversed	op_fn_set_to_dead		src/game/opcodes.c:fn_set_to_dead	optable[377]@4c69d8
@@ -808,7 +808,7 @@ addr	size	kind	status	name	match	src	hint
 0042e700	155	game	todo	fn_is_an_object_crouching			This file is not searchable by name and was created as such (name %s)
 0042e7a0	24	game	reversed	fn_is_armed		src/game/opcodes.c:fn_is_armed	our name
 0042e7c0	302	game	reversed	fn_set_anim_set		src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]; op 250, our name: weapon (+828), player still state (0x4acd28: 0 8 7 9), vox image remade
-0042e8f0	32	game	todo				
+0042e8f0	32	game	reversed	fn_set_texture		src/game/opcodes.c:fn_set_texture	op 318, our name
 0042e910	32	game	todo				
 0042e930	32	game	todo				
 0042e950	261	game	todo	fn_set_player_pose			fn_set_player_pose [%s]
@@ -879,7 +879,7 @@ addr	size	kind	status	name	match	src	hint
 00432100	65	game	todo	fn_set_door_width			fn_set_door_width only for megas [%s]
 00432150	65	game	reversed	fn_set_visible		src/game/opcodes.c:fn_set_visible	%s fn_set_visible is for megas only; mega +1359
 004321a0	127	game	todo	fn_set_object_visible			This file is not searchable by name and was created as such (name %s)
-00432220	26	game	todo				
+00432220	26	game	reversed	fn_set_look_height		src/game/opcodes.c:fn_set_look_height	op 372, our name: logic +172
 00432240	71	game	reversed	_game_session_fn_set_to_dead		src/game/opcodes.c:fn_set_to_dead	fn_set_to_dead called for [%s] but not a mega
 00432290	182	game	reversed	_game_session_fn_set_camera_hold		src/game/opcodes.c:fn_set_camera_hold	fn_set_camera_hold called for [%s] but this is for props only
 00432350	60	game	todo	fn_set_mega_wait_for_player			fn_set_mega_wait_for_player called for [%s] but not a mega

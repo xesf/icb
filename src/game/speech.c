@@ -107,11 +107,11 @@ void speech_cycle(Session *s)
 
 /* ICB 0x472c40: fn_get_speech_status. 1 while a conversation is under
  * way, or while the player is in the remora. (The original also closes
- * the player's icon menu.) */
+ * the player's icon menu.) El Dorado (0x46c5d0) has no remora. */
 int speech_status(Session *s, int32_t *result)
 {
     *result = (int32_t)s->speech.active;
-    if (s->player.state == PLAYER_REMORA)
+    if (!s->game->el_dorado && s->player.state == PLAYER_REMORA)
         *result = 1;
     return SCRIPT_FN_CONTINUE;
 }

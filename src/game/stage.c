@@ -253,8 +253,8 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
             continue;
         v = &s->logic[a->id].mega->vox;
         rab = anim_rab(v, a->anim, &rab_size);
-        mesh_data = outfit_file(v, "mesh.rap", &mesh_size);
-        tex_data = outfit_file(v, "material.revtex", &tex_size);
+        mesh_data = outfit_file(v, s->logic[a->id].mega->mesh, &mesh_size);
+        tex_data = outfit_file(v, s->logic[a->id].mega->texture, &tex_size);
         if (rab == NULL || mesh_data == NULL || tex_data == NULL || (frames = rab_frames(rab, rab_size)) == 0)
             continue;
         if (!rap_read(&mesh, mesh_data, mesh_size) || !rab_frame(rab, rab_size, a->frame < frames ? a->frame : frames - 1, &f) ||

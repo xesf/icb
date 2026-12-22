@@ -119,6 +119,10 @@ typedef struct {
     uint8_t  foot_weight;      /* +1357: loudness, 0..200%; 100 at start */
     uint8_t  special_footsteps;   /* +1358: steps with the session's special sound */
     uint8_t  foot_volume;      /* ours: of the last step, 0..127; for playing it, not done yet */
+    char     mesh[32];         /* vox (ED +28828): the .rap to draw, "mesh.rap" at start */
+    char     texture[32];      /* vox +23428 (ED +29116): the .revtex, "material.revtex" at start */
+    uint8_t  inventory_active; /* ED +1334: 1 at start */
+    int32_t  mood;             /* ED +1124: 0 neutral, 1 happy, 2 sad, 3 upset, 4 puzzled, 5 angry */
     /* Turning on the spot (ICB 0x434990): what is left to turn (+796,
      * turns), the pan to end at (+800), which way (+1330: 1 clockwise
      * in pan terms, the pan going up) and the pan aimed at (+808). */
@@ -189,6 +193,7 @@ typedef struct {
      * set-ups set 1 (button door) and 7 (auto door). 4 aims sight 40
      * higher (0x40cd20). */
     int32_t        custom_kind;
+    int32_t        look_height;      /* +172 (ED +184): fn_set_look_height; -1 at start */
     int32_t        far_mode;         /* +188: 5 at start; see logic.md */
     uint8_t        off_floor_reported;  /* ours: warn once */
     uint8_t        asleep;           /* +204: skipped by the cycle until woken */

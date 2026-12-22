@@ -464,7 +464,7 @@ int animate_load_custom_anim(Session *s, const char *name)
 
 /* ICB 0x422a70: op 271, fn_face_nico (our name)(nico). Turns to the pan
  * of a nico position; within 0.1 of a turn it snaps to it at once. */
-int animate_face_nico(Session *s, const char *name)
+int animate_face_nico(Session *s, const char *name, int away)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
     Mega *m = L->mega;
@@ -474,15 +474,22 @@ int animate_face_nico(Session *s, const char *name)
     if (L->looping == 0) {
         Nico n;
         double d;
+        float pan;
 
         if (!nico_find(&s->features, name, &n)) {
             /* The original reads through a null pointer here. */
             fprintf(stderr, "%s: no nico marker (fn_face_nico) %s\n", who(s), name);
             return SCRIPT_FN_CONTINUE;
         }
-        d = (double)n.pan - L->pan;
+        pan = n.pan;
+        if (away) {   /* ED 0x42dd20: its back to where the nico faces */
+            pan += 0.5f;
+            if (pan > 0.5f)
+                pan -= 1.0f;
+        }
+        d = (double)pan - L->pan;
         if (fabs(d) <= 0.1) {
-            L->pan = n.pan;
+            L->pan = pan;
             return SCRIPT_FN_CONTINUE;
         }
         if (d > 0.5)
@@ -491,7 +498,7 @@ int animate_face_nico(Session *s, const char *name)
             d += 1.0;
         m->turn_up = d >= 0.0;
         m->turn_left = (float)fabs(d);
-        m->turn_to = n.pan;
+        m->turn_to = pan;
         L->anim_step = 0;
         L->looping = 1;
     }

@@ -318,7 +318,7 @@
 315	00426260	fn_sound_unsuspend
 316	00427e30	
 317	00427e50	
-318	0042c000	
+318	0042c000	fn_set_texture
 319	0042c020	
 320	0042b540	fn_do_nothing
 321	0042c040	
@@ -372,7 +372,7 @@
 369	0042c1a0	fn_activate_stair_or_ladder
 370	0042c1c0	fn_deactivate_stair_or_ladder
 371	0042c1e0	fn_set_door_width
-372	0042c200	
+372	0042c200	fn_set_look_height
 373	0042b540	fn_do_nothing
 374	0042c220	fn_set_visible
 375	0042c240	fn_set_object_visible

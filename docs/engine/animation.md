@@ -92,6 +92,7 @@ play a frame a cycle (or more, with `fn_set_anim_speed`).
 | `fn_face_coord(x, z)` (op 14), `fn_face_object(object)` (op 15) | Turn to face a point, or a character or prop; then stand. |
 | `fn_face_object_speed(object, speed)` (op 256) | The same, `speed` frames a cycle. |
 | `fn_face_nico(nico)` (op 271) | Turn to a nico position's pan. |
+| `fn_face_nico_or_away(nico, away)` (El Dorado's op 202, our name) | The same, or half a turn from it. |
 | `fn_set_anim_speed(frames)` | How many frames a cycle the character plays. Characters only. |
 
 Names marked in the opcode table as ours are not in the executables:
