@@ -4,8 +4,8 @@ Code: `src/game/hud.c` (what is drawn), `src/gfx/bitmap.c` (pictures and
 text; see [bitmap.md](../formats/bitmap.md)). Function names are ours
 unless the executable has them.
 
-The original draws in this order (ICB 0x445510): the scene, the spoken
-line, the icon menu, then the gauges and the pickup.
+The original draws in this order (ICB 0x445510): the scene, the
+[weather](weather.md), the [fades and bars](fade.md), the spoken line, the icon menu, then the gauges and the pickup.
 
 The original moves its menus and gauges as it draws them, once a logic
 cycle. The reimplementation's window redraws more often, so `hud_move`

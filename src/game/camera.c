@@ -419,8 +419,10 @@ static void start_weather(Weather *w, const int32_t p[6])
 
     w->type = p[0];
     w->count = p[1] > 256 ? 256 : p[1];
-    for (i = 0; i < 4; i++)
-        w->param[i] = p[2 + i];
+    w->flash = 0;
+    w->lightning = p[2];
+    for (i = 0; i < 3; i++)
+        w->wind[i] = p[3 + i];
     for (i = WEATHER_PARTICLES - 1; i >= 0; i--) {
         w->x[i] = (int16_t)(msvc_rand() % 640 - 320);
         w->y[i] = (int16_t)(msvc_rand() % 480 - 240);

@@ -2,7 +2,7 @@
 /**
  * hud.h
  *
- * What is drawn over the scene: the spoken lines, the icon menu, and In
+ * What is drawn over the scene: the fades and bars, the spoken lines, the icon menu, and In
  * Cold Blood's health bar, bullet counts and pickups. The logic keeps
  * their state (hud_move); a Hud holds the art. See docs/engine/hud.md.
  */
@@ -35,15 +35,23 @@ typedef struct {
     Clu      clu;
     uint8_t *text_data;   /* <game>/g/g, english.ttpc: the labels of icons */
     Linked   text;
+    /* El Dorado fades a still of the picture (its "Screen Fade"). */
+    uint32_t *still;      /* 640 x 480 */
+    uint8_t  is_still;
+    uint8_t *sparkles;    /* their pictures (sparkle.c), or NULL */
 } Hud;
 
 /* `root` is the game's folder (Session.root). Missing files are said on
  * stderr; what needs them is then not drawn. */
 void hud_open(Hud *h, const char *root);
 void hud_close(Hud *h);
+/* sparkle.c: reads the pictures; and draws the sparkles over the props,
+ * before the characters. */
+uint8_t *sparkles_load(const char *root);
+void sparkles_draw(const Hud *h, struct Session *s, uint32_t *screen);
 /* After each logic cycle. */
 void hud_move(struct Session *s);
 /* Over the finished frame, 640 x 480, 0xAARRGGBB. */
-void hud_draw(const Hud *h, const struct Session *s, uint32_t *screen);
+void hud_draw(Hud *h, const struct Session *s, uint32_t *screen);
 
 #endif

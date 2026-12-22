@@ -835,7 +835,7 @@ addr	size	kind	status	name	match	src	hint
 0043ed30	116	game	todo				
 0043edb0	161	game	todo				
 0043ee60	926	game	todo				
-0043f200	3176	game	todo				
+0043f200	3176	game	reversed	draw_added_line	00439840	src/game/weather.c:add_line	our name
 0043fe70	68	game	todo				
 0043fec0	111	game	reversed	bitmap_draw	0043aaf0	src/gfx/bitmap.c:bitmap_draw	our name
 0043ff30	932	game	reversed	bitmap_draw_frame	0043ab60	src/gfx/bitmap.c:bitmap_draw	our name
@@ -1335,7 +1335,7 @@ addr	size	kind	status	name	match	src	hint
 00466380	2072	game	reversed	draw_props	~0046c760	src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 00466ba0	120	game	todo				
 00466c20	315	game	reversed	_set_Init_weather	0046d000	src/game/camera.c:start_weather	
-00466d60	2896	game	todo				
+00466d60	2896	game	reversed	draw_weather	0046d340	src/game/weather.c:weather_draw	our name
 004678b0	1551	game	reversed	_set_Init_projection	0046dea0	src/game/camera.c:set_projection	Illegal camera file.  SetID == %d should be %d
 00467ec0	326	game	todo				
 00468010	326	game	todo				
@@ -1552,8 +1552,8 @@ addr	size	kind	status	name	match	src	hint
 004759c0	811	game	todo		~0047bd10		Use Blit_surface_to_backbuffer
 00475cf0	384	game	todo		~0047c040		Blit_fillfx not blitting [%s]\n
 00475e70	233	game	todo		~0047c1c0		SetColorKey(...)
-00475f60	810	game	todo				
-00476290	1533	game	todo				Screen Fade
+00475f60	810	game	reversed	draw_bars	0047c2b0	src/game/fade.c:bars_draw	our name
+00476290	1533	game	reversed	draw_fade	0047c2b0	src/game/fade.c:fade_draw	Screen Fade; our name: of a still of the picture
 00476890	590	game	todo	_surface_manager_Lock_back_buffer	~0047cb20		trying to lock back buffer when already locked
 00476ae0	493	game	todo		~0047cd70		trying to unlock back buffer when NOT locked
 00476cd0	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.

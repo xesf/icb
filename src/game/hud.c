@@ -73,6 +73,7 @@ void hud_open(Hud *h, const char *root)
     h->text_data = read_item(root, "g/g", "english.ttpc", &size);
     if (h->text_data == NULL || linked_parse(&h->text, h->text_data, size) != LINKED_OK)
         memset(&h->text, 0, sizeof(h->text));
+    h->sparkles = sparkles_load(root);
 }
 
 void hud_close(Hud *h)
@@ -81,6 +82,8 @@ void hud_close(Hud *h)
         clu_free(&h->clu);
     free(h->art);
     free(h->text_data);
+    free(h->still);
+    free(h->sparkles);
     memset(h, 0, sizeof(*h));
 }
 
@@ -148,6 +151,8 @@ void hud_move(Session *s)
     GameState *g = s->game;
 
     icon_menu_move(s);
+    /* 0x46d140, 0x939dc8: 12 frames on and 21 off. */
+    g->sparkle_count = g->sparkle_count >= 32 ? 0 : g->sparkle_count + 1;
     g->bar.visible = 0;
     if (g->el_dorado)
         return;
@@ -345,8 +350,37 @@ static void draw_pickup(const Hud *h, const IconMenu *m, uint32_t *screen)
         bitmap_draw(&b, 0, screen, 570, 420, 59, 39, clear, 0);
 }
 
-void hud_draw(const Hud *h, const Session *s, uint32_t *screen)
+/* ICB 0x47c2b0, ED 0x476290: the fade, then the bars. In In Cold Blood
+ * a mixing fade leaves no time for the bars. In El Dorado what is faded
+ * is a still, taken when the fade starts; the game goes on unseen. */
+static void draw_overlay(Hud *h, const GameState *g, uint32_t *screen)
 {
+    const size_t size = 640 * 480 * sizeof(uint32_t);
+    const Fade *f = &g->fade;
+
+    if (g->el_dorado) {
+        if (f->mode == 0 || f->mode == FADE_SOLID) {
+            h->is_still = 0;
+        } else {
+            if (h->still == NULL)
+                h->still = malloc(size);
+            if (h->still != NULL) {
+                if (h->is_still)
+                    memcpy(screen, h->still, size);
+                else
+                    memcpy(h->still, screen, size);
+                h->is_still = 1;
+            }
+        }
+    }
+    fade_draw(f, screen);
+    if (g->el_dorado || f->mode != FADE_MIX || f->alpha == 0)
+        bars_draw(&g->bars, screen);
+}
+
+void hud_draw(Hud *h, const Session *s, uint32_t *screen)
+{
+    draw_overlay(h, s->game, screen);
     draw_line(h, s, screen);
     draw_menu(h, s, screen);
     if (s->game->bar.visible)

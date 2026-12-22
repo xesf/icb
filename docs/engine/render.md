@@ -371,11 +371,12 @@ the original does not draw that strip.
 An object can have a sparkle: `fn_set_sparkle(x, y, z)` (ICB op 412, our
 name) keeps the point as an offset from the object (logic +192, +194,
 +196) and turns it on (+206); `fn_stop_sparkle` (413) turns it off. The
-state is kept, but nothing is drawn yet. In the original (ICB
-`0x46d140`), a counter shared by all sparkles runs from 0 to 31, and on
+state is drawn by ICB `0x46d140`, after the props and before the
+characters. A counter shared by all sparkles runs from 0 to 32, and on
 its first 12 frames every sparkling object in view gets a 32 × 32 image
-added to the picture at that point. The images (six) are in the
-executable, at `0x4bbd40`.
+added to the picture at that point. The six images are not in a data
+file but in the executable, at `0x4bbd40`: `src/game/sparkle.c` reads
+them from the player's own `engine/linc/engine.exe`.
 
 ## Mesh and texture
 

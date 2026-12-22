@@ -40,7 +40,7 @@ add_library(icbcore STATIC
     src/game/barriers.c
     src/game/sight.c
     src/game/camera.c src/game/hearing.c src/game/player.c src/game/player_icb.c src/game/player_ed.c src/game/player_moves.c src/game/lift.c src/game/speech.c src/game/anim.c
-    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/iconmenu.c src/game/hud.c src/game/chi.c src/game/remora.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
+    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/iconmenu.c src/game/hud.c src/game/weather.c src/game/sparkle.c src/game/chi.c src/game/remora.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)
@@ -87,6 +87,9 @@ add_test(NAME player COMMAND test_player)
 add_executable(test_icons tests/test_icons.c)
 target_link_libraries(test_icons PRIVATE icbcore)
 add_test(NAME icons COMMAND test_icons)
+add_executable(test_overlay tests/test_overlay.c)
+target_link_libraries(test_overlay PRIVATE icbcore)
+add_test(NAME overlay COMMAND test_overlay)
 add_executable(test_lift tests/test_lift.c)
 target_link_libraries(test_lift PRIVATE icbcore)
 add_test(NAME lift COMMAND test_lift)

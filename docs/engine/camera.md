@@ -69,7 +69,8 @@ Doors and animators with nothing to do go to sleep while not on camera
 (ICB `0x469840`).
 
 The load also starts the background's weather. The weather draws random
-numbers, and scripts see the effect (`../formats/cam.md`).
+numbers, and scripts see the effect (`../formats/cam.md`,
+`weather.md`).
 
 ## Where things fall on the screen
 

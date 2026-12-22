@@ -30,12 +30,15 @@
 #define WEATHER_PARTICLES 257
 
 /* The background's weather (ICB 0x46d000), started when the camera file
- * loads. Only its random numbers matter to the logic: script random
- * numbers come from the same generator. */
+ * loads; see weather.h. Its random numbers matter to the logic: script
+ * random numbers come from the same generator. */
 typedef struct {
-    int32_t type;              /* +4676: 0 none, 1 and 2 two kinds */
+    int32_t flash;             /* +4672: cycles left of a flash of lightning */
+    int32_t type;              /* +4676: 0 none, 1 rain, 2 snow */
+    int32_t wind[3];           /* +4680: what every particle moves by */
     int32_t count;             /* +4692: particles drawn, 256 at most */
-    int32_t param[4];          /* the file's other four values */
+    int32_t lightning;         /* +4696: there is some */
+    /* In a box 640 x 480 x 512 round the middle of the screen. */
     int16_t x[WEATHER_PARTICLES], y[WEATHER_PARTICLES], z[WEATHER_PARTICLES];
     int8_t  dx[WEATHER_PARTICLES], dy[WEATHER_PARTICLES], dz[WEATHER_PARTICLES];
 } Weather;

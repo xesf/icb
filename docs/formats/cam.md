@@ -219,9 +219,10 @@ A lamp or shade with more than one state takes the state of its prop
 | 4 | 4 | Offset of the picture, from this section (`backdrop.md`). |
 | 8 | 4 | Offset of the weather, from this section. |
 
-The weather is six 32-bit values: a kind (0 none, 1 and 2 two kinds of
-particle), a number of particles (at most 256 are drawn) and four
-values passed through. Across all files:
+The weather is six 32-bit values: a kind (0 none, 1 rain, 2 snow), a
+number of particles (at most 256 are drawn), whether there is lightning,
+and the wind (x, y, z), which is what every particle moves by in a cycle
+(`../engine/weather.md`). Across all files:
 
 | Game | Kind 0 | Kind 1 | Kind 2 |
 |---|---:|---:|---:|

@@ -255,6 +255,7 @@ typedef struct {
     IconLists        icons;                 /* ICB 0x8d7988 */
     IconMenu         menu;                  /* ICB 0x914540 */
     HealthBar        bar;
+    uint32_t         sparkle_count;         /* ICB 0x939dc8 */
     char             mail[32];              /* ICB 0x8ea87c: a mail for the Remora, or "" */
     Fade             fade;                  /* ICB 0x921d28 +72 */
     uint32_t         strips;                /* ICB 0x9354e4: cycles, for the polygons that change */

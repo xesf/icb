@@ -994,9 +994,9 @@ addr	size	kind	status	name	match	src	hint
 00439370	116	game	todo				
 004393f0	161	game	todo				
 004394a0	924	game	todo				
-00439840	3180	game	todo				
+00439840	3180	game	reversed	draw_added_line		src/game/weather.c:add_line	our name
 0043a4b0	453	game	todo				
-0043a680	1046	game	todo				
+0043a680	1046	game	reversed	draw_half_line		src/game/hud.c:blend	our name: level lines only
 0043aaa0	68	game	todo				
 0043aaf0	111	game	reversed	bitmap_draw		src/gfx/bitmap.c:bitmap_draw	our name
 0043ab60	932	game	reversed	bitmap_draw_frame		src/gfx/bitmap.c:bitmap_draw	our name
@@ -1631,8 +1631,8 @@ addr	size	kind	status	name	match	src	hint
 0046c760	2072	game	reversed	draw_props		src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 0046cf80	120	game	reversed	relocate_prop_state		src/gfx/props.c:at	
 0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
-0046d140	501	game	named	draw_sparkles			our name: 12 of every 32 frames, a 32x32 image from the executable added at the sparkle point of each object in view
-0046d340	2898	game	named				draws the weather particles
+0046d140	501	game	reversed	draw_sparkles		src/game/sparkle.c:sparkles_draw	our name: 12 of every 32 frames, a 32x32 image from the executable added at the sparkle point of each object in view
+0046d340	2898	game	reversed	draw_weather		src/game/weather.c:weather_draw	draws the weather particles; our name
 0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
 0046e4c0	326	game	todo				
 0046e610	326	game	todo				
@@ -1849,7 +1849,7 @@ addr	size	kind	status	name	match	src	hint
 0047bd10	811	game	todo				Use Blit_surface_to_backbuffer
 0047c040	384	game	todo				Blit_fillfx not blitting [%s]\n
 0047c1c0	233	game	todo				SetColorKey(...)
-0047c2b0	2158	game	todo				
+0047c2b0	2158	game	reversed	draw_overlay		src/game/fade.c:fade_draw	our name: the fade and the bars
 0047cb20	590	game	todo	_surface_manager_Lock_back_buffer			trying to lock back buffer when already locked
 0047cd70	493	game	todo				trying to unlock back buffer when NOT locked
 0047cf60	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.

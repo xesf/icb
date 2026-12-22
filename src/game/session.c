@@ -13,6 +13,7 @@
  * not restarted by being chosen again.
  */
 #include "session.h"
+#include "weather.h"
 #include "footstep.h"
 #include "look.h"
 #include "motion.h"
@@ -779,5 +780,6 @@ void session_frame(Session *s)
         session_cycle(s);
     conveyors_cycle(s);
     stage_update(s);
+    weather_move(s);
     hud_move(s);
 }

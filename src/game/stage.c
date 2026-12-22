@@ -29,6 +29,7 @@
 #include "../gfx/model.h"
 #include "raj.h"
 #include "session.h"
+#include "weather.h"
 
 /* The player's shadows option (ICB 0x922358): -1 simple, 0 off, 1 to 3
  * one for each of that many lamps shining down (not done yet). -1 at
@@ -316,6 +317,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
                         layr && layr < set->set_size ? set->set + layr : NULL,
                         layr && layr < set->set_size ? set->set_size - layr : 0, chars, depth, pixels);
     }
+    weather_draw(set, pixels);
     return drawn;
 }
 

@@ -73,6 +73,7 @@ int fade_cycle(Fade *f, int32_t blend, int up, const int32_t colour2[3],
     int i;
 
     if (f->step == 0) {
+        f->lightning = 0;
         f->step = cycles ? 255 / cycles : 255;
         for (i = 0; i < 3; i++) {
             f->colour2[i] = (uint8_t)colour2[i];
@@ -95,4 +96,109 @@ int fade_cycle(Fade *f, int32_t blend, int up, const int32_t colour2[3],
     f->alpha = 255;
     f->step = 0;
     return SCRIPT_FN_CONTINUE;
+}
+
+/* ------------------------------------------------------------------ */
+
+#define PIXELS (640 * 480)
+
+/* pixel * keep + add, in 256ths, each channel on its own. */
+static void mix(uint32_t *p, int n, uint32_t keep, const uint32_t add[3])
+{
+    for (; n > 0; n--, p++) {
+        uint32_t r = ((*p >> 16 & 255) * keep + add[0]) >> 8;
+        uint32_t g = ((*p >> 8 & 255) * keep + add[1]) >> 8;
+        uint32_t b = ((*p & 255) * keep + add[2]) >> 8;
+
+        *p = 0xFF000000u | r << 16 | g << 8 | b;
+    }
+}
+
+static void solid(uint32_t *p, int n, const uint8_t c[3])
+{
+    for (; n > 0; n--)
+        *p++ = 0xFF000000u | (uint32_t)c[0] << 16 | (uint32_t)c[1] << 8 | c[2];
+}
+
+void fade_draw(const Fade *f, uint32_t *screen)
+{
+    int32_t c[3], a = f->alpha;
+    uint8_t whole[3];
+    uint32_t add[3];
+    int i, k;
+
+    switch (f->mode) {
+    case FADE_ADD:
+    case FADE_SUBTRACT:
+        if (a == 0)
+            return;
+        /* From the second colour to the first; no channel passes 0 or 255. */
+        for (i = 0; i < 3; i++) {
+            c[i] = (uint8_t)(f->colour2[i] + (a * (f->colour[i] - f->colour2[i]) >> 8));
+            if (f->mode == FADE_SUBTRACT)
+                c[i] = -c[i];
+        }
+        for (i = 0; i < PIXELS; i++) {
+            uint32_t out = 0xFF;
+
+            for (k = 0; k < 3; k++) {
+                int32_t v = (int32_t)(screen[i] >> (16 - 8 * k) & 255) + c[k];
+
+                out = out << 8 | (uint32_t)(v < 0 ? 0 : v > 255 ? 255 : v);
+            }
+            screen[i] = out;
+        }
+        break;
+    case FADE_MIX:
+        if (a == 0)
+            return;
+        for (i = 0; i < 3; i++)
+            add[i] = (uint32_t)((255 - a) * f->colour2[i] + a * f->colour[i]);
+        /* The picture and the second colour can add up to more than a
+         * channel holds. */
+        if (f->colour2[0] || f->colour2[1] || f->colour2[2]) {
+            for (i = 0; i < PIXELS; i++) {
+                uint32_t out = 0xFF;
+
+                for (k = 0; k < 3; k++) {
+                    uint32_t v = (screen[i] >> (16 - 8 * k) & 255) * (uint32_t)(255 - a) + add[k];
+
+                    v = (v > 0xFFFF ? 0xFFFF : v) >> 8;
+                    out = out << 8 | v;
+                }
+                screen[i] = out;
+            }
+        } else {
+            mix(screen, PIXELS, (uint32_t)(255 - a), add);
+        }
+        break;
+    case FADE_SOLID:
+        for (i = 0; i < 3; i++)
+            whole[i] = (uint8_t)(f->colour2[i] + a * (f->colour[i] - f->colour2[i]) / 255);
+        solid(screen, PIXELS, whole);
+        break;
+    }
+}
+
+/* The original blends the lower bar at four times its place (0x47c8dc:
+ * the row is multiplied by 4 once too often), past the end of the
+ * picture; no script uses those modes. Here it is where it belongs. */
+void bars_draw(const Bars *b, uint32_t *screen)
+{
+    int32_t top = b->top < 0 ? 0 : b->top > 480 ? 480 : b->top;
+    int32_t bottom = b->bottom < 0 ? 0 : b->bottom > 480 ? 480 : b->bottom;
+    uint32_t add[3];
+    int i;
+
+    if (top == 0)
+        return;
+    if (b->mode == 1 || b->mode == 2) {
+        for (i = 0; i < 3; i++)
+            add[i] = (uint32_t)b->alpha * b->colour[i];
+        mix(screen, 640 * top, 255u - b->alpha, add);
+        mix(screen + 640 * bottom, 640 * (480 - bottom), 255u - b->alpha, add);
+    } else {
+        solid(screen, 640 * top, b->colour);
+        solid(screen + 640 * bottom, 640 * (480 - bottom), b->colour);
+    }
 }

@@ -82,6 +82,7 @@ static void draw(const CameraSet *c)
     if (c->loaded)
         props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
     if (c == &s.cameras.set) {
+        sparkles_draw(&hud, &s, screen);
         stage_draw_actors(&s, screen);
         stage_shake(&s, screen);
     }
