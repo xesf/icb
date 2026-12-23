@@ -57,7 +57,6 @@ uint8_t *sparkles_load(const char *root)
     /* Another build has them elsewhere: check a middle pixel. */
     if (px != NULL && (at == 0 || fseek(f, (long)at, SEEK_SET) != 0 || fread(px, 1, BYTES, f) != BYTES ||
                        get32(px + 4 * (3 * SIZE * SIZE + 16 * SIZE + 16)) != 0xF1F1F1F1u)) {
-        fprintf(stderr, "%s: not the known build, no sparkles\n", path);
         free(px);
         px = NULL;
     }
@@ -69,8 +68,14 @@ void sparkles_draw(const Hud *h, struct Session *s, uint32_t *screen)
 {
     /* 0x4c1d40: the picture of each frame of the first 12 */
     static const uint8_t picture[12] = { 0, 1, 2, 3, 4, 5, 2, 3, 4, 5, 1, 0 };
+    static int said;
     uint32_t i;
 
+    /* El Dorado has none. */
+    if (h->sparkles == NULL && !s->game->el_dorado && !said) {
+        fprintf(stderr, "engine.exe is not there or not the known build: no sparkles\n");
+        said = 1;
+    }
     if (h->sparkles == NULL || s->game->el_dorado || s->game->sparkle_count >= 12 || !s->cameras.set.loaded)
         return;
     for (i = 0; i < s->count; i++) {
