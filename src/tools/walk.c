@@ -43,6 +43,7 @@ typedef struct {
     const char *file;
     WalkPicture picture;
     WalkCall    call;        /* prints a script's call */
+    unsigned    asked;       /* the last frame a script waited for a key in */
     char        traced[32];  /* the object whose calls to print, or "" */
 } Walk;
 
@@ -80,6 +81,9 @@ static void tell_speech(void)
 static void trace(Session *s, int fn, int argc, const ScriptValue *params)
 {
     const char *name = s->game->fn_names[fn];
+
+    if (strcmp(name, "fn_wait_for_control") == 0)
+        w.asked = w.frame + 1;
 
     if (w.traced[0] && strcmp(object_name(&s->obj[s->cur_id]), w.traced) == 0 && strcmp(name, "fn_player") != 0) {
         printf("%6u ", w.frame);
@@ -551,20 +555,29 @@ static int walk_to(float x, float z, float near, int run)
     return on_stairs() || hypotf(me()->mega->x - lx, me()->mega->z - lz) > 300.0f || hypotf(x - me()->mega->x, z - me()->mega->z) <= near + 25.0f;
 }
 
+/* The place before stairs or a ladder, from where to take them. */
+static void before(const Stair *t, float far, float *x, float *z)
+{
+    double a = t->pan * 6.283185307179586;
+
+    *x = t->x - (float)sin(a) * far;
+    *z = t->z - (float)cos(a) * far;
+}
+
 /* Up or down the stairs or the ladder i: to its foot, onto it, to the end. */
 static int take_stairs(uint32_t i, int run)
 {
     const Stair *t = &w.s.stairs.s[i];
-    double a = t->walk_pan * 6.283185307179586;
-    float x = t->x - (float)sin(a) * 60.0f, z = t->z - (float)cos(a) * 60.0f;
     unsigned k;
+    float x, z;
     Way way;
 
+    before(t, 60.0f, &x, &z);
     if (!find_way(me()->mega->x, t->y, me()->mega->z, x, z, &way))
         x = t->x, z = t->z;
     if (!walk_to(x, z, 25.0f, run))
         return 0;
-    if (!on_stairs() && me()->mega->y == t->y && !face(t->walk_pan, 0.03))
+    if (!on_stairs() && me()->mega->y == t->y && !face(t->pan, 0.03))
         return 0;
     for (k = 0; k < 1500; k++) {
         const Stairs *all = &w.s.stairs;
@@ -590,6 +603,7 @@ static int first_stairs(float x, float y, float z)
     const Stairs *t = &w.s.stairs;
     int from[STAIR_MAX], queue[STAIR_MAX], head = 0, tail = 0;
     uint32_t i;
+    float bx, bz;
     Way way;
     const Mega *m = me()->mega;
 
@@ -598,19 +612,22 @@ static int first_stairs(float x, float y, float z)
     memset(from, -1, sizeof(from));
     for (i = 0; i < t->count; i++)
         if (t->s[i].live && fabsf(t->s[i].y - m->y) < 1.0f && t->s[i].partner < t->count &&
-            find_way(m->x, m->y, m->z, t->s[i].x, t->s[i].z, &way)) {
+            (before(&t->s[i], 45.0f, &bx, &bz), find_way(m->x, m->y, m->z, bx, bz, &way))) {
             from[i] = (int)i;
             queue[tail++] = (int)i;
         }
     while (head < tail) {
         int k = queue[head++];
         const Stair *end = &t->s[t->s[k].partner];
+        float ex, ez;
 
-        if (fabsf(end->y - y) < 1.0f && find_way(end->x, end->y, end->z, x, z, &way))
+        before(end, 45.0f, &ex, &ez);
+
+        if (fabsf(end->y - y) < 1.0f && find_way(ex, end->y, ez, x, z, &way))
             return from[k];
         for (i = 0; i < t->count; i++)
             if (from[i] < 0 && t->s[i].live && fabsf(t->s[i].y - end->y) < 1.0f && t->s[i].partner < t->count &&
-                find_way(end->x, end->y, end->z, t->s[i].x, t->s[i].z, &way)) {
+                (before(&t->s[i], 45.0f, &bx, &bz), find_way(ex, end->y, ez, bx, bz, &way))) {
                 from[i] = from[k];
                 queue[tail++] = (int)i;
             }
@@ -666,14 +683,73 @@ static float level_of(int32_t id)
     return me()->mega->y;
 }
 
+/* Turns to a thing, the way it faces or towards it, to have it as the
+ * player's target. */
+static int face_it(int32_t id)
+{
+    const Player *p = &w.s.player;
+    unsigned turn;
+
+    for (turn = 0; turn < 3; turn++) {
+        const ObjectLogic *L = &w.s.logic[id];
+        float x, y, z;
+        double pan;
+
+        place_of(id, &x, &y, &z);
+        pan = direction_of(z - me()->mega->z, x - me()->mega->x);
+        if (!L->mega && turn == 0)
+            pan = L->prop_pan;
+        if (!wait_free(2000) || !face(pan, 0.03))
+            return 0;
+        if (w.over || (p->has_target && p->target == id))
+            return 1;
+        frame();
+        if (p->has_target && p->target == id)
+            return 1;
+    }
+    return 0;
+}
+
+/* For a thing used from any side: the nearest place about it that can be
+ * got to. */
+static int go_beside(int32_t id, int run)
+{
+    static const float far[] = { 70.0f, 110.0f, 160.0f };
+    const ObjectLogic *L = &w.s.logic[id];
+    float x, y, z, best = 1e9f, bx = 0, bz = 0;
+    int i, k;
+
+    place_of(id, &x, &y, &z);
+    for (i = 0; i < 3 && best == 1e9f; i++)
+        for (k = 0; k < 16; k++) {
+            float px = x + far[i] * (float)sin(k * 0.39269908169872414), pd;
+            float pz = z + far[i] * (float)cos(k * 0.39269908169872414);
+            Way way;
+
+            if ((L->interact_flags & 4) && far[i] >= (float)L->interact_radius)
+                continue;
+            make_grid(level_of(id));
+            if (row(pz) < 0 || row(pz) >= grid.h || column(px) < 0 || column(px) >= grid.w ||
+                grid.shut[row(pz) * GRID + column(px)] == 2)
+                continue;
+            pd = hypotf(px - me()->mega->x, pz - me()->mega->z);
+            if (pd < best && (level_of(id) != me()->mega->y ||
+                              find_way(me()->mega->x, me()->mega->y, me()->mega->z, px, pz, &way)))
+                best = pd, bx = px, bz = pz;
+        }
+    return best < 1e9f && go(bx, level_of(id), bz, 15.0f, run);
+}
+
 /* Goes where the player's target is id. */
 static int aim_at(int32_t id, int run)
 {
     static const float far[] = { 70.0f, 45.0f, 100.0f, 140.0f, 200.0f, 25.0f };
     const Player *p = &w.s.player;
-    unsigned i, turn;
+    unsigned i;
 
     if (is_free() && p->has_target && p->target == id)
+        return 1;
+    if (!w.s.logic[id].mega && (w.s.logic[id].interact_flags & 6) && go_beside(id, run) && (w.over || face_it(id)))
         return 1;
     for (i = 0; i < sizeof(far) / sizeof(far[0]); i++) {
         const ObjectLogic *L = &w.s.logic[id];
@@ -695,27 +771,11 @@ static int aim_at(int32_t id, int run)
             if (!go(tx, level_of(id), tz, 15.0f, run) && !go(x, level_of(id), z, far[i], run))
                 continue;
         }
-        if (w.over)
+        if (w.over || face_it(id))
             return 1;
-        for (turn = 0; turn < 3; turn++) {
-            double pan;
-
-            place_of(id, &x, &y, &z);
-            pan = direction_of(z - me()->mega->z, x - me()->mega->x);
-            if (!L->mega && turn == 0)
-                pan = L->prop_pan;
-            if (!wait_free(2000) || !face(pan, 0.03))
-                return 0;
-            if (w.over || (p->has_target && p->target == id))
-                return 1;
-            frame();
-            if (p->has_target && p->target == id)
-                return 1;
-        }
     }
-    return 0;
+    return face_it(id);   /* out of reach: from here, then */
 }
-
 
 /* El Dorado takes interact as "skip this line" while anybody speaks. */
 static void silence(void)
@@ -934,6 +994,21 @@ static void around(void)
     }
 }
 
+static void tell_stairs(void)
+{
+    const Stairs *t = &w.s.stairs;
+    uint32_t i;
+    Way way;
+
+    for (i = 0; i < t->count; i++)
+        printf("       %2u %-24s at %.0f %.0f %.0f %s%s to %u pan %.3f%s\n", i, object_name(&w.s.obj[t->s[i].owner]), t->s[i].x,
+               t->s[i].y, t->s[i].z, t->s[i].is_stair ? "stairs" : "ladder", t->s[i].live ? "" : " (off)",
+               t->s[i].partner, t->s[i].pan,
+               t->s[i].y == me()->mega->y &&
+                       find_way(me()->mega->x, me()->mega->y, me()->mega->z, t->s[i].x, t->s[i].z, &way)
+                   ? ", in reach" : "");
+}
+
 /* "object.variable=value", "global.name=value", "session=key", "free",
  * "menu", "over", "player=object", "has=icon"; a "!" before turns it round; "&" between two asks for both. */
 static int holds(const char *what)
@@ -952,6 +1027,8 @@ static int holds(const char *what)
     dot = strchr(name, '.');
     if (strcmp(name, "free") == 0) {
         yes = is_free();
+    } else if (strcmp(name, "asked") == 0) {
+        yes = w.asked == w.frame && w.frame > 0;
     } else if (strcmp(name, "menu") == 0) {
         yes = w.game.menu.active != 0;
     } else if (strcmp(name, "over") == 0) {
@@ -1035,6 +1112,8 @@ static int one_step(char *text)
         putchar('\n');
         return 1;
     }
+    if (strcmp(a[0], "stairs") == 0)
+        return tell_stairs(), 1;
     if (strcmp(a[0], "around") == 0)
         return where(), around(), 1;
     if (strcmp(a[0], "wait") == 0 && n == 2) {
@@ -1130,6 +1209,14 @@ static int step(char *text)
         w.began = w.frame;
         w.most = STEP_MOST;
         return done < 0 ? -1 : 1;
+    }
+    if (strncmp(text, "if ", 3) == 0) {   /* if <what> <step> */
+        char *rest = strchr(text + 3, ' ');
+
+        if (rest == NULL)
+            return -1;
+        *rest++ = '\0';
+        return holds(text + 3) ? step(rest) : 1;
     }
     return one_step(text);
 }

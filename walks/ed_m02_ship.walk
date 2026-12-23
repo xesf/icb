@@ -1,0 +1,150 @@
+# El Dorado, m02_ship: icbtool walk <game> m02_ship walks/ed_m02_ship.walk
+quiet
+free
+
+# the hold: an apple for a boat hook, and the rope ladder
+use hold_apple
+free
+use mast_pole
+choose apple
+until !free
+free
+use boat_hook
+free
+give boat_hook ladder
+free
+
+# the biscuits, and Josephine's keys: the two that fit differ from game to game
+use door_monkey
+until asked
+tap left
+until asked
+tap interact
+until has=biscuit
+until asked
+tap left
+until asked
+expect tulio.selected_object=0
+tap interact
+wait 20
+until asked
+tap inventory
+choose biscuit
+until menu
+if door_cannon.left_monkey_key=1 choose key_red
+if door_cannon.left_monkey_key=2 choose key_blue
+if door_cannon.left_monkey_key=3 choose key_yellow
+if door_cannon.left_monkey_key=4 choose key_green
+if door_cannon.left_monkey_key=5 choose key_pink
+wait 20
+until asked
+tap inventory
+choose biscuit
+until menu 2000
+if door_cannon.right_monkey_key=1 choose key_red
+if door_cannon.right_monkey_key=2 choose key_blue
+if door_cannon.right_monkey_key=3 choose key_yellow
+if door_cannon.right_monkey_key=4 choose key_green
+if door_cannon.right_monkey_key=5 choose key_pink
+wait 20
+until asked
+tap down
+free
+goto 250 112
+use hold_rail
+free
+use door_cannon
+free
+if door_cannon.left_monkey_key=1 give key_red door_cannon
+if door_cannon.left_monkey_key=2 give key_blue door_cannon
+if door_cannon.left_monkey_key=3 give key_yellow door_cannon
+if door_cannon.left_monkey_key=4 give key_green door_cannon
+if door_cannon.left_monkey_key=5 give key_pink door_cannon
+free
+if door_cannon.right_monkey_key=1 give key_red door_cannon
+if door_cannon.right_monkey_key=2 give key_blue door_cannon
+if door_cannon.right_monkey_key=3 give key_yellow door_cannon
+if door_cannon.right_monkey_key=4 give key_green door_cannon
+if door_cannon.right_monkey_key=5 give key_pink door_cannon
+free
+use door_cannon
+free
+
+# thrown back; now Miguel
+try 1500 use cannon_sailor
+free
+expect player=miguel
+use ladder_cam05
+free
+use tulio
+free
+goto 250 112 312
+use hold_rail
+free
+sneak on
+wait 10
+goto -420 -56
+goto -700 280
+sneak off
+
+# in the bandana one of the crew: his socks, a clean cannon, a biscuit
+use bandana
+free
+use cannon_sailor
+free
+give pair_of_socks cannon01
+free
+use biscuit_packet
+free
+goto -250 112 312
+use hold_rail
+free
+
+# the rat
+use bilge_cover
+free
+use boat_hook
+free
+give boat_hook bilge_cover
+free
+give biscuit bilge_cover
+free
+give pair_of_socks bilge_cover
+free
+expect has=rat_in_sock
+goto 250 112 312
+use hold_rail
+free
+goto -420 -56
+
+# the sailor, the oil and the lamp
+give rat_in_sock cannon_sailor
+free
+give pair_of_socks oil_jar
+free
+give sock_lamp_oil oil_lamp01
+free 2000
+until has=map
+
+# through the hole and up
+try 1200 goto -1180 -60
+until player=tulio
+free
+
+# Altivo, his rope, the boat and the plank
+use apples
+free
+goto -625 -640 768
+give apple altivo
+free
+use altivo
+free
+goto -902 300 624
+give rope ring
+free
+use hoist
+free
+use apples
+free
+give apple boat_plank02
+until over

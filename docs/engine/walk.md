@@ -28,12 +28,13 @@ of play takes about a second.
 | `sneak on`, `sneak off` | Crouches all the time |
 | `only <what>` | From here the player moves only while this holds; alone, always |
 | `try <frames> <step>` | A step that may fail, in at most so many frames |
+| `if <what> <step>` | A step to do only when that holds |
 | `dice` | Plays El Dorado's dice game to its end |
 | `mission` | Goes on to the next mission |
-| `where`, `around`, `map`, `tell <object>`, `trace [object]`, `picture <file>`, `loud`, `quiet` | To find out what to do |
+| `where`, `around`, `stairs`, `map`, `tell <object>`, `trace [object]`, `picture <file>`, `loud`, `quiet` | To find out what to do |
 
 *What* can be `object.variable=value`, `global.name=value`, `has=<icon>`,
-`player=<object>`, `session=<file>`, `camera=<file>`, `free`, `menu` or `over`.
+`player=<object>`, `session=<file>`, `camera=<file>`, `free`, `menu`, `asked` (a script waits for a key) or `over`.
 A `!` before it turns it round, and `&` between two asks for both.
 
 A step may take 6000 frames, which is 7 minutes of play.
@@ -46,4 +47,5 @@ cell, with what is within 24 of a wall shut. The engine's own
 
 | Mission | |
 |---|---|
-| El Dorado, `m01_spain` | to its end, 46434 frames (54 minutes of play) |
+| El Dorado, `m01_spain` | to its end, about 54 minutes of play |
+| El Dorado, `m02_ship` | to its end, about 17 minutes |
