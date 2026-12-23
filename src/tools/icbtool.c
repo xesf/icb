@@ -1128,10 +1128,11 @@ static int cmd_play(const char *path, const char *keys, const char *out)
     return 0;
 }
 
-static void tell_movie(void *user, const char *name, int loop)
+static void tell_movie(void *user, const char *name, int fade, const char *credits, int from)
 {
     (void)user;
-    printf("movie %s%s\n", name, loop ? " (over and over)" : "");
+    printf("movie %s%s%s\n", name, fade ? " (after a fade)" : "", credits ? " with the credits" : "");
+    (void)from;
 }
 
 /* The game script, with some frames of each session it plays. */
@@ -1166,7 +1167,7 @@ static int cmd_missions(const char *root, unsigned frames)
         for (i = 0; i < frames && !game.mission_over; i++) {
             session_frame(&s);
             if (game.movie[0])
-                tell_movie(NULL, game.movie, game.movie_loops);
+                tell_movie(NULL, game.movie, game.movie_fades, NULL, 0);
             game.movie[0] = '\0';
             if (!game.mission_over && game_change_session(&game, &s) < 0)
                 return 1;

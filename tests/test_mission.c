@@ -15,11 +15,13 @@ static GameState g;
 static Session s;
 static char seen[256];
 
-static void movie(void *user, const char *name, int loop)
+static void movie(void *user, const char *name, int fade, const char *credits, int from)
 {
     (void)user;
+    if (credits)
+        CHECK(strcmp(credits, "english.crd") == 0 && from == 1460);
     strcat(seen, name);
-    strcat(seen, loop ? "* " : " ");
+    strcat(seen, fade ? "* " : " ");
 }
 
 static int32_t global(const char *name)

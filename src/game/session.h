@@ -323,7 +323,7 @@ typedef struct {
     uint8_t          mission_over;
     char             mission_number[3];     /* "08", of m08_entering_island_base; "" if not known */
     char             movie[16];             /* a movie to show before the next frame, or "" */
-    uint8_t          movie_loops;
+    uint8_t          movie_fades;           /* the picture goes to black first */
     uint8_t          follow_running;        /* ED 0x6086a0: op 340's character runs */
     uint8_t          seed_from_clock;       /* for whoever wants El Dorado's random numbers to differ */
     /* The timer on the screen (ICB 0x94535c..0x945368, ops 357, 358): it

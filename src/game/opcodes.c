@@ -3960,7 +3960,7 @@ static int fn_stop_timer(void *ctx, ScriptValue *result, ScriptValue *params)
 }
 
 /* ICB 0x428da0 (thunk 0x428d80): op 287, ED 0x434670 (thunk 0x434650): op
- * 217, fn_play_movie(name, loop), our name. The movie, from the game's
+ * 217, fn_play_movie(name, fade), our name. The movie, from the game's
  * folder, is shown before the next frame; the script goes on after it. */
 static int fn_play_movie(void *ctx, ScriptValue *result, ScriptValue *params)
 {
@@ -3985,7 +3985,7 @@ static int fn_play_movie(void *ctx, ScriptValue *result, ScriptValue *params)
             break;
         }
     snprintf(g->movie, sizeof(g->movie), "%s", STR(params[0]));
-    g->movie_loops = params[1] != 0;
+    g->movie_fades = params[1] != 0;
     L->looping = 1;
     return SCRIPT_FN_REPEAT;
 }

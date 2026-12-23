@@ -77,7 +77,12 @@ int game_start(GameState *g, ScriptFn *table, const char *root)
     icons_init(&g->icons);
     g->table = table;
     sound_init(&g->sound, root);
-    return game_load_globals(g, root);
+    if (!game_load_globals(g, root))
+        return 0;
+    /* Only El Dorado's scenes between missions count this. The first
+     * session says it for certain, but the title screen comes before. */
+    g->el_dorado = globals_find(&g->globals, hash_string("tale")) >= 0;
+    return 1;
 }
 
 int game_change_session(GameState *g, Session *s)

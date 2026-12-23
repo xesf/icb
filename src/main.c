@@ -10,7 +10,7 @@
  *   icb <game>/m/<mission>/<session>.sex     from that session
  *
  * The game starts on the title screen. When a mission is over the next one
- * follows. Escape pauses, with a menu to save and load; in the menus the
+ * follows; Escape, Space or Return end a movie. Escape pauses, with a menu to save and load; in the menus the
  * arrows choose, Control or Return takes the choice and Escape goes back.
  *
  * The player's keys are the original's defaults: the arrows, Z run, X
@@ -28,6 +28,7 @@
 
 #include "core/hash.h"
 #include "game/camera.h"
+#include "game/credits.h"
 #include "game/menu.h"
 #include "game/mission.h"
 #include "game/session.h"
@@ -35,6 +36,7 @@
 #include "game/start.h"
 #include "gfx/backdrop.h"
 #include "gfx/props.h"
+#include "movie/cinema.h"
 #include "platform.h"
 #include "script/opnames.h"
 
@@ -52,6 +54,10 @@ static int camera_count;
 static Mixer mixer;
 static GameScript script;
 static Menu menu;
+static platform_t *window;
+static Cinema title;      /* the film behind the title menu */
+static int no_title;      /* there is none */
+static int film_late;     /* a movie was shown: the game's clock starts again */
 static int new_session;   /* the session or its cameras are others now */
 
 /* icb.ini's [Keyboard Mappings] as installed, in the order of PCTRL_*;
@@ -134,19 +140,64 @@ static void list_cameras(const char *dir)
     qsort(cameras, (size_t)camera_count, sizeof(cameras[0]), by_name);
 }
 
-/* There is no Bink decoder yet. */
-static void skip_movie(void *user, const char *name, int loop)
+/* Shows a movie to its end, with its own small loop. Escape, Space or
+ * Return end it. */
+static void show_movie(void *user, const char *name, int fade, const char *credits, int from)
 {
+    const char *root = script.root[0] ? script.root : s.root;
+    int climbing = 0;
+    Credits text;
+    Cinema c;
+
     (void)user;
-    (void)loop;
-    fprintf(stderr, "movie %s.bik: skipped, movies are not done yet\n", name);
+    if (window == NULL || !cinema_open(&c, &mixer, root, name, fade, 0))
+        return;
+    if (credits)
+        climbing = credits_open(&text, root, credits, from);
+    while (platform_pump_events(window)) {
+        CinemaState state;
+
+        if (platform_key_hit(window, PKEY_ESCAPE) || platform_key_hit(window, PKEY_SPACE) ||
+            platform_key_hit(window, PKEY_RETURN))
+            break;
+        state = cinema_step(&c, platform_ticks(window), screen);
+        if (state == CINEMA_END && climbing)   /* the text goes on over the last picture */
+            state = cinema_still(&c, platform_ticks(window), screen);
+        if (state == CINEMA_END)
+            break;
+        if (state == CINEMA_NEW) {
+            if (climbing && c.frame && !credits_step(&text, &hud, c.frame, screen))
+                break;
+            platform_blit_rgba(window, (const uint8_t *)screen);
+        }
+        platform_delay(2);
+    }
+    if (credits)
+        credits_close(&text);
+    cinema_close(&c);
+    memset(screen, 0, sizeof(screen));
+    film_late = 1;
+}
+
+/* The film behind the title menu, round and round. */
+static void title_film(void)
+{
+    if (!menu.up || menu.home != MENU_TITLE) {
+        if (title.bink)
+            cinema_close(&title);
+        return;
+    }
+    if (title.bink == NULL && !no_title && !cinema_open(&title, &mixer, script.root, "title", 0, 1))
+        no_title = 1;
+    if (title.bink)
+        cinema_step(&title, platform_ticks(window), menu.behind);
 }
 
 /* The game script goes on to the next session to play, or to the title
  * screen; 0 when there is nothing more. */
 static int go_on(void)
 {
-    switch (gamescript_run(&script, &game, &s, skip_movie, NULL)) {
+    switch (gamescript_run(&script, &game, &s, show_movie, NULL)) {
     case MISSION_PLAY:
         new_session = 1;
         return 1;
@@ -240,7 +291,7 @@ static int frame(void)
     }
     session_frame(&s);
     if (game.movie[0]) {
-        skip_movie(NULL, game.movie, game.movie_loops);
+        show_movie(NULL, game.movie, game.movie_fades, NULL, 0);
         game.movie[0] = '\0';
     }
     if (game.mission_over)
@@ -315,13 +366,6 @@ int main(int argc, char **argv)
     game.sound.mixer = &mixer;
     hud_open(&hud, script.root);
     game.hud = &hud;
-    /* Before the window, which has the game's name. */
-    if (s.game != NULL)
-        session_init_objects(&s);
-    else if (!go_on())
-        return 1;
-    if (s.game != NULL)
-        list_cameras(s.dir);
     p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
     if (p == NULL) {
         fprintf(stderr, "cannot open a window\n");
@@ -330,6 +374,14 @@ int main(int argc, char **argv)
     }
     platform_audio_set_source(fill_audio, &mixer);
     platform_audio_init();
+    window = p;
+    if (s.game != NULL)
+        session_init_objects(&s);
+    else
+        running = go_on();
+    if (s.game != NULL)
+        list_cameras(s.dir);
+    new_session = 0;
     next = platform_ticks(p);
     while (running && platform_pump_events(p)) {
         uint32_t now = platform_ticks(p);
@@ -370,6 +422,10 @@ int main(int argc, char **argv)
             }
             if (!running)
                 break;
+            if (film_late) {
+                film_late = 0;
+                next = platform_ticks(p);
+            }
             next += FRAME_MS;
             if ((int32_t)(now - next) > 1000)
                 next = now;   /* fell far behind: do not catch up */
@@ -382,6 +438,7 @@ int main(int argc, char **argv)
             else
                 memset(background, 0, sizeof(background));
         }
+        title_film();
         if (menu.up)
             menu_draw(&menu, &hud, screen);
         else
@@ -389,6 +446,7 @@ int main(int argc, char **argv)
         platform_blit_rgba(p, (const uint8_t *)screen);
         platform_delay(5);
     }
+    cinema_close(&title);
     platform_audio_shutdown();
     platform_shutdown(p);
     camera_set_free(&browsed);

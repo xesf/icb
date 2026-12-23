@@ -21,7 +21,7 @@ line. `gamescript_run` carries commands out until the game is to be played
 | `M mission session` | Loads a mission and plays it. In neither script. |
 | `P` | Plays the mission that is loaded. |
 | `R` | Goes back to the start, with new globals. |
-| `S movie loop` | Shows a movie, `gmovies/<movie>.bik` (ED `movies/`). |
+| `S movie fade` | Shows a movie, `movies/<movie>.bik` or else `gmovies/<movie>.bik`. With `fade` 1, the last picture goes to black first. |
 | `T text movie frame` | The credits: a text over a movie, from this frame on. |
 | `X` | The title screen. "New game" goes on from here. |
 | `Z` | Unlocks the menu's extras. |
@@ -70,9 +70,37 @@ The original starts on Load Game. Ours starts on Restart Mission.
 
 ## Movies
 
-`fn_play_movie(name, loop)` (ICB op 287, ED op 217, our name) shows a movie
-before the next frame, and the script then goes on. There is no Bink
-decoder yet, so every movie is skipped, with a line on stderr.
+Code: `src/movie/cinema.c`; the format is in
+[bink.md](../formats/bink.md). A movie is shown in the middle of the screen
+over black (ICB `0x445b90`, `0x445d20`), and no other sound is heard
+meanwhile. With a fade, the last picture first loses 4 of each colour at a
+time, 62 times. Escape, Space or Return end a movie.
+
+`fn_play_movie(name, fade)` (ICB op 287, ED op 217, our name) shows a movie
+before the next frame, and the script then goes on.
+
+The title screen has the film `title` behind it, round and round.
+
+## The credits
+
+Code: `src/game/credits.c` (ICB `0x453d90`, `0x4540a0`). The text is an item
+of `g/g`, `english.crd` in both games. It climbs one point for each frame of
+the movie, between two black bars, starting at the frame the command names.
+When the movie ends first, its last picture stays until the text has passed.
+
+The first letter says what a line is:
+
+| Letter | Line |
+|---|---|
+| `*` | A role, in grey on the left. The first name is beside it. |
+| `!` | In the middle. |
+| `+` | Left out: it is for the consoles. |
+| `-` | For the PC. The next letter counts. |
+| none | A name, on the right. |
+
+The original's own pace is not certain: it depends on how fast its window's
+loop runs. One point a frame is our choice. With it, El Dorado's text ends
+11 seconds before its movie does.
 
 ## The timer
 
@@ -93,5 +121,4 @@ train, all cars but the first set off the bomb at once.
 
 ## Not done
 
-- Movies and the credits.
 - The question before Quit on the game over screen.

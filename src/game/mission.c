@@ -190,10 +190,10 @@ static int words_of(char c)
     return 0;
 }
 
-static void show(MoviePlayer movie, void *user, const char *name, int loop)
+static void show(MoviePlayer movie, void *user, const char *name, int fade, const char *credits, int from)
 {
     if (movie != NULL)
-        movie(user, name, loop);
+        movie(user, name, fade, credits, from);
 }
 
 MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer movie, void *user)
@@ -233,10 +233,10 @@ MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer
             game_load_globals(g, gs->root);
             break;
         case 'S':
-            show(movie, user, a[0], atoi(a[1]));
+            show(movie, user, a[0], atoi(a[1]), NULL, 0);
             break;
         case 'T':    /* the credits: a text over a movie from this frame on */
-            show(movie, user, a[1], 0);
+            show(movie, user, a[1], 0, a[0], atoi(a[2]));
             break;
         case 'X':
             return MISSION_TITLE;

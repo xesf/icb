@@ -290,8 +290,7 @@ Each phase ends with something runnable and checked against an oracle.
 
 **P4 — Audio and video**
 - Samples, speech and music through the shared mixer. Done (`docs/engine/sound.md`).
-- Bink 1 decoder for the movies. Until then they are skipped
-  (`docs/engine/missions.md`).
+- Bink 1 decoder for the movies. Done (`docs/formats/bink.md`).
 
 **P5 — ICB playable on macOS**
 - Input, player control, routing, interaction, combat, partner AI, Remora,
@@ -314,8 +313,8 @@ Each phase ends with something runnable and checked against an oracle.
    `/* 0x4xxxxx */` comment). That shows where the code came from.
 2. **ED script bytecode**: the VM is probably the same, but this has to be
    checked in P2 (argument conventions, global var layout).
-3. **Bink audio** (DCT/RDFT) is the largest piece of new code that neither
-   game binary contains.
+3. **Bink** was expected to be the largest piece of code that no game binary
+   contains. The games ship its decoder as a DLL, which was read instead.
 4. **Data-embedded offsets and packing** on 64-bit hosts. Design this in P1,
    not as a retrofit.
 5. Other versions: the PSX releases and other languages are out of scope

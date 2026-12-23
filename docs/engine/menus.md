@@ -35,5 +35,5 @@ What a save holds is in [save.md](../formats/save.md).
 
 - The options (sound, video, controls) and the extras. They are grey.
 - Typing another name for a save.
-- The film behind the title screen, and the boxes that open and move.
+- The boxes that open and move.
 - The sounds of the menu.

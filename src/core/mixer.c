@@ -137,9 +137,58 @@ void mixer_pause(Mixer *m, int on)
     hold(m, 0);
 }
 
+void mixer_stream_open(Mixer *m, uint32_t rate, uint32_t channels)
+{
+    mixer_stream_close(m);
+    hold(m, 1);
+    m->stream.rate = rate;
+    m->stream.channels = channels;
+    m->stream.open = rate != 0 && channels != 0;
+    hold(m, 0);
+}
+
+void mixer_stream_push(Mixer *m, const int16_t *sample, size_t count)
+{
+    MixerStream *s = &m->stream;
+    size_t i;
+
+    hold(m, 1);
+    if (s->open && s->count + count > s->room) {
+        size_t room = s->count + count + s->rate * s->channels;
+        int16_t *fresh = malloc(room * sizeof(*fresh));
+
+        if (fresh == NULL) {
+            hold(m, 0);
+            return;
+        }
+        for (i = 0; i < s->count; i++)
+            fresh[i] = s->sample[(s->at + i) % s->room];
+        free(s->sample);
+        s->sample = fresh;
+        s->room = room;
+        s->at = 0;
+    }
+    for (i = 0; s->open && i < count; i++)
+        s->sample[(s->at + s->count++) % s->room] = sample[i];
+    hold(m, 0);
+}
+
+void mixer_stream_close(Mixer *m)
+{
+    int16_t *old;
+
+    hold(m, 1);
+    old = m->stream.sample;
+    memset(&m->stream, 0, sizeof(m->stream));
+    hold(m, 0);
+    free(old);
+}
+
 void mixer_close(Mixer *m)
 {
     int i;
+
+    mixer_stream_close(m);
 
     for (i = 0; i < MIXER_VOICES; i++)
         mixer_stop(m, i);
@@ -185,6 +234,30 @@ static void render_voice(MixerVoice *v, float *out, size_t frames, uint32_t rate
     }
 }
 
+static void render_stream(MixerStream *s, float *out, size_t frames, uint32_t rate)
+{
+    double step = (double)s->rate / rate;
+    size_t i, right = s->channels - 1;
+
+    for (i = 0; i < frames && s->count >= 2 * s->channels; i++) {
+        float t = (float)s->part;
+        size_t a = s->at, b = s->at + s->channels, n;
+
+#define AT(k) ((float)s->sample[(k) % s->room] / 32768.0f)
+        out[2 * i] = AT(a) * (1.0f - t) + AT(b) * t;
+        out[2 * i + 1] = AT(a + right) * (1.0f - t) + AT(b + right) * t;
+#undef AT
+        s->part += step;
+        n = (size_t)s->part;
+        s->part -= (double)n;
+        n *= s->channels;
+        if (n > s->count)
+            n = s->count;
+        s->at = (s->at + n) % s->room;
+        s->count -= n;
+    }
+}
+
 void mixer_render(Mixer *m, float *out, size_t frames, uint32_t rate)
 {
     size_t i;
@@ -192,6 +265,10 @@ void mixer_render(Mixer *m, float *out, size_t frames, uint32_t rate)
     memset(out, 0, 2 * frames * sizeof(*out));
     if (m->paused)
         return;
+    if (m->stream.open) {
+        render_stream(&m->stream, out, frames, rate);
+        return;
+    }
     for (i = 0; i < MIXER_VOICES; i++)
         if (m->voice[i].playing && m->voice[i].rate)
             render_voice(&m->voice[i], out, frames, rate);

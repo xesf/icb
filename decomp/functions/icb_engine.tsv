@@ -520,7 +520,7 @@ addr	size	kind	status	name	match	src	hint
 00428ce0	158	game	reversed	fn_register_for_auto_interaction		src/game/opcodes.c:fn_register_for_auto_interaction	fn_register_for_auto_interaction finds double registration of %s
 00428d80	24	game	reversed	op_fn_play_movie		src/game/opcodes.c:fn_play_movie	optable[287]@4c69d8; our name
 00428da0	102	game	reversed	fn_play_movie		src/game/opcodes.c:fn_play_movie	op 287, our name
-00428e10	720	game	named	register_movie		src/game/opcodes.c:fn_play_movie	Movie stream name must not exceed 8 characters in length!!!; our name: checks the name, picks the disc, opens the movie, marks it seen in the movie list and pushes stub mode 9
+00428e10	720	game	reversed	register_movie		src/main.c:show_movie	Movie stream name must not exceed 8 characters in length!!!; our name: checks the name, picks the disc, opens the movie, marks it seen in the movie list and pushes stub mode 9; its second number is the fade
 004290e0	24	game	reversed	op_fn_remora_script_activate		src/game/opcodes.c:fn_remora_script_activate	optable[208]@4c69d8
 00429100	24	game	reversed	op_fn_remora_script_deactivate		src/game/opcodes.c:fn_remora_script_deactivate	optable[209]@4c69d8
 00429120	24	game	reversed	op_fn_is_remora_up		src/game/opcodes.c:fn_is_remora_up	optable[65]@4c69d8
@@ -1172,7 +1172,7 @@ addr	size	kind	status	name	match	src	hint
 004423f0	34	game	todo				
 00442420	39	game	todo				
 00442450	284	game	todo				
-00442570	452	game	named	start_credits		src/game/mission.c:gamescript_run	%smovies\%s.bik; our name: command T, a text over a movie
+00442570	452	game	reversed	start_credits		src/main.c:show_movie	%smovies\%s.bik; our name: command T, a text over a movie
 00442740	284	game	todo				
 00442860	58	game	reversed	stub_game_over		src/main.c:frame	our name, stub mode 17
 004428a0	17	game	todo				
@@ -1210,17 +1210,17 @@ addr	size	kind	status	name	match	src	hint
 00445ac0	83	game	todo				
 00445b20	10	game	todo				
 00445b30	88	game	todo				
-00445b90	242	game	todo				m01intro
-00445c90	7	game	todo				
-00445ca0	23	game	todo				
-00445cc0	22	game	todo				
-00445ce0	23	game	todo				
-00445d00	23	game	todo				
-00445d20	703	game	todo				
+00445b90	242	game	reversed	movie_open		src/movie/cinema.c:cinema_open	m01intro; our name
+00445c90	7	game	reversed	movie_is_open		src/movie/cinema.c:cinema_step	our name
+00445ca0	23	game	reversed	movie_height		src/movie/cinema.c:cinema_step	our name
+00445cc0	22	game	reversed	movie_width		src/movie/cinema.c:cinema_step	our name
+00445ce0	23	game	reversed	movie_frames		src/movie/cinema.c:cinema_step	our name
+00445d00	23	game	reversed	movie_at		src/movie/cinema.c:cinema_step	our name
+00445d20	703	game	reversed	movie_frame		src/movie/cinema.c:cinema_step	our name; 0 a frame, 16 waits, 32 the end, 64 fades
 00445fe0	53	game	todo				
-00446020	164	game	todo				
-004460d0	40	game	todo				
-00446100	49	game	todo				
+00446020	164	game	reversed	movie_darken		src/movie/cinema.c:darken	our name
+004460d0	40	game	reversed	movie_volume		src/core/mixer.c:mixer_stream_open	our name; ours is always full
+00446100	49	game	reversed	movie_close		src/movie/cinema.c:cinema_close	our name
 00446140	54	game	todo				
 00446180	302	game	todo				new size %d out of memory alloc %d used %d\n
 004462b0	445	game	todo				delete unknown ptr 0x%08x\n
@@ -1251,7 +1251,7 @@ addr	size	kind	status	name	match	src	hint
 00447eb0	8	game	todo				
 00447ec0	151	game	reversed	game_over_cycle		src/game/mission.c:game_over_cycle	our name
 00447f60	79	game	reversed	options_set_box		src/game/menu.c:draw_frame	
-00447fb0	498	game	todo				%sgmovies\title.bik
+00447fb0	498	game	reversed	options_open_title		src/game/menu.c:menu_open_title	%sgmovies\title.bik; our name
 004481b0	21	game	todo				opt_newgame
 004481d0	376	game	todo				
 00448350	724	game	reversed	options_open_pause		src/game/menu.c:menu_open_pause	opt_investigatemine
@@ -1319,16 +1319,16 @@ addr	size	kind	status	name	match	src	hint
 00452db0	120	game	todo				Movies visible
 00452e30	1242	game	todo				Extras unlocked
 00453310	167	game	todo				%sgmovies\title.bik
-004533c0	126	game	todo				english.crd
-00453440	36	game	todo				
+004533c0	126	game	reversed	options_start_credits		src/game/credits.c:credits_open	english.crd; our name
+00453440	36	game	reversed	stub_credits		src/main.c:show_movie	our name
 00453470	177	game	todo				images\pc\slide_0%d.bink
 00453530	135	game	todo				
 004535c0	1663	game	todo				Slideshow all confused - hit AndyB
-00453c40	222	game	todo				images\pc\binklogo.thb
-00453d20	51	game	todo				
+00453c40	222	game	reversed	credits_load_logo		src/game/credits.c:draw_logo	images\pc\binklogo.thb; our name
+00453d20	51	game	reversed	credits_letter		src/game/credits.c:credits_step	our name
 00453d60	37	game	todo				
-00453d90	769	game	todo				Credits file exceeds budget! (%d > %d)
-004540a0	1342	game	todo				+constructing stub+
+00453d90	769	game	reversed	credits_open		src/game/credits.c:credits_open	Credits file exceeds budget! (%d > %d); our name
+004540a0	1342	game	reversed	credits_frame		src/game/credits.c:credits_step	+constructing stub+; our name
 004545e0	13	game	todo				
 004545f0	496	game	named	stub_cycle			no stub mode set!; our name: runs the mode on top: 0 mission, 1 game script, 9 movie, 12 title, 13 options, 16 credits, 17 game over
 004547e0	663	game	todo				c:\temp\icb%05d.bmp

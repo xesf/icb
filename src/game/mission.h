@@ -21,8 +21,10 @@ typedef struct {
     char     mission[64], session[64];
 } GameScript;
 
-/* Shows a movie. NULL: they are skipped. */
-typedef void (*MoviePlayer)(void *user, const char *name, int loop);
+/* Shows a movie, to its end. fade: the last picture goes to black first.
+ * credits: a text of g/g to climb over it from that frame on, or NULL.
+ * No player: they are skipped. */
+typedef void (*MoviePlayer)(void *user, const char *name, int fade, const char *credits, int from);
 
 typedef enum {
     MISSION_ERROR = -1,   /* a session cannot be opened */

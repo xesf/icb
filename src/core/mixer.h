@@ -40,8 +40,18 @@ typedef struct {
     uint8_t  playing, loop;
 } MixerVoice;
 
+/* A sound that comes piece by piece: a movie's. */
+typedef struct {
+    int16_t *sample;     /* a ring */
+    size_t   room, at, count;
+    uint32_t rate, channels;
+    double   part;       /* between two frames */
+    uint8_t  open;
+} MixerStream;
+
 typedef struct {
     MixerVoice voice[MIXER_VOICES];
+    MixerStream stream;
     uint8_t    paused;
     /* Held around every change when another thread calls mixer_render;
      * may be NULL. */
@@ -55,6 +65,10 @@ void mixer_volume(Mixer *m, int voice, int32_t volume);
 void mixer_pan(Mixer *m, int voice, int32_t pan);      /* below 0: to the left */
 void mixer_rate(Mixer *m, int voice, uint32_t rate);   /* 0: its own */
 void mixer_pause(Mixer *m, int on);
+/* While a stream is open only it is heard; the voices wait. */
+void mixer_stream_open(Mixer *m, uint32_t rate, uint32_t channels);
+void mixer_stream_push(Mixer *m, const int16_t *sample, size_t count);   /* counting each channel */
+void mixer_stream_close(Mixer *m);
 void mixer_close(Mixer *m);
 /* Stereo frames, -1 to 1. Does not take the lock. */
 void mixer_render(Mixer *m, float *out, size_t frames, uint32_t rate);
