@@ -23,7 +23,8 @@
  * controller plays too once the options say so.
  * To look at things, with the keys no control has: P freezes the game, N
  * then runs one cycle, [ and ] show the session's other cameras (the logic
- * keeps its own), M goes back to the logic's camera.
+ * keeps its own), M goes back to the logic's camera. F1 to F4 show the walls,
+ * the floors, the objects and the state (game/debug.h).
  */
 #include <dirent.h>
 #include <stdio.h>
@@ -35,6 +36,7 @@
 #include "core/hash.h"
 #include "game/camera.h"
 #include "game/credits.h"
+#include "game/debug.h"
 #include "game/menu.h"
 #include "game/mission.h"
 #include "game/session.h"
@@ -272,6 +274,8 @@ static void draw(const CameraSet *c)
         stage_shake(&s, screen);
     }
     hud_draw(&hud, &s, screen);
+    if (c == &s.cameras.set)
+        debug_draw(&s, screen, game.debug_views);
 }
 
 static int by_name(const void *a, const void *b)
@@ -628,6 +632,9 @@ int main(int argc, char **argv)
             mixer_pause(&mixer, paused = !paused);
         if (paused && own_key(p, PKEY_N))
             step = 1;
+        for (int i = 0; i < DEBUG_VIEWS; i++)
+            if (own_key(p, PKEY_F1 + i))
+                game.debug_views ^= 1u << i;
         if (camera_count > 0 && own_key(p, PKEY_RBRACKET)) {
             browse = (browse + 1) % camera_count;
             show_camera(cameras[browse]);

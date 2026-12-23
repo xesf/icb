@@ -350,6 +350,7 @@ typedef struct {
         int32_t item;
         uint8_t heard[4];      /* 0x9324a4: the lines about the player's death heard so far */
     } over;
+    unsigned         debug_views;           /* ours: DEBUG_..., drawn over the scene (debug.h) */
     ScriptFn        *table;                 /* where the opcode table is built */
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;

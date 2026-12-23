@@ -4,7 +4,12 @@ A new engine, in C99, for two games by Revolution Software from 2000: *In Cold
 Blood* and *Gold and Glory: The Road to El Dorado*. It is written from our own
 study of the original programs and needs no other library.
 
-You need your own copy of a game. Nothing of the games is here.
+You need your own copy of a game: the program comes without the games' files.
+
+| | |
+|---|---|
+| ![Cord and Gregor outside the mine at dusk](assets/screenshots/icb-mine.jpg) | ![Miguel and Tulio read their wanted poster](assets/screenshots/ed-spain.jpg) |
+| *In Cold Blood* | *Gold and Glory: The Road to El Dorado* |
 
 ## Status
 
@@ -14,6 +19,34 @@ You need your own copy of a game. Nothing of the games is here.
   a script ([what can be finished](docs/engine/walk.md)). The fourth, and In Cold
   Blood's missions, have not.
 - [How much of the originals is done](docs/PROGRESS.md).
+
+## Screenshots
+
+### In Cold Blood
+
+| | |
+|---|---|
+| ![The title screen](assets/screenshots/icb-title.jpg) | ![Two men wait beside barrels at a barred tunnel](assets/screenshots/icb-refinery.jpg) |
+| ![Cord and Chi in front of the base's round door](assets/screenshots/icb-base.jpg) | ![The cable car dock with its crates](assets/screenshots/icb-dock.jpg) |
+| ![The Remora's map in scan mode](assets/screenshots/icb-remora.jpg) | ![The first page of the Android app, with both games](assets/screenshots/android.jpg) |
+
+### El Dorado
+
+| | |
+|---|---|
+| ![The title screen](assets/screenshots/ed-title.jpg) | ![Miguel crosses a river on turtles and stones](assets/screenshots/ed-turtles.jpg) |
+| ![The weeping woman, a waterfall from an eye of stone](assets/screenshots/ed-waterfall.jpg) | ![The two skulls that are lifts](assets/screenshots/ed-skulls.jpg) |
+| ![The inventory in the jungle, with biscuits chosen](assets/screenshots/ed-inventory.jpg) | |
+
+### Debug views
+
+F1 to F4 show the walls, the floors, the characters and objects, and the state
+of the player ([what the colours mean](docs/engine/debug.md)).
+
+| | |
+|---|---|
+| ![Walls and floors of a round cell, with the characters' names](assets/screenshots/debug-cell.jpg) | ![The outlines of the stones and turtles, and the names of the jumps](assets/screenshots/debug-turtles.jpg) |
+| ![The skull's hall with its levers and doors named](assets/screenshots/debug-doors.jpg) | ![Tulio, Miguel and Bibo with their rings, near the statue's tunnel](assets/screenshots/debug-tunnel.jpg) |
 
 ## Play
 
@@ -69,4 +102,4 @@ are at the top of the [Makefile](Makefile).
 ## Licence
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). The names and contents of the games
-belong to their owners.
+belong to their owners, and so does what the screenshots show.

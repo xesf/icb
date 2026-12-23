@@ -34,6 +34,7 @@
 #include "../game/mission.h"
 #include "../game/motion.h"
 #include "../game/opcodes.h"
+#include "../game/debug.h"
 #include "../game/session.h"
 #include "../game/stage.h"
 #include "../game/start.h"
@@ -1198,6 +1199,7 @@ static int walk_picture(Session *s, Hud *hud, const char *out)
     sparkles_draw(hud, s, px);
     stage_draw_actors(s, px);
     hud_draw(hud, s, px);
+    debug_draw(s, px, s->game->debug_views);
     return write_png(out, px, BACKDROP_W, BACKDROP_H) == 0;
 }
 

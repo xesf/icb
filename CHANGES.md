@@ -9,4 +9,5 @@
   no longer end at once.
 - A quick press of a gamepad's button is not lost. The second button goes back in
   the menus, and A, B or Start end a movie.
+- Debug views on F1 to F4: walls, floors, objects and the player's state.
 - The first three missions of El Dorado can be played to their ends.

@@ -1320,6 +1320,8 @@ static int one_step(char *text)
         frame();
         return 1;
     }
+    if (strcmp(a[0], "debug") == 0 && n == 2)
+        return w.game.debug_views = (unsigned)atoi(a[1]), 1;
     if (strcmp(a[0], "picture") == 0 && n == 2)
         return w.picture && w.picture(&w.s, &w.hud, a[1]);
     if (strcmp(a[0], "trace") == 0)

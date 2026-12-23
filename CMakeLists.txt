@@ -31,6 +31,7 @@ add_library(icbcore STATIC
     src/gfx/model.c
     src/gfx/lights.c
     src/gfx/depth.c
+    src/game/debug.c
     src/game/start.c
     src/game/mission.c
     src/game/stage.c

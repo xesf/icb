@@ -32,7 +32,7 @@ of play takes about a second.
 | `if <what> <step>` | A step to do only when that holds |
 | `dice` | Plays El Dorado's dice game to its end |
 | `mission` | Goes on to the next mission |
-| `where`, `around`, `stairs`, `floors`, `map`, `tell <object>`, `trace [object]`, `picture <file>`, `loud`, `quiet` | To find out what to do |
+| `where`, `around`, `stairs`, `floors`, `map`, `tell <object>`, `trace [object]`, `debug <views>`, `picture <file>`, `loud`, `quiet` | To find out what to do |
 
 *What* can be `object.variable=value`, `global.name=value`, `has=<icon>`,
 `player=<object>`, `session=<file>`, `camera=<file>`, `free`, `menu`, `asked` (a script waits for a key) or `over`.
