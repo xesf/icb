@@ -29,10 +29,14 @@
  * vertices sit on whole pixels and that step is then 0. We use the
  * edge's own slopes.
  *
+ * The original reads the texture through a copy of its own, in columns of
+ * four texels (0x100049a0), with both coordinates packed in two words that
+ * are added (0x1000b2a8); that gives the texel plain 16.16 coordinates do,
+ * wrapped to the level's size, but for textures of more than 32768 texels,
+ * whose fraction is cut short.
+ *
  * Not the same as the original yet: it clips the polygon to the screen
- * first (ICB 0x437940) where we clip each span, and it reads the texture
- * through a tiled copy with a fixed-point trick of its own; we keep 16.16
- * texture coordinates and wrap them to the level's size.
+ * first (ICB 0x437940) where we clip each span.
  */
 #include "gfx/raster.h"
 
@@ -161,7 +165,7 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
     Edge e[MAX_VERTICES + 1];
     int top = 0, bottom = 0, k, level = 0, bottom_k;
     int64_t area64;
-    int32_t area, grad_c[3] = { 0, 0, 0 }, grad_u = 0, grad_v = 0;
+    int32_t area, grad_c[3] = { 0, 0, 0 }, grad_u = 0, grad_v = 0, exact = -1, step_u, step_v;
     int32_t left_x = 0, left_c[3] = { 0, 0, 0 }, left_u = 0, left_v = 0, right_x;
     int right_rows, left_rows, row;
     Edge *right, *left, *end;
@@ -217,6 +221,19 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
             e[k].dv >>= level;
         }
 
+    /* The texel's place is worked out in 32 bits, which leave a fraction of
+     * 31 bits less the two coordinates' bits; 16 are enough for most. */
+    if (t) {
+        int bits = 0, size;
+
+        for (size = (t->width >> level) * (t->height >> level); size > 1; size >>= 1)
+            bits++;
+        if (bits > 15)
+            exact = -(1 << (bits - 15));
+    }
+    step_u = grad_u & exact;
+    step_v = grad_v & exact;
+
     end = &e[bottom_k];
     /* The right chain: forwards from the top to its first edge with rows. */
     right = e;
@@ -265,9 +282,7 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
         if (count > 0 && row >= 0 && row < dst->height) {
             int32_t pre = (int32_t)(((uint32_t)left_x + 0xffff) & 0xffff0000u) - left_x;
             int16_t lane[3], step[3];
-            /* A 32-bit product, shifted unsigned, as the original does. */
-            int32_t u = left_u + (int32_t)(((uint32_t)grad_u * (uint32_t)pre) >> 16);
-            int32_t vv = left_v + (int32_t)(((uint32_t)grad_v * (uint32_t)pre) >> 16);
+            int32_t u = (left_u + mul16(grad_u, pre)) & exact, vv = (left_v + mul16(grad_v, pre)) & exact;
             uint32_t *px = dst->pixels + row * dst->width;
             uint16_t *zb = dst->depth ? dst->depth + row * dst->width : NULL;
             int32_t x;
@@ -296,6 +311,9 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
 
                             out |= (uint32_t)(p > 255 ? 255 : p) << (8 * ch);
                         }
+                        /* The fourth lane: a texel's top byte is 0x80,
+                         * which leaves the first corner's as it is. */
+                        out |= v[0].colour & 0xff000000u;
                     } else {
                         for (ch = 0; ch < 3; ch++)
                             out |= (uint32_t)((uint16_t)(lane[ch] + 0x8000) >> 8) << (8 * ch);
@@ -304,17 +322,14 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
                          * the pixel is laid over the scene (depth.c). */
                         out |= v[0].colour & 0xff000000u;
                     }
-                    /* Textured, the top byte is 0 here: the original's
-                     * fourth lane goes through its texel span code
-                     * (0x1000b2a8), not reversed. */
                     px[x] = out;
                     if (zb)
                         zb[x] = z;
                 }
                 for (k = 0; k < 3; k++)
                     lane[k] = adds16(lane[k], step[k]);
-                u += grad_u;
-                vv += grad_v;
+                u += step_u;
+                vv += step_v;
             }
         }
         row++;
