@@ -2036,21 +2036,78 @@ static int fn_is_icon_chosen(void *ctx, ScriptValue *result, ScriptValue *params
 
 /* ICB 0x42aa60 (body 0x42ada0) and 0x42aa80 (body 0x42ad60): ops 390
  * and 391, fn_preload_music and fn_play_music (our names)(hash). Wait
- * while sound memory is kept for music (fn_speak_allocate_music), stop
- * the stream playing, then load (0x42ab60) or play (0x42ac70) the music
- * of that hash from "%s\\g\\music.clu". There is no sound here. */
+ * while sound memory is kept for music (fn_speak_allocate_music), fade
+ * the music playing, then load (0x42ab60) or play (0x42ac70) that of the
+ * hash, which cuts the fade short. */
 static int fn_preload_music(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    (void)params;
-    return ((Session *)ctx)->game->music_bytes ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+    if (((Session *)ctx)->game->music_bytes)
+        return SCRIPT_FN_REPEAT;
+    sound_fade_music(ctx);
+    sound_preload_music(ctx, (uint32_t)params[0], 0);
+    return SCRIPT_FN_CONTINUE;
 }
 
 static int fn_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
+    if (((Session *)ctx)->game->music_bytes)
+        return SCRIPT_FN_REPEAT;
+    sound_fade_music(ctx);
+    sound_play_music(ctx, (uint32_t)params[0], 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42aaa0 (body 0x42ade0): op 392, fn_stop_music() (our name):
+ * fades the music and waits until it is silent. */
+static int fn_stop_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
     (void)params;
-    return ((Session *)ctx)->game->music_bytes ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+    if (g->music_bytes)
+        return SCRIPT_FN_REPEAT;
+    sound_fade_music(ctx);
+    return sound_music_playing(&g->sound) ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42ab20 (body 0x42af00): op 397, fn_speak_stop_music(), and
+ * ED 0x434f90 (0x4352a0): op 304, fn_stop_sting() (our names): fades the
+ * music and does not wait. */
+static int fn_speak_stop_music(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    sound_fade_music(ctx);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x435220 and 0x4351a0: fn_preload_sting(name), fn_play_sting(name).
+ * El Dorado's music goes by name; one ending in "_t" loops. */
+static int sting(Session *s, const char *name, int start)
+{
+    size_t n = strlen(name);
+    int loop = n >= 2 && strcmp(name + n - 2, "_t") == 0;
+
+    if (n < 3)
+        fprintf(stderr, "%s(%s): Invalid sting name!\n", start ? "fn_play_sting" : "fn_preload_sting", name);
+    sound_fade_music(s);
+    (start ? sound_play_music : sound_preload_music)(s, hash_string(name), loop);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_preload_sting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return sting(ctx, STR(params[0]), 0);
+}
+
+static int fn_play_sting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return sting(ctx, STR(params[0]), 1);
 }
 
 /* ICB 0x42ae20 (thunk 0x42aac0): op 394, fn_speak_allocate_music(secs,
@@ -2088,18 +2145,20 @@ static int fn_speak_deallocate_music(void *ctx, ScriptValue *result, ScriptValue
 static int fn_speak_preload_music(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    (void)params;
     if (!((Session *)ctx)->game->music_bytes)
         fprintf(stderr, "speak_preload_music() called before speak_allocate_music()!\n");
+    sound_fade_music(ctx);
+    sound_preload_music(ctx, (uint32_t)params[0], 0);
     return SCRIPT_FN_CONTINUE;
 }
 
 static int fn_speak_play_music(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    (void)params;
     if (!((Session *)ctx)->game->music_bytes)
         fprintf(stderr, "speak_play_music() called before speak_allocate_music()!\n");
+    sound_fade_music(ctx);
+    sound_play_music(ctx, (uint32_t)params[0], 0);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -4718,45 +4777,118 @@ static int fn_set_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
 }
 
 /* ICB 0x42a6f0 (our name fn_object_sfx(sfx, sound)) and 0x42a7b0
- * (fn_object_sfx_restart(sfx, sound, restart)): the object starts an sfx
- * as the sound named. Characters near enough may hear it. Nothing is
- * played yet. */
+ * (fn_object_sfx_restart(sfx, sound, wait)): the object starts an sfx as
+ * the sound named, `wait` cycles from when it can be heard. Characters
+ * near enough may hear it. */
 static int fn_object_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    hearing_object_sound(ctx, (int32_t)CUR(ctx), 0, STR(params[0]), STR(params[1]));
+    sound_from_object(ctx, (int32_t)CUR(ctx), 0, STR(params[0]), STR(params[1]), NULL, 0, 127);
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_object_sfx_restart(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    sound_from_object(ctx, (int32_t)CUR(ctx), 0, STR(params[0]), STR(params[1]), NULL, params[2], 127);
     return SCRIPT_FN_CONTINUE;
 }
 
 /* ICB 0x42a760 (our name fn_sfx_from_object(object, sfx, sound, x, y, z,
- * relative)) and 0x42a7e0 (the same, with a restart time). With no
- * object, or placed relative to the object's prop position, the sound is
- * only played: only a sound made at an object can be heard. */
-static int fn_sfx_from_object(void *ctx, ScriptValue *result, ScriptValue *params)
+ * relative)) and 0x42a7e0 (the same, with a wait). With no object it is
+ * at the point; placed relative to the object's prop position, or at a
+ * point, the sound is only played: only one made at an object can be
+ * heard. */
+static int sfx_from_object(Session *s, const ScriptValue *params, int32_t wait)
 {
+    const char *object = params[0] ? STR(params[0]) : "";
+    float at[3];
     int32_t id;
+    Nico n;
 
-    (void)result;
-    if (params[0] == 0 || STR(params[0])[0] == '\0' || params[6])
-        return SCRIPT_FN_CONTINUE;
-    id = object_id(ctx, params[0]);
-    if (id < 0) {
-        fprintf(stderr, "fn_sfx_from_object: no object %s\n", STR(params[0]));
+    at[0] = (float)params[3];
+    at[1] = (float)params[4];
+    at[2] = (float)params[5];
+    if (*object == '\0') {
+        sound_at_point(s, (int32_t)s->cur_id, STR(params[1]), STR(params[2]), at, wait);
         return SCRIPT_FN_CONTINUE;
     }
-    hearing_object_sound(ctx, id, 0, STR(params[1]), STR(params[2]));
+    if (params[6]) {
+        if (!nico_find(&s->features, object, &n)) {
+            fprintf(stderr, "fn_sfx_from_object: no position for %s\n", object);
+            return SCRIPT_FN_CONTINUE;
+        }
+        at[0] += n.x;
+        at[1] += n.y;
+        at[2] += n.z;
+        sound_at_point(s, (int32_t)s->cur_id, STR(params[1]), STR(params[2]), at, wait);
+        return SCRIPT_FN_CONTINUE;
+    }
+    id = object_id(s, params[0]);
+    if (id < 0) {
+        fprintf(stderr, "fn_sfx_from_object: no object %s\n", object);
+        return SCRIPT_FN_CONTINUE;
+    }
+    sound_from_object(s, id, 0, STR(params[1]), STR(params[2]), at, wait, 127);
     return SCRIPT_FN_CONTINUE;
 }
 
-/* Sounds that are only played, not heard by anyone: ICB 0x42a890
- * fn_stop_object_sfx(sound), 0x42a720 fn_sfx_at_point(sfx, sound, x, y, z)
- * and 0x42a830 fn_sfx_volume_pan(sfx, sound, volume, pan). Our names.
- * Nothing is played yet. */
-static int fn_sfx_only_played(void *ctx, ScriptValue *result, ScriptValue *params)
+static int fn_sfx_from_object(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    (void)ctx;
     (void)result;
-    (void)params;
+    return sfx_from_object(ctx, params, 0);
+}
+
+static int fn_sfx_from_object_restart(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return sfx_from_object(ctx, params, params[7]);
+}
+
+/* ICB 0x42a720: fn_sfx_at_point(sfx, sound, x, y, z), our name. Only
+ * played: no one hears it. */
+static int fn_sfx_at_point(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    float at[3];
+
+    (void)result;
+    at[0] = (float)params[2];
+    at[1] = (float)params[3];
+    at[2] = (float)params[4];
+    sound_at_point(ctx, (int32_t)CUR(ctx), STR(params[0]), STR(params[1]), at, 0);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a830: fn_sfx_volume_pan(sfx, sound, volume, pan), our name. */
+static int fn_sfx_volume_pan(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    if (params[2] < 0 || params[2] > 127)
+        fprintf(stderr, "volume out of range in fn_play_sfx_special (you did %d max is 127)\n", (int)params[2]);
+    if (params[3] < -127 || params[3] > 127)
+        fprintf(stderr, "pan out of range in fn_play_sfx_special (you did %d)\n", (int)params[3]);
+    sound_flat(ctx, STR(params[0]), STR(params[1]), params[2], params[3]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42a890: fn_stop_object_sfx(sound), our name: the object's own, or
+ * another's as "object::sound". */
+static int fn_stop_object_sfx(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    const char *name = STR(params[0]), *colons = strstr(name, "::");
+    char object[64];
+    int32_t id = (int32_t)s->cur_id;
+
+    (void)result;
+    if (colons) {
+        snprintf(object, sizeof(object), "%.*s", (int)(colons - name), name);
+        id = linked_find_hash(&s->objects, hash_string(object));
+        if (id < 0)
+            return SCRIPT_FN_CONTINUE;
+        name = colons + 2;
+    }
+    sound_stop(s, id, name);
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -5017,6 +5149,11 @@ static const struct {
     { "fn_forget_icon_choice", fn_forget_icon_choice },
     { "fn_is_icon_chosen", fn_is_icon_chosen },
     { "fn_play_music", fn_play_music },
+    { "fn_stop_music", fn_stop_music },
+    { "fn_speak_stop_music", fn_speak_stop_music },
+    { "fn_stop_sting", fn_speak_stop_music },
+    { "fn_play_sting", fn_play_sting },
+    { "fn_preload_sting", fn_preload_sting },
     { "fn_set_anim_set", fn_set_anim_set },
     { "fn_set_objects_lvar_value", fn_set_objects_lvar_value },
     { "fn_set_custom", fn_set_custom },
@@ -5126,12 +5263,12 @@ static const struct {
     { "fn_sound_link_floors", fn_sound_link_floors },
     { "fn_set_sfx", fn_set_sfx },
     { "fn_object_sfx", fn_object_sfx },
-    { "fn_object_sfx_restart", fn_object_sfx },
+    { "fn_object_sfx_restart", fn_object_sfx_restart },
     { "fn_sfx_from_object", fn_sfx_from_object },
-    { "fn_sfx_from_object_restart", fn_sfx_from_object },
-    { "fn_stop_object_sfx", fn_sfx_only_played },
-    { "fn_sfx_at_point", fn_sfx_only_played },
-    { "fn_sfx_volume_pan", fn_sfx_only_played },
+    { "fn_sfx_from_object_restart", fn_sfx_from_object_restart },
+    { "fn_stop_object_sfx", fn_stop_object_sfx },
+    { "fn_sfx_at_point", fn_sfx_at_point },
+    { "fn_sfx_volume_pan", fn_sfx_volume_pan },
     { "fn_get_object_state_flag", fn_get_object_state_flag },
     { "fn_is_door_open", fn_is_door_open },
     { "fn_is_current_camera", fn_is_current_camera },

@@ -13,7 +13,8 @@
  *   icbtool run <session> [frames] [-o]  run a session's objects headless, with a trace
  *   icbtool run <session> <frames> -a <door>  ... as if arriving through a door
  *                                       (-o: the state of each object at the end)
- *   icbtool play <session> <keys> [out.png]  play it: keys is a list like
+ *   icbtool play <session> <keys> [out.png | out.wav]  play it, and write
+ *                                     the last picture or all the sound; keys is a list like
  *                                     wait:60,up:20,up+left:5,run:30 (names
  *                                     and cycles); prints where the player goes and
  *                                     what its scripts call. at=<nico>:1 puts
@@ -976,6 +977,47 @@ static int put_player(Session *s, const char *name)
     return 1;
 }
 
+/* --- a session's sound, written to a file ---------------------------- */
+
+#define SOUND_RATE   44100
+#define SOUND_FRAMES (SOUND_RATE * FRAME_MS / 1000)
+
+/* 16 bit stereo; the sizes are filled in when it is closed. */
+static void wav_header(FILE *f, uint32_t bytes)
+{
+    static const uint8_t head[24] = { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 2, 0,
+                                      0x44, 0xAC, 0, 0, 0x10, 0xB1, 2, 0 };
+    static const uint8_t align[4] = { 4, 0, 16, 0 };
+    uint32_t n[2];
+    int i, k;
+
+    n[0] = bytes + 36;
+    n[1] = bytes;
+    for (k = 0; k < 2; k++) {
+        fputs(k ? "data" : "RIFF", f);
+        for (i = 0; i < 4; i++)
+            fputc((int)(n[k] >> (8 * i) & 0xFF), f);
+        if (k == 0) {
+            fwrite(head, 1, sizeof(head), f);
+            fwrite(align, 1, sizeof(align), f);
+        }
+    }
+}
+
+static void wav_frame(FILE *f, Mixer *m)
+{
+    static float out[2 * SOUND_FRAMES];
+    int i;
+
+    mixer_render(m, out, SOUND_FRAMES, SOUND_RATE);
+    for (i = 0; i < 2 * SOUND_FRAMES; i++) {
+        int v = (int)(out[i] * 32767.0f);
+
+        fputc(v & 0xFF, f);
+        fputc(v >> 8 & 0xFF, f);
+    }
+}
+
 static int cmd_play(const char *path, const char *keys, const char *out)
 {
     static GameState game;
@@ -986,12 +1028,24 @@ static int cmd_play(const char *path, const char *keys, const char *out)
     unsigned cycle = 0, changes = 0;
     int32_t state = -1, anim = -1;
     const char *p = keys;
+    static Mixer mixer;
+    FILE *wav = NULL;
 
     if (game_start_session(&game, &s, table, path, NULL, NULL)) {
         fprintf(stderr, "%s: cannot open session\n", path);
         return 1;
     }
     s.trace = play_trace;
+    if (out != NULL && strlen(out) > 4 && strcmp(out + strlen(out) - 4, ".wav") == 0) {
+        if ((wav = fopen(out, "wb")) == NULL) {
+            fprintf(stderr, "cannot write %s\n", out);
+            session_close(&s);
+            return 1;
+        }
+        wav_header(wav, 0);
+        game.sound.mixer = &mixer;
+        out = NULL;
+    }
     hud_open(&hud, s.root);
     game.hud = &hud;
     session_init_objects(&s);
@@ -1015,6 +1069,8 @@ static int cmd_play(const char *path, const char *keys, const char *out)
             const ObjectLogic *L;
 
             session_frame(&s);
+            if (wav)
+                wav_frame(wav, &mixer);
             if (game.change_session)
                 printf("# %u: changed session to %s\n", cycle, game.next_session);
             if (game_change_session(&game, &s) < 0)
@@ -1045,8 +1101,16 @@ static int cmd_play(const char *path, const char *keys, const char *out)
         hud_draw(&hud, &s, px);
         write_png(out, px, BACKDROP_W, BACKDROP_H);
     }
+    if (wav) {
+        long bytes = ftell(wav) - 44;
+
+        rewind(wav);
+        wav_header(wav, (uint32_t)bytes);
+        fclose(wav);
+    }
     hud_close(&hud);
     session_close(&s);
+    mixer_close(&mixer);
     return 0;
 }
 
@@ -1064,7 +1128,7 @@ static int usage(void)
           "       icbtool check <game dir>\n"
           "       icbtool backdrop <camera file> <out.png>\n"
           "       icbtool scene <session> <cycles> <out.png>\n"
-          "       icbtool play <session> <keys> [out.png]\n", stderr);
+          "       icbtool play <session> <keys> [out.png | out.wav]\n", stderr);
     return 2;
 }
 

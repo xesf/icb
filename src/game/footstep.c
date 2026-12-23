@@ -121,5 +121,5 @@ void footstep_cycle(Session *s)
         if (sfx == 0)
             return;
     }
-    hearing_object_sound(s, (int32_t)s->cur_id, sfx, "", "foot");
+    sound_from_object(s, (int32_t)s->cur_id, sfx, "", "foot", NULL, 0, m->foot_volume);
 }

@@ -4,7 +4,7 @@ When a character puts a foot down near the player, it makes the sound
 `"foot"`, which other characters can hear (`hearing.md`). Code:
 `src/game/footstep.c`; the original's is ICB `0x42b210` (its
 `footstep.cpp`), ED `0x435590`. It runs once a cycle for each character
-whose scripts run, after its logic. Playing the sound is not done yet.
+whose scripts run, after its logic.
 
 ## When
 

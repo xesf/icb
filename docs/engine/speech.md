@@ -23,7 +23,8 @@ El Dorado's differences at the end.
 4. **Confirm.** Next cycle, the requester's `fn_confirm_requests`
    checks that every talker has called `fn_converse`. If not, the
    conversation ends at once ("not fully subscribed") and the answer is
-   0. If so, the requester joins as a talker and the scene starts.
+   0. If so, the requester joins as a talker, the music fades (ICB) and
+   the scene starts.
 5. **Scene.** Once a cycle, before the objects run (0x473640), the
    conversation loop checks that every talker called `fn_converse` since
    the last check. If someone did not, the conversation ends. Otherwise,
@@ -43,8 +44,8 @@ choose between several always uses number 0.
 `fn_speak(who, line)` shows the line's text, from the session's `text`
 file (a linked file of lines by name, such as `s-manufacturing.l-1`),
 in the speaker's colour, and pauses the scene. The line lasts as long
-as its speech sample. Without speech audio, it lasts 36 cycles
-(0x472560), which is what we do. The conversation loop then counts down;
+as its recording, or 36 cycles with speech turned off (0x472560,
+[sound.md](sound.md)). The conversation loop then counts down;
 at 0 the text goes and the scene goes on. The player can skip the rest
 of a line with interact (pressed anew) once it has played for 2 cycles.
 

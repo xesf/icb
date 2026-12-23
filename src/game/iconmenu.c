@@ -175,9 +175,15 @@ int icon_menu_cycle(Session *s)
 
 /* 0x43c330: each flash is 5 cycles on and 5 off; a mail's lasts 21 times
  * as long, and its icon shows for the first part of it. The first cycle
- * of each has a sound ("add_medi", "email arriving"), not played yet. */
-static void pickups(IconMenu *m)
+ * of each has a sound. */
+static void pickups(Session *s)
 {
+    static const char *const sound[4][2] = {
+        { NULL, NULL }, { "add_medi", "adding medipack" }, { "add_clip", "adding clip" },
+        { "remora_enter", "email arriving" }
+    };
+    IconMenu *m = &s->game->menu;
+
     if (!m->packs && !m->clips && !m->mail)
         return;
     if (m->pickup_count++ < 4)
@@ -186,6 +192,7 @@ static void pickups(IconMenu *m)
     switch (m->pickup) {
     case 0:
         m->pickup = m->packs ? 1 : m->clips ? 2 : 3;
+        sound_flat(s, sound[m->pickup][0], sound[m->pickup][1], 127, 0);
         break;
     case 1:
         m->pickup = 0;
@@ -210,7 +217,7 @@ void icon_menu_new_cycle(Session *s)
     if (m->chosen && !s->player.has_target)
         m->chosen = 0;
     if (!s->game->el_dorado)
-        pickups(m);
+        pickups(s);
 }
 
 void icon_menu_move(Session *s)

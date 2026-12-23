@@ -237,8 +237,13 @@ int speech_confirm(Session *s, int32_t *result)
     s->logic[s->cur_id].speech_state++;
     sp->keep_text = 0;
     *result = 1;
-    /* ICB 0x42ade0 holds the script while a speech sample plays. */
-    return SCRIPT_FN_CONTINUE;
+    if (s->game->el_dorado)
+        return SCRIPT_FN_CONTINUE;
+    /* ICB 0x42ade0: fades the music. While it still plays the script asks
+     * again next cycle; there is then a talker more than there were
+     * replies, and the conversation ends. */
+    sound_fade_music(s);
+    return s->game->music_bytes || sound_music_playing(&s->game->sound) ? SCRIPT_FN_REPEAT : SCRIPT_FN_CONTINUE;
 }
 
 /* What a talker is told to do (in ICB 0x473310): turn to face someone,
@@ -292,7 +297,7 @@ int speech_converse(Session *s)
         if (++sp->line_cycles > 2) {
             if ((p->buttons & PLAYER_BUTTON_INTERACT) && !p->latch_interact && sp->c.state == SPEECH_LINE) {
                 p->latch_interact = 1;
-                sp->c.timer = 0;   /* and the speech sample stops */
+                sp->c.timer = 0;   /* the voice goes on until the next line */
             } else if (!(p->buttons & PLAYER_BUTTON_INTERACT)) {
                 p->latch_interact = 0;
             }
@@ -307,7 +312,7 @@ int speech_converse(Session *s)
 }
 
 /* ICB 0x4737e0: fn_speak(who, line), op 47. The line's text is in the
- * session's "text" file; it lasts SPEECH_LINE_CYCLES. */
+ * session's "text" file; it lasts as long as its recording. */
 int speech_speak(Session *s, const char *who, const char *line)
 {
     Speech *sp = &s->speech;
@@ -349,7 +354,7 @@ int speech_speak(Session *s, const char *who, const char *line)
         sp->text_x = (int32_t)(film[0] + 320.0f);
         sp->text_y = (int32_t)(240.0f - film[1]);
     }
-    sp->c.timer = SPEECH_LINE_CYCLES;
+    sp->c.timer = sound_speak(s, hash_string(line));
     sp->c.speaker = id;
     sp->line_cycles = 0;
     sp->c.state = SPEECH_SPEAKING;

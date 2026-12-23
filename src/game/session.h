@@ -5,7 +5,7 @@
  * A game session: one location of a mission, with its objects and their
  * scripts (the engine's _game_session). This part covers how objects are
  * set up and how their scripts run each game cycle. Characters, the
- * camera, routing, sound and drawing are not here yet.
+ * camera, routing, sound and drawing are in files of their own.
  */
 #ifndef ICB_GAME_SESSION_H
 #define ICB_GAME_SESSION_H
@@ -35,6 +35,7 @@
 #include "remora.h"
 #include "dice.h"
 #include "fade.h"
+#include "sound.h"
 #include "micro.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
@@ -130,7 +131,7 @@ typedef struct {
     uint8_t  foot_down;        /* +1356: a foot came down on the last frame */
     uint8_t  foot_weight;      /* +1357: loudness, 0..200%; 100 at start */
     uint8_t  special_footsteps;   /* +1358: steps with the session's special sound */
-    uint8_t  foot_volume;      /* ours: of the last step, 0..127; for playing it, not done yet */
+    uint8_t  foot_volume;      /* ours: of the last step, 0..127 */
     char     mesh[32];         /* vox (ED +28828): the .rap to draw, "mesh.rap" at start */
     char     texture[32];      /* vox +23428 (ED +29116): the .revtex, "material.revtex" at start */
     uint8_t  no_crouch;        /* ED +1335: in the "barrel" and "dress" outfits */
@@ -258,6 +259,7 @@ typedef struct {
     /* Global in the original, so it lasts from one session to the next. */
     EventManager     events;
     Hearing          hearing;               /* ICB 0x8bd060 */
+    Sound            sound;                 /* ICB 0x939f08, 0xa5b2d8 */
     IconLists        icons;                 /* ICB 0x8d7988 */
     IconMenu         menu;                  /* ICB 0x914540 */
     HealthBar        bar;

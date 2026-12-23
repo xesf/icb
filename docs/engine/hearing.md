@@ -3,7 +3,7 @@
 Characters can hear sounds. A character listens for sound names
 (`"gunshot"` in most scripts), and when an object makes one of them loud
 enough where the character stands, the character has heard it. This is
-logic, separate from playing sounds, which is not done yet. Code:
+logic, separate from playing sounds ([sound.md](sound.md)). Code:
 `src/game/hearing.c`; the original's is at ICB `0x4715a0`..`0x471f20`, the
 same in El Dorado at `0x46af70`..`0x46b8f0`.
 
@@ -34,7 +34,7 @@ A sound is made when an object starts a sound effect (ICB `0x4708a0`):
 - a script's `fn_object_sfx` and `fn_sfx_from_object` (but not a sound
   with no object, or placed relative to a prop);
 - footsteps (`"foot"`, `footsteps.md`);
-- gunshots and ricochets, which come with shooting, not done yet.
+- gunshots and ricochets.
 
 It is made once, when the effect starts, at the object's position. The
 last 24 different names are remembered with where they were made
@@ -82,8 +82,7 @@ mission's list first. An item:
 
 | Offset | Field |
 |---:|---|
-| 40 | length |
-| 44 | pitch variation |
 | 48 | near range |
 | 52 | far range |
-| 56 | offset of the sample name (byte) |
+
+The rest is for playing it: [sound.md](sound.md).

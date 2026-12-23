@@ -392,12 +392,12 @@
 389	0042c320	fn_interact_crouched
 390	0042aa60	fn_preload_music
 391	0042aa80	fn_play_music
-392	0042aaa0	
+392	0042aaa0	fn_stop_music
 393	0042c340	fn_set_sleep
 394	0042aac0	fn_speak_allocate_music
 395	0042aae0	fn_speak_preload_music
 396	0042ab00	fn_speak_play_music
-397	0042ab20	
+397	0042ab20	fn_speak_stop_music
 398	0042ab40	fn_speak_deallocate_music
 399	0042a560	fn_set_sfx
 400	0042c360	

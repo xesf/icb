@@ -18,7 +18,6 @@
 #define TURN_STEP  0.005f
 #define ZOOM_STEP  7
 #define SCROLL_CYCLES 4       /* a row */
-#define SPEECH_CYCLES 36      /* ICB 0x472560, without the sound */
 #define NOISE_CYCLES  6
 #define NOISE_NUMBERS 15000   /* random numbers a cycle of static takes */
 
@@ -144,7 +143,6 @@ static void find_slices(Session *s)
     r->top = (int32_t)m->slice_top[r->slice[r->slices - 1]];
 }
 
-/* The sound "remora_enter" is not played yet. */
 void remora_open(Session *s, int32_t mode)
 {
     Remora *r = &s->remora;
@@ -154,6 +152,8 @@ void remora_open(Session *s, int32_t mode)
         fprintf(stderr, "no live player - must stop\n");
         return;
     }
+    sound_fade_music(s);
+    sound_flat(s, "remora_enter", "entering Remora", 127, 0);
     r->up = REMORA_OPENING;
     r->mode = mode;
     r->mode_changed = 0;
@@ -173,7 +173,8 @@ void remora_close(Session *s, int force)
 
     if (!r->up || (!force && !s->game->menu.active))
         return;
-    r->up = REMORA_CLOSING;   /* the sound "remora_exit" */
+    sound_flat(s, "remora_exit", "exiting Remora", 127, 0);
+    r->up = REMORA_CLOSING;
     r->rows = 0;
     r->has_heading = 0;
 }
@@ -424,7 +425,6 @@ void remora_add_picture(Session *s, int32_t x, const char *name)
         r->too_long = 1;
 }
 
-/* The line's sound would set how long it lasts. */
 void remora_speak(Session *s, uint32_t line)
 {
     Remora *r = &s->remora;
@@ -434,7 +434,7 @@ void remora_speak(Session *s, uint32_t line)
         fprintf(stderr, "_remora::DisplayCharacterSpeech() failed to find text for hash %x\n", line);
     /* A line is marked with "*" first. */
     snprintf(r->speech, sizeof(r->speech), "%s", text == NULL ? "" : *text == '*' ? text + 1 : text);
-    r->speech_cycles = SPEECH_CYCLES;
+    r->speech_cycles = sound_speak(s, line);
     if (s->speech_line)
         s->speech_line(s, (int32_t)s->cur_id, "Remora", r->speech);
 }

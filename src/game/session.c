@@ -252,6 +252,8 @@ void session_close(Session *s)
 {
     uint32_t i;
 
+    if (s->game)
+        sound_stop_all(&s->game->sound);   /* ICB 0x4696f0 */
     camera_set_free(&s->cameras.set);
     free(s->objects_data);
     free(s->scripts_data);
@@ -647,7 +649,7 @@ static void case_cycle(Session *s)
             if (at >= 0 && (uint32_t)at < obj->size && memchr(obj->data + at, 0, obj->size - (uint32_t)at))
                 sfx = (const char *)obj->data + at;
         }
-        hearing_object_sound(s, (int32_t)s->cur_id, 0, sfx, "tinkle");
+        sound_from_object(s, (int32_t)s->cur_id, 0, sfx, "tinkle", NULL, 0, 127);
     }
 }
 
@@ -774,6 +776,7 @@ static void conveyors_cycle(Session *s)
 
 void session_frame(Session *s)
 {
+    sound_cycle(s);   /* ICB 0x4433b0 */
     player_new_frame(&s->player);
     session_cycle(s);
     if (cameras_direct(s))
@@ -784,4 +787,5 @@ void session_frame(Session *s)
         weather_move(s);
     }
     hud_move(s);
+    sound_advance(&s->game->sound, FRAME_MS);
 }

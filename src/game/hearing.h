@@ -61,6 +61,8 @@ void hearing_suspend(Hearing *h, int32_t id, int flag);
 void hearing_link_floors(struct Session *s, const char *a, const char *b);
 int  hearing_last_place(const Hearing *h, const char *name, int32_t *x, int32_t *z);
 void hearing_object_sound(struct Session *s, int32_t id, uint32_t sfx_hash, const char *sfx, const char *name);
+/* How loud a sound is to someone in its area; 0 to anyone else. */
+int  hearing_volume(const struct Session *s, int32_t id, int32_t x, int32_t y, int32_t z, const uint8_t *sfx);
 const uint8_t *hearing_find_sfx(const struct Session *s, uint32_t hash);
 
 #endif

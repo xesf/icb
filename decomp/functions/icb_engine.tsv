@@ -598,44 +598,44 @@ addr	size	kind	status	name	match	src	hint
 0042a3c0	60	game	reversed	remora_new_page		src/game/opcodes.c:remora_new_page	our name
 0042a400	118	game	reversed	remora_skip_number		src/game/remora.c:remora_add_text	Failed to find the end of the line number in [%s]; skips * or & and the line number
 0042a480	24	game	reversed	op_fn_object_sfx		src/game/opcodes.c:fn_object_sfx	optable[217]@4c69d8
-0042a4a0	24	game	reversed	op_fn_stop_object_sfx		src/game/opcodes.c:fn_sfx_only_played	optable[218]@4c69d8
-0042a4c0	24	game	reversed	op_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_only_played	optable[275]@4c69d8
+0042a4a0	24	game	reversed	op_fn_stop_object_sfx		src/game/opcodes.c:fn_stop_object_sfx	optable[218]@4c69d8
+0042a4c0	24	game	reversed	op_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_at_point	optable[275]@4c69d8
 0042a4e0	24	game	reversed	op_fn_sfx_from_object		src/game/opcodes.c:fn_sfx_from_object	optable[290]@4c69d8
-0042a500	24	game	reversed	op_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx	optable[291]@4c69d8
-0042a520	24	game	reversed	op_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object	optable[368]@4c69d8
-0042a540	24	game	reversed	op_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_only_played	optable[359]@4c69d8
+0042a500	24	game	reversed	op_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx_restart	optable[291]@4c69d8
+0042a520	24	game	reversed	op_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object_restart	optable[368]@4c69d8
+0042a540	24	game	reversed	op_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_volume_pan	optable[359]@4c69d8
 0042a560	24	game	reversed	op_fn_set_sfx		src/game/opcodes.c:fn_set_sfx	optable[399]@4c69d8
 0042a580	368	game	reversed	_game_session_fn_set_sfx		src/game/opcodes.c:fn_set_sfx	ricochet
 0042a6f0	38	game	reversed	_game_session_fn_object_sfx		src/game/opcodes.c:fn_object_sfx	
-0042a720	59	game	reversed	_game_session_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_only_played	
+0042a720	59	game	reversed	_game_session_fn_sfx_at_point		src/game/opcodes.c:fn_sfx_at_point	
 0042a760	69	game	reversed	_game_session_fn_sfx_from_object		src/game/opcodes.c:fn_sfx_from_object	
-0042a7b0	42	game	reversed	_game_session_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx	
-0042a7e0	71	game	reversed	_game_session_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object	
-0042a830	92	game	reversed	_game_session_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_only_played	volume out of range in fn_play_sfx_special (you did %d max is 127)
-0042a890	231	game	reversed	_game_session_fn_stop_object_sfx		src/game/opcodes.c:fn_sfx_only_played	This file is not searchable by name and was created as such (name %s)
+0042a7b0	42	game	reversed	_game_session_fn_object_sfx_restart		src/game/opcodes.c:fn_object_sfx_restart	
+0042a7e0	71	game	reversed	_game_session_fn_sfx_from_object_restart		src/game/opcodes.c:fn_sfx_from_object_restart	
+0042a830	92	game	reversed	_game_session_fn_sfx_volume_pan		src/game/opcodes.c:fn_sfx_volume_pan	volume out of range in fn_play_sfx_special (you did %d max is 127)
+0042a890	231	game	reversed	_game_session_fn_stop_object_sfx		src/game/opcodes.c:fn_stop_object_sfx	This file is not searchable by name and was created as such (name %s)
 0042a980	32	game	todo	fn_play_common_xa_music			optable[63]@4c69d8 fn_play_common_xa_music(%s,%d) no longer supported
 0042a9a0	32	game	todo	fn_play_common_vag_music			optable[110]@4c69d8 fn_play_common_vag_music(%s,%d) no longer supported
 0042a9c0	32	game	todo	fn_play_mission_xa_music			optable[109]@4c69d8 fn_play_mission_xa_music(%s,%d) no longer supported
 0042a9e0	32	game	todo	fn_play_mission_vag_music			optable[111]@4c69d8 fn_play_mission_vag_music(%s,%d) no longer supported
 0042aa00	38	game	todo	fn_play_common_fx			optable[114]@4c69d8 fn_play_common_fx(%s,%d,%d) no longer supported
 0042aa30	38	game	todo	fn_play_mission_fx			optable[115]@4c69d8 fn_play_mission_fx(%s,%d,%d) no longer supported
-0042aa60	24	game	todo	op_fn_preload_music			optable[390]@4c69d8
-0042aa80	24	game	todo	op_fn_play_music			optable[391]@4c69d8
-0042aaa0	24	game	todo				optable[392]@4c69d8
-0042aac0	24	game	todo	op_fn_speak_allocate_music			optable[394]@4c69d8
-0042aae0	24	game	todo	op_fn_speak_preload_music			optable[395]@4c69d8
-0042ab00	24	game	todo	op_fn_speak_play_music			optable[396]@4c69d8
-0042ab20	24	game	todo				optable[397]@4c69d8
-0042ab40	24	game	todo	op_fn_speak_deallocate_music			optable[398]@4c69d8, our name
-0042ab60	266	game	named	_music_preload			our name
-0042ac70	230	game	named	_music_play			our name: %s\g\music.clu
+0042aa60	24	game	reversed	op_fn_preload_music		src/game/opcodes.c:fn_preload_music	optable[390]@4c69d8
+0042aa80	24	game	reversed	op_fn_play_music		src/game/opcodes.c:fn_play_music	optable[391]@4c69d8
+0042aaa0	24	game	reversed	op_fn_stop_music		src/game/opcodes.c:fn_stop_music	optable[392]@4c69d8; our name
+0042aac0	24	game	reversed	op_fn_speak_allocate_music		src/game/opcodes.c:fn_speak_allocate_music	optable[394]@4c69d8
+0042aae0	24	game	reversed	op_fn_speak_preload_music		src/game/opcodes.c:fn_speak_preload_music	optable[395]@4c69d8
+0042ab00	24	game	reversed	op_fn_speak_play_music		src/game/opcodes.c:fn_speak_play_music	optable[396]@4c69d8
+0042ab20	24	game	reversed	op_fn_speak_stop_music		src/game/opcodes.c:fn_speak_stop_music	optable[397]@4c69d8; our name
+0042ab40	24	game	reversed	op_fn_speak_deallocate_music		src/game/opcodes.c:fn_speak_deallocate_music	optable[398]@4c69d8, our name
+0042ab60	266	game	reversed	_music_preload		src/game/sound.c:music	our name
+0042ac70	230	game	reversed	_music_play		src/game/sound.c:music	our name: %s\g\music.clu
 0042ad60	55	game	reversed	fn_play_music		src/game/opcodes.c:fn_play_music	op 391, our name: as op 390, plays via 0x42ac70
 0042ada0	55	game	reversed	fn_preload_music		src/game/opcodes.c:fn_preload_music	op 390, our name: REPEAT while 0x4df7fc; stops stream 0xa5b2d8, preloads via 0x42ab60
-0042ade0	60	game	todo				
+0042ade0	60	game	reversed	fn_stop_music		src/game/opcodes.c:fn_stop_music	our name: REPEAT until the music is silent; also from fn_confirm_requests
 0042ae20	83	game	reversed	fn_speak_allocate_music		src/game/opcodes.c:fn_speak_allocate_music	Invalid parameter to speak_allocate_music(secs, hz): secs = %d; 0x4df7fc bytes, 0x4df800 speech secs
 0042ae80	60	game	reversed	fn_speak_preload_music		src/game/opcodes.c:fn_speak_preload_music	speak_preload_music() called before speak_allocate_music()!
 0042aec0	60	game	reversed	fn_speak_play_music		src/game/opcodes.c:fn_speak_play_music	speak_play_music() called before speak_allocate_music()!
-0042af00	23	game	todo				
+0042af00	23	game	reversed	fn_speak_stop_music		src/game/opcodes.c:fn_speak_stop_music	our name
 0042af20	28	game	reversed	fn_speak_deallocate_music		src/game/opcodes.c:fn_speak_deallocate_music	our name
 0042af40	14	game	todo				Font_test not yet supported on the PC
 0042af50	24	game	reversed	op_fn_set_footstep_sfx		src/game/opcodes.c:fn_set_footstep_sfx	optable[360]@4c69d8
@@ -1344,7 +1344,7 @@ addr	size	kind	status	name	match	src	hint
 00455a30	1227	game	todo				Proccessor Check
 00455f00	145	game	todo				GetModuleFileName() failed
 00455fa0	302	game	todo				no live player - must stop
-004560d0	51	game	todo				
+004560d0	51	game	reversed	_Wait_for_frame		src/game/sound.h:FRAME_MS	our name: a frame lasts 7000 / limiter ms, 100 at first (0x921a7c, opt_framelimiter)
 00456110	24	game	reversed	op_fn_player		src/game/opcodes.c:fn_player	optable[12]@4c69d8
 00456130	24	game	reversed	op_fn_prime_player_history		src/game/opcodes.c:fn_prime_player_history	optable[187]@4c69d8
 00456150	24	game	todo				optable[228]@4c69d8
@@ -1644,50 +1644,50 @@ addr	size	kind	status	name	match	src	hint
 0046f520	37	game	reversed	fn_set_screen_offset		src/game/opcodes.c:fn_set_screen_offset	optable[349]@4c69d8, our name: shake offset and target = x, y
 0046f550	492	game	reversed	fn_shake_screen		src/game/opcodes.c:fn_shake_screen	optable[350]@4c69d8 cycles < 0 in fn_shake_screen???; random steps within range (<=3) by step (<=6), 1000 tries; repeats until back at 0
 0046f740	1706	game	reversed			src/gfx/model.c:transform	vertices from bones, keeping a11 finer bits; reads past the weighted list
-0046fdf0	6	game	todo				
-0046fe00	6	game	todo				
-0046fe10	6	game	todo				
-0046fe20	6	game	todo				
-0046fe30	39	game	todo				Speech volume must be 0-128 not %d
-0046fe60	39	game	todo				Sfx volume must be 0-128 not %d
-0046fe90	39	game	todo				Music volume must be 0-128 not %d
-0046fec0	348	game	todo				
-00470020	133	game	todo				No global mission sound so no special sfx!
-004700b0	147	game	todo				s_sfxlist
-00470150	23	game	todo				
-00470170	23	game	todo				
+0046fdf0	6	game	reversed	_sfx_Loudness		src/game/sound.h:Sound	our name: 0x939f08, 0..100; drowns the player's steps
+0046fe00	6	game	reversed	_Get_speech_volume		src/game/sound.h:Sound	our name
+0046fe10	6	game	reversed	_Get_sfx_volume		src/game/sound.h:Sound	our name
+0046fe20	6	game	reversed	_Get_music_volume		src/game/sound.h:Sound	our name
+0046fe30	39	game	reversed	_Set_speech_volume		src/game/sound.c:read_settings	Speech volume must be 0-128 not %d; our name
+0046fe60	39	game	reversed	_Set_sfx_volume		src/game/sound.c:read_settings	Sfx volume must be 0-128 not %d; our name
+0046fe90	39	game	reversed	_Set_music_volume		src/game/sound.c:read_settings	Music volume must be 0-128 not %d; our name
+0046fec0	348	game	reversed	_sfx_Curve		src/game/sound.c:curve	our name: a cubic of t 0..127, scaled
+00470020	133	game	reversed	_sfx_Mission_list		src/game/session.c:session_open	No global mission sound so no special sfx!; m_sfxlist
+004700b0	147	game	reversed	_sfx_Session_list		src/game/session.c:session_open	s_sfxlist
+00470150	23	game	reversed	_sfx_Mission_record		src/game/hearing.c:hearing_find_sfx	our name
+00470170	23	game	reversed	_sfx_Session_record		src/game/hearing.c:hearing_find_sfx	our name
 00470190	30	game	reversed	_sfx_Find_mission		src/game/hearing.c:hearing_find_sfx	
 004701b0	30	game	reversed	_sfx_Find_session		src/game/hearing.c:hearing_find_sfx	
-004701d0	38	game	todo				
-00470200	87	game	todo				sfx is not found in session or mission
-00470260	234	game	todo				Finally turning off %d!
-00470350	739	game	todo				sound ending
-00470640	55	game	todo				
-00470680	142	game	todo				Sound is now hearable
-00470710	40	game	todo				Sound is now unhearable
-00470740	22	game	todo				
-00470760	54	game	todo				
-004707a0	249	game	todo				sfx %s(%08x) is not found in session or mission
+004701d0	38	game	reversed	_sfx_Free_channel		src/game/sound.c:need_channel	our name: channels 2..23 of the mask 0x93c91c
+00470200	87	game	reversed	_sfx_Record		src/game/sound.h:SoundEffect	sfx is not found in session or mission; our name
+00470260	234	game	reversed	_sfx_Fade_out		src/game/sound.c:fade_out	Finally turning off %d!; our name
+00470350	739	game	reversed	_sfx_Update		src/game/sound.c:update_effect	sound ending; our name
+00470640	55	game	reversed	_sfx_Tick		src/game/sound.c:sound_advance	our name
+00470680	142	game	reversed	_sfx_Now_hearable		src/game/sound.c:need_channel	Sound is now hearable; our name
+00470710	40	game	reversed	_sfx_Now_unhearable		src/game/sound.c:sound_cycle	Sound is now unhearable; our name
+00470740	22	game	reversed	_sfx_End		src/game/sound.c:sound_stop	our name
+00470760	54	game	reversed	_sfx_Detune		src/game/sound.c:detune	our name: +52, a random pitch within the record +44
+004707a0	249	game	reversed	_sfx_Create		src/game/sound.c:new_effect	sfx %s(%08x) is not found in session or mission; our name
 004708a0	266	game	reversed	_sfx_Start_at_object		src/game/hearing.c:hearing_object_sound	sound creator is an actor
-004709b0	65	game	todo				
-00470a00	153	game	todo				
-00470aa0	374	game	todo				no live player - must stop
+004709b0	65	game	reversed	_sfx_Start_at_point		src/game/sound.c:sound_at_point	our name
+00470a00	153	game	reversed	_sfx_Follow		src/game/sound.c:follow	our name
+00470aa0	374	game	reversed	_sfx_Volume_and_pan		src/game/sound.c:place	no live player - must stop; our name
 00470c20	10	game	todo				
 00470c30	28	game	todo				
-00470c50	94	game	todo				
+00470c50	94	game	reversed	_sfx_Clear		src/game/sound.c:sound_init	our name
 00470cb0	23	game	todo				
-00470cd0	26	game	todo				
-00470cf0	332	game	todo				Can't find a free channel to play sound
-00470e40	450	game	todo				replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g)
-00471010	84	game	todo				No free sounds! %s
-00471070	75	game	todo				
-004710c0	569	game	named	_sfx_Register			Registering sound whilst sound paused!\n
-00471300	81	game	named	_sfx_Register_at_object			
-00471360	55	game	todo				
-004713a0	84	game	todo				
-00471400	58	game	todo				
-00471440	126	game	todo				
-004714c0	182	game	todo				stopping
+00470cd0	26	game	reversed	_sfx_Tick_all		src/game/sound.c:sound_advance	our name: from the 100 ms window timer
+00470cf0	332	game	reversed	_sfx_Cycle		src/game/sound.c:sound_cycle	Can't find a free channel to play sound; our name: once a frame, before the logic
+00470e40	450	game	reversed	_sfx_Take_channel		src/game/sound.c:take_channel	replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g); our name
+00471010	84	game	reversed	_sfx_Free_slot		src/game/sound.c:new_effect	No free sounds! %s; our name
+00471070	75	game	reversed	_sfx_Find		src/game/sound.c:sound_stop	our name
+004710c0	569	game	reversed	_sfx_Register		src/game/sound.c:sound_from_object	Registering sound whilst sound paused!\n
+00471300	81	game	reversed	_sfx_Register_at_object		src/game/sound.c:sound_from_object	
+00471360	55	game	reversed	_sfx_Register_at_point		src/game/sound.c:sound_at_point	our name
+004713a0	84	game	reversed	_sfx_Register_at_object_wait		src/game/sound.c:sound_from_object	our name
+00471400	58	game	reversed	_sfx_Register_flat		src/game/sound.c:sound_flat	our name
+00471440	126	game	reversed	_sfx_Stop		src/game/sound.c:sound_stop	our name
+004714c0	182	game	reversed	_sfx_Stop_all		src/game/sound.c:sound_stop_all	stopping; our name
 00471580	12	game	todo				
 00471590	8	game	todo				
 004715a0	43	game	reversed	_sound_logic_Reset		src/game/hearing.c:hearing_reset	
@@ -1715,16 +1715,16 @@ addr	size	kind	status	name	match	src	hint
 00471ec0	51	game	reversed	_hearer_Unlisten		src/game/hearing.c:hearing_unlisten	
 00471f00	18	game	reversed	_hearer_Set_threshold		src/game/hearing.c:set_threshold	
 00471f20	130	game	reversed	_hearer_Hear		src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
-00471fb0	321	game	todo				Failed to open cluster: %s
+00471fb0	321	game	reversed	_clu_Find_file		src/game/sound.c:find_file	Failed to open cluster: %s; our name: offset and size of a file of a cluster by hash
 00472100	24	game	todo				Setting up session sfx data cluster "%s"
 00472120	24	game	todo				Setting up mission sfx data cluster "%s"
-00472140	423	game	todo				%ssamples\pc\%s.wav
-004722f0	420	game	todo				%sg\samples.clu
-004724a0	21	game	todo				
-004724c0	70	game	todo				Setting channel %d vol=%d pan=%d
-00472510	50	game	todo				Setting channel %d pitch=%d
+00472140	423	game	reversed	_sfx_Sample_rate		src/game/sound.c:new_effect	%ssamples\pc\%s.wav; our name
+004722f0	420	game	reversed	_sfx_Channel_play		src/game/sound.c:start_recording	%sg\samples.clu; our name
+004724a0	21	game	reversed	_sfx_Channel_stop		src/game/sound.c:drop_channel	our name
+004724c0	70	game	reversed	_sfx_Channel_volume_pan		src/game/sound.c:set_level	Setting channel %d vol=%d pan=%d; our name
+00472510	50	game	reversed	_sfx_Channel_rate		src/game/sound.c:update_effect	Setting channel %d pitch=%d; our name
 00472550	6	game	reversed	speech_cycles_per_tick		src/game/speech.c:speech_cycle	
-00472560	832	game	todo				%s\speech\%s.wav
+00472560	832	game	reversed	_speech_Play		src/game/sound.c:sound_speak	%s\speech\%s.wav; our name: returns ceil(seconds * 14.58) cycles; 36 with speech off
 004728a0	24	game	reversed	op_fn_request_speech		src/game/opcodes.c:fn_request_speech	optable[48]@4c69d8
 004728c0	24	game	reversed	op_fn_add_talker		src/game/opcodes.c:fn_add_talker	optable[49]@4c69d8
 004728e0	24	game	reversed	op_fn_issue_speech_request		src/game/opcodes.c:fn_issue_speech_request	optable[50]@4c69d8
@@ -1951,13 +1951,13 @@ addr	size	kind	status	name	match	src	hint
 004833d0	253	game	todo	FxMangaer_CreateBuffer			FxMangaer::CreateBuffer - CreateSoundBuffer Failed
 004834d0	31	game	todo				
 004834f0	5	thunk	todo				
-00483500	83	game	todo				
-00483560	168	game	todo				
-00483610	57	game	todo				
-00483650	43	game	todo				
-00483680	66	game	todo				
-004836d0	48	game	todo				
-00483700	61	game	todo				
+00483500	83	game	reversed	_music_Poll		src/game/sound.c:music_tick	our name
+00483560	168	game	reversed	_music_Load		src/game/sound.c:music	our name
+00483610	57	game	reversed	_music_Load_and_play		src/game/sound.c:music	our name
+00483650	43	game	reversed	_music_Start		src/game/sound.c:music	our name
+00483680	66	game	reversed	_music_Fade		src/game/sound.c:sound_fade_music	our name; the count (+28) is left when music starts in a fade, and then no fade starts again
+004836d0	48	game	reversed	_music_Is_playing		src/game/sound.c:sound_music_playing	our name
+00483700	61	game	reversed	_music_Turn_down		src/game/sound.c:music_tick	our name
 00483740	688	game	todo				
 004839f0	47	game	todo				
 00483a20	22	game	todo				
@@ -1967,7 +1967,7 @@ addr	size	kind	status	name	match	src	hint
 00483b40	46	game	todo				
 00483b70	39	game	todo				
 00483ba0	27	game	todo				
-00483bc0	76	game	todo				
+00483bc0	76	game	reversed	_stream_Set_volume		src/game/sound.c:decibels	our name: 20 * (v - 127) hundredths of a decibel
 00483c10	811	game	todo	SpeechMangaer_OpenSpeech			SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed
 00483f40	81	game	todo				
 00483fa0	2094	game	todo				

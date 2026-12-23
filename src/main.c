@@ -31,9 +31,6 @@
 #include "platform.h"
 #include "script/opnames.h"
 
-/* Logic cycles a second: our choice for now, not traced in the
- * original's main loop yet. */
-#define CYCLES_PER_SECOND 12
 #define CAMERAS_MAX 64
 
 static GameState game;
@@ -45,6 +42,7 @@ static CameraSet browsed;
 static Hud hud;
 static char cameras[CAMERAS_MAX][600];
 static int camera_count;
+static Mixer mixer;
 
 /* icb.ini's [Keyboard Mappings] as installed, in the order of PCTRL_*;
  * the Remora's, Delete, is not on every keyboard, so it is Tab here. */
@@ -52,6 +50,17 @@ static const uint8_t keys[PCTRL_COUNT] = {
     PKEY_UP, PKEY_DOWN, PKEY_LEFT, PKEY_RIGHT, PKEY_LSHIFT, PKEY_Z, PKEY_X, PKEY_LCTRL,
     PKEY_LALT, PKEY_SPACE, PKEY_RETURN, PKEY_TAB
 };
+
+static void lock_audio(int on)
+{
+    platform_audio_lock(on != 0);
+}
+
+/* On the audio thread, which holds the lock. */
+static void fill_audio(void *user, float *out, int frames, int rate)
+{
+    mixer_render(user, out, (size_t)frames, (uint32_t)rate);
+}
 
 /* Held now, or tapped since the last cycle. */
 static void read_keys(platform_t *p)
@@ -139,6 +148,10 @@ int main(int argc, char **argv)
         session_close(&s);
         return 1;
     }
+    mixer.lock = lock_audio;
+    game.sound.mixer = &mixer;
+    platform_audio_set_source(fill_audio, &mixer);
+    platform_audio_init();
     session_init_objects(&s);
     next = platform_ticks(p);
     while (platform_pump_events(p)) {
@@ -148,7 +161,7 @@ int main(int argc, char **argv)
         if (platform_key_hit(p, PKEY_ESCAPE))
             break;
         if (platform_key_hit(p, PKEY_P))
-            paused = !paused;
+            mixer_pause(&mixer, paused = !paused);
         if (paused && platform_key_hit(p, PKEY_N))
             step = 1;
         if (camera_count > 0 && platform_key_hit(p, PKEY_RBRACKET)) {
@@ -173,11 +186,12 @@ int main(int argc, char **argv)
                 shown = s.cameras.changes - 1;
                 break;
             case -1:
+                platform_audio_shutdown();
                 platform_shutdown(p);
                 camera_set_free(&browsed);
                 return 1;
             }
-            next += 1000 / CYCLES_PER_SECOND;
+            next += FRAME_MS;
             if ((int32_t)(now - next) > 1000)
                 next = now;   /* fell far behind: do not catch up */
         }
@@ -193,9 +207,11 @@ int main(int argc, char **argv)
         platform_blit_rgba(p, (const uint8_t *)screen);
         platform_delay(5);
     }
+    platform_audio_shutdown();
     platform_shutdown(p);
     camera_set_free(&browsed);
     hud_close(&hud);
     session_close(&s);
+    mixer_close(&mixer);
     return 0;
 }

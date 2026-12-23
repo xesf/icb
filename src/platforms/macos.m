@@ -721,6 +721,8 @@ static audio_voice_t s_voices[AUDIO_MAX_VOICES];
 static pthread_mutex_t s_audio_mutex = PTHREAD_MUTEX_INITIALIZER;
 static AudioUnit s_audio_unit;
 static bool s_audio_ready = false;
+static void (*s_audio_source)(void *user, float *out, int frames, int rate);
+static void *s_audio_source_user;
 static float s_master_sfx_volume = 0.9f;
 static float s_master_music_volume = 0.8f;
 
@@ -736,6 +738,8 @@ static OSStatus audio_render_cb(void *inRefCon,
     memset(out, 0, sizeof(float) * inNumberFrames * AUDIO_OUT_CH);
 
     pthread_mutex_lock(&s_audio_mutex);
+    if (s_audio_source)
+        s_audio_source(s_audio_source_user, out, (int)inNumberFrames, AUDIO_OUT_RATE);
     for (int v = 0; v < AUDIO_MAX_VOICES; ++v) {
         audio_voice_t *voice = &s_voices[v];
         if (!voice->active) continue;
@@ -771,6 +775,20 @@ static OSStatus audio_render_cb(void *inRefCon,
         if (out[i] < -1.0f) out[i] = -1.0f;
     }
     return noErr;
+}
+
+void platform_audio_set_source(void (*fn)(void *user, float *out, int frames, int rate), void *user) {
+    platform_audio_lock(true);
+    s_audio_source = fn;
+    s_audio_source_user = user;
+    platform_audio_lock(false);
+}
+
+void platform_audio_lock(bool on) {
+    if (on)
+        pthread_mutex_lock(&s_audio_mutex);
+    else
+        pthread_mutex_unlock(&s_audio_mutex);
 }
 
 void platform_audio_init(void) {

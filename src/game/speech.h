@@ -18,8 +18,6 @@
 
 #define SPEECH_TALKERS   4   /* room for; ICB uses 3 */
 #define SPEECH_COMMANDS  3
-/* Cycles a line lasts without its speech sound (ICB 0x472560). */
-#define SPEECH_LINE_CYCLES 36
 #define SPEECH_MENUS       6
 
 /* What a scene asks a talker to do (command kind, +264). */

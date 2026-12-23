@@ -57,4 +57,4 @@ bar also for 12 cycles after a health pack is used (session +24928).
 A health pack, a clip or a mail flashes in the bottom right corner (570,
 420; 0x43c330 and 0x43d3c0): 5 cycles on and 5 off, once for each. A mail
 flashes once every 110 cycles until `fn_clear_mail`, and the icon menu
-then has one place fewer. The sounds are not played yet.
+then has one place fewer.

@@ -113,6 +113,7 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
         g->fn_names = icb_opnames;
         g->fn_count = ICB_OPCODE_COUNT;
     }
+    sound_init(&g->sound, s->root);
     n = opcodes_build(table, g->fn_names, g->fn_count);
     if (real)
         *real = n;

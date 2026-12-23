@@ -176,6 +176,13 @@ void platform_set_title(platform_t *p, const char *title);
 
 void platform_audio_init(void);
 
+/* The game's own mixer, heard with the voices below: called on the audio
+ * thread to fill `out` with stereo frames, -1 to 1, at `rate`. Set it
+ * before platform_audio_init. platform_audio_lock keeps the audio thread
+ * out while what fn reads is changed. */
+void platform_audio_set_source(void (*fn)(void *user, float *out, int frames, int rate), void *user);
+void platform_audio_lock(bool on);
+
 /* data must stay valid while playing. volume 0..127, pan -128..127.
  * Returns the voice slot, or -1. */
 int platform_audio_play_pcm(const void *data, int length, int rate,

@@ -299,6 +299,11 @@ static int volume(const Session *s, int across, int32_t id, int32_t x, int32_t y
     return (uint8_t)v;
 }
 
+int hearing_volume(const Session *s, int32_t id, int32_t x, int32_t y, int32_t z, const uint8_t *sfx)
+{
+    return volume(s, 0, id, x, y, z, sfx);
+}
+
 /* ICB 0x471f20: the hearer hears a sound at some volume. It takes it if
  * it listens for the name and the volume reaches its threshold. The
  * character the player is interacting with ignores gunshots. */
@@ -371,7 +376,7 @@ const uint8_t *hearing_find_sfx(const Session *s, uint32_t hash)
 
 /* ICB 0x4708a0, through 0x4710c0: object `id` starts the sfx (by hash, or
  * if 0 by name) as the sound `name`. The sound is made where the object
- * is, once, when it starts. The playing itself is not done here. */
+ * is, once, when it starts. Playing it is sound.c's part. */
 void hearing_object_sound(Session *s, int32_t id, uint32_t sfx_hash, const char *sfx, const char *name)
 {
     const ObjectLogic *L;

@@ -6,7 +6,7 @@
  * cycle (logic modes 5..7, set by the fn_set_custom_* functions): simple
  * animators, button-operated doors and automatic doors. Addresses are
  * ICB's. Their parameters live in the logic record's shared area
- * (LOGIC_AREA). Door sounds (ICB 0x471300) are not played yet.
+ * (LOGIC_AREA). Door sounds start in door_sound.
  */
 #include "custom.h"
 
@@ -122,7 +122,7 @@ int custom_near_list(Session *s, int32_t distance)
  * "close", with its own sfx (fn_set_sfx) or "door_test". */
 static void door_sound(Session *s, ObjectLogic *L, int close)
 {
-    hearing_object_sound(s, (int32_t)s->cur_id, L->sfx[close], "door_test", close ? "close" : "open");
+    sound_from_object(s, (int32_t)s->cur_id, L->sfx[close], "door_test", close ? "close" : "open", NULL, 0, 127);
 }
 
 /* Button-operated door states (+60). */

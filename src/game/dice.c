@@ -72,14 +72,21 @@ static int suits_tulio(const Dice *d)
     return d->tulio && (d->lower ? d->total <= d->last : d->total >= d->last);
 }
 
-/* The dice show 8 faces, each a cycle longer than the one before. The
- * sound "spain\dice_rattle" is not played yet. */
-static void roll(Dice *d)
+/* All the game's sounds are Zaragoza's. */
+static void dice_sound(Session *s, const char *sfx)
 {
+    sound_from_object(s, linked_find_hash(&s->objects, hash_string("zaragoza")), 0, sfx, "dice", NULL, 0, 127);
+}
+
+/* The dice show 8 faces, each a cycle longer than the one before. */
+static void roll(Session *s)
+{
+    Dice *d = &s->dice;
     int i;
 
     for (i = 0; i < 2; i++)
         if (d->timer[i] == 0 && d->rolls[i]) {
+            dice_sound(s, "spain\\dice_rattle");
             d->die[i] = die();
             d->rolls[i]--;
             d->timer[i] = FACES + 1 - d->rolls[i];
@@ -117,7 +124,7 @@ void dice_move(Session *s)
         d->y = REST_Y;
     }
     if (!d->sliding && d->throwing && !get_var(s, "zaragoza", "dice_speech") && !get_var(s, "tulio", "dice_speech"))
-        roll(d);
+        roll(s);
 }
 
 void dice_open(Session *s)
@@ -167,9 +174,12 @@ static int right(const Dice *d)
     return d->lower ? d->total <= d->last : d->total >= d->last;
 }
 
-/* The pot goes to one of them; the sounds "spain\coins1" and "coins2". */
-static void take_pot(int32_t *who, Dice *d)
+/* The pot goes to one of them. */
+static void take_pot(Session *s, int32_t *who)
 {
+    Dice *d = &s->dice;
+
+    dice_sound(s, who == &d->his ? "spain\\coins1" : "spain\\coins2");
     *who += d->pot;
     d->pot = 0;
 }
@@ -232,12 +242,14 @@ static void zaragozas_turn(Session *s)
                 d->loaded = 1;
         }
         say(s, LINE_HIS_STAKE + d->stake);
+        dice_sound(s, "spain\\coins1");
         d->his -= d->stake;
         d->pot += d->stake;
         d->wait = 20;
         d->zaragoza = 9;
         break;
     case 9:
+        dice_sound(s, "spain\\coins2");
         d->mine -= d->stake;
         d->pot += d->stake;
         d->wait = 20;
@@ -261,13 +273,13 @@ static void zaragozas_turn(Session *s)
                 say(s, LINE_SAME);
             else
                 say_either(s, LINE_HE_WINS);
-            take_pot(&d->his, d);
+            take_pot(s, &d->his);
         } else if (d->last_round) {
             say(s, LINE_THE_END);
             d->zaragoza = 16;
         } else {
             say_either(s, LINE_HE_LOSES);
-            take_pot(&d->mine, d);
+            take_pot(s, &d->mine);
         }
         break;
     case 13:
@@ -314,6 +326,7 @@ static void choose_stake(Session *s, int32_t turn)
         }
         if (d->mine == 1)
             d->loaded = 1;
+        dice_sound(s, "spain\\coins2");
         d->wait = 20;
         d->tulio = 7;
         d->pot += n;
@@ -374,6 +387,7 @@ static void tulios_turn(Session *s, int32_t turn, uint32_t buttons)
         break;
     case 8:
         if (d->pot < d->his) {
+            dice_sound(s, "spain\\coins1");
             d->his -= d->pot;
             d->pot *= 2;
             say(s, LINE_MATCHES);
@@ -403,7 +417,7 @@ static void tulios_turn(Session *s, int32_t turn, uint32_t buttons)
     case 12:
         if (!right(d)) {
             say_either(s, LINE_TULIO_LOSES);
-            take_pot(&d->his, d);
+            take_pot(s, &d->his);
             d->tulio = 14;
         } else if (d->last_round) {
             say(s, LINE_THE_END);
@@ -411,7 +425,7 @@ static void tulios_turn(Session *s, int32_t turn, uint32_t buttons)
             d->tulio = 0;
         } else {
             say_either(s, LINE_TULIO_WINS);
-            take_pot(&d->mine, d);
+            take_pot(s, &d->mine);
             d->tulio = 13;
         }
         break;

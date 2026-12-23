@@ -131,13 +131,13 @@ int main(void)
     speech_issue_request(&s);
     CHECK(speech_confirm(&s, &r) == SCRIPT_FN_CONTINUE && r == 0 && s.speech.active == 0);
 
-    /* A line lasts SPEECH_LINE_CYCLES cycles, then the scene goes on. */
+    /* A line lasts 36 cycles without a recording, then the scene goes on. */
     start();
     s.cur_id = (uint32_t)linked_find_hash(&s.objects, hash_string("scenes"));
     CHECK(speech_speak(&s, "guard", "l-1") == SCRIPT_FN_PAUSE);
     CHECK(s.speech.text_shown && strcmp(s.speech.text, "text file out of date!") == 0);
     CHECK(s.speech.c.speaker == G && s.speech.colour[0] == 255 && s.speech.colour[1] == 245);
-    for (i = 0; i < SPEECH_LINE_CYCLES; i++)
+    for (i = 0; i < 36; i++)
         cycle(1);
     CHECK(s.speech.c.state == SPEECH_LINE && s.speech.c.timer == 0 && s.speech.text_shown);
     cycle(1);

@@ -66,4 +66,6 @@ A row of icons slides up from below: what Tulio can choose on the left,
 then the dice, the pot and Tulio's pesetas. What is not chosen is at half
 brightness. A die shows 8 faces, each for a cycle longer than the last.
 
-Not done: the sounds (`spain\coins1`, `spain\coins2`, `spain\dice_rattle`).
+Sounds, all made by Zaragoza as `dice`: `spain\dice_rattle` for each face
+a die shows, `spain\coins1` when his money moves and `spain\coins2` when
+Tulio's does.

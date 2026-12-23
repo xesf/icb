@@ -228,7 +228,8 @@ int pm_play_anim(Session *s)
     if (pm_at_end(s, 1))
         return done(s);
     ok = motion_frame_retry(s, (uint32_t)s->player_id, (uint32_t)L->anim, 1, 1);
-    /* (On frame 6 of the loading ones the original plays "add_clip".) */
+    if (!s->game->el_dorado && L->anim >= 60 && L->anim <= 62 && L->anim_step == 6)   /* loading */
+        sound_flat(s, "add_clip", "adding clip", 127, 0);
     return ok ? 0 : done(s);
 }
 

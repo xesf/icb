@@ -100,8 +100,7 @@ game's `english.ttpc`. `n` is not read.
 A longer page scrolls a row in 4 cycles with forward and back, in modes 2
 and 3. Arrows flash while there is more.
 
-A line spoken (0x45eb60) lasts as long as its sound, or 36 cycles without
-it, which is always so here. Attack skips it.
+A line spoken (0x45eb60) lasts as long as its recording. Attack skips it.
 
 ## Menus
 
@@ -153,5 +152,7 @@ same mode when the camera returns to the player.
 - **A guard or mine without its variable** counts as 0. The original
   reads something else.
 
-Not done: the sounds (`remora_enter`, `remora_exit` and the spoken
-lines), and op 332, `fn_make_remora_beep`, which no script uses.
+Opening fades the music and plays `remora_enter`; closing plays
+`remora_exit`.
+
+Not done: op 332, `fn_make_remora_beep`, which no script uses.

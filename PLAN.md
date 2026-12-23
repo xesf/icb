@@ -289,7 +289,7 @@ Each phase ends with something runnable and checked against an oracle.
   (`pixel-parity`).
 
 **P4 — Audio and video**
-- Samples, speech and music through the shared mixer.
+- Samples, speech and music through the shared mixer. Done (`docs/engine/sound.md`).
 - Bink 1 decoder for the movies.
 
 **P5 — ICB playable on macOS**

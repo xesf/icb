@@ -36,8 +36,8 @@ Script names: every script in a session's `scripts` file is hashed from
 ## Each cycle: `Process_game_session` (0x469fa0)
 
 Before the objects, the session ticks the event timers (`events.md`) and
-runs the conversation (`speech.md`), and updates sound (not reversed
-yet). Then, for each object in file order:
+runs the conversation (`speech.md`), and updates sound
+([sound.md](sound.md)). Then, for each object in file order:
 
 - A shut-down object (status 1) is skipped.
 - Its logic mode decides what runs:
@@ -87,7 +87,7 @@ holds the near list of `fn_object_name_to_list`.
 A door with nothing to do goes to sleep unless it is in view of the camera,
 and the cycle skips sleeping objects until the camera code wakes them
 (ICB 0x4697b0, 0x469840). There is no camera yet, so every object counts as
-in view and nothing sleeps. Door sounds are not played yet.
+in view and nothing sleeps.
 
 At the end of set-up the session lists its running characters (at most 24;
 the automatic doors look through this list) and makes the object named
@@ -178,7 +178,7 @@ instead.
 | `fn_sound_suspend()`, `fn_sound_unsuspend()`, `fn_sound_link_floors(f1, f2)` | Deaf for a while; floors that hear each other. |
 | `fn_set_sfx(kind, sfx)` | Our own sfx for gunshot, ricochet, tinkle, or a door's open and close. Our name. |
 | `fn_object_sfx(sfx, n)`, `fn_object_sfx_restart(sfx, n, t)`, `fn_sfx_from_object(o, sfx, n, x, y, z, rel)`, `fn_sfx_from_object_restart(...)` | A sound made at an object: heard by those near. Nothing is played. Our names. |
-| `fn_sfx_at_point`, `fn_sfx_volume_pan`, `fn_stop_object_sfx` | Sounds only played, heard by nobody; nothing done. Our names. |
+| `fn_sfx_at_point`, `fn_sfx_volume_pan`, `fn_stop_object_sfx` | Sounds only played, heard by nobody ([sound.md](sound.md)). Our names. |
 | `fn_get_object_state_flag(o)` | o's variable `state` (a door's: 0 open). Our name. |
 | `fn_is_door_open(d)` | Is the automatic door's state (+36) 0? Our name. |
 | `fn_is_current_camera(n)` | Is n part of the path of the camera in use? Our name. |

@@ -174,7 +174,7 @@ static void reload(Session *s)
 /* An object's own sound for it, or the default. */
 static void gun_sound(Session *s, int which, const char *name)
 {
-    hearing_object_sound(s, s->player_id, pm_logic(s)->sfx[which], name, name);
+    sound_from_object(s, s->player_id, pm_logic(s)->sfx[which], name, name, NULL, 0, 127);
 }
 
 /* 0x456390: the attack button with the gun out. Returns 0 when it did
@@ -359,7 +359,7 @@ static int stood(Session *s)
     m->motion = 0;          /* 0x435040 */
     p->moved = 1;
     player_snap_to_height(s);
-    player_footsteps(s, 0, 0);
+    player_footsteps(s, 0, s->game->sound.loudness);
     if (is_armed(m))
         pm_set_weapon(s, W_NONE);   /* "just caught player in armed set" */
     if (!p->latch_forward && p->momentum == PLAYER_FORWARD) {
@@ -401,7 +401,7 @@ static int walking(Session *s)
     if (is_armed(L->mega))
         pm_set_weapon(s, W_NONE);
     p->step_count++;
-    player_footsteps(s, 2, 0);
+    player_footsteps(s, 2, s->game->sound.loudness);
     L->anim = A_WALK;
     L->mega->motion = 0;
     p->moved = 1;
@@ -444,7 +444,7 @@ static int running(Session *s)
 
     if (is_armed(L->mega))
         pm_set_weapon(s, W_NONE);
-    player_footsteps(s, 1, 0);
+    player_footsteps(s, 1, s->game->sound.loudness);
     L->anim = A_RUN;
     L->mega->motion = 1;
     p->moved = 1;
@@ -486,7 +486,7 @@ static int creeping(Session *s)
     L->anim = A_WALK;
     L->mega->motion = 0;
     p->moved = 1;
-    player_footsteps(s, 0, 0);
+    player_footsteps(s, 0, s->game->sound.loudness);
     if (p->momentum != PLAYER_FORWARD) {
         pm_go_to(s, PLAYER_CROUCHED);
         return 0;
@@ -514,7 +514,7 @@ static int crouched(Session *s)
 
     L->anim = A_STAND;
     p->moved = 1;
-    player_footsteps(s, 0, 0);
+    player_footsteps(s, 0, s->game->sound.loudness);
     if (is_armed(L->mega))
         pm_set_weapon(s, W_CROUCHED);   /* "just caught crouching player in armed set!" */
     if (!(p->buttons & PLAYER_BUTTON_CROUCH)) {
@@ -1005,7 +1005,8 @@ static void use_health_pack(Session *s)
         return;
     object_var_set(obj, v, hits + 5 > 10 ? 10 : hits + 5);
     s->game->health_packs--;      /* 0x45b210 */
-    s->show_health = 12;          /* and the sound "use_medi" */
+    sound_flat(s, "use_medi", "adding medipack", 127, 0);
+    s->show_health = 12;
 }
 
 /* 0x456e90, state 19: the inventory is open. Clips load the gun, a

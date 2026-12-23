@@ -304,7 +304,7 @@
 301	004364b0	fn_interact_crouched
 302	00434f50	fn_preload_sting
 303	00434f70	fn_play_sting
-304	00434f90	
+304	00434f90	fn_stop_sting
 305	004364d0	fn_set_sleep
 306	00436730	
 307	0040c640	fn_set_mega_height

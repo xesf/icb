@@ -28,6 +28,8 @@ add_library(icbcore STATIC
     src/game/stage.c
     src/core/linked.c
     src/core/random.c
+    src/core/mixer.c
+    src/game/sound.c
     src/script/vm.c
     src/script/object.c
     src/script/globals.c
@@ -96,6 +98,9 @@ add_test(NAME remora COMMAND test_remora)
 add_executable(test_dice tests/test_dice.c)
 target_link_libraries(test_dice PRIVATE icbcore)
 add_test(NAME dice COMMAND test_dice)
+add_executable(test_sound tests/test_sound.c)
+target_link_libraries(test_sound PRIVATE icbcore)
+add_test(NAME sound COMMAND test_sound)
 add_executable(test_lift tests/test_lift.c)
 target_link_libraries(test_lift PRIVATE icbcore)
 add_test(NAME lift COMMAND test_lift)
