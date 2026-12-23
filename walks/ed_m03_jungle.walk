@@ -1,0 +1,164 @@
+# El Dorado, m03_jungle: icbtool walk <game> m03_jungle walks/ed_m03_jungle.walk
+quiet
+free
+wait 100
+free
+
+# the sword, and the creeper cut from the top of the bird rock
+use sword
+free
+try 900 goto -480 -998
+free
+give sword creeper
+free
+until has=creeper 600
+try 900 goto -190 -1000
+free
+
+# through the bushes; a flute for the snake
+give sword cut_thru
+free
+goto -900 -900
+free
+use reed
+free
+give flute snake
+until player=tulio
+free
+
+# Bibo and the creeper go over the branch
+use tree
+free
+use tree
+free
+give creeper bibo
+free
+give bibo_with_creeper tree
+free
+until bilbo_shot.position=0
+wait 100
+free
+until has=bibo
+free
+use creeper03
+free
+
+# a lever for the rocks, which dam the stream
+use stick
+free
+give staff rocks
+free
+use rocks
+free
+use rocks
+free
+
+# over the turtles: first Tulio, who then rolls a log across for Miguel
+cross -3823 -2777
+until player=miguel
+free
+cross -3336 -2271
+free
+use tulio
+free
+use log
+free
+cross -3823 -2777
+free
+until session=LY2Q4QB 3000
+free
+
+# the skull; each lever moves two doors: Tulio's 1 A and B, 2 B and C, 3 C and D
+use trap_lever
+free
+use lever1
+free
+use lever2
+free
+use lever3
+free
+use lever1
+free
+use lift1_bm
+free
+
+# Miguel's: 1 A and D, 2 B and D, 3 C and D
+use lever1
+free
+use lever3
+free
+use lever2
+free
+use lever1
+free
+use lift1_bm
+free
+
+# the two skulls are lifts: Miguel down on the right one, Tulio on the left
+goto 100 700
+free
+swap
+free
+use lever_rl
+free
+goto -360 700
+free
+swap
+free
+use lever_ll
+free
+
+# Miguel up again, across, and down to Tulio
+goto 144 704
+free
+swap
+free
+use lever_bl
+free
+swap
+free
+goto -360 700
+free
+swap
+free
+use lever_bl
+free
+
+# to the weeping woman, and Bibo into the tunnel
+use lever_nose
+free
+goto -560 1000
+wait 200
+free
+goto -1350 2280
+wait 200
+free
+use bibo
+free
+
+# the pillar takes the statue's place on the plate, so the bars stay up
+use rock
+free
+goto -1467 1470
+use statue
+free
+use statue
+free
+use statue
+free
+use statue
+free
+until has=statue
+
+# the statue into its mould stops the water; up into the eye
+goto -570 1700
+wait 200
+free
+give statue inverse_image
+free
+goto -560 1000
+wait 200
+free
+goto -977 2039
+hold up 400
+until over

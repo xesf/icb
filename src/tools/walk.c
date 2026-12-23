@@ -196,16 +196,22 @@ static double wrap(double a)
 #define WAY_MAX   128
 #define KEEP_OFF  21.5f   /* the player stops 20 from a wall */
 #define KEEP_WIDE 48.0f   /* and is better off this far */
+#define KEEP_TIGHT 15.0f  /* a cell this near may still hold a way between */
+#define KEEP_LEAST 20.1f  /* two walls, at a point that is this far off */
+#define LINE_MAX  8192
 
 typedef struct {
-    int   n, at;
-    float p[WAY_MAX][2];
+    int     n, at;
+    float   p[WAY_MAX][2];
+    uint8_t exact[WAY_MAX];   /* between two walls: go to the very point */
 } Way;
 
 static struct {
     float    x0, z0;
     int      w, h;
-    uint8_t  shut[GRID * GRID];    /* 0 open, 1 near a wall, 2 shut */
+    uint8_t  shut[GRID * GRID];    /* 0 open, 1 near a wall, 2 tight, 3 shut */
+    BarrierLine line[LINE_MAX];
+    int      line_n;
     int32_t  cost[GRID * GRID];
     int32_t  from[GRID * GRID];
     uint8_t  done[GRID * GRID];
@@ -242,6 +248,8 @@ static void shut_line(uint32_t id, float y)
 
     if (!barriers_get_line(&w.s.barriers, id, &b) || fabsf(y - b.bottom) > 100.0f || b.type == 7 || b.type == 8)
         return;
+    if (grid.line_n < LINE_MAX)
+        grid.line[grid.line_n++] = b;
     c0 = column(fminf(b.x1, b.x2) - KEEP_WIDE), c1 = column(fmaxf(b.x1, b.x2) + KEEP_WIDE);
     r0 = row(fminf(b.z1, b.z2) - KEEP_WIDE), r1 = row(fmaxf(b.z1, b.z2) + KEEP_WIDE);
     for (r = r0 < 0 ? 0 : r0; r <= r1 && r < grid.h; r++)
@@ -249,11 +257,35 @@ static void shut_line(uint32_t id, float y)
             float d = line_distance(&b, grid.x0 + (c + 0.5f) * CELL, grid.z0 + (r + 0.5f) * CELL);
             uint8_t *cell = &grid.shut[r * GRID + c];
 
-            if (d < KEEP_OFF)
+            if (d < KEEP_TIGHT)
+                *cell = 3;
+            else if (d < KEEP_OFF && *cell < 2)
                 *cell = 2;
             else if (d < KEEP_WIDE && *cell == 0)
                 *cell = 1;
         }
+}
+
+/* The point nearest the middle in a tight cell; 0 when nobody fits there. */
+static int tight_point(int32_t cell, float *px, float *pz)
+{
+    const BarrierLine *near[16];
+    float x = grid.x0 + (cell % GRID + 0.5f) * CELL, z = grid.z0 + (cell / GRID + 0.5f) * CELL, best = 0.0f;
+    int i, j, k, n = 0;
+
+    for (i = 0; i < grid.line_n && n < 16; i++)
+        if (line_distance(&grid.line[i], x, z) < KEEP_OFF + CELL)
+            near[n++] = &grid.line[i];
+    for (i = -6; i <= 6; i++)
+        for (j = -6; j <= 6; j++) {
+            float d = 1e9f;
+
+            for (k = 0; k < n; k++)
+                d = fminf(d, line_distance(near[k], x + i, z + j));
+            if (d > best)
+                best = d, *px = x + i, *pz = z + j;
+        }
+    return best >= KEEP_LEAST;
 }
 
 static void make_grid(float y)
@@ -282,7 +314,8 @@ static void make_grid(float y)
         fprintf(stderr, "walk: the floors are too wide\n");
     grid.w = grid.w > GRID ? GRID : grid.w, grid.h = grid.h > GRID ? GRID : grid.h;
     for (r = 0; r < grid.h; r++)
-        memset(grid.shut + r * GRID, 2, (size_t)grid.w);
+        memset(grid.shut + r * GRID, 3, (size_t)grid.w);
+    grid.line_n = 0;
     for (i = 0; i < w.s.floors.count; i++) {
         FloorRect f = floors_rect(&w.s.floors, i);
 
@@ -366,8 +399,9 @@ static int straight(int32_t a, int32_t b, int wide)
     return 1;
 }
 
-/* The points on the way from one place to another at the height y. */
-static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
+/* The points on the way from one place to another at the height y; tight:
+ * also through gaps that are just wide enough. */
+static int find_way_by(float fx, float y, float fz, float tx, float tz, Way *way, int tight)
 {
     static const int dr[8] = { 0, 0, 1, -1, 1, 1, -1, -1 }, dc[8] = { 1, -1, 0, 0, 1, -1, 1, -1 };
     static int32_t cells[GRID * GRID];
@@ -395,10 +429,13 @@ static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
             int r = cell / GRID + dr[k], c = cell % GRID + dc[k];
             int32_t next = r * GRID + c, cost;
 
-            if (r < 0 || r >= grid.h || c < 0 || c >= grid.w || grid.shut[next] == 2 || grid.done[next] ||
-                (k >= 4 && (grid.shut[cell / GRID * GRID + c] == 2 || grid.shut[r * GRID + cell % GRID] == 2)))
+            float px, pz;
+
+            if (r < 0 || r >= grid.h || c < 0 || c >= grid.w || grid.shut[next] == 3 || grid.done[next] ||
+                (k >= 4 && (grid.shut[cell / GRID * GRID + c] >= 2 || grid.shut[r * GRID + cell % GRID] >= 2)) ||
+                (grid.shut[next] == 2 && (!tight || !tight_point(next, &px, &pz))))
                 continue;
-            cost = grid.cost[cell] + (k < 4 ? 10 : 14) * (grid.shut[next] ? 3 : 1);
+            cost = grid.cost[cell] + (k < 4 ? 10 : 14) * (grid.shut[next] == 2 ? 20 : grid.shut[next] ? 3 : 1);
             if (cost < grid.cost[next] && grid.heap_n < GRID * GRID * 2 - 1) {
                 grid.cost[next] = cost;
                 grid.from[next] = cell;
@@ -412,6 +449,17 @@ static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
         cells[n++] = cell;
     /* From the start (the last), as far as can be seen each time. */
     for (i = n - 1; i > 0 && way->n < WAY_MAX;) {
+        if (grid.shut[cells[i - 1]] == 2) {
+            float px = 0, pz = 0;
+
+            tight_point(cells[--i], &px, &pz);
+            if (way->n > 0 && way->exact[way->n - 1] &&
+                hypotf(way->p[way->n - 1][0] - px, way->p[way->n - 1][1] - pz) < 6.0f)
+                continue;
+            way->p[way->n][0] = px, way->p[way->n][1] = pz;
+            way->exact[way->n++] = 1;
+            continue;
+        }
         for (k = 0; k < i - 1; k++)
             if (straight(cells[i], cells[k], 1))
                 break;
@@ -419,6 +467,7 @@ static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
             for (k = i - 1; k > 0 && straight(cells[i], cells[k - 1], 0); k--)
                 ;
         i = k;
+        way->exact[way->n] = 0;
         way->p[way->n][0] = grid.x0 + (cells[i] % GRID + 0.5f) * CELL;
         way->p[way->n][1] = grid.z0 + (cells[i] / GRID + 0.5f) * CELL;
         way->n++;
@@ -430,6 +479,11 @@ static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
     else if (n == 1)
         way->p[0][0] = grid.x0 + (to % GRID + 0.5f) * CELL, way->p[0][1] = grid.z0 + (to / GRID + 0.5f) * CELL;
     return way->n;
+}
+
+static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
+{
+    return find_way_by(fx, y, fz, tx, tz, way, 0) || find_way_by(fx, y, fz, tx, tz, way, 1);
 }
 
 static void tell_way(const Way *way)
@@ -518,7 +572,7 @@ static int walk_to(float x, float z, float near, int run)
         tx = way.p[way.at][0], tz = way.p[way.at][1];
         dx = tx - m->x, dz = tz - m->z;
         dist = hypotf(dx, dz);
-        if (dist < 22.0f && way.at < way.n - 1) {
+        if (dist < (way.exact[way.at] ? 4.0f : 22.0f) && way.at < way.n - 1) {
             way.at++;
             continue;
         }
@@ -733,7 +787,7 @@ static int go_beside(int32_t id, int run)
                 continue;
             make_grid(level_of(id));
             if (row(pz) < 0 || row(pz) >= grid.h || column(px) < 0 || column(px) >= grid.w ||
-                grid.shut[row(pz) * GRID + column(px)] == 2)
+                grid.shut[row(pz) * GRID + column(px)] >= 2)
                 continue;
             pd = hypotf(px - me()->mega->x, pz - me()->mega->z);
             if (pd < best && (level_of(id) != me()->mega->y ||
@@ -1034,9 +1088,9 @@ static void map(float x, float z)
     for (r = r0 + 48; r >= r0 - 48; r -= 2) {   /* every other cell */
         printf("       ");
         for (c = c0 - 96; c <= c0 + 96; c += 2) {
-            int k = r < 0 || c < 0 || r >= grid.h || c >= grid.w ? 2 : grid.shut[r * GRID + c];
+            int k = r < 0 || c < 0 || r >= grid.h || c >= grid.w ? 3 : grid.shut[r * GRID + c];
 
-            putchar(r == r0 && c == c0 ? '@' : k == 2 ? '#' : k ? '.' : ' ');
+            putchar(r == r0 && c == c0 ? '@' : k == 3 ? '#' : k == 2 ? '+' : k ? '.' : ' ');
         }
         putchar('\n');
     }
@@ -1056,6 +1110,19 @@ static void around(void)
         place_of((int32_t)i, &x, &y, &z);
         printf("       %-28s %6.0f %5.0f %6.0f pan %.3f floor %d%s\n", object_name(&w.s.obj[i]), x, y, z,
                L->mega ? L->pan : L->prop_pan, (int)L->floor, L->mega ? " (somebody)" : "");
+    }
+}
+
+static void tell_floors(void)
+{
+    uint32_t i;
+
+    for (i = 0; i < w.s.floors.count; i++) {
+        FloorRect f = floors_rect(&w.s.floors, i);
+        const char *name = linked_name(&w.s.floors.file, i);
+
+        printf("       %3u %-34s x %6.0f to %6.0f z %6.0f to %6.0f y %4.0f\n", i, name ? name : "?", f.x1, f.x2,
+               f.z1, f.z2, f.y);
     }
 }
 
@@ -1179,6 +1246,8 @@ static int one_step(char *text)
     }
     if (strcmp(a[0], "stairs") == 0)
         return tell_stairs(), 1;
+    if (strcmp(a[0], "floors") == 0)
+        return tell_floors(), 1;
     if (strcmp(a[0], "around") == 0)
         return where(), around(), 1;
     if (strcmp(a[0], "wait") == 0 && n == 2) {
@@ -1336,7 +1405,7 @@ int walk_run(const char *root, const char *bookmark, const char *steps, WalkPict
         snprintf(said, sizeof(said), "%s", p);
         if (strcmp(p, "mission") == 0) {   /* the next one */
             ok = w.over && next_mission();
-        } else if (w.over && strncmp(p, "expect", 6) != 0) {
+        } else if (w.over && strncmp(p, "expect", 6) != 0 && strcmp(p, "until over") != 0) {
             fprintf(stderr, "%s:%u: the mission is over\n", steps, w.line);
             ok = 0;
             break;

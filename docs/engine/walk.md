@@ -32,7 +32,7 @@ of play takes about a second.
 | `if <what> <step>` | A step to do only when that holds |
 | `dice` | Plays El Dorado's dice game to its end |
 | `mission` | Goes on to the next mission |
-| `where`, `around`, `stairs`, `map`, `tell <object>`, `trace [object]`, `picture <file>`, `loud`, `quiet` | To find out what to do |
+| `where`, `around`, `stairs`, `floors`, `map`, `tell <object>`, `trace [object]`, `picture <file>`, `loud`, `quiet` | To find out what to do |
 
 *What* can be `object.variable=value`, `global.name=value`, `has=<icon>`,
 `player=<object>`, `session=<file>`, `camera=<file>`, `free`, `menu`, `asked` (a script waits for a key) or `over`.
@@ -41,12 +41,15 @@ A `!` before it turns it round, and `&` between two asks for both.
 A step may take 6000 frames, which is 7 minutes of play.
 
 It finds its way on a grid of the floors at the player's height, 8 units a
-cell, with what is within 21 of a wall shut. The engine's own
+cell, with what is within 21 of a wall shut. When there is no such way, it
+also tries gaps that are just wide enough (a person needs 40) and goes through
+their middle. The engine's own
 [route builder](route.md) looks only at the walls between two near points.
 
 ## What can be finished
 
 | Mission | |
 |---|---|
-| El Dorado, `m01_spain` | to its end, about 54 minutes of play |
+| El Dorado, `m01_spain` | to its end, about 43 minutes of play |
 | El Dorado, `m02_ship` | to its end, about 17 minutes |
+| El Dorado, `m03_jungle` | to its end, about 27 minutes |
