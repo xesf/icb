@@ -522,7 +522,7 @@ static int is_speaking(const Remora *r)
  * hides it; here it is drawn after. */
 static void spoken_line(const Draw *d)
 {
-    if (is_speaking(d->r))
+    if (is_speaking(d->r) && d->s->game->options.subtitles)
         text(d, d->r->speech, 320, 10, TEXT_TOP_MIDDLE, 340, d->r->shown_mode == REMORA_MOTION_SCAN ? &yellow : NULL);
 }
 

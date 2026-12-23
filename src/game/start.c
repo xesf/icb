@@ -76,7 +76,8 @@ int game_start(GameState *g, ScriptFn *table, const char *root)
     memset(g, 0, sizeof(*g));
     icons_init(&g->icons);
     g->table = table;
-    sound_init(&g->sound, root);
+    sound_init(&g->sound);
+    options_read(&g->options, &g->sound, root);
     if (!game_load_globals(g, root))
         return 0;
     /* Only El Dorado's scenes between missions count this. The first
@@ -142,7 +143,8 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
         /* The file's name is the hash; keep its 7 letters. */
         snprintf(g->session_key, sizeof(g->session_key), "%.7s", base ? base + 1 : path);
     }
-    sound_init(&g->sound, s->root);
+    sound_init(&g->sound);
+    options_read(&g->options, &g->sound, s->root);
     n = game_identify(g, s);
     if (real)
         *real = n;

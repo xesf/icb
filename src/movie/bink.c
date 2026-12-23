@@ -206,6 +206,7 @@ typedef struct {
 struct Bink {
     BinkInfo   info;
     FILE      *f;
+    uint32_t  base;            /* where in the file the movie starts */
     uint32_t  *offset;    /* of the frames, and the end */
     uint32_t   next;
     uint8_t   *packet;
@@ -833,7 +834,9 @@ static Bink *refuse(Bink *b, const char *path, const char *why)
     return NULL;
 }
 
-Bink *bink_open(const char *path)
+Bink *bink_open(const char *path) { return bink_open_at(path, 0); }
+
+Bink *bink_open_at(const char *path, uint32_t base)
 {
     uint8_t h[44], t[12];
     uint32_t i, tracks, w, hh;
@@ -843,6 +846,9 @@ Bink *bink_open(const char *path)
         return NULL;
     if ((b->f = fopen(path, "rb")) == NULL)
         return refuse(b, path, "not there");
+    b->base = base;
+    if (fseek(b->f, (long)base, SEEK_SET) != 0)
+        return refuse(b, path, "damaged");
     if (fread(h, 1, 44, b->f) != 44 || memcmp(h, "BIK", 3) != 0)
         return refuse(b, path, "not a Bink movie");
     b->info.revision = h[3];
@@ -981,7 +987,7 @@ int bink_next(Bink *b, const int16_t **sound, size_t *samples)
         b->packet = p;
         b->packet_size = size;
     }
-    if (fseek(b->f, (long)b->offset[b->next], SEEK_SET) != 0 || fread(b->packet, 1, size, b->f) != size)
+    if (fseek(b->f, (long)b->base + (long)b->offset[b->next], SEEK_SET) != 0 || fread(b->packet, 1, size, b->f) != size)
         return 0;
     b->next++;
     if (b->audio) {

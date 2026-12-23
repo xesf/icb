@@ -68,4 +68,9 @@ int pm_stops(const Player *p);
 void pm_show_first(Session *s, uint32_t anim);
 void pm_snap_to_ladder(Mega *m, const Stair *t, float out);
 
+/* stick.c: momentum and turn, from the keys or the joystick. The buttons
+ * are read already. `listing`: the inventory or the Remora is up. */
+typedef enum { STICK_FLOOR, STICK_STAIRS, STICK_STAIR_STOOD, STICK_LADDER } StickWhere;
+void pm_read_ways(Session *s, StickWhere w, int listing);
+
 #endif

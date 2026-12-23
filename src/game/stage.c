@@ -320,7 +320,8 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
 
         depth_composite(set->props, set->props_size, camera_prop_state, s,
                         layr && layr < set->set_size ? set->set + layr : NULL,
-                        layr && layr < set->set_size ? set->set_size - layr : 0, chars, depth, pixels);
+                        layr && layr < set->set_size ? set->set_size - layr : 0, chars, depth, pixels,
+                        s->game->options.see_through);
     }
     weather_draw(set, pixels);
     return drawn;

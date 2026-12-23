@@ -99,7 +99,7 @@ static void test_effects(void)
     s.player_id = -1;
     cameras_reset(&s.cameras);
     hearing_reset(&g.hearing, 0);
-    sound_init(&g.sound, NULL);
+    sound_init(&g.sound);
     CHECK(g.sound.speech_volume == 128 && g.sound.effect[127].object == -1);
 
     memset(r, 0, 80);

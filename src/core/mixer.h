@@ -16,7 +16,8 @@
 #define MIXER_EFFECTS 24                    /* the sound effects' channels */
 #define MIXER_MUSIC   MIXER_EFFECTS
 #define MIXER_SPEECH  (MIXER_EFFECTS + 1)
-#define MIXER_VOICES  (MIXER_EFFECTS + 2)
+#define MIXER_MENU    (MIXER_EFFECTS + 2)     /* heard over a movie and while the rest is paused */
+#define MIXER_VOICES  (MIXER_EFFECTS + 3)
 #define MIXER_SILENCE (-10000)
 
 /* A PCM WAV file, or the start of one. */
@@ -52,6 +53,7 @@ typedef struct {
 typedef struct {
     MixerVoice voice[MIXER_VOICES];
     MixerStream stream;
+    int32_t    stream_volume;   /* kept from one stream to the next */
     uint8_t    paused;
     /* Held around every change when another thread calls mixer_render;
      * may be NULL. */
@@ -65,9 +67,11 @@ void mixer_volume(Mixer *m, int voice, int32_t volume);
 void mixer_pan(Mixer *m, int voice, int32_t pan);      /* below 0: to the left */
 void mixer_rate(Mixer *m, int voice, uint32_t rate);   /* 0: its own */
 void mixer_pause(Mixer *m, int on);
-/* While a stream is open only it is heard; the voices wait. */
+/* While a stream is open only it and the menu are heard; the other voices
+ * wait. */
 void mixer_stream_open(Mixer *m, uint32_t rate, uint32_t channels);
 void mixer_stream_push(Mixer *m, const int16_t *sample, size_t count);   /* counting each channel */
+void mixer_stream_volume(Mixer *m, int32_t volume);
 void mixer_stream_close(Mixer *m);
 void mixer_close(Mixer *m);
 /* Stereo frames, -1 to 1. Does not take the lock. */

@@ -35,6 +35,14 @@
 #define PACK_LOW     (-8192)
 #define PACK_HIGH    8191
 
+void save_folder(const char *root)
+{
+    char path[700];
+
+    snprintf(path, sizeof(path), "%s/saves", root);
+    make_dir(path);
+}
+
 void save_path(char *out, size_t size, const char *root, int el_dorado, int slot, int thumb)
 {
     snprintf(out, size, "%s/saves/%sgame%02d.%s", root, el_dorado ? "ED" : "ICB", slot, thumb ? "thumb" : "index");

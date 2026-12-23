@@ -3081,7 +3081,7 @@ static void remora_bring_up(Session *s, int32_t mode)
 {
     Player *p = &s->player;
 
-    p->held_44 = 0;
+    p->by_screen = 0;
     p->state = PLAYER_REMORA;
     s->remora.start_mode = mode;
     remora_open(s, mode);
@@ -3338,7 +3338,7 @@ static int fn_interact_choose(void *ctx, ScriptValue *result, ScriptValue *param
             fprintf(stderr, "fn_interact_choose() can only be called from an interact script\n");
         L->looping = 1;
         icon_menu_open(s, STR(params[0]), 1, 0);
-        s->player.held_44 = 0;
+        s->player.by_screen = 0;
         return SCRIPT_FN_REPEAT;
     }
     player_read_controls(s);
@@ -3985,6 +3985,7 @@ static int fn_play_movie(void *ctx, ScriptValue *result, ScriptValue *params)
             break;
         }
     snprintf(g->movie, sizeof(g->movie), "%s", STR(params[0]));
+    options_saw_movie(&g->options, g->el_dorado, g->movie);
     g->movie_fades = params[1] != 0;
     L->looping = 1;
     return SCRIPT_FN_REPEAT;

@@ -171,6 +171,32 @@ static int macos_vk_to_pkey(unsigned short vk) {
         case 116: return PKEY_PGUP;
         case 119: return PKEY_END;
         case 121: return PKEY_PGDN;
+        case 21:  return PKEY_4;
+        case 23:  return PKEY_5;
+        case 22:  return PKEY_6;
+        case 26:  return PKEY_7;
+        case 28:  return PKEY_8;
+        case 25:  return PKEY_9;
+        case 29:  return PKEY_0;
+        case 51:  return PKEY_BACKSPACE;
+        case 16:  return PKEY_Y;
+        case 32:  return PKEY_U;
+        case 38:  return PKEY_J;
+        case 40:  return PKEY_K;
+        case 41:  return PKEY_SEMICOLON;
+        case 39:  return PKEY_APOSTROPHE;
+        case 50:  return PKEY_GRAVE;
+        case 42:  return PKEY_HASH;
+        case 44:  return PKEY_SLASH;
+        case 67:  return PKEY_NUMMUL;
+        case 78:  return PKEY_NUMSUB;
+        case 69:  return PKEY_NUMADD;
+        case 82:  return PKEY_NUM0;
+        case 65:  return PKEY_NUMDOT;
+        case 76:  return PKEY_NUMENTER;
+        case 75:  return PKEY_NUMDIV;
+        case 114: return PKEY_INSERT;
+        case 117: return PKEY_DELETE;
         default:  return -1;
     }
 }
@@ -206,15 +232,24 @@ static int macos_vk_to_pkey(unsigned short vk) {
     NSEventModifierFlags flags = event.modifierFlags;
     bool cmd_was = self.platform->key_state[PKEY_LCMD];
     bool cmd_now = (flags & NSEventModifierFlagCommand) != 0;
-    self.platform->key_state[PKEY_LCTRL]  = (flags & NSEventModifierFlagControl) != 0;
-    self.platform->key_state[PKEY_LALT]   = (flags & NSEventModifierFlagOption)  != 0;
-    self.platform->key_state[PKEY_LSHIFT] = (flags & NSEventModifierFlagShift)   != 0;
+    /* The low bits tell the two sides apart (NX_DEVICELCTLKEYMASK and so
+     * on, IOLLEvent.h). */
+    static const struct { unsigned long bit; int key; } side[6] = {
+        { 0x0001, PKEY_LCTRL }, { 0x2000, PKEY_RCTRL }, { 0x0020, PKEY_LALT },
+        { 0x0040, PKEY_RALT },  { 0x0002, PKEY_LSHIFT }, { 0x0004, PKEY_RSHIFT },
+    };
+    for (int i = 0; i < 6; i++) {
+        bool now = (flags & side[i].bit) != 0;
+        if (now && !self.platform->key_state[side[i].key]) self.platform->key_hit[side[i].key] = true;
+        self.platform->key_state[side[i].key] = now;
+    }
     self.platform->key_state[PKEY_LCMD]   = cmd_now;
     /* macOS drops keyUp for keys released while Cmd is held; clear them on
      * Cmd release. */
     if (cmd_was && !cmd_now) {
         for (int i = 0; i < MAX_KEYS; i++) {
-            if (i == PKEY_LCTRL || i == PKEY_LALT || i == PKEY_LSHIFT || i == PKEY_LCMD)
+            if (i == PKEY_LCTRL || i == PKEY_LALT || i == PKEY_LSHIFT || i == PKEY_LCMD ||
+                i == PKEY_RCTRL || i == PKEY_RALT || i == PKEY_RSHIFT)
                 continue;
             self.platform->key_state[i] = false;
         }

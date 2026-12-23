@@ -23,6 +23,8 @@ typedef struct {
     uint32_t seconds;           /* played so far */
 } SaveHeader;
 
+/* Makes <root>/saves if it is not there. */
+void save_folder(const char *root);
 /* The slot's file, and its small picture's. */
 void save_path(char *out, size_t size, const char *root, int el_dorado, int slot, int thumb);
 /* ICB 0x44cca0: every slot's header; returns the slot saved last, or 0. */

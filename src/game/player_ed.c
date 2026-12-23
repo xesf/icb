@@ -32,6 +32,7 @@ enum { W_NONE = 0, W_CROUCHED = 1 };
 
 /* Pan a cycle, in turns (0x4570e0). */
 #define TURN_STOOD   0.01f   /* +148 */
+#define TURN_FAST    0.07f   /* +152 */
 #define TURN_WALK    0.02f   /* +156, and running: +160 */
 #define TURN_CROUCH  0.01f   /* +164 */
 
@@ -84,7 +85,7 @@ static void inventory_button(Session *s)
         icon_menu_open(s, object_flag(s, "tulio", "isplayer") == 1 ? "tulio" : "miguel", 1, 0);
         icon_menu_cycle(s);
         p->latch_inventory = 1;
-        p->held_44 = 0;
+        p->by_screen = 0;
         p->previous = p->state;
         p->state = ED_PLAYER_INVENTORY;
     }
@@ -123,7 +124,7 @@ static int inventory(Session *s)
         p->state = ED_PLAYER_MAP;   /* +100 keeps the state to go back to */
         p->latch_remora = 1;
         p->latch_interact = 1;
-        p->held_44 = 0;
+        p->by_screen = 0;
         s->map = MAP_OPENING;       /* 0x447290 */
         return SCRIPT_FN_CONTINUE;
     }
@@ -161,7 +162,10 @@ static int turn_on_spot(Session *s, float more)
     Player *p = &s->player;
     int32_t state = p->state;
     uint32_t frames;
-    int left = p->turn == PLAYER_TURN_LEFT;
+    int left = p->turn == PLAYER_TURN_LEFT || p->turn == PLAYER_TURN_FAST_LEFT;
+
+    if (p->turn >= PLAYER_TURN_FAST_LEFT)
+        more = TURN_FAST;
 
     if (p->turn == 0 || pm_anim_info(s, A_TURN, &frames) == NULL)
         return 0;
@@ -549,13 +553,13 @@ int player_take_stairs_ed(Session *s, uint32_t index)
 
 /* ------------------------------------------------------------------ */
 
-/* 0x45b750, the part for the keyboard. */
+/* 0x45b750, the buttons; stick.c has the ways. */
 void player_read_controls_ed(Session *s)
 {
     Player *p = &s->player;
     const uint8_t *held = s->game->controls;
     int32_t st = p->state, next = p->after_anim;
-    int climbing;
+    StickWhere w = STICK_FLOOR;
 
     p->turn = 0;
     p->buttons = 0;
@@ -574,16 +578,13 @@ void player_read_controls_ed(Session *s)
         p->momentum = PLAYER_STOP;
         return;
     }
-    climbing = (st >= ED_PLAYER_STAIRS && st <= ED_PLAYER_LADDER_OFF_FOOT) ||
-               (next >= ED_PLAYER_STAIRS && next <= ED_PLAYER_STAIR_TURNED) ||
-               (st == ED_PLAYER_ANIM_EASY && next >= ED_PLAYER_LADDER && next <= ED_PLAYER_LADDER_OFF_FOOT);
-    if (p->buttons & PLAYER_BUTTON_RUN)
-        p->momentum = st != ED_PLAYER_STOOD ? PLAYER_RUN : PLAYER_FORWARD;
-    else if (held[PCTRL_UP])
-        p->momentum = !(p->buttons & PLAYER_BUTTON_SIDESTEP) || climbing ? PLAYER_FORWARD : PLAYER_STOP;
-    else
-        p->momentum = held[PCTRL_DOWN] ? PLAYER_BACK : PLAYER_STOP;
-    p->turn = held[PCTRL_LEFT] ? PLAYER_TURN_LEFT : held[PCTRL_RIGHT] ? PLAYER_TURN_RIGHT : 0;
+    if ((st == ED_PLAYER_ANIM_EASY && next >= ED_PLAYER_LADDER && next <= ED_PLAYER_LADDER_OFF_FOOT) ||
+        (st >= ED_PLAYER_LADDER && st <= ED_PLAYER_LADDER_OFF_FOOT))
+        w = STICK_LADDER;
+    else if ((st >= ED_PLAYER_STAIRS && st <= ED_PLAYER_STAIR_TURNED) ||
+             (next >= ED_PLAYER_STAIRS && next <= ED_PLAYER_STAIR_TURNED))
+        w = st == ED_PLAYER_STAIR_STOOD ? STICK_STAIR_STOOD : STICK_STAIRS;
+    pm_read_ways(s, w, st == ED_PLAYER_INVENTORY || st == ED_PLAYER_MAP);
 }
 
 /* 0x457840: one cycle of the player's state machine. */
@@ -593,7 +594,7 @@ int player_gateway_ed(Session *s)
     int again;
 
     if (p->state < ED_PLAYER_INVENTORY || p->state > ED_PLAYER_DICE)
-        p->held_44 = p->held_48;
+        p->by_screen = s->game->options.screen_relative;
     player_read_controls_ed(s);
     for (;;) {
         switch (p->state) {

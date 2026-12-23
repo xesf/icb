@@ -118,7 +118,7 @@ Two oddities of In Cold Blood that we keep:
 ## Settings
 
 `MusicVolume`, `SpeechVolume` and `SfxVolume` (0 to 128) in
-`engine/icb.ini` or `engine/eldorado.ini`. Without a file we use the
+the settings file ([ini.md](../formats/ini.md)). Without a file we use the
 installed values: 100, 128 and 120.
 
 ## What differs

@@ -93,34 +93,11 @@ static void cluster_path(const Session *s, const char *name, char *out, size_t s
     snprintf(out, size, "%s/g/%s.clu", s->root, name);
 }
 
-/* --- settings -------------------------------------------------------- */
+/* --- volumes --------------------------------------------------------- */
 
-/* Part of 0x454b80: [Option Settings] in engine\icb.ini. */
-static void read_settings(Sound *snd, const char *path)
+void sound_init(Sound *snd)
 {
-    static const char *const key[3] = { "MusicVolume=", "SpeechVolume=", "SfxVolume=" };
-    int32_t *value[3];
-    char line[256];
-    FILE *f = fopen(path, "r");
-    int i;
-
-    if (f == NULL)
-        return;
-    value[0] = &snd->music_volume;
-    value[1] = &snd->speech_volume;
-    value[2] = &snd->effects_volume;
-    while (fgets(line, sizeof(line), f) != NULL)
-        for (i = 0; i < 3; i++)
-            if (strncmp(line, key[i], strlen(key[i])) == 0)
-                *value[i] = clamp((int32_t)strtol(line + strlen(key[i]), NULL, 10), 0, 128);
-    fclose(f);
-}
-
-void sound_init(Sound *snd, const char *root)
-{
-    static const char *const ini[] = { "engine/icb.ini", "engine/eldorado.ini", "__support/app/engine/icb.ini" };
     Mixer *mixer = snd->mixer;
-    char path[1024];
     size_t i;
 
     memset(snd, 0, sizeof(*snd));
@@ -128,14 +105,10 @@ void sound_init(Sound *snd, const char *root)
     for (i = 0; i < SOUND_MAX; i++)
         snd->effect[i].object = snd->effect[i].channel = -1;
     snd->master = 127;
-    /* As both games are installed. */
+    /* As both games are installed; options_read has the player's. */
     snd->music_volume = 100;
     snd->speech_volume = 128;
     snd->effects_volume = 120;
-    for (i = 0; root != NULL && i < sizeof(ini) / sizeof(ini[0]); i++) {
-        snprintf(path, sizeof(path), "%s/%s", root, ini[i]);
-        read_settings(snd, path);
-    }
     snd->ready = 1;
 }
 
@@ -744,6 +717,32 @@ void sound_fade_music(Session *s)
         return;
     snd->music.fade_ticks = FADE_TICKS;
     snd->music.fade_step = snd->music_volume / FADE_TICKS + 1;
+}
+
+/* Part of 0x44a760: the menu changed the volumes; the music, the line and
+ * the movie that play now take theirs at once. A movie has the music's. */
+void sound_volumes_changed(Sound *snd)
+{
+    snd->music.volume = decibels(snd->music_volume);
+    snd->speech.volume = decibels(snd->speech_volume);
+    if (snd->mixer == NULL)
+        return;
+    mixer_volume(snd->mixer, MIXER_MUSIC, snd->music.volume);
+    mixer_volume(snd->mixer, MIXER_SPEECH, snd->speech.volume);
+    mixer_stream_volume(snd->mixer, snd->music.volume);
+}
+
+/* 0x449d60 and 0x449db0, loaded by 0x449e00: the two sounds of the menus. */
+void sound_menu(Sound *snd, const char *root, int chose)
+{
+    char path[600];
+    uint32_t offset, size;
+
+    if (!snd->ready || snd->mixer == NULL)
+        return;
+    snprintf(path, sizeof(path), "%s/g/samples.clu", root);
+    if (find_file(path, hash_string(chose ? "options_choose.wav" : "options_select.wav"), &offset, &size))
+        mixer_play(snd->mixer, MIXER_MENU, read_part(path, offset, size), size, decibels(snd->effects_volume), 0);
 }
 
 /* 0x42ab60 and 0x42ac70 (0x483560, 0x483610), ED 0x434fb0 and 0x4350b0:

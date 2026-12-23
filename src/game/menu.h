@@ -2,7 +2,8 @@
 /**
  * menu.h
  *
- * The title screen, the pause menu, and the lists of saved games (the
+ * The title screen, the pause menu, the lists of saved games, the options
+ * and the extras (the
  * original's options manager, ICB 0x448350..0x44d8a0). See
  * docs/engine/menus.md.
  */
@@ -12,9 +13,12 @@
 #include "hud.h"
 #include "save.h"
 
-/* The original's numbers for them (options manager +380). */
+/* The original's numbers for them (options manager +380); In Cold Blood's
+ * for both games. */
 typedef enum {
-    MENU_PAUSE = 0, MENU_SAVE = 4, MENU_OVERWRITE = 5, MENU_LOAD = 6, MENU_QUIT = 8, MENU_TITLE = 9, MENU_EXIT = 19
+    MENU_PAUSE = 0, MENU_OPTIONS = 1, MENU_AUDIO = 2, MENU_VIDEO = 3, MENU_SAVE = 4, MENU_OVERWRITE = 5, MENU_LOAD = 6,
+    MENU_CONTROLS = 7, MENU_QUIT = 8, MENU_TITLE = 9, MENU_EXTRAS = 15, MENU_MOVIES = 16, MENU_PLAY = 17, MENU_EXIT = 19,
+    MENU_SLIDES = 24   /* ours: the original has a flag for it (+9596) */
 } MenuPage;
 
 /* What the menu asks of whoever runs it. */
@@ -25,9 +29,16 @@ typedef enum {
     MENU_NEW_GAME,
     MENU_TO_TITLE,     /* the game is left */
     MENU_LEAVE,        /* the program ends; or, over the game over screen, back to it */
-    MENU_BROKEN        /* a saved game was read but its session is not there */
+    MENU_BROKEN,       /* a saved game was read but its session is not there */
+    MENU_MOVIE,        /* show Menu.wanted, then the menu goes on */
+    MENU_CREDITS,      /* the same for the credits */
+    MENU_MISSION       /* play from the bookmark Menu.wanted */
 } MenuAnswer;
 
+#define MENU_FILMS     12     /* pictures of movies at once */
+#define MENU_FILM_BACK 12     /* the items after them */
+#define MENU_FILM_LEFT 13
+#define MENU_FILM_MORE 14
 #define MENU_ROWS 4    /* saved games shown at once */
 #define MENU_BACK 4    /* the item under them */
 
@@ -51,18 +62,34 @@ typedef struct {
     uint32_t    behind[640 * 480];         /* the same, darker */
     char        root[512];
     int         el_dorado;
+    GameState  *g;
+    const char *wanted;
+    /* What was pressed since the last frame, for the controls page; set
+     * by whoever runs the menu. 0, -1 and -1: nothing. */
+    int         key, button, axis;
+    int         waiting;       /* +1325: for a control's new key */
+    int         blink;         /* +1328: 0..9 while it waits */
+    int         arrows;        /* 0x9354d8: 0..13 */
+    int         second;        /* +1155, the other way round: the other half of the controls */
+    int         film;          /* +788: the movie of the first picture */
+    int         typed, idle;   /* 0x9354dc, 0x9354e0: letters of the page's secret word, and frames since */
+    const char *notice;        /* a line at the foot, for some frames */
+    int         notice_left;
+    int         slide, slide_step;   /* +9600, +9604 */
+    int         slide_shown;         /* which one is in `picture`, + 1 */
+    uint32_t    picture[640 * 480];
 } Menu;
 
 /* ICB 0x448350: over the picture on the screen. */
 void menu_open_pause(Menu *m, const Hud *h, GameState *g, const Session *s, const GameScript *gs,
                      const uint32_t *screen);
-void menu_open_title(Menu *m, const GameState *g, const char *root);
+void menu_open_title(Menu *m, GameState *g, const char *root);
 /* The saved games, from the game over screen; Back returns to it. */
-void menu_open_load(Menu *m, const GameState *g, const char *root, const uint32_t *screen);
+void menu_open_load(Menu *m, GameState *g, const char *root, const uint32_t *screen);
 /* A frame of it. */
 MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s);
 /* Escape: as Back, or No. */
 void menu_escape(Menu *m);
-void menu_draw(const Menu *m, const Hud *h, uint32_t *screen);
+void menu_draw(Menu *m, const Hud *h, uint32_t *screen);
 
 #endif

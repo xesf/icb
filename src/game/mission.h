@@ -39,6 +39,9 @@ void gamescript_close(GameScript *gs);
 /* ICB 0x4328d0, ED 0x43b5a0, over and over: carries commands out until
  * the game is to be played. s holds the session, if one is open. */
 MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer movie, void *user);
+/* The mission menu: to the line after "B <name>", with new globals. 0 if
+ * there is none. */
+int  gamescript_bookmark(GameScript *gs, GameState *g, const char *name);
 /* For a start in the middle: the script goes on after the command that
  * plays this mission (by its folder's name; a line with this session is
  * better than the first), with the globals set up to there. 0 if it is

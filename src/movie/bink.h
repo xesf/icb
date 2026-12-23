@@ -25,6 +25,7 @@ typedef struct {
 
 /* NULL, with a line on stderr, when it is not such a file. */
 Bink *bink_open(const char *path);
+Bink *bink_open_at(const char *path, uint32_t base);   /* one inside another file */
 void  bink_close(Bink *b);
 const BinkInfo *bink_info(const Bink *b);
 /* Decodes the next frame. 0 at the end, or when the file is damaged.

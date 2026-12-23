@@ -60,7 +60,7 @@ typedef struct {
     int32_t  fade_step;   /* +32: taken off each tick; 0: no fade */
 } SoundStream;
 
-typedef struct {
+typedef struct Sound {
     SoundEffect effect[SOUND_MAX];
     uint32_t    channels;         /* 0x93c91c: a bit for each in use */
     int32_t     master;           /* 0x4c222c: goes to its goal by 48 a cycle */
@@ -77,8 +77,12 @@ typedef struct {
 
 struct Session;
 
-/* The settings, from the .ini of the game folder where there is one. */
-void sound_init(Sound *snd, const char *root);
+/* With the volumes as installed; options_read has the player's. */
+void sound_init(Sound *snd);
+/* After music_volume and the others are changed: what plays now too. */
+void sound_volumes_changed(Sound *snd);
+/* A menu's sound: an item chosen, or only gone to. */
+void sound_menu(Sound *snd, const char *root, int chose);
 
 /* Object `id` starts an effect (by hash, or by name if that is 0) under
  * the name `name`. The offset is from the object, but for a prop the

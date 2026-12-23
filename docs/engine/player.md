@@ -24,19 +24,44 @@ last section says what El Dorado does differently.
 ## Controls
 
 Each control is held or not. They come to two values and a set of
-buttons (ICB `0x45c390`, the part for the keyboard; the joystick's is
-not done):
+buttons (ICB `0x45c390`, ED `0x45b750`; `stick.c`):
 
 - **Forward or back** (+20): 0 stop, 1 back, 2 forward, 3 run. The run
   key alone runs; from standing it starts as a walk.
-- **Turn** (+24): 1 left, 2 right.
+- **Turn** (+24): 1 left, 2 right. Standing, a joystick can also give 3
+  and 4: left and right, but 0.07 of a turn a frame on top of the turning
+  animation, not 0.01.
 - **Buttons** (+28): interact 1, attack 2, inventory 4, arm 8, Remora
   16, crouch 32, sidestep 64, run 128.
 
-The keys of the window are the defaults of the original's `icb.ini`: the
-arrows, Z run, X crouch, left Shift sidestep, Control interact, Alt arm,
-Space attack, Return inventory. The original has the Remora on Delete;
-here it is on Tab.
+The keys are those of the options ([menus.md](menus.md)). By default: the
+arrows, Z run, X crouch, left Shift sidestep, left Control interact, left
+Alt arm, Space attack, Return inventory, Delete the Remora. Not every
+keyboard has a Delete, so Tab works as well while the Remora is on it.
+
+### The joystick
+
+With one in use the arrow keys no longer move the player; the other keys
+still work. The stick gives x and y from -127 to 127, and 0 within 20 of
+the middle. Angles below are 4096 a turn.
+
+**Actor relative** (+44 is 0). Forward and back, left and right, as the
+keys. A standing player turns fast when the stick is more than 80 to a
+side. While running, the player always turns: to the left when x is below
+0, else to the right, also with the stick straight ahead. That is what the
+original does.
+
+**Screen relative** (+44 is 1). The player goes where the stick points on
+the screen. The goal is the stick's angle less the camera's pan (session
++130084). The player walks forward when within 113 of it (227 while
+walking, and always in El Dorado), turns when it is further off, and turns
+fast from 682. Running, the player turns from 341 on. With the sidestep
+button the stick means a step to that side, or back when it points more
+than 1536 away. On stairs and ladders it only tells up from down.
+
+In the inventory and on the Remora the stick is like four keys. +48 keeps
+the player's choice; +44 is set from it each cycle, and conversations and
+the inventory clear it.
 
 ## States (+8)
 

@@ -36,6 +36,7 @@
 #include "dice.h"
 #include "fade.h"
 #include "sound.h"
+#include "options.h"
 #include "micro.h"
 #include "../script/globals.h"
 #include "../gfx/model.h"
@@ -286,6 +287,14 @@ typedef struct {
     Bars             bars;                  /* ICB 0x921d28 +48 */
     int              el_dorado;             /* 0: In Cold Blood, 1: El Dorado */
     uint8_t          controls[PCTRL_COUNT];   /* held; set by whoever runs the game */
+    /* A joystick, set likewise: x to the right and y down, -127 to 127,
+     * 0 near the middle (0x415eb0). Its buttons are in controls. */
+    struct {
+        uint8_t there;
+        uint8_t on;          /* it is there, and the options say to use it */
+        int32_t x, y;
+    } stick;
+    Options          options;
     /* The mission (ICB 0x921a8c): a session to change to at the start of
      * the next frame (fn_change_session), and the door the player then
      * arrives by, which the new session's first cycle can ask about. */

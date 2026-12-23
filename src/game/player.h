@@ -69,6 +69,8 @@ enum {
 #define PLAYER_RUN        3
 #define PLAYER_TURN_LEFT  1
 #define PLAYER_TURN_RIGHT 2
+#define PLAYER_TURN_FAST_LEFT  3   /* standing, a joystick pushed far over */
+#define PLAYER_TURN_FAST_RIGHT 4
 
 #define PLAYER_STAIR_PLACES 40
 
@@ -101,10 +103,12 @@ typedef struct {
     int32_t  after_anim;       /* +12: the state after PLAYER_NEW_ANIM */
     int32_t  previous;         /* +16: the state to go back to (0x457710) */
     int32_t  momentum;         /* +20: PLAYER_STOP, _BACK, _FORWARD or _RUN */
-    int32_t  turn;             /* +24: 0, PLAYER_TURN_LEFT or _RIGHT */
+    int32_t  turn;             /* +24: 0, PLAYER_TURN_LEFT or _RIGHT; standing, with a joystick, also _FAST_* */
     uint32_t buttons;          /* +28: PLAYER_BUTTON_* held */
     int32_t  target;           /* +36: the object to interact with */
-    int32_t  held_44, held_48; /* +44, +48: input kept across cycles */
+    /* +44: the stick points where to go on the screen, this cycle. +48,
+     * what the player chose, is Options.screen_relative. */
+    uint8_t  by_screen;
     /* Set when a held button has been acted on, cleared when released,
      * so holding a button acts once. */
     uint8_t  latch_back;       /* +590: never set */

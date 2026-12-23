@@ -211,7 +211,9 @@ MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer
         case 'B':    /* a bookmark: a saved game or the mission menu goes to it */
         case 'C':    /* the number of the disc */
         case 'D':    /* turns the debug text on; in neither script */
+            break;
         case 'Z':    /* the menu gets its "extras" */
+            options_complete(&g->options);
             break;
         case 'G':
             globals_set(&g->globals, hash_string(a[0]), atoi(a[1]));
@@ -233,6 +235,7 @@ MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer
             game_load_globals(g, gs->root);
             break;
         case 'S':
+            options_saw_movie(&g->options, g->el_dorado, a[0]);
             show(movie, user, a[0], atoi(a[1]), NULL, 0);
             break;
         case 'T':    /* the credits: a text over a movie from this frame on */
@@ -245,6 +248,25 @@ MissionNext gamescript_run(GameScript *gs, GameState *g, Session *s, MoviePlayer
             break;
         }
     }
+}
+
+/* ICB 0x432790, ED 0x43b460. The script sets the globals as it runs on
+ * from there; only "demo" is kept. */
+int gamescript_bookmark(GameScript *gs, GameState *g, const char *name)
+{
+    char a[3][64];
+    int32_t demo;
+
+    if (gs->text == NULL)
+        return 0;
+    demo = globals_get(&g->globals, hash_string("demo"), "demo", 1);
+    game_load_globals(g, gs->root);
+    globals_set(&g->globals, hash_string("demo"), demo);
+    for (gs->at = 0; gs->text[gs->at];)
+        if (command(gs, a, words_of(gs->text[gs->at])) == 'B' && strcmp(a[0], name) == 0)
+            return 1;
+    gs->at = 0;
+    return 0;
 }
 
 int gamescript_seek(GameScript *gs, GameState *g, const char *mission_key, const char *session_key)

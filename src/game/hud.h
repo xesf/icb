@@ -48,6 +48,8 @@ void hud_open(Hud *h, const char *root);
 void hud_close(Hud *h);
 /* A picture or font of a/2dart by its path there; 0 if it is not there. */
 int  hud_open_art(const Hud *h, const char *name, Bitmap *b);
+/* Any item of a2dart, NULL if it is not there; *at: where in the file. */
+const uint8_t *hud_art_item(const Hud *h, const char *name, uint32_t *size, uint32_t *at);
 /* The menus: a text of the game (NULL if there is none of that name);
  * how high a letter and how wide a text is; a text at x, or in the middle
  * (-1); a box; and a page's title in its box. */

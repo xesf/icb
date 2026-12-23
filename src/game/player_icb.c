@@ -43,6 +43,7 @@ enum { W_NONE = 0, W_GUN = 1, W_CROUCHED = 2, W_CROUCHED_GUN = 3 };
 /* Pan a cycle, in turns (0x456210). */
 #define TURN_ARMED   0.02f   /* +64 */
 #define TURN_STOOD   0.01f   /* +68: added to the turning animation's */
+#define TURN_FAST    0.07f   /* +72 */
 #define TURN_WALK    0.02f   /* +76 */
 #define TURN_RUN     0.04f   /* +80 */
 #define TURN_CROUCH  0.01f   /* +84 */
@@ -260,7 +261,7 @@ static void menu_buttons(Session *s)
         icon_menu_open(s, icon_list_inventory, 1, 1);
         icon_menu_cycle(s);
         p->latch_inventory = 1;
-        p->held_44 = 0;
+        p->by_screen = 0;
         p->previous = p->state;
         p->state = PLAYER_INVENTORY;
         return;
@@ -272,7 +273,7 @@ static void menu_buttons(Session *s)
         p->state = PLAYER_REMORA;
         p->latch_remora = 1;
         p->latch_interact = 1;
-        p->held_44 = 0;
+        p->by_screen = 0;
         wake_doors(s);
         remora_open(s, REMORA_MOTION_SCAN);
         remora_cycle(s, p->momentum, p->turn, p->buttons);
@@ -307,7 +308,10 @@ static int turn_stood(Session *s, float more)
     Player *p = &s->player;
     int32_t state = p->state;
     uint32_t frames;
-    int left = p->turn == PLAYER_TURN_LEFT;
+    int left = p->turn == PLAYER_TURN_LEFT || p->turn == PLAYER_TURN_FAST_LEFT;
+
+    if (p->turn >= PLAYER_TURN_FAST_LEFT)
+        more = TURN_FAST;
 
     if (p->turn == 0 || pm_anim_info(s, A_TURN, &frames) == NULL)
         return 0;
@@ -954,7 +958,7 @@ int player_take_stairs(Session *s, uint32_t index)
 
 /* ------------------------------------------------------------------ */
 
-/* 0x45c390, the part for the keyboard. The controls can be held: what
+/* 0x45c390, the buttons; stick.c has the ways. The controls can be held: what
  * is new is up to the states. */
 void player_read_controls_icb(Session *s)
 {
@@ -967,7 +971,8 @@ void player_read_controls_icb(Session *s)
     Player *p = &s->player;
     const uint8_t *held = s->game->controls;
     int32_t st = p->state, next = p->after_anim;
-    int climbing, i;
+    StickWhere w = STICK_FLOOR;
+    int i;
 
     p->turn = 0;
     p->buttons = 0;
@@ -980,16 +985,12 @@ void player_read_controls_icb(Session *s)
         p->momentum = PLAYER_STOP;
         return;
     }
-    climbing = (st >= PLAYER_STAIRS && st <= PLAYER_LADDER_OFF_FOOT) ||
-               (next >= PLAYER_STAIRS && next <= PLAYER_STAIR_TURNED) ||
-               (st == PLAYER_ANIM_EASY && next >= PLAYER_LADDER && next <= PLAYER_LADDER_SLIDE);
-    if (p->buttons & PLAYER_BUTTON_RUN)
-        p->momentum = st != PLAYER_STOOD ? PLAYER_RUN : PLAYER_FORWARD;
-    else if (held[PCTRL_UP])
-        p->momentum = !(p->buttons & PLAYER_BUTTON_SIDESTEP) || climbing ? PLAYER_FORWARD : PLAYER_STOP;
-    else
-        p->momentum = held[PCTRL_DOWN] ? PLAYER_BACK : PLAYER_STOP;
-    p->turn = held[PCTRL_LEFT] ? PLAYER_TURN_LEFT : held[PCTRL_RIGHT] ? PLAYER_TURN_RIGHT : 0;
+    if ((st == PLAYER_ANIM_EASY && next >= PLAYER_LADDER && next <= PLAYER_LADDER_SLIDE) ||
+        (st >= PLAYER_LADDER && st <= PLAYER_LADDER_OFF_FOOT))
+        w = STICK_LADDER;
+    else if ((st >= PLAYER_STAIRS && st <= PLAYER_STAIR_TURNED) || (next >= PLAYER_STAIRS && next <= PLAYER_STAIR_TURNED))
+        w = st == PLAYER_STAIR_STOOD ? STICK_STAIR_STOOD : STICK_STAIRS;
+    pm_read_ways(s, w, st == PLAYER_INVENTORY || st == PLAYER_REMORA);
 }
 
 /* 0x456e90: one cycle of the player's state machine. */
@@ -1058,7 +1059,7 @@ int player_gateway_icb(Session *s)
     int again;
 
     if (p->state != PLAYER_INVENTORY && p->state != PLAYER_REMORA)
-        p->held_44 = p->held_48;
+        p->by_screen = s->game->options.screen_relative;
     player_read_controls_icb(s);
     for (;;) {
         switch (p->state) {

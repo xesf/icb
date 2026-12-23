@@ -2,8 +2,8 @@
 /**
  * menu.c
  *
- * See menu.h. Positions, colours and texts are the original's. The
- * options, the extras and typing a save's name are not done.
+ * See menu.h. Positions, colours and texts are the original's. Typing a
+ * save's name and the character profiles are not done.
  */
 #include "menu.h"
 
@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "../core/hash.h"
+#include "../movie/bink.h"
 
 /* The items of the pages with a plain list, and where each is. */
 typedef struct { const char *text; int y; } Item;
@@ -21,16 +22,115 @@ static const Item pause_items[] = {
 static const Item title_items[] = {
     { "opt_newgame", 120 }, { "opt_loadgame", 140 }, { "opt_options", 160 }, { "opt_extras", 180 }, { "opt_exitgame", 220 }
 };
+/* ED 0x44d030: no extras; what it has of them is here. */
+static const Item title_items_ed[] = {
+    { "opt_newgame", 180 }, { "opt_loadgame", 200 }, { "opt_options", 220 }, { "opt_movies", 240 }, { "opt_credits", 260 },
+    { "opt_exitgame", 280 }
+};
+static const Item title_items_ed_completed[] = {
+    { "opt_newgame", 180 }, { "opt_loadgame", 200 }, { "opt_options", 220 }, { "opt_movies", 240 }, { "opt_playselect", 260 },
+    { "opt_exitgame", 280 }
+};
+static const Item options_items[] = {   /* 0x450ca0 */
+    { "opt_videosettings", 130 }, { "opt_audiosettings", 150 }, { "opt_controls", 170 }, { "opt_back", 205 }
+};
+static const Item extras_items[] = {    /* 0x44dcb0 */
+    { "opt_movies", 130 }, { "opt_slideshow", 150 }, { "opt_playselect", 170 }, { "opt_profiles", 190 },
+    { "opt_credits", 210 }, { "opt_back", 240 }
+};
+static const Item play_items[] = {      /* 0x44dee0 */
+    { "opt_investigatemine", 130 }, { "opt_securityhq", 150 }, { "opt_landtrain", 170 }, { "opt_containment", 190 },
+    { "opt_refinery", 210 }, { "opt_mainlandbase", 230 }, { "opt_islandbase", 250 }, { "opt_escape", 270 },
+    { "opt_submarine", 290 }, { "opt_back", 330 }
+};
+static const Item play_items_ed[] = {   /* ED 0x451280 */
+    { "opt_spain", 130 }, { "opt_ship", 150 }, { "opt_jungle", 170 }, { "opt_eldorado", 190 }, { "opt_back", 230 }
+};
+/* The bookmarks of the game script they go to. */
+static const char *const bookmarks[] = {
+    "m01_investigate_mine", "m02_security_hq", "m03_land_train", "m04_raid_on_containment", "m05_sabotage_refinery",
+    "m07_mainland_base", "m08_entering_island_base", "m09_escape_island_base", "m10_submarine"
+};
+static const char *const bookmarks_ed[] = { "m01_spain", "m02_ship", "m03_jungle", "m04_in_el_dorado" };
+
 enum { PAUSE_CONTINUE, PAUSE_SAVE, PAUSE_LOAD, PAUSE_OPTIONS, PAUSE_QUIT };
 enum { TITLE_NEW, TITLE_LOAD, TITLE_OPTIONS, TITLE_EXTRAS, TITLE_EXIT };
+enum { TITLE_ED_MOVIES = 3, TITLE_ED_CREDITS, TITLE_ED_EXIT };
+enum { OPTIONS_VIDEO, OPTIONS_AUDIO, OPTIONS_CONTROLS, OPTIONS_BACK };
+enum { EXTRAS_MOVIES, EXTRAS_SLIDES, EXTRAS_PLAY, EXTRAS_PROFILES, EXTRAS_CREDITS, EXTRAS_BACK };
+enum { AUDIO_MUSIC, AUDIO_SPEECH, AUDIO_EFFECTS, AUDIO_BACK, AUDIO_ITEMS };
+/* The original has two more, the shadows and the most frames a second,
+ * after a secret word. */
+enum { VIDEO_SUBTITLES, VIDEO_TINTS, VIDEO_BACK, VIDEO_ITEMS };
+enum { CONTROLS_DEVICE, CONTROLS_METHOD, CONTROLS_FIRST };   /* the controls, defaults and back follow */
+
+#define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
+
+/* The items of a page that is only a list of them; NULL for the others. */
+static const Item *items_of(const Menu *m, int *n)
+{
+    switch (m->page) {
+    case MENU_PAUSE:   *n = COUNT(pause_items);   return pause_items;
+    case MENU_OPTIONS: *n = COUNT(options_items); return options_items;
+    case MENU_EXTRAS:  *n = COUNT(extras_items);  return extras_items;
+    case MENU_PLAY:
+        *n = m->el_dorado ? COUNT(play_items_ed) : COUNT(play_items);
+        return m->el_dorado ? play_items_ed : play_items;
+    case MENU_TITLE:
+        *n = m->el_dorado ? COUNT(title_items_ed) : COUNT(title_items);
+        return !m->el_dorado ? title_items : m->g->options.completed ? title_items_ed_completed : title_items_ed;
+    default:
+        return NULL;
+    }
+}
+
+/* The controls page has them in two halves (0x450340, ED 0x451fb0). */
+static const uint8_t half_icb[2][7] = {
+    { PCTRL_UP, PCTRL_DOWN, PCTRL_LEFT, PCTRL_RIGHT, PCTRL_RUN, PCTRL_SIDESTEP, OPTION_CONTROLS },
+    { PCTRL_CROUCH, PCTRL_INTERACT, PCTRL_ARM, PCTRL_ATTACK, PCTRL_INVENTORY, PCTRL_REMORA, OPTION_PAUSE }
+};
+static const uint8_t half_ed[2][5] = {
+    { PCTRL_UP, PCTRL_DOWN, PCTRL_LEFT, PCTRL_RIGHT, PCTRL_RUN },
+    { PCTRL_SIDESTEP, PCTRL_CROUCH, PCTRL_INTERACT, PCTRL_INVENTORY, OPTION_PAUSE }
+};
+
+static int halves(const Menu *m) { return m->el_dorado ? 5 : 7; }
+
+/* The control of the page's row, or OPTION_CONTROLS. */
+static int control_at(const Menu *m, int row)
+{
+    if (row < 0 || row >= halves(m))
+        return OPTION_CONTROLS;
+    return m->el_dorado ? half_ed[m->second][row] : half_icb[m->second][row];
+}
 
 static int can_choose(const Menu *m, int item)
 {
     if (m->page == MENU_PAUSE)
-        return item != PAUSE_OPTIONS && (item != PAUSE_SAVE || m->can_save);
-    if (m->page == MENU_TITLE)
-        return item != TITLE_OPTIONS && item != TITLE_EXTRAS;
+        return item != PAUSE_SAVE || m->can_save;
+    if (m->page == MENU_EXTRAS && item == EXTRAS_PROFILES)
+        return 0;
+    if (m->page == MENU_EXTRAS && (item == EXTRAS_SLIDES || item == EXTRAS_PLAY))
+        return m->g->options.completed;
+    if (m->page == MENU_CONTROLS && item >= CONTROLS_FIRST && item < CONTROLS_FIRST + halves(m))
+        return control_at(m, item - CONTROLS_FIRST) != OPTION_CONTROLS;
     return 1;
+}
+
+/* How many items up and down go round. */
+static int items_on(const Menu *m)
+{
+    int n;
+
+    if (items_of(m, &n) != NULL)
+        return n;
+    switch (m->page) {
+    case MENU_AUDIO:    return AUDIO_ITEMS;
+    case MENU_VIDEO:    return VIDEO_ITEMS;
+    case MENU_CONTROLS: return CONTROLS_FIRST + halves(m) + 2;
+    case MENU_SAVE: case MENU_LOAD: return MENU_ROWS + 1;
+    default:            return 2;
+    }
 }
 
 static void open_page(Menu *m, MenuPage page, int item)
@@ -60,7 +160,7 @@ static void open_list(Menu *m, MenuPage page)
 }
 
 /* 0x4524f0: the picture behind the menu is 80 darker. */
-static void open_menu(Menu *m, const GameState *g, const char *root, const uint32_t *screen, MenuPage page)
+static void open_menu(Menu *m, GameState *g, const char *root, const uint32_t *screen, MenuPage page)
 {
     int i, k;
 
@@ -68,6 +168,8 @@ static void open_menu(Menu *m, const GameState *g, const char *root, const uint3
     m->up = 1;
     m->home = page;
     m->held = 1;
+    m->g = g;
+    m->button = m->axis = -1;
     m->el_dorado = g->el_dorado;
     snprintf(m->root, sizeof(m->root), "%s", root);
     for (i = 0; i < 640 * 480; i++) {
@@ -125,12 +227,12 @@ void menu_open_pause(Menu *m, const Hud *h, GameState *g, const Session *s, cons
     m->can_save = s->player.moved && gs->mission[0];
 }
 
-void menu_open_title(Menu *m, const GameState *g, const char *root)
+void menu_open_title(Menu *m, GameState *g, const char *root)
 {
     open_menu(m, g, root, NULL, MENU_TITLE);
 }
 
-void menu_open_load(Menu *m, const GameState *g, const char *root, const uint32_t *screen)
+void menu_open_load(Menu *m, GameState *g, const char *root, const uint32_t *screen)
 {
     open_menu(m, g, root, screen, MENU_LOAD);
     m->over = 1;
@@ -154,6 +256,202 @@ static void write_slot(Menu *m, GameScript *gs, GameState *g, Session *s)
     open_page(m, MENU_SAVE, MENU_BACK);
 }
 
+/* Back from the options: they are kept. */
+static void options_over(Menu *m)
+{
+    options_write(&m->g->options, &m->g->sound, m->root, m->el_dorado);
+    open_page(m, m->home, m->home == MENU_TITLE ? (int)TITLE_OPTIONS : (int)PAUSE_OPTIONS);
+}
+
+/* 0x44a760 for what is on or off. */
+static void turn_over(Menu *m)
+{
+    Options *o = &m->g->options;
+
+    if (m->page == MENU_VIDEO) {
+        if (m->item == VIDEO_SUBTITLES)
+            o->subtitles = !o->subtitles;
+        else if (m->item == VIDEO_TINTS)
+            o->see_through = !o->see_through;
+        return;
+    }
+    if (m->item == CONTROLS_DEVICE) {
+        if (!o->joystick && m->g->stick.there) {
+            options_default_pad(o);
+            o->joystick = 1;
+        } else {
+            options_default_keys(o);
+            o->joystick = o->screen_relative = 0;
+        }
+    } else if (m->item == CONTROLS_METHOD) {
+        o->screen_relative = o->joystick && !o->screen_relative;
+    } else if (m->item < CONTROLS_FIRST + halves(m)) {
+        m->second = !m->second;
+        if (!can_choose(m, m->item))
+            m->item--;
+    }
+}
+
+/* The controls page. A control loses its key, and waits for another. */
+static void choose_control(Menu *m)
+{
+    Options *o = &m->g->options;
+    int c = control_at(m, m->item - CONTROLS_FIRST);
+
+    if (c < OPTION_CONTROLS) {
+        o->key[c] = 0;
+        o->pad[c] = PAD_NONE;
+        m->waiting = 1;
+        m->blink = 0;
+        m->held = 1;
+    } else if (m->item == CONTROLS_FIRST + halves(m)) {
+        if (o->joystick)
+            options_default_pad(o);
+        else
+            options_default_keys(o);
+    } else if (m->item > CONTROLS_FIRST + halves(m)) {
+        open_page(m, MENU_OPTIONS, OPTIONS_CONTROLS);
+    }
+}
+
+/* 0x44f6a0, ED 0x451410: the key or button pressed is the control's, and
+ * no other's. The key of the pause cannot be taken. */
+static void take_control(Menu *m)
+{
+    Options *o = &m->g->options;
+    int c = control_at(m, m->item - CONTROLS_FIRST), i;
+    int way = c <= PCTRL_RIGHT;
+
+    if (m->held) {   /* until what chose it is let go */
+        m->held = m->key || m->button >= 0;
+        return;
+    }
+    if (o->joystick && (way ? m->axis >= 0 : m->button >= 0)) {
+        int first = way ? 0 : PCTRL_RIGHT + 1, last = way ? (int)PCTRL_RIGHT : OPTION_CONTROLS - 1;
+        int v = way ? m->axis : m->button;
+
+        for (i = first; i <= last; i++)
+            if (o->pad[i] == v)
+                o->pad[i] = PAD_NONE;
+        o->pad[c] = (uint8_t)v;
+    } else if (options_key_name(m->key) && !(o->joystick && way) && m->key != o->key[OPTION_PAUSE]) {
+        for (i = 0; i < OPTION_CONTROLS; i++)
+            if (o->key[i] == m->key)
+                o->key[i] = 0;
+        o->key[c] = (uint8_t)m->key;
+    } else {
+        m->blink = (m->blink + 1) % 10;
+        return;
+    }
+    m->waiting = m->blink = 0;
+    m->held = 1;
+}
+
+/* The first movie of the next page, or of this one if there is no more. */
+static int next_films(const Menu *m)
+{
+    return m->film + MENU_FILMS < options_movie_count(m->el_dorado) ? m->film + MENU_FILMS : m->film;
+}
+
+static void open_films(Menu *m)
+{
+    open_page(m, MENU_MOVIES, 0);
+    if (m->el_dorado)   /* ED 0x44bea0: the introduction is there from the start */
+        m->g->options.seen[0] = 1;
+}
+
+static MenuAnswer choose_film(Menu *m)
+{
+    if (m->item == MENU_FILM_BACK) {
+        if (m->el_dorado)
+            open_page(m, MENU_TITLE, TITLE_ED_MOVIES);
+        else
+            open_page(m, MENU_EXTRAS, EXTRAS_MOVIES);
+    } else if (m->item == MENU_FILM_LEFT) {
+        m->film -= m->film ? MENU_FILMS : 0;
+    } else if (m->item == MENU_FILM_MORE) {
+        m->film = next_films(m);
+    } else if (m->g->options.seen[m->film + m->item]) {
+        m->wanted = options_movie(m->el_dorado, m->film + m->item);
+        return MENU_MOVIE;
+    }
+    return MENU_NOTHING;
+}
+
+/* 0x449ff0 and 0x44a760, page 16. */
+static void move_film(Menu *m, int up, int down, int left, int right)
+{
+    int i = m->item, to = i;
+
+    if (up || down) {
+        if (i > MENU_FILM_BACK)
+            return;
+        if (down)
+            to = i > 7 ? MENU_FILM_BACK : i + 4;
+        else if (i >= 4)
+            to = i == MENU_FILM_BACK ? 9 : i - 4;
+    } else if (i == MENU_FILM_BACK) {
+        return;
+    } else if (right) {
+        if (i == MENU_FILM_MORE || (i != MENU_FILM_LEFT && (i & 3) == 3)) {
+            if (next_films(m) != m->film) {
+                m->item = MENU_FILM_MORE;
+                m->film = next_films(m);
+            }
+            return;
+        }
+        to = i == MENU_FILM_LEFT ? 4 : i + 1;
+    } else if (left) {
+        if (i == MENU_FILM_LEFT || (i != MENU_FILM_MORE && (i & 3) == 0)) {
+            if (m->film) {
+                m->item = MENU_FILM_LEFT;
+                m->film -= MENU_FILMS;
+            }
+            return;
+        }
+        to = i == MENU_FILM_MORE ? 7 : i - 1;
+    }
+    if (to >= MENU_FILM_BACK || m->film + to < options_movie_count(m->el_dorado))
+        m->item = to;
+}
+
+static MenuAnswer play_mission(Menu *m)
+{
+    if (m->item < (m->el_dorado ? COUNT(bookmarks_ed) : COUNT(bookmarks))) {
+        m->wanted = m->el_dorado ? bookmarks_ed[m->item] : bookmarks[m->item];
+        return MENU_MISSION;
+    }
+    if (m->el_dorado)
+        open_page(m, MENU_TITLE, TITLE_ED_CREDITS);
+    else
+        open_page(m, MENU_EXTRAS, EXTRAS_PLAY);
+    return MENU_NOTHING;
+}
+
+static MenuAnswer choose_on_title(Menu *m)
+{
+    switch (m->item) {
+    case TITLE_NEW:     return MENU_NEW_GAME;
+    case TITLE_LOAD:    open_list(m, MENU_LOAD); return MENU_NOTHING;
+    case TITLE_OPTIONS: open_page(m, MENU_OPTIONS, OPTIONS_VIDEO); return MENU_NOTHING;
+    }
+    if (!m->el_dorado) {
+        if (m->item == TITLE_EXTRAS)
+            open_page(m, MENU_EXTRAS, EXTRAS_MOVIES);
+        else
+            open_page(m, MENU_EXIT, 1);
+    } else if (m->item == TITLE_ED_MOVIES) {
+        open_films(m);
+    } else if (m->item == TITLE_ED_EXIT) {
+        open_page(m, MENU_EXIT, 1);
+    } else if (m->g->options.completed) {
+        open_page(m, MENU_PLAY, 0);
+    } else {
+        return MENU_CREDITS;
+    }
+    return MENU_NOTHING;
+}
+
 /* 0x44b6f0: an item is chosen. */
 static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
 {
@@ -165,15 +463,45 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
         case PAUSE_CONTINUE: return MENU_CONTINUE;
         case PAUSE_SAVE:     open_list(m, MENU_SAVE); break;
         case PAUSE_LOAD:     open_list(m, MENU_LOAD); break;
+        case PAUSE_OPTIONS:  open_page(m, MENU_OPTIONS, OPTIONS_VIDEO); break;
         case PAUSE_QUIT:     open_page(m, MENU_QUIT, 1); break;
         }
         break;
     case MENU_TITLE:
+        return choose_on_title(m);
+    case MENU_OPTIONS:
         switch (m->item) {
-        case TITLE_NEW:  return MENU_NEW_GAME;
-        case TITLE_LOAD: open_list(m, MENU_LOAD); break;
-        case TITLE_EXIT: open_page(m, MENU_EXIT, 1); break;
+        case OPTIONS_VIDEO:    open_page(m, MENU_VIDEO, 0); break;
+        case OPTIONS_AUDIO:    open_page(m, MENU_AUDIO, 0); break;
+        case OPTIONS_CONTROLS: open_page(m, MENU_CONTROLS, 0); m->second = 0; break;
+        default:               options_over(m);
         }
+        break;
+    case MENU_AUDIO:
+        if (m->item == AUDIO_BACK)
+            open_page(m, MENU_OPTIONS, OPTIONS_AUDIO);
+        break;
+    case MENU_VIDEO:
+        if (m->item == VIDEO_BACK)
+            open_page(m, MENU_OPTIONS, OPTIONS_VIDEO);
+        break;
+    case MENU_CONTROLS:
+        choose_control(m);
+        break;
+    case MENU_EXTRAS:
+        switch (m->item) {
+        case EXTRAS_MOVIES:  open_films(m); break;
+        case EXTRAS_SLIDES:  open_page(m, MENU_SLIDES, 0); m->slide = m->slide_step = m->slide_shown = 0; break;
+        case EXTRAS_PLAY:    open_page(m, MENU_PLAY, 0); break;
+        case EXTRAS_CREDITS: return MENU_CREDITS;
+        case EXTRAS_BACK:    open_page(m, MENU_TITLE, TITLE_EXTRAS); break;
+        }
+        break;
+    case MENU_MOVIES:
+        return choose_film(m);
+    case MENU_PLAY:
+        return play_mission(m);
+    case MENU_SLIDES:
         break;
     case MENU_SAVE:
         if (m->item == MENU_BACK) {
@@ -216,7 +544,7 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
     case MENU_EXIT:
         if (m->item == 0)
             return MENU_LEAVE;
-        open_page(m, MENU_TITLE, TITLE_EXIT);
+        open_page(m, MENU_TITLE, m->el_dorado ? (int)TITLE_ED_EXIT : (int)TITLE_EXIT);
         break;
     }
     return MENU_NOTHING;
@@ -225,7 +553,7 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
 /* 0x449ff0: up and down go round, past what cannot be chosen. */
 static void move(Menu *m, int down)
 {
-    int n = m->page == MENU_OVERWRITE || m->page == MENU_QUIT || m->page == MENU_EXIT ? 2 : 5;
+    int n = items_on(m);
 
     do
         m->item = (m->item + (down ? 1 : n - 1)) % n;
@@ -234,6 +562,8 @@ static void move(Menu *m, int down)
 
 void menu_escape(Menu *m)
 {
+    if (m->waiting)
+        return;
     switch (m->page) {
     case MENU_PAUSE:
         m->item = PAUSE_CONTINUE;
@@ -244,16 +574,82 @@ void menu_escape(Menu *m)
     case MENU_OVERWRITE: case MENU_QUIT: case MENU_EXIT:
         m->item = 1;
         break;
-    case MENU_TITLE:
-        m->item = TITLE_EXIT;
+    case MENU_MOVIES:
+        m->item = MENU_FILM_BACK;
+        break;
+    case MENU_SLIDES:
+        open_page(m, MENU_EXTRAS, EXTRAS_SLIDES);
+        return;
+    default:   /* Exit Game, or Back */
+        m->item = items_on(m) - 1;
         break;
     }
     m->escape = 1;
 }
 
-MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
+/* Parts of 0x452e30: words typed on two pages, for who knows them. */
+static void secret_word(Menu *m)
 {
-    const uint8_t *c = g->controls;
+    static const uint8_t test_breakdown[] = { 0x14, 0x12, 0x1F, 0x14, 0x30, 0x13, 0x12, 0x1E, 0x25, 0x20, 0x18, 0x11, 0x31 };
+    static const uint8_t ca5248[] = { 0x2E, 0x1E, 0x06, 0x03, 0x05, 0x09 };
+    const uint8_t *word = m->page == MENU_TITLE ? test_breakdown : ca5248;
+    int n = m->page == MENU_TITLE ? COUNT(test_breakdown) : COUNT(ca5248);
+
+    if (m->notice_left && --m->notice_left == 0)
+        m->notice = NULL;
+    if ((m->page != MENU_TITLE && m->page != MENU_EXTRAS) || ++m->idle == 20)
+        m->typed = m->idle = 0;
+    if ((m->page != MENU_TITLE && m->page != MENU_EXTRAS) || m->key != word[m->typed])
+        return;
+    m->idle = 0;
+    if (++m->typed < n)
+        return;
+    m->typed = 0;
+    m->notice_left = 14;
+    if (m->page == MENU_TITLE) {
+        memset(m->g->options.seen, 1, sizeof(m->g->options.seen));
+        m->notice = "Movies visible";
+    } else {
+        m->g->options.completed = 1;
+        m->notice = "Extras unlocked";
+    }
+    m->g->options.changed = 1;
+}
+
+/* 0x4535c0: 30 steps from one slide to the next. */
+static void turn_slides(Menu *m, int left, int right)
+{
+    if (m->slide_step == 0) {
+        if (!left && !right)
+            m->held = 0;
+        else if (!m->held)
+            m->slide_step = left ? -30 : 30;
+        if (m->slide_step)
+            m->held = 1;
+        return;
+    }
+    if (m->slide_step == 1)
+        m->slide++;   /* menu_draw goes round when there is no such slide */
+    else if (m->slide_step == -1)
+        m->slide--;
+    m->slide_step += m->slide_step < 0 ? 1 : -1;
+}
+
+static void change_volume(Menu *m, int up)
+{
+    Sound *snd = &m->g->sound;
+    int32_t *v = m->item == AUDIO_MUSIC ? &snd->music_volume
+               : m->item == AUDIO_SPEECH ? &snd->speech_volume : &snd->effects_volume;
+
+    if (up ? *v < 128 : *v > 0)
+        *v += up ? 1 : -1;
+    sound_volumes_changed(snd);
+}
+
+/* What the keys do; the answer. */
+static MenuAnswer pressed(Menu *m, GameScript *gs, Session *s)
+{
+    const uint8_t *c = m->g->controls;
     int list = m->page == MENU_SAVE || m->page == MENU_LOAD;
     int ask = m->page == MENU_OVERWRITE || m->page == MENU_QUIT || m->page == MENU_EXIT;
     int up = c[PCTRL_UP], down = c[PCTRL_DOWN], left = c[PCTRL_LEFT], right = c[PCTRL_RIGHT];
@@ -261,7 +657,15 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
 
     if (m->escape) {
         m->escape = 0;
-        return choose(m, gs, g, s);
+        return choose(m, gs, m->g, s);
+    }
+    if (m->page == MENU_SLIDES) {
+        turn_slides(m, left, right);
+        return MENU_NOTHING;
+    }
+    if (m->page == MENU_AUDIO && m->item != AUDIO_BACK && !up && !down && !chosen && (left || right)) {
+        change_volume(m, right);   /* for as long as it is held */
+        return MENU_NOTHING;
     }
     if (!up && !down && !left && !right && !chosen) {
         m->held = 0;
@@ -271,8 +675,10 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
         return MENU_NOTHING;
     m->held = 1;
     if (chosen)
-        return choose(m, gs, g, s);
-    if (list && (left || right)) {
+        return choose(m, gs, m->g, s);
+    if (m->page == MENU_MOVIES) {
+        move_film(m, up, down, left, right);
+    } else if (list && (left || right)) {
         int first = m->first + (right ? MENU_ROWS : -MENU_ROWS);
 
         if (first >= 0 && first + MENU_ROWS <= SAVE_SLOTS) {
@@ -283,8 +689,32 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
         move(m, down);
     } else if (ask) {
         move(m, right);
+    } else if (m->page == MENU_VIDEO || m->page == MENU_CONTROLS) {
+        turn_over(m);
     }
     return MENU_NOTHING;
+}
+
+MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
+{
+    MenuPage page = m->page;
+    int item = m->item, first = m->first, film = m->film, second = m->second, waited = m->waiting;
+    Options before = g->options;
+    MenuAnswer a = MENU_NOTHING;
+
+    m->g = g;
+    m->arrows = (m->arrows + 1) % 14;
+    secret_word(m);
+    if (m->waiting)
+        take_control(m);
+    else
+        a = pressed(m, gs, s);
+    if (a != MENU_NOTHING || m->page != page || m->first != first || m->film != film || m->second != second ||
+        m->waiting != waited || memcmp(&before, &g->options, sizeof(before)) != 0)
+        sound_menu(&g->sound, m->root, 1);
+    else if (m->item != item)
+        sound_menu(&g->sound, m->root, 0);
+    return a;
 }
 
 /* --- drawing ---------------------------------------------------------- */
@@ -298,9 +728,9 @@ static void draw_items(const Menu *m, const Hud *h, uint32_t *screen, const Item
                       m->item == i ? HUD_RED : can_choose(m, i) ? HUD_WHITE : HUD_GREY);
 }
 
-/* 0x447f60: the box round a list, about (320, 180): two lines, as wide as
- * the widest item and 30. */
-static void draw_frame(const Hud *h, uint32_t *screen, const Item *item, int n)
+/* 0x447f60: the box round a list, about (320, 180), El Dorado's title
+ * about (320, 240): two lines, as wide as the widest item and 30. */
+static void draw_frame(const Hud *h, uint32_t *screen, const Item *item, int n, int middle)
 {
     int i, w = 0, high = 5 * (hud_menu_height(h) + 10), x0, x1, y0, y1;
 
@@ -311,7 +741,7 @@ static void draw_frame(const Hud *h, uint32_t *screen, const Item *item, int n)
             w = t;
     }
     w += 30;
-    x0 = 320 - w / 2, x1 = 320 + w / 2, y0 = 180 - high / 2, y1 = 180 + high / 2;
+    x0 = 320 - w / 2, x1 = 320 + w / 2, y0 = middle - high / 2, y1 = middle + high / 2;
     hud_menu_box(screen, x0, y0, x1 - x0, y1 - y0, 0);
 }
 
@@ -365,16 +795,287 @@ static void draw_question(const Menu *m, const Hud *h, uint32_t *screen, const c
     hud_menu_text(h, screen, hud_text(h, "opt_no"), 330, 172, m->item == 1 ? HUD_RED : HUD_WHITE);
 }
 
-void menu_draw(const Menu *m, const Hud *h, uint32_t *screen)
+static void fill(uint32_t *screen, int x0, int y0, int x1, int y1, uint32_t colour)
 {
+    int x, y;
+
+    for (y = y0; y < y1; y++)
+        for (x = x0; x < x1; x++)
+            screen[y * 640 + x] = colour;
+}
+
+/* A label that ends at x, and what it is set to after it. */
+static void draw_pair(const Hud *h, uint32_t *screen, int x, int y, const char *label, HudShade shade, const char *value,
+                      HudShade value_shade)
+{
+    hud_menu_text(h, screen, label, x - hud_menu_width(h, label), y, shade);
+    if (value)
+        hud_menu_text(h, screen, value, x + (x == 310 ? 10 : 5), y, value_shade);
+}
+
+/* 0x450df0 */
+static void draw_audio(const Menu *m, const Hud *h, uint32_t *screen)
+{
+    static const char *const label[3] = { "opt_musicvolume", "opt_speechvolume", "opt_sfxvolume" };
+    const Sound *snd = &m->g->sound;
+    int32_t volume[3];
+    int i;
+
+    volume[0] = snd->music_volume;
+    volume[1] = snd->speech_volume;
+    volume[2] = snd->effects_volume;
+    hud_menu_title(h, screen, "opt_audiosettings", 80);
+    for (i = 0; i < 3; i++) {
+        int y = 140 + 35 * i;
+
+        fill(screen, 323, y + 3, 447, y + 17, 0xFF172B4Eu);
+        if (volume[i] > 2)
+            fill(screen, 322, y + 2, volume[i] + 320, y + 18, 0xFFFEFEFEu);
+        hud_menu_box(screen, 320, y, 129, 19, m->item == i);
+        draw_pair(h, screen, 310, y, hud_text(h, label[i]), m->item == i ? HUD_RED : HUD_WHITE, NULL, HUD_WHITE);
+    }
+    hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 255, m->item == AUDIO_BACK ? HUD_RED : HUD_WHITE);
+}
+
+/* 0x451170 */
+static void draw_video(const Menu *m, const Hud *h, uint32_t *screen)
+{
+    const Options *o = &m->g->options;
+
+    hud_menu_title(h, screen, "opt_videosettings", 80);
+    draw_pair(h, screen, 310, 130, hud_text(h, "opt_subtitles"), m->item == VIDEO_SUBTITLES ? HUD_RED : HUD_WHITE,
+              hud_text(h, o->subtitles ? "opt_on" : "opt_off"), HUD_WHITE);
+    draw_pair(h, screen, 310, 150, hud_text(h, "opt_semitransparency"), m->item == VIDEO_TINTS ? HUD_RED : HUD_WHITE,
+              hud_text(h, o->see_through ? "opt_on" : "opt_off"), HUD_WHITE);
+    hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 195, m->item == VIDEO_BACK ? HUD_RED : HUD_WHITE);
+}
+
+/* What the control is for, its words put in lines 170 wide. */
+static void draw_control_info(const Hud *h, uint32_t *screen, const char *control, int x, int y)
+{
+    char name[40], word[64];
+    const char *text;
+    int at = x;
+
+    hud_menu_text(h, screen, hud_text(h, "opt_info"), x, y, HUD_GREY);
+    y += 20;
+    snprintf(name, sizeof(name), "opt_%sinfo", control);
+    if ((text = hud_text(h, name)) == NULL)
+        return;
+    while (*text && y <= 430) {
+        size_t n = strcspn(text, " ");
+
+        snprintf(word, sizeof(word), "%.*s", (int)(n < sizeof(word) ? n : sizeof(word) - 1), text);
+        if (at > x && at + hud_menu_width(h, word) > x + 170) {
+            at = x;
+            y += 20;
+        }
+        if (word[0]) {
+            hud_menu_text(h, screen, word, at, y, HUD_GREY);
+            at += hud_menu_width(h, word) + 5;
+        }
+        text += n;
+        text += strspn(text, " ");
+    }
+}
+
+/* 0x44fcc0 and 0x450340, ED 0x451960 and 0x451fb0. The original also has
+ * the player at the right, doing it. */
+static void draw_controls(const Menu *m, const Hud *h, uint32_t *screen)
+{
+    static const struct { const char *text, *to_screen, *info; } label[OPTION_CONTROLS] = {
+        { "opt_forwards", "opt_up", "up" },        { "opt_backwards", "opt_down", "down" },
+        { "opt_turnleft", "opt_left", "left" },    { "opt_turnright", "opt_right", "right" },
+        { "opt_sidestep", NULL, "sidestep" },      { "opt_run", NULL, "run" },
+        { "opt_crouch", NULL, "crouch" },          { "opt_interact", NULL, "interact" },
+        { "opt_arm", NULL, "arm" },                { "opt_attack", NULL, "attack" },
+        { "opt_inventory", NULL, "inventory" },    { "opt_remora", NULL, "remora" },
+        { "opt_pause", NULL, "pause" }
+    };
+    const Options *o = &m->g->options;
+    int a = hud_menu_width(h, hud_text(h, "opt_controlmethod")), b = hud_menu_width(h, hud_text(h, "opt_turnright"));
+    int x = (a > b ? a : b) + 15, y0 = m->el_dorado ? 205 : 192, n = halves(m), i;
+    int step = m->el_dorado || !m->second ? 24 : 21, c = control_at(m, m->item - CONTROLS_FIRST);
+
+    hud_menu_title(h, screen, "opt_controls", 80);
+    draw_pair(h, screen, x, 130, hud_text(h, "opt_device"), m->item == CONTROLS_DEVICE ? HUD_RED : HUD_WHITE,
+              o->joystick ? "Joystick" : hud_text(h, "opt_keyboard"), HUD_WHITE);
+    draw_pair(h, screen, x, 155, hud_text(h, "opt_controlmethod"), m->item == CONTROLS_METHOD ? HUD_RED : HUD_WHITE,
+              hud_text(h, o->screen_relative ? "opt_screenrelative" : "opt_actorrelative"), HUD_WHITE);
+    if (m->arrows < 7)
+        hud_menu_text(h, screen, "<>", 10, y0 == 205 ? 187 : 177, HUD_WHITE);
+    for (i = 0; i < n; i++) {
+        int k = control_at(m, i), here = m->item == CONTROLS_FIRST + i;
+        const char *value;
+
+        if (k == OPTION_CONTROLS)
+            continue;
+        if (o->joystick && k <= PCTRL_RIGHT)
+            value = options_axis_name(o->pad[k]);
+        else if (o->joystick && o->pad[k] != PAD_NONE)
+            value = options_button_name(o->pad[k]);
+        else
+            value = options_key_name(o->key[k]);
+        draw_pair(h, screen, x, y0 + step * i,
+                  hud_text(h, o->screen_relative && label[k].to_screen ? label[k].to_screen : label[k].text),
+                  here ? HUD_RED : HUD_GREY, value ? value : "???", here && m->blink < 5 ? HUD_RED : HUD_WHITE);
+    }
+    if (c < OPTION_CONTROLS)
+        draw_control_info(h, screen, label[c].info, x + 130, y0);
+    hud_menu_text(h, screen, hud_text(h, "opt_defaults"), x + 5, 356,
+                  m->item == CONTROLS_FIRST + n ? HUD_RED : HUD_WHITE);
+    hud_menu_text(h, screen, hud_text(h, "opt_back"), x + 5, 385,
+                  m->item == CONTROLS_FIRST + n + 1 ? HUD_RED : HUD_WHITE);
+}
+
+static void draw_arrow(const Hud *h, uint32_t *screen, const char *text, int x, int red)
+{
+    int y = 240 - hud_menu_height(h) / 2;
+
+    hud_menu_box(screen, x, y, hud_menu_width(h, text) + 18, hud_menu_height(h) - 2, red);
+    hud_menu_text(h, screen, text, x + 10, y - 2, red ? HUD_RED : HUD_WHITE);
+}
+
+/* 0x44dae0 and 0x44d360, ED 0x451070 and 0x4508b0: the movies seen, each
+ * a picture of 100 x 56, without its colours unless it is the one. */
+static void draw_films(const Menu *m, const Hud *h, uint32_t *screen)
+{
+    const Options *o = &m->g->options;
+    int count = options_movie_count(m->el_dorado), i;
+    char name[40];
+
+    hud_menu_title(h, screen, "opt_movies", 80);
+    for (i = 0; i < MENU_FILMS && m->film + i < count; i++) {
+        int x0 = 89 + 120 * (i & 3), y0 = 130 + 75 * (i >> 2), x, y;
+        const uint8_t *p;
+        uint32_t size, at;
+
+        hud_menu_box(screen, x0, y0, 101, 57, m->item == i);
+        snprintf(name, sizeof(name), "images\\pc\\movie%02d.thb", m->film + i);
+        if (!o->seen[m->film + i] || (p = hud_art_item(h, name, &size, &at)) == NULL || size < 100 * 56 * 4)
+            continue;
+        for (y = 0; y < 56; y++)
+            for (x = 0; x < 100; x++, p += 4) {
+                uint32_t grey = ((uint32_t)p[0] + p[1] + p[2]) / 3;
+
+                screen[(y0 + 1 + y) * 640 + x0 + 1 + x] =
+                    0xFF000000u | (m->item == i ? (uint32_t)p[2] << 16 | (uint32_t)p[1] << 8 | p[0] : grey * 0x010101u);
+            }
+    }
+    if (m->item < MENU_FILM_BACK) {
+        const char *text;
+
+        snprintf(name, sizeof(name), "opt_movie%02d", m->film + m->item);
+        text = o->seen[m->film + m->item] ? hud_text(h, name) : NULL;
+        hud_menu_text(h, screen, text ? text : "???", -1, 355, HUD_GREY);
+    }
+    if (m->film)
+        draw_arrow(h, screen, "<", 40, m->item == MENU_FILM_LEFT);
+    if (next_films(m) != m->film)
+        draw_arrow(h, screen, ">", 582 - hud_menu_width(h, ">"), m->item == MENU_FILM_MORE);
+    hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 385, m->item == MENU_FILM_BACK ? HUD_RED : HUD_WHITE);
+}
+
+/* 0x453470 */
+static int slide_there(const Hud *h, int i, uint32_t *at)
+{
+    char name[40];
+    uint32_t size;
+
+    snprintf(name, sizeof(name), "images\\pc\\slide_%02d.bink", i);
+    return i >= 0 && hud_art_item(h, name, &size, at) != NULL;
+}
+
+/* 0x4535c0: a movie of one picture, in the middle, and its first point's
+ * colour round it. While it turns the last one is pressed to a side. */
+static void draw_slides(Menu *m, const Hud *h, uint32_t *screen)
+{
+    const int16_t *sound;
+    size_t samples;
+    char path[600];
+    uint32_t at = 0;
+    int x, y, x0 = 0, x1 = 640;
+
+    if (!slide_there(h, m->slide, &at)) {
+        if (m->slide < 0)   /* the last of at most 31 */
+            for (m->slide = 30; m->slide > 0 && !slide_there(h, m->slide, &at);)
+                m->slide--;
+        else
+            m->slide = 0;
+        slide_there(h, m->slide, &at);
+    }
+    if (m->slide_step == 0 && m->slide_shown != m->slide + 1) {
+        Bink *b;
+
+        m->slide_shown = m->slide + 1;
+        memset(m->picture, 0, sizeof(m->picture));
+        snprintf(path, sizeof(path), "%s/a/2dart", m->root);
+        if ((b = bink_open_at(path, at)) != NULL) {
+            const BinkInfo *info = bink_info(b);
+
+            if (info->width <= 640 && info->height <= 480 && bink_next(b, &sound, &samples)) {
+                int left = 320 - (int)info->width / 2, top = 240 - (int)info->height / 2;
+
+                bink_draw(b, m->picture, 640, 480, left, top);
+                fill(m->picture, 0, 0, 640, top, m->picture[top * 640 + left]);
+                fill(m->picture, 0, 480 - top, 640, 480, m->picture[top * 640 + left]);
+                fill(m->picture, 0, top, left, 480 - top, m->picture[top * 640 + left]);
+                fill(m->picture, 640 - left, top, 640, 480 - top, m->picture[top * 640 + left]);
+            }
+            bink_close(b);
+        }
+    }
+    if (m->slide_step > 0)
+        x1 = 20 * (m->slide_step + 2);
+    else if (m->slide_step < 0)
+        x0 = 20 * (m->slide_step + 30);
+    x1 = x1 > 640 ? 640 : x1;
+    fill(screen, 0, 0, 640, 480, 0xFF000000u);
+    for (y = 0; y < 480; y++)
+        for (x = x0; x < x1; x++)
+            screen[y * 640 + x] = m->picture[y * 640 + (x - x0) * 640 / (x1 - x0)];
+    hud_menu_text(h, screen, hud_text(h, "opt_slideshowmessage"), 10, 470 - hud_menu_height(h), HUD_GREY);
+}
+
+void menu_draw(Menu *m, const Hud *h, uint32_t *screen)
+{
+    const Item *item;
+    int n;
+
     memcpy(screen, m->behind, sizeof(m->behind));
+    if ((item = items_of(m, &n)) != NULL)
+        draw_items(m, h, screen, item, n);
     switch (m->page) {
     case MENU_PAUSE:
-        draw_items(m, h, screen, pause_items, 5);
-        draw_frame(h, screen, pause_items, 5);
+        draw_frame(h, screen, item, n, 180);
         break;
     case MENU_TITLE:
-        draw_items(m, h, screen, title_items, 5);
+        if (m->el_dorado)
+            draw_frame(h, screen, item, 5, 240);
+        break;
+    case MENU_OPTIONS:
+        hud_menu_title(h, screen, "opt_options", 80);
+        break;
+    case MENU_EXTRAS:
+        hud_menu_title(h, screen, "opt_extras", 80);
+        break;
+    case MENU_PLAY:
+        hud_menu_title(h, screen, "opt_playselect", 80);
+        break;
+    case MENU_AUDIO:
+        draw_audio(m, h, screen);
+        break;
+    case MENU_VIDEO:
+        draw_video(m, h, screen);
+        break;
+    case MENU_CONTROLS:
+        draw_controls(m, h, screen);
+        break;
+    case MENU_MOVIES:
+        draw_films(m, h, screen);
+        break;
+    case MENU_SLIDES:
+        draw_slides(m, h, screen);
         break;
     case MENU_SAVE:
     case MENU_LOAD:
@@ -392,4 +1093,6 @@ void menu_draw(const Menu *m, const Hud *h, uint32_t *screen)
     }
     if (m->home == MENU_PAUSE)
         hud_menu_text(h, screen, hud_text(h, "opt_gamepaused"), -1, 430, HUD_WHITE);
+    if (m->notice)
+        hud_menu_text(h, screen, m->notice, -1, 450, HUD_RED);
 }

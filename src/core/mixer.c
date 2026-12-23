@@ -58,13 +58,18 @@ static void hold(const Mixer *m, int on)
         m->lock(on);
 }
 
+static float gain_of(int32_t volume)
+{
+    return volume <= MIXER_SILENCE ? 0.0f : (float)pow(10.0, volume / 2000.0);
+}
+
 /* DirectSound's pan turns down the far side only. */
 static void set_gain(MixerVoice *v)
 {
     int32_t left = v->volume - (v->pan > 0 ? v->pan : 0), right = v->volume + (v->pan < 0 ? v->pan : 0);
 
-    v->gain[0] = left <= MIXER_SILENCE ? 0.0f : (float)pow(10.0, left / 2000.0);
-    v->gain[1] = right <= MIXER_SILENCE ? 0.0f : (float)pow(10.0, right / 2000.0);
+    v->gain[0] = gain_of(left);
+    v->gain[1] = gain_of(right);
 }
 
 int mixer_play(Mixer *m, int voice, uint8_t *file, size_t size, int32_t volume, int loop)
@@ -173,6 +178,13 @@ void mixer_stream_push(Mixer *m, const int16_t *sample, size_t count)
     hold(m, 0);
 }
 
+void mixer_stream_volume(Mixer *m, int32_t volume)
+{
+    hold(m, 1);
+    m->stream_volume = volume;
+    hold(m, 0);
+}
+
 void mixer_stream_close(Mixer *m)
 {
     int16_t *old;
@@ -263,14 +275,15 @@ void mixer_render(Mixer *m, float *out, size_t frames, uint32_t rate)
     size_t i;
 
     memset(out, 0, 2 * frames * sizeof(*out));
-    if (m->paused)
-        return;
-    if (m->stream.open) {
+    if (!m->paused && m->stream.open) {
+        float gain = gain_of(m->stream_volume);
+
         render_stream(&m->stream, out, frames, rate);
-        return;
+        for (i = 0; i < 2 * frames; i++)
+            out[i] *= gain;
     }
     for (i = 0; i < MIXER_VOICES; i++)
-        if (m->voice[i].playing && m->voice[i].rate)
+        if (m->voice[i].playing && m->voice[i].rate && (i == MIXER_MENU || (!m->paused && !m->stream.open)))
             render_voice(&m->voice[i], out, frames, rate);
     for (i = 0; i < 2 * frames; i++)
         out[i] = out[i] > 1.0f ? 1.0f : out[i] < -1.0f ? -1.0f : out[i];

@@ -226,21 +226,21 @@ addr	size	kind	status	name	match	src	hint
 00415e60	336	game	todo		~00414590		Device not acquired! (PollJoystick)
 00415fb0	843	game	todo		~004146e0		direct input ok
 00416300	331	game	todo		~00414a30		PollNTJoystick failed
-00416450	4707	game	todo		~00414b80		Tabulation
-004176c0	34	game	todo		~00415df0		NT Generic Joystick
-004176f0	37	game	todo				
-00417720	95	game	todo				
-00417780	365	game	todo				
-004178f0	116	game	todo				
-00417970	71	game	todo				
-004179c0	207	game	todo				
-00417a90	53	game	todo				
-00417ad0	36	game	todo				
-00417b00	47	game	todo				
-00417b30	93	game	todo				
-00417b90	33	game	todo				
+00416450	4707	game	reversed	key_name	00414b80	src/game/options.c:options_key_name	Tabulation; our name; the English names
+004176c0	34	game	named	joystick_name	00415df0		NT Generic Joystick; our name
+004176f0	37	game	reversed	joystick_button_name	00415e20	src/game/options.c:options_button_name	our name
+00417720	95	game	reversed	joystick_axis_name	00415e50	src/game/options.c:options_axis_name	our name
+00417780	365	game	reversed	joystick_held	00415eb0	src/main.c:read_pad	our name: a button; 0xfe across, 0xfd down, 20 near the middle is nothing
+004178f0	116	game	named	joystick_hit	~00416020		our name
+00417970	71	game	reversed	default_keys	004160a0	src/game/options.c:options_default_keys	our name
+004179c0	207	game	reversed	default_joystick	00416100	src/game/options.c:options_default_pad	our name; four kinds, we have the first
+00417a90	53	game	reversed	no_joystick_buttons	00416230	src/game/options.c:options_defaults	our name
+00417ad0	36	game	named	key_held	~00416280		our name
+00417b00	47	game	reversed	joystick_any_button	~004162b0	src/main.c:read_controls	our name
+00417b30	93	game	reversed	joystick_any_axis	~004162e0	src/main.c:read_controls	our name
+00417b90	33	game	reversed	key_any	~00416340	src/main.c:read_controls	our name
 00417bc0	29	game	todo				
-00417be0	53	game	todo				
+00417be0	53	game	named	key_hit	~00416390		our name
 00417c20	196	game	todo		~004163d0		read key fail
 00417cf0	1802	game	todo				
 00418400	2085	game	todo				
@@ -1054,12 +1054,12 @@ addr	size	kind	status	name	match	src	hint
 0044ada0	83	game	todo				
 0044ae00	48	game	todo				saves\EDgame0%d.index
 0044ae30	48	game	todo				saves\EDgame0%d.thumb
-0044ae60	752	game	todo				m01bull2
-0044b150	68	game	todo		~004471b0		Movies information out-of-date!
-0044b1a0	91	game	todo				
+0044ae60	752	game	reversed	movies_list	00446af0	src/game/options.c:options_movie	m01bull2; our name: the names, in the order of opt_movieNN
+0044b150	68	game	reversed	movies_name	004471b0	src/game/options.c:options_movie	Movies information out-of-date!; our name
+0044b1a0	91	game	reversed	movies_find	00447200	src/game/options.c:options_saw_movie	our name
 0044b200	208	game	todo		~00447260		SaveThumbnail() failed to open a file
 0044b2d0	224	game	todo		~00447330		LoadThumbnail() failed to open a file
-0044b3b0	411	game	todo		~00447410		images\pc\movie0%d.thb
+0044b3b0	411	game	reversed	movies_read_picture	00447410	src/game/menu.c:draw_films	images\pc\movie0%d.thb; our name: 100 x 56
 0044b550	279	game	todo				
 0044b670	5	thunk	todo				
 0044b680	570	game	todo	OptionsManager_MakeAllSurfii	~004476f0		Title screen
@@ -1067,20 +1067,20 @@ addr	size	kind	status	name	match	src	hint
 0044b9a0	56	game	todo				
 0044b9e0	277	game	todo				
 0044bb00	12	game	todo				
-0044bb10	104	game	todo				
+0044bb10	104	game	reversed	options_set_box	00447f60	src/game/menu.c:draw_frame	our name
 0044bb80	791	game	todo				images\pc\title_screen.bink
-0044bea0	372	game	todo				
+0044bea0	372	game	reversed	options_open_title	004481d0	src/game/menu.c:menu_open_title	our name; the introduction counts as seen
 0044c020	736	game	todo				opt_spain
 0044c300	346	game	todo		~00448630		Thumbnail
 0044c460	2368	game	todo		~004488f0		opt_continue
 0044cda0	335	game	todo		~00449230		opt_exitgame
 0044cef0	319	game	todo		~00449380		questttl
-0044d030	1016	game	todo				opt_newgame
+0044d030	1016	game	reversed	options_page_title		src/game/menu.c:title_items_ed	opt_newgame; our name; page 9; no extras: movies and credits instead
 0044d430	743	game	todo				
 0044d720	107	game	todo				
-0044d790	69	game	todo				
-0044d7e0	69	game	todo				
-0044d830	488	game	todo		~00449e00		%sg\samples.clu
+0044d790	69	game	reversed	options_sound_select	00449d60	src/game/sound.c:sound_menu	our name
+0044d7e0	69	game	reversed	options_sound_choose	00449db0	src/game/sound.c:sound_menu	our name
+0044d830	488	game	reversed	options_load_sounds	00449e00	src/game/sound.c:sound_menu	%sg\samples.clu; our name
 0044da20	1240	game	todo				stand
 0044df00	1812	game	todo				
 0044e620	262	game	todo				
@@ -1089,25 +1089,25 @@ addr	size	kind	status	name	match	src	hint
 0044ea60	186	game	todo				
 0044eb20	538	game	todo				
 0044ed40	204	game	todo				
-0044ee10	4048	game	todo				opt_loadgame
+0044ee10	4048	game	reversed	options_choose	0044b6f0	src/game/menu.c:choose	opt_loadgame; our name
 0044fde0	82	game	todo				
 0044fe40	12	game	todo				
 0044fe50	887	game	todo				
 004501d0	393	game	todo		~0044cca0		Failed to open save file: %s
 00450360	43	game	todo				
 00450390	1309	game	todo		~0044ce60		opt_empty
-004508b0	1406	game	todo		~0044d360		opt_movie0%d
+004508b0	1406	game	reversed	options_draw_movies	0044d360	src/game/menu.c:draw_films	opt_movie0%d; our name
 00450e30	562	game	todo		~0044d8a0		opt_loadgame
-00451070	457	game	todo		~0044dae0		opt_movies
+00451070	457	game	reversed	options_page_movies	0044dae0	src/game/menu.c:draw_films	opt_movies; our name; page 16, ED 15
 00451240	53	game	todo				
-00451280	394	game	todo				opt_playselect
-00451410	1120	game	todo				
+00451280	394	game	reversed	options_page_play	0044dee0	src/game/menu.c:play_items	opt_playselect; our name; page 17
+00451410	1120	game	reversed	options_take_control	0044f6a0	src/game/menu.c:take_control	our name: waits for the key or button of a control
 00451870	236	game	todo				standard
-00451960	1616	game	todo				opt_controls
-00451fb0	1786	game	todo				opt_forwards
-004526b0	334	game	todo		~00450ca0		opt_options
-00452800	881	game	todo		~00450df0		opt_audiosettings
-00452b80	865	game	todo		~00451170		opt_videosettings
+00451960	1616	game	reversed	options_page_controls	0044fcc0	src/game/menu.c:draw_controls	opt_controls; our name; page 7, 14; not the player at the right
+00451fb0	1786	game	reversed	options_draw_controls	00450340	src/game/menu.c:draw_controls	opt_forwards; our name
+004526b0	334	game	reversed	options_page_options	00450ca0	src/game/menu.c:options_items	opt_options; our name; page 1, 11
+00452800	881	game	reversed	options_page_audio	00450df0	src/game/menu.c:draw_audio	opt_audiosettings; our name; page 2, 12
+00452b80	865	game	reversed	options_page_video	00451170	src/game/menu.c:draw_video	opt_videosettings; our name; page 3, 13; not the shadows and the frame limiter
 00452ef0	1551	game	todo				
 00453500	143	game	todo				
 00453590	1096	game	todo				
@@ -1123,12 +1123,12 @@ addr	size	kind	status	name	match	src	hint
 004544b0	239	game	todo		~00452b30		MISSING TEXT !
 004545a0	71	game	todo				
 004545f0	288	game	todo				
-00454710	19	game	todo				
-00454730	120	game	todo		~00452db0		Movies visible
+00454710	19	game	reversed	movies_all_seen	00452d90	src/game/options.c:options_complete	our name
+00454730	120	game	reversed	options_cheat_movies	00452db0	src/game/menu.c:secret_word	Movies visible; our name
 004547b0	1010	game	todo				
 00454bb0	158	game	todo		~00453310		%sgmovies\title.bik
-00454c50	121	game	todo		~004533c0		english.crd
-00454cd0	36	game	todo				
+00454c50	121	game	reversed	options_start_credits	004533c0	src/game/credits.c:credits_open	english.crd; our name
+00454cd0	36	game	reversed	stub_credits	00453440	src/game/credits.c:credits_step	our name
 00454d00	222	game	todo		~00453c40		images\pc\binklogo.thb
 00454de0	51	game	todo				
 00454e20	769	game	todo		~00453d90		Credits file exceeds budget! (%d > %d)
@@ -1144,8 +1144,8 @@ addr	size	kind	status	name	match	src	hint
 00455ba0	10	game	todo				
 00455bb0	94	game	todo				\A\2DART
 00455c10	19	game	todo				
-00455c30	1379	game	todo				%sengine\eldorado.ini
-004561a0	1803	game	todo				%sengine\eldorado.ini
+00455c30	1379	game	reversed	ini_read	00454b80	src/game/options.c:options_read	%sengine\eldorado.ini; our name
+004561a0	1803	game	reversed	ini_write	004551e0	src/game/options.c:options_write	%sengine\eldorado.ini; our name
 004568b0	1357	game	todo				Failed to detect MMX Technology.
 00456e00	145	game	todo		~00455f00		GetModuleFileName() failed
 00456ea0	303	game	reversed	stub_mission	00455fa0	src/main.c:frame	no live player - must stop; our name
@@ -1157,7 +1157,7 @@ addr	size	kind	status	name	match	src	hint
 00457080	24	game	reversed	op_fn_hold_player	~00456170	src/game/opcodes.c:fn_hold_player	optable[191]@4b3e88
 004570a0	24	game	reversed	op_fn_release_player	~00456190	src/game/opcodes.c:fn_release_player	optable[192]@4b3e88
 004570c0	24	game	reversed	op_fn_can_hear_players_feet	004561d0	src/game/opcodes.c:fn_can_hear_players_feet	optable[266]@4b3e88
-004570e0	133	game	todo		~00456210		constructing _player
+004570e0	133	game	reversed	_player	00456210	src/game/player_icb.c	constructing _player; the constructor; the turning speeds +64..+84 (ED +148..+164)
 00457170	315	game	reversed	player_inventory_button	00456290	src/game/player_ed.c:inventory_button	isplayer; our name: button 4 brings up the inventory ("isplayer" lvar of tulio); our name
 004572b0	365	game	reversed	fn_prime_player_history	00456900	src/game/player.c:player_prime_history	fn_prime_player_history hasnt got a legal coordinate from player?
 00457420	80	game	reversed	fn_is_player_id	~00456a40	src/game/opcodes.c:fn_is_player_id	no live player - must stop; op 175
@@ -1206,7 +1206,7 @@ addr	size	kind	status	name	match	src	hint
 0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210	src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045b6a0	74	game	reversed	_player_floors_linked		src/game/player.c:floors_linked	our name; pairs at player +0, count +80
 0045b6f0	95	game	reversed	_player_link_floors		src/game/player.c:player_link_floors	our name; at most 10
-0045b750	2631	game	reversed		0045c390	src/game/player_ed.c:read_controls	bibo; part: the keyboard
+0045b750	2631	game	reversed		0045c390	src/game/stick.c:pm_read_ways	bibo; the joystick: stick.c
 0045c1a0	1405	game	todo				
 0045c720	11	game	reversed	route_builder_reset	0045d380	src/game/route.c:create	
 0045c730	175	game	reversed	route_builder_add_line	0045d390	src/game/route.c:add_line	extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f

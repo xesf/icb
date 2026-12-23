@@ -87,13 +87,24 @@ void hud_close(Hud *h)
     memset(h, 0, sizeof(*h));
 }
 
-int hud_open_art(const Hud *h, const char *name, Bitmap *b)
+const uint8_t *hud_art_item(const Hud *h, const char *name, uint32_t *size, uint32_t *at)
 {
     const CluEntry *e = h->art ? clu_find(&h->clu, hash_string(name)) : NULL;
 
+    if (e == NULL || e->offset > h->art_size || e->size > h->art_size - e->offset)
+        return NULL;
+    *size = (uint32_t)e->size;
+    *at = (uint32_t)e->offset;
+    return h->art + e->offset;
+}
+
+int hud_open_art(const Hud *h, const char *name, Bitmap *b)
+{
+    uint32_t size, at;
+    const uint8_t *item = hud_art_item(h, name, &size, &at);
+
     memset(b, 0, sizeof(*b));
-    return e != NULL && e->offset <= h->art_size && e->size <= h->art_size - e->offset &&
-           bitmap_open(b, h->art + e->offset, e->size);
+    return item != NULL && bitmap_open(b, item, size);
 }
 
 static int open_icon(const Hud *h, const char *icon, Bitmap *b)
@@ -197,7 +208,7 @@ static void draw_line(const Hud *h, const Session *s, uint32_t *screen)
     int ed = s->game->el_dorado;
     Bitmap font;
 
-    if (!sp->text_shown || sp->text == NULL || !hud_open_art(h, "fonts\\pc\\font.pcfont", &font))
+    if (!sp->text_shown || !s->game->options.subtitles || sp->text == NULL || !hud_open_art(h, "fonts\\pc\\font.pcfont", &font))
         return;
     if (sp->text_placed) {
         draw_text(&font, screen, sp->text, sp->text_x, sp->text_y, TEXT_MIDDLE_ABOVE, ed ? 30 : 5, 300, 0, 0,

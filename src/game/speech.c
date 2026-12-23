@@ -595,7 +595,7 @@ int speech_menu_choose(Session *s)
     if (!m->shown) {
         icon_menu_open(s, m->list, 0, 0);
         m->shown = 1;
-        s->player.held_44 = 0;
+        s->player.by_screen = 0;
     }
     icon_menu_cycle(s);
     if (!s->game->menu.chosen)

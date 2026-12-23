@@ -153,7 +153,9 @@ static void menus(void)
     key(PCTRL_DOWN);
     CHECK(menu.item == 2);    /* past "Save Game" */
     key(PCTRL_DOWN);
-    CHECK(menu.item == 4);    /* past the options, not done */
+    CHECK(menu.item == 3);
+    key(PCTRL_DOWN);
+    CHECK(menu.item == 4);
     key(PCTRL_INTERACT);
     CHECK(menu.page == MENU_QUIT && menu.item == 1);
     key(PCTRL_INTERACT);

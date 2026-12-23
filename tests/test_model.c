@@ -316,7 +316,7 @@ static void test_depth(void)
     zb[4] = 150, chars[4] = 0x00808080;            /* behind the tint */
     zb[10] = 5000, chars[10] = 0x40010203;         /* no layer: added */
     zb[640 * 100 + 100] = 9, chars[640 * 100 + 100] = 0xc0303030;   /* no layer tile: averaged */
-    depth_composite(NULL, 0, no_state, NULL, layr, sizeof(layr), chars, zb, scr);
+    depth_composite(NULL, 0, no_state, NULL, layr, sizeof(layr), chars, zb, scr, 1);
     CHECK(scr[2] == 0xffa0a0a0);
     CHECK(scr[3] == 0xff101010);
     CHECK(chars[4] == 0x00404041);

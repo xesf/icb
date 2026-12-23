@@ -235,7 +235,8 @@ static int prop_state(const Section *s, uint32_t i, PropStateFn state_of, void *
 }
 
 void depth_composite(const uint8_t *props, uint32_t props_size, PropStateFn state_of, void *ctx,
-                     const uint8_t *layr, uint32_t layr_size, uint32_t *chars, uint16_t *z, uint32_t *screen)
+                     const uint8_t *layr, uint32_t layr_size, uint32_t *chars, uint16_t *z, uint32_t *screen,
+                     int tints)
 {
     Buffers b = { chars, z, screen };
     Section ps = { props, props_size, 0 }, ls = { layr, layr_size, 0 };
@@ -272,10 +273,10 @@ void depth_composite(const uint8_t *props, uint32_t props_size, PropStateFn stat
                 continue;
             if ((p = span(&ps, rd32(st + 4 * t), &end)) != NULL)
                 walk_depth(p, end, x0, y0, hide, &b);
-            if ((p = span(&ps, rd32(st + 400 + 4 * t), &end)) != NULL)
+            if (tints && (p = span(&ps, rd32(st + 400 + 4 * t), &end)) != NULL)
                 tint(p, end, x0, y0, &b);
         }
-        if (ls.size && (p = span(&ls, rd32(layr + 412 + 4 * t), &end)) != NULL)
+        if (tints && ls.size && (p = span(&ls, rd32(layr + 412 + 4 * t), &end)) != NULL)
             tint(p, end, x0, y0, &b);
         if (ls.size && (p = span(&ls, rd32(layr + 12 + 4 * t), &end)) != NULL) {
             walk_depth(p, end, x0, y0, show, &b);
