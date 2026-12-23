@@ -12,8 +12,10 @@ cluster. Code: `src/gfx/raster.c`. Values are little-endian.
 | 1036 | 4 | height |
 | 1040 | 4 × 9 | offset of each mip level, 0 after the last |
 
-Version 2 has four more bytes at 8 (0 in all of them), and everything
-after is moved by 4.
+Version 2 has four more bytes at 8, and everything after is moved by 4. They
+are 1 when the texture has holes: the palette's first colour is not drawn (ED
+`0x46f660`, `0x47ec10`). Only one of the 33 has them: Altivo's, for the ends of
+the horse's mane and tail. The other 32 have 0.
 
 Each level is one palette index a texel, rows from the top, each level
 half the size of the one before. A palette file (the same 256 colours,

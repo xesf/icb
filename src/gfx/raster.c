@@ -72,6 +72,7 @@ int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const u
         palette_file = file;
     /* Version 2 (El Dorado) has one more value before the palette. */
     more = rd32(file + 4) == 2 ? 4 : 0;
+    t->holes = more && rd32(file + 8) == 1;   /* ED 0x46f660, 0x47ec10 */
     for (i = 0; i < 256; i++)
         t->palette[i] = rd32(palette_file + 8 + more + 4 * i) & 0xffffff;
     w = rd32(file + 1032 + more);
@@ -294,7 +295,7 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
             for (x = x0; x < x0 + count; x++) {
                 if (x >= 0 && x < dst->width) {
                     uint32_t out = 0;
-                    int ch;
+                    int ch, colour = 1, depth = 1;
 
                     if (t) {
                         int lw = t->width >> level, lh = t->height >> level;
@@ -304,7 +305,12 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
                             lw = 1;
                         if (lh < 1)
                             lh = 1;
-                        texel = t->palette[t->level[level][((vv >> 16) & (lh - 1)) * lw + ((u >> 16) & (lw - 1))]];
+                        ch = t->level[level][((vv >> 16) & (lh - 1)) * lw + ((u >> 16) & (lw - 1))];
+                        texel = t->palette[ch];
+                        if (t->holes) {   /* by its colour, and by its number (gfxlib 0x1000b1c0) */
+                            colour = texel != t->palette[0];
+                            depth = ch != 0;
+                        }
                         for (ch = 0; ch < 3; ch++) {
                             uint16_t c = (uint16_t)(lane[ch] + 0x8000);
                             int32_t p = ((int32_t)(c >> 1) * (int32_t)(((texel >> (8 * ch)) & 0xff) << 2)) >> 16;
@@ -322,8 +328,9 @@ static void fill(const RasterTarget *dst, const RasterVertex *v, int n, const Ra
                          * the pixel is laid over the scene (depth.c). */
                         out |= v[0].colour & 0xff000000u;
                     }
-                    px[x] = out;
-                    if (zb)
+                    if (colour)
+                        px[x] = out;
+                    if (zb && depth)
                         zb[x] = z;
                 }
                 for (k = 0; k < 3; k++)

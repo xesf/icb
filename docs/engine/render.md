@@ -173,6 +173,16 @@ starts that lane at the first corner's top byte and never steps it, so
 a whole polygon takes the first corner's mode; the flash and the smoke
 are added this way.
 
+**Cut at the screen's edge.** The engine cuts a polygon to the screen before it
+fills it (ICB `0x437940`, ED `0x47f270`), the last column and row being 639 and
+479, and draws what is left as a fan. A new corner takes the colour of the
+corner before it in In Cold Blood; El Dorado mixes the two.
+
+**Holes.** El Dorado draws a texture that has them (`revtex.md`) with
+`DrawGouraudTexturedColourKeyedPolygon` (gfxlib `0x10003b70`). A texel of the
+palette's first colour leaves the picture as it was; one with the number 0
+leaves the depth too.
+
 ## Behind the scenery
 
 The characters are drawn into a buffer of their own, with a depth

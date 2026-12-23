@@ -382,6 +382,35 @@ static void clipping(void)
     CHECK(raster_clip(v, 100, 100, 0, out) == 0);   /* all of it is off */
 }
 
+/* Altivo's texture has holes (gfxlib 0x10003b70). */
+static void holes(void)
+{
+    static const uint8_t texel[4] = { 0, 1, 2, 1 };
+    RasterTexture t;
+    RasterVertex v[4];
+    uint32_t px[4];
+    uint16_t z[4];
+    RasterTarget dst = { px, z, 4, 1 };
+    int k;
+
+    memset(&t, 0, sizeof(t));
+    t.palette[0] = t.palette[2] = 0xfebabe;   /* 2 looks like the first */
+    t.palette[1] = 0x808080;
+    t.width = 4, t.height = 1, t.levels = 1, t.level[0] = texel, t.holes = 1;
+    memset(v, 0, sizeof(v));
+    v[1].x = v[2].x = v[1].u = v[2].u = 4 * 65536;
+    v[2].y = v[3].y = v[2].v = v[3].v = 65536;
+    for (k = 0; k < 4; k++)
+        v[k].colour = 0x808080, px[k] = 7, z[k] = 9;
+    raster_gouraud_textured(&dst, v, 4, &t, 5);
+    CHECK(px[0] == 7 && z[0] == 9);                /* neither colour nor depth */
+    CHECK(px[1] != 7 && z[1] == 5 && px[3] != 7);
+    CHECK(px[2] == 7 && z[2] == 5);                /* the depth alone */
+    t.holes = 0;
+    raster_gouraud_textured(&dst, v, 4, &t, 5);
+    CHECK(px[0] != 7 && z[0] == 5 && px[2] != 7);
+}
+
 int main(void)
 {
     test_rab();
@@ -394,6 +423,7 @@ int main(void)
     test_depth();
     lines();
     clipping();
+    holes();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;

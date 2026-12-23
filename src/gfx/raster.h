@@ -20,6 +20,7 @@ typedef struct {
     uint32_t       palette[256];   /* 0x00RRGGBB */
     int            width, height;
     int            levels;
+    int            holes;          /* El Dorado: the first colour is not drawn */
     const uint8_t *level[TEXTURE_LEVELS];
 } RasterTexture;
 
@@ -51,7 +52,8 @@ int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const u
 int raster_clip(const RasterVertex v[3], int width, int height, int ed, RasterVertex out[RASTER_CLIPPED]);
 int raster_faces_away(const RasterVertex *v);
 
-/* gfxlib 0x10002fe0: DrawGouraudTexturedPolygon. */
+/* gfxlib 0x10002fe0: DrawGouraudTexturedPolygon, and with holes 0x10003b70:
+ * DrawGouraudTexturedColourKeyedPolygon. */
 void raster_gouraud_textured(const RasterTarget *dst, const RasterVertex *v, int n, const RasterTexture *t,
                              uint16_t z);
 /* gfxlib 0x10002720: DrawGouraudUnTexturedPolygon. */
