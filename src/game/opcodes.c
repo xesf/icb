@@ -4217,6 +4217,28 @@ static int fn_set_mega_slice_hold(void *ctx, ScriptValue *result, ScriptValue *p
     return SCRIPT_FN_CONTINUE;
 }
 
+/* ICB 0x42d6b0 (op 46; 0x45b6a0), ED 0x4378c0 (44; 0x45aaf0):
+ * fn_reset_player (our name). After a script has moved the player's
+ * character about: it stands, and what it had begun is forgotten. (Two
+ * more bytes that nothing reads are cleared, player +589 and ED +649.) */
+static int fn_reset_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Player *p = &s->player;
+
+    (void)result;
+    (void)params;
+    if (s->game->el_dorado)
+        s->ladder_top = 0;   /* the camera follows again */
+    p->step_count = 0;
+    p->latch_forward = 0;
+    p->latch_interact = 0;
+    p->state = PLAYER_STOOD;   /* ICB 0x4576e0 */
+    if (s->player_id >= 0)
+        s->logic[s->player_id].anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
 /* ED 0x42cb30: fn_set_as_player(object). El Dorado's sessions have no
  * object named "player"; a script picks the character to play. The
  * original also clears two flags of the old and new players' character
@@ -4232,8 +4254,22 @@ static int fn_set_as_player(void *ctx, ScriptValue *result, ScriptValue *params)
         fprintf(stderr, "fn_set_as_player: no object %s\n", STR(params[0]));
         return SCRIPT_FN_CONTINUE;
     }
-    s->player_id = id;   /* ED 0x45aa60, Set_player_id */
+    /* The old one and the new one both choose again what to do. */
+    if (s->player_live && s->player_id >= 0) {
+        ObjectLogic *old = &s->logic[s->player_id];
+
+        old->context_request = 1;
+        if (old->mega)   /* 0x40c0c0 */
+            old->mega->look.to[0] = old->mega->look.to[1] = old->mega->look.to[2] = 0;
+    }
+    s->player_id = id;   /* 0x45aa60, Set_player_id */
     s->player_live = 1;
+    if (s->logic[id].mega)
+        s->logic[id].mega->route.parent = NULL;
+    s->player.latch_back = 0;
+    s->player.step_count = 0;
+    fn_reset_player(ctx, result, params);
+    s->logic[id].context_request = 1;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -5859,28 +5895,6 @@ static int fn_clear_manual_interact_object(void *ctx, ScriptValue *result, Scrip
     (void)result;
     (void)params;
     ((Session *)ctx)->player.target = -1;
-    return SCRIPT_FN_CONTINUE;
-}
-
-/* ICB 0x42d6b0 (op 46; 0x45b6a0), ED 0x4378c0 (44; 0x45aaf0):
- * fn_reset_player (our name). After a script has moved the player's
- * character about: it stands, and what it had begun is forgotten. (Two
- * more bytes that nothing reads are cleared, player +589 and ED +649.) */
-static int fn_reset_player(void *ctx, ScriptValue *result, ScriptValue *params)
-{
-    Session *s = ctx;
-    Player *p = &s->player;
-
-    (void)result;
-    (void)params;
-    if (s->game->el_dorado)
-        s->ladder_top = 0;   /* the camera follows again */
-    p->step_count = 0;
-    p->latch_forward = 0;
-    p->latch_interact = 0;
-    p->state = PLAYER_STOOD;   /* ICB 0x4576e0 */
-    if (s->player_id >= 0)
-        s->logic[s->player_id].anim_step = 0;
     return SCRIPT_FN_CONTINUE;
 }
 
