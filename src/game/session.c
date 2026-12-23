@@ -653,11 +653,39 @@ static void case_cycle(Session *s)
     }
 }
 
+/* ICB 0x46aff0, ED 0x464a60: a character in view that waits (its script
+ * counts cycles) standing, out of a conversation, does its "idle" script
+ * every 25 cycles, on top of the script it is in. */
+static void idle(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const uint8_t *pc;
+    Mega *m = L->mega;
+    int ed = s->game->el_dorado;
+
+    if ((ed && (int32_t)s->cur_id == s->player_id) || !L->loop_counter || L->anim != (ed ? 6 : 4) ||
+        L->conversation != SPEECH_NO_CONVERSATION)
+        return;
+    if ((ed ? m->weapon == 1 : m->weapon == 2 || m->weapon == 3) || !cameras_object_in_view(s, s->cur_id))
+        return;
+    m->stood_still++;
+    if (m->stood_still <= 24 || L->level != 1)
+        return;
+    m->stood_still = 0;
+    if ((pc = named_script(s, s->cur_id, "idle")) == NULL)
+        return;
+    L->pc[2] = pc;
+    L->level = 2;
+    L->saved_looping = L->looping;
+    L->looping = 0;
+    m->use_custom = 0;
+}
+
 /* After its logic, or instead of it while asleep, a running character
  * moves (not yet), finds its floor, checks whether it is in view, and
- * goes to sleep if it is held off camera. Part of ICB 0x469fa0. Not done
- * yet here: idle animations (0x46aff0) and the per-character
- * animation update (0x408f10). */
+ * goes to sleep if it is held off camera. Part of ICB 0x469fa0. The
+ * original also loads its next animations here (0x408f10); ours are
+ * all in memory. */
 static void mega_update(Session *s)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
@@ -667,6 +695,8 @@ static void mega_update(Session *s)
         return;
     if (L->mode == LOGIC_MODE_SCRIPT && L->turning)
         route_turn(s);   /* ICB 0x468b80 */
+    if (L->mode == LOGIC_MODE_SCRIPT)
+        idle(s);
     if (L->mode == LOGIC_MODE_SCRIPT)
         footstep_cycle(s);
     /* ICB 0x442280 (part): in script mode and in view, its own lamp

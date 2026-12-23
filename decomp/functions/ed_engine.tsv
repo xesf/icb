@@ -145,30 +145,30 @@ addr	size	kind	status	name	match	src	hint
 0040e760	41	game	todo				
 0040e790	48	game	todo				
 0040e7c0	25	game	todo				
-0040e7e0	477	game	todo	ClusterManager_StartMissionInstall	~00410600		%sgmovies\loading.bik
-0040e9c0	780	game	todo	ClusterManager_InstallMission	~004107f0		%sm\%s\%s
+0040e7e0	477	game	skip	ClusterManager_StartMissionInstall	~00410600		%sgmovies\loading.bik; as ICB
+0040e9c0	780	game	skip	ClusterManager_InstallMission	~004107f0		%sm\%s\%s; as ICB
 0040ecd0	241	game	todo				
-0040edd0	206	game	todo	ClusterManager_InterrogateDrives	~00410c00		ClusterManager::InterrogateDrives() GetLastError(): %s
+0040edd0	206	game	skip	ClusterManager_InterrogateDrives	~00410c00		ClusterManager::InterrogateDrives() GetLastError(): %s; as ICB
 0040eea0	12	game	todo				
 0040eeb0	45	game	todo		~004498a0		demo
 0040eee0	372	game	todo	ClusterManager_CheckForCD			ClusterManager::CheckForCD(# %d) unknown CD number to find!
-0040f060	35	game	todo		~00410ef0		minimum
-0040f090	196	game	todo		~00410f20		%sm\%s\
-0040f160	420	game	todo		~00410ff0		Couldn't delete directory: %s
-0040f310	744	game	todo		~004111a0		opt_missingdisc
-0040f600	1013	game	todo		~00411490		opt_missingdisc
-0040fa00	531	game	todo		~00411890		%sm\%s\filelist.txt
-0040fc20	112	game	todo		~00411ab0		Can't retrieve filelist entry without loading a filelist first!
+0040f060	35	game	skip		~00410ef0		minimum; as ICB
+0040f090	196	game	skip		~00410f20		%sm\%s\; as ICB
+0040f160	420	game	skip		~00410ff0		Couldn't delete directory: %s; as ICB
+0040f310	744	game	skip		~004111a0		opt_missingdisc; as ICB
+0040f600	1013	game	skip		~00411490		opt_missingdisc; as ICB
+0040fa00	531	game	skip		~00411890		%sm\%s\filelist.txt; as ICB
+0040fc20	112	game	skip		~00411ab0		Can't retrieve filelist entry without loading a filelist first!; as ICB
 0040fc90	80	game	todo				
 0040fce0	68	game	todo				
 0040fd30	152	game	todo				
 0040fdd0	58	game	todo				
 0040fe10	5	thunk	todo				
-0040fe20	716	game	todo		~00411cb0		Couldn't delete directory: %s
-004100f0	938	game	todo		~00411ff0		%sm\FP3YNHA\
+0040fe20	716	game	skip		~00411cb0		Couldn't delete directory: %s; as ICB
+004100f0	938	game	skip		~00411ff0		%sm\FP3YNHA\; as ICB
 004104a0	37	game	todo				
-004104d0	84	game	todo		~004123a0		MissionIdToName() should never get here - smack AndyB
-00410530	420	game	todo		~00412420		MakeDirectoryTree(): Failed to make directory: %s
+004104d0	84	game	skip		~004123a0		MissionIdToName() should never get here - smack AndyB; as ICB
+00410530	420	game	skip		~00412420		MakeDirectoryTree(): Failed to make directory: %s; as ICB
 004106e0	162	game	todo				
 00410790	113	game	todo				
 00410810	187	game	todo				
@@ -194,8 +194,8 @@ addr	size	kind	status	name	match	src	hint
 00411b50	79	game	todo				
 00411ba0	62	game	todo				*destructing _debug_text*
 00411be0	23	game	todo				
-00411c00	158	game	todo		~004135e0		too many debug lines wrapping to zero MAX:%d
-00411ca0	1365	game	todo		~00413680		%d Lamps
+00411c00	158	game	skip		~004135e0		too many debug lines wrapping to zero MAX:%d; as ICB
+00411ca0	1365	game	skip		~00413680		%d Lamps; as ICB
 00412200	58	game	todo				
 00412240	5	thunk	todo				
 00412250	878	game	reversed	dice_construct		src/game/hud.c:draw_die_icon	our name: the icons' names
@@ -215,17 +215,17 @@ addr	size	kind	status	name	match	src	hint
 004155b0	46	game	todo				
 004155e0	266	game	todo				
 004156f0	58	game	todo				
-00415730	102	game	todo		~00413e60		Could not create IDirectInputDevice2 device
+00415730	102	game	skip		~00413e60		Could not create IDirectInputDevice2 device; as ICB
 004157a0	45	game	todo				
 004157d0	76	game	todo				
-00415820	158	game	todo		~00413f50		Failed to set game device cooperative level.\n
-004158c0	214	game	todo		~00413ff0		Button %d
-004159a0	583	game	todo		~004140d0		+ve Axis %d
-00415bf0	483	game	todo		~00414320		Gravis Xterminator
-00415de0	124	game	todo		~00414510		GetJoystick failed
-00415e60	336	game	todo		~00414590		Device not acquired! (PollJoystick)
-00415fb0	843	game	todo		~004146e0		direct input ok
-00416300	331	game	todo		~00414a30		PollNTJoystick failed
+00415820	158	game	skip		~00413f50		Failed to set game device cooperative level.\n; as ICB
+004158c0	214	game	skip		~00413ff0		Button %d; as ICB
+004159a0	583	game	skip		~004140d0		+ve Axis %d; as ICB
+00415bf0	483	game	skip		~00414320		Gravis Xterminator; as ICB
+00415de0	124	game	skip		~00414510		GetJoystick failed; as ICB
+00415e60	336	game	skip		~00414590		Device not acquired! (PollJoystick); as ICB
+00415fb0	843	game	skip		~004146e0		direct input ok; as ICB
+00416300	331	game	skip		~00414a30		PollNTJoystick failed; as ICB
 00416450	4707	game	reversed	key_name	00414b80	src/game/options.c:options_key_name	Tabulation; our name; the English names
 004176c0	34	game	named	joystick_name	00415df0		NT Generic Joystick; our name
 004176f0	37	game	reversed	joystick_button_name	00415e20	src/game/options.c:options_button_name	our name
@@ -241,7 +241,7 @@ addr	size	kind	status	name	match	src	hint
 00417b90	33	game	reversed	key_any	~00416340	src/main.c:read_controls	our name
 00417bc0	29	game	todo				
 00417be0	53	game	named	key_hit	~00416390		our name
-00417c20	196	game	todo		~004163d0		read key fail
+00417c20	196	game	skip		~004163d0		read key fail; as ICB
 00417cf0	1802	game	todo				
 00418400	2085	game	todo				
 00418c30	2356	game	todo				
@@ -1044,8 +1044,8 @@ addr	size	kind	status	name	match	src	hint
 0044a5f0	40	game	todo				
 0044a620	49	game	todo				
 0044a660	54	game	todo				
-0044a6a0	302	game	todo		~00446180		new size %d out of memory alloc %d used %d\n
-0044a7d0	445	game	todo		~004462b0		delete unknown ptr 0x%08x\n
+0044a6a0	302	game	skip		~00446180		new size %d out of memory alloc %d used %d\n; as ICB
+0044a7d0	445	game	skip		~004462b0		delete unknown ptr 0x%08x\n; as ICB
 0044a990	289	game	reversed	world_to_film	00446470	src/game/camera.c:camera_world_to_film	
 0044aac0	67	game	reversed	direction	004465a0	src/game/player.c:direction_of	
 0044ab10	58	game	todo				
@@ -1135,7 +1135,7 @@ addr	size	kind	status	name	match	src	hint
 00455130	1342	game	todo		~004540a0		+constructing stub+
 00455670	13	game	todo				
 00455680	504	game	todo				no stub mode set!
-00455880	663	game	todo		~004547e0		c:\temp\icb%05d.bmp
+00455880	663	game	skip		~004547e0		c:\temp\icb%05d.bmp; as ICB
 00455b20	54	game	todo		~00454a80		Push_stub gone too far %d MAX %d
 00455b60	12	game	todo				
 00455b70	7	game	todo				
@@ -1147,7 +1147,7 @@ addr	size	kind	status	name	match	src	hint
 00455c30	1379	game	reversed	ini_read	00454b80	src/game/options.c:options_read	%sengine\eldorado.ini; our name
 004561a0	1803	game	reversed	ini_write	004551e0	src/game/options.c:options_write	%sengine\eldorado.ini; our name
 004568b0	1357	game	todo				Failed to detect MMX Technology.
-00456e00	145	game	todo		~00455f00		GetModuleFileName() failed
+00456e00	145	game	skip		~00455f00		GetModuleFileName() failed; as ICB
 00456ea0	303	game	reversed	stub_mission	00455fa0	src/main.c:frame	no live player - must stop; our name
 00456fd0	47	game	todo				
 00457000	19	game	reversed	fn_nothing_341		src/game/opcodes.c:fn_do_nothing	op 341
@@ -1220,13 +1220,13 @@ addr	size	kind	status	name	match	src	hint
 0045d360	8	game	todo				
 0045d370	31	game	todo				
 0045d390	28	game	todo				
-0045d3b0	318	game	todo		~0045e090		resourc1
-0045d4f0	1612	game	todo		~0045e1d0		WM_CREATE
+0045d3b0	318	game	skip		~0045e090		resourc1; as ICB
+0045d4f0	1612	game	skip		~0045e1d0		WM_CREATE; as ICB
 0045db40	188	game	todo				
 0045dc00	427	game	todo				L:\cpp\ed\engine\res_man.cpp
 0045ddb0	135	game	todo				L:\cpp\ed\engine\res_man.cpp
 0045de40	705	game	todo				\ndefrag
-0045e110	132	game	todo		~00464d80		made resman - %d
+0045e110	132	game	skip		~00464d80		made resman - %d; as ICB
 0045e1a0	158	game	todo				
 0045e240	16	game	todo				
 0045e250	143	game	todo				
@@ -1244,25 +1244,25 @@ addr	size	kind	status	name	match	src	hint
 0045eb30	159	game	todo				adj_len >= total_pool %d >= %d url:%s cluster:%s
 0045ebd0	1130	game	todo				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks
 0045f040	81	game	todo				
-0045f0a0	407	game	todo		~00465cd0		ASYNC: Thread active...\n
-0045f240	85	game	todo		~00465e70		starting ASYNC
+0045f0a0	407	game	skip		~00465cd0		ASYNC: Thread active...\n; as ICB
+0045f240	85	game	skip		~00465e70		starting ASYNC; as ICB
 0045f2a0	548	game	todo				
 0045f4d0	85	game	todo				
 0045f530	45	game	todo				
 0045f560	199	game	todo				
 0045f630	149	game	todo				
 0045f6d0	307	game	todo				
-0045f810	44	game	todo		~00466370		ASYNC: flushing (%d items)\n
-0045f840	373	game	todo		~004663a0		MEMORY FOUND %dMB
+0045f810	44	game	skip		~00466370		ASYNC: flushing (%d items)\n; as ICB
+0045f840	373	game	skip		~004663a0		MEMORY FOUND %dMB; as ICB
 0045f9c0	76	game	todo				couldn't malloc %d in Init_memory_manager
 0045fa10	38	game	todo				
 0045fa40	192	game	todo	res_man_Fetch_size			res_man::Fetch_size check_hash on url failed url:%s url_hash:%d h:%d
 0045fb00	200	game	todo	res_man_Test_file			res_man::Test_file check_hash on url failed url:%s url_hash:%d h:%d
 0045fbd0	23	game	todo				
 0045fbf0	611	game	todo				  Read in data for file %s
-0045fe60	465	game	named	res_man_OpenFile	00466810	src/core/clu.c:clu_read	res_man::OpenFile string len error
-00460040	241	game	named	res_man_GetFileHeader	004669c0	src/core/clu.c:clu_find	  Loading cluster header of %s for file %s
-00460140	704	game	todo		~00466a90		res_man::OpenFile string len error
+0045fe60	465	game	skip	res_man_OpenFile	00466810	src/core/clu.c:clu_read	res_man::OpenFile string len error; as ICB
+00460040	241	game	skip	res_man_GetFileHeader	004669c0	src/core/clu.c:clu_find	  Loading cluster header of %s for file %s; as ICB
+00460140	704	game	skip		~00466a90		res_man::OpenFile string len error; as ICB
 00460400	34	game	todo				
 00460430	165	game	todo				
 004604e0	24	game	reversed	op_fn_route_to_marker	~00466e90	src/game/opcodes.c:fn_route_to_marker	optable[94]@4b3e88; op 94
@@ -1311,7 +1311,7 @@ addr	size	kind	status	name	match	src	hint
 00464720	379	game	reversed	camera_prop_state	~0046ac30	src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
 004648a0	191	game	todo				This file is not searchable by name and was created as such (name %s)
 00464960	256	game	reversed	_game_session_Check_on_floor	0046aef0	src/game/session.c:check_on_floor	no live player - must stop
-00464a60	354	game	todo				no live player - must stop
+00464a60	354	game	reversed	mega_idle	0046aff0	src/game/session.c:idle	no live player - must stop; our name; not the player
 00464bd0	58	game	todo				
 00464c10	409	game	todo		~0046b1f0		%s\data\%s%s.ttrans
 00464db0	160	game	todo				
@@ -1393,7 +1393,7 @@ addr	size	kind	status	name	match	src	hint
 0046af50	12	game	todo				
 0046af60	8	game	todo				
 0046af70	43	game	reversed	_sound_logic_Reset	004715a0	src/game/hearing.c:hearing_reset	
-0046afa0	122	game	todo				
+0046afa0	122	game	reversed	_sound_logic_Draw_text	004715d0	src/game/hud.c:draw_sound_text	our name
 0046b020	42	game	reversed	_sound_logic_Suspend	00471650	src/game/hearing.c:hearing_suspend	
 0046b050	32	game	reversed	_sound_logic_Clear_heard	00471680	src/game/hearing.c:hearing_clear_heard	
 0046b070	36	game	reversed	_sound_logic_Cycle	004716a0	src/game/hearing.c:hearing_cycle	
@@ -1519,46 +1519,46 @@ addr	size	kind	status	name	match	src	hint
 00471980	255	game	todo				
 00471a80	10	game	todo				
 00471a90	30	game	todo				
-00471ab0	162	game	todo		~00477d30		%s_stage_view_.bin
+00471ab0	162	game	skip		~00477d30		%s_stage_view_.bin; as ICB
 00471b60	167	game	todo				
-00471c10	2969	game	todo		~00477ea0		Actor Mode
-004727b0	1527	game	todo		~00478a40		Prop Mode
-00472db0	1791	game	todo		~00479040		Weather Mode
-004734b0	76	game	todo		~00479740		Set_string length violation [%s]
-00473500	77	game	todo		~00479790		Set_string length violation [%s] - max length = %d
-00473550	154	game	todo		~004797e0		~surface:Unlock
-004735f0	114	game	todo		~00479880		Created
+00471c10	2969	game	skip		~00477ea0		Actor Mode; as ICB
+004727b0	1527	game	skip		~00478a40		Prop Mode; as ICB
+00472db0	1791	game	skip		~00479040		Weather Mode; as ICB
+004734b0	76	game	skip		~00479740		Set_string length violation [%s]; as ICB
+00473500	77	game	skip		~00479790		Set_string length violation [%s] - max length = %d; as ICB
+00473550	154	game	skip		~004797e0		~surface:Unlock; as ICB
+004735f0	114	game	skip		~00479880		Created; as ICB
 00473670	145	game	todo				
-00473710	259	game	todo		~004799a0		%c%3.1f
+00473710	259	game	skip		~004799a0		%c%3.1f; as ICB
 00473820	263	game	todo				
-00473930	305	game	todo		~00479bc0		*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active
-00473a70	201	game	todo		~00479cf0		*SURFACE_MANAGER* Initalizing the Direct Draw interface
+00473930	305	game	skip		~00479bc0		*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active; as ICB
+00473a70	201	game	skip		~00479cf0		*SURFACE_MANAGER* Initalizing the Direct Draw interface; as ICB
 00473b40	91	game	todo				
-00473ba0	151	game	todo		~00479e10		SetCooperativeLevel(...)
+00473ba0	151	game	skip		~00479e10		SetCooperativeLevel(...); as ICB
 00473c40	566	game	todo				
-00473e80	1603	game	todo		~0047a0f0		CreateSurface(...)
-004744d0	489	game	todo		~0047a740		*SURFACE_MANAGER* Blit from back to primary FAILED
+00473e80	1603	game	skip		~0047a0f0		CreateSurface(...); as ICB
+004744d0	489	game	skip		~0047a740		*SURFACE_MANAGER* Blit from back to primary FAILED; as ICB
 004746c0	14	game	todo				
 004746d0	635	game	todo				
-00474950	203	game	todo		~0047aca0		CreateSurface(...)
+00474950	203	game	skip		~0047aca0		CreateSurface(...); as ICB
 00474a20	525	game	todo				
-00474c30	297	game	todo	_surface_manager_Lock_surface	~0047af80		_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking
-00474d60	419	game	todo		~0047b0b0		Restore(...)
-00474f10	629	game	todo		~0047b260		Can't get device context for a surface that is already locked (%s)
-00475190	557	game	todo		~0047b4e0		Surface isn't locked (%s)
-004753c0	530	game	todo		~0047b710		**Get_pitch %s - surface is unlocked :O
-004755e0	551	game	todo	_surface_manager_Unlock_surface	~0047b930		Unlock(...)
-00475810	417	game	todo		~0047bb60		Fill_surface not blitting [%s]\n
-004759c0	811	game	todo		~0047bd10		Use Blit_surface_to_backbuffer
-00475cf0	384	game	todo		~0047c040		Blit_fillfx not blitting [%s]\n
-00475e70	233	game	todo		~0047c1c0		SetColorKey(...)
+00474c30	297	game	skip	_surface_manager_Lock_surface	~0047af80		_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking; as ICB
+00474d60	419	game	skip		~0047b0b0		Restore(...); as ICB
+00474f10	629	game	skip		~0047b260		Can't get device context for a surface that is already locked (%s); as ICB
+00475190	557	game	skip		~0047b4e0		Surface isn't locked (%s); as ICB
+004753c0	530	game	skip		~0047b710		**Get_pitch %s - surface is unlocked :O; as ICB
+004755e0	551	game	skip	_surface_manager_Unlock_surface	~0047b930		Unlock(...); as ICB
+00475810	417	game	skip		~0047bb60		Fill_surface not blitting [%s]\n; as ICB
+004759c0	811	game	skip		~0047bd10		Use Blit_surface_to_backbuffer; as ICB
+00475cf0	384	game	skip		~0047c040		Blit_fillfx not blitting [%s]\n; as ICB
+00475e70	233	game	skip		~0047c1c0		SetColorKey(...); as ICB
 00475f60	810	game	reversed	draw_bars	0047c2b0	src/game/fade.c:bars_draw	our name
 00476290	1533	game	reversed	draw_fade	0047c2b0	src/game/fade.c:fade_draw	Screen Fade; our name: of a still of the picture
-00476890	590	game	todo	_surface_manager_Lock_back_buffer	~0047cb20		trying to lock back buffer when already locked
-00476ae0	493	game	todo		~0047cd70		trying to unlock back buffer when NOT locked
+00476890	590	game	skip	_surface_manager_Lock_back_buffer	~0047cb20		trying to lock back buffer when already locked; as ICB
+00476ae0	493	game	skip		~0047cd70		trying to unlock back buffer when NOT locked; as ICB
 00476cd0	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.
-00477040	123	game	todo	_surface_manager_DDBlit	~0047d2d0		Blt(...)
-004770c0	336	game	todo	_surface_manager_RecordSurface	~0047d350		_surface_manager::RecordSurface( "%s" ) - Failed to create the output file
+00477040	123	game	skip	_surface_manager_DDBlit	~0047d2d0		Blt(...); as ICB
+004770c0	336	game	skip	_surface_manager_RecordSurface	~0047d350		_surface_manager::RecordSurface( "%s" ) - Failed to create the output file; as ICB
 00477210	82	game	todo				
 00477270	205	game	todo				fonts\font.tdw
 00477340	350	game	todo		~0047d660		**destructing text sprite**
@@ -1632,13 +1632,13 @@ addr	size	kind	status	name	match	src	hint
 0047aff0	37	game	todo				
 0047b020	138	game	todo				
 0047b0b0	171	game	todo				
-0047b160	456	game	todo		~00482870		Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(
+0047b160	456	game	skip		~00482870		Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(; as ICB
 0047b330	180	game	todo				
 0047b3f0	75	game	todo				
 0047b440	62	game	todo				
 0047b480	5	thunk	todo				
-0047b490	388	game	todo	FxMangaer_Poll	~00482ba0		FxMangaer::Poll - Failed to play the sound buffer %d\n
-0047b620	155	game	todo		~00482d10		can't load "%s"
+0047b490	388	game	skip	FxMangaer_Poll	~00482ba0		FxMangaer::Poll - Failed to play the sound buffer %d\n; as ICB
+0047b620	155	game	skip		~00482d10		can't load "%s"; as ICB
 0047b6c0	80	game	todo				
 0047b710	37	game	todo				
 0047b740	89	game	todo				
@@ -1647,9 +1647,9 @@ addr	size	kind	status	name	match	src	hint
 0047b850	63	game	todo				
 0047b890	32	game	todo				
 0047b8b0	125	game	todo				
-0047b930	153	game	todo		~00483020		%sg\samples.clu
-0047b9d0	771	game	todo	FxMangaer_Load	~004830c0		%sg\samples.clu
-0047bce0	253	game	todo	FxMangaer_CreateBuffer	~004833d0		FxMangaer::CreateBuffer - CreateSoundBuffer Failed
+0047b930	153	game	skip		~00483020		%sg\samples.clu; as ICB
+0047b9d0	771	game	skip	FxMangaer_Load	~004830c0		%sg\samples.clu; as ICB
+0047bce0	253	game	skip	FxMangaer_CreateBuffer	~004833d0		FxMangaer::CreateBuffer - CreateSoundBuffer Failed; as ICB
 0047bde0	34	game	todo				
 0047be10	5	thunk	todo				
 0047be20	77	game	reversed	_music_Poll	00483500	src/game/sound.c:music_tick	
@@ -1667,11 +1667,11 @@ addr	size	kind	status	name	match	src	hint
 0047c450	22	game	todo				
 0047c470	5	thunk	todo				
 0047c480	48	game	todo				
-0047c4b0	164	game	todo	SpeechManager_OpenStream	~00483a50		SpeechManager::OpenStream(%s, header) failed
+0047c4b0	164	game	skip	SpeechManager_OpenStream	~00483a50		SpeechManager::OpenStream(%s, header) failed; as ICB
 0047c560	63	game	todo				
 0047c5a0	46	game	todo				
 0047c5d0	39	game	todo				
-0047c600	701	game	todo	SpeechMangaer_OpenSpeech	~00483c10		SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed
+0047c600	701	game	skip	SpeechMangaer_OpenSpeech	~00483c10		SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed; as ICB
 0047c8c0	40	game	todo				
 0047c8f0	5	thunk	todo				
 0047c900	25	game	todo				
@@ -1708,64 +1708,64 @@ addr	size	kind	status	name	match	src	hint
 00481010	635	game	todo				%c%c%c%c%c%c%c%c%c%c
 00481290	66	game	todo				<fd:%d>
 004812e0	338	game	todo				%c%c%c%c%c%c%c%c%c%c
-00481440	114	game	todo				
-004814c0	174	game	todo				
-00481570	559	game	todo				
-004817a0	74	game	todo				
-004817f0	71	game	todo				
-00481840	76	game	todo				
-00481890	273	game	todo				1.1.3
-004819b0	1112	game	todo				unknown compression method
-00481e10	562	game	todo				
-00482050	122	game	todo				
-004820d0	114	game	todo				
-00482150	174	game	todo				
-00482200	152	game	todo				
-004822a0	346	game	todo				
-00482400	294	game	todo				
-00482530	2001	game	todo				
-00482d10	90	game	todo				
-00482d70	328	game	todo				
-00482ec0	19	game	todo				
-00482ee0	14	game	todo				
-00482ef0	120	game	todo				
-00482f70	163	game	todo				
-00483020	3300	game	todo				invalid block type
-00483d10	66	game	todo				
-00483d60	300	game	todo				
-00483e90	110	game	todo				
-00483f00	102	game	todo				
-00483f70	157	game	todo				
-00484010	508	game	todo				
-00484210	573	game	todo				
-00484450	178	game	todo				
-00484510	559	game	todo				
-00484740	115	game	todo				
-004847c0	117	game	todo				
-00484840	231	game	todo				
-00484930	616	game	todo				
-00484ba0	1397	game	todo				
-00485120	1090	game	todo				
-00485570	98	game	todo				
-004855e0	31	game	todo				
-00485600	101	game	todo				
-00485670	151	game	todo				
-00485710	106	game	todo				
-00485780	335	game	todo				
-004858d0	57	game	todo				
-00485910	1968	game	todo				invalid literal/length code
-004860c0	20	game	todo				
-004860e0	163	game	todo				oversubscribed dynamic bit lengths tree
-00486190	1189	game	todo				
-00486640	393	game	todo				oversubscribed distance tree
-004867d0	46	game	todo				
-00486800	296	game	todo				
-00486930	1249	game	todo				
-00486e11	60	game	todo				
-00486e4d	492	game	todo				
-00487040	8549	game	todo				invalid distance code
-004891b0	469	game	todo				
-00489390	10009	game	todo				
+00481440	114	lib	todo				
+004814c0	174	lib	todo				
+00481570	559	lib	todo				
+004817a0	74	lib	todo				
+004817f0	71	lib	todo				
+00481840	76	lib	todo				
+00481890	273	lib	todo				1.1.3
+004819b0	1112	lib	todo				unknown compression method
+00481e10	562	lib	todo				
+00482050	122	lib	todo				
+004820d0	114	lib	todo				
+00482150	174	lib	todo				
+00482200	152	lib	todo				
+004822a0	346	lib	todo				
+00482400	294	lib	todo				
+00482530	2001	lib	todo				
+00482d10	90	lib	todo				
+00482d70	328	lib	todo				
+00482ec0	19	lib	todo				
+00482ee0	14	lib	todo				
+00482ef0	120	lib	todo				
+00482f70	163	lib	todo				
+00483020	3300	lib	todo				invalid block type
+00483d10	66	lib	todo				
+00483d60	300	lib	todo				
+00483e90	110	lib	todo				
+00483f00	102	lib	todo				
+00483f70	157	lib	todo				
+00484010	508	lib	todo				
+00484210	573	lib	todo				
+00484450	178	lib	todo				
+00484510	559	lib	todo				
+00484740	115	lib	todo				
+004847c0	117	lib	todo				
+00484840	231	lib	todo				
+00484930	616	lib	todo				
+00484ba0	1397	lib	todo				
+00485120	1090	lib	todo				
+00485570	98	lib	todo				
+004855e0	31	lib	todo				
+00485600	101	lib	todo				
+00485670	151	lib	todo				
+00485710	106	lib	todo				
+00485780	335	lib	todo				
+004858d0	57	lib	todo				
+00485910	1968	lib	todo				invalid literal/length code
+004860c0	20	lib	todo				
+004860e0	163	lib	todo				oversubscribed dynamic bit lengths tree
+00486190	1189	lib	todo				
+00486640	393	lib	todo				oversubscribed distance tree
+004867d0	46	lib	todo				
+00486800	296	lib	todo				
+00486930	1249	lib	todo				
+00486e11	60	lib	todo				
+00486e4d	492	lib	todo				
+00487040	8549	lib	todo				invalid distance code
+004891b0	469	crt	todo				
+00489390	10009	crt	todo				
 0048bab0	424	crt	todo				entry
 0048bc60	42	crt	todo				
 0048bc90	394	crt	todo				

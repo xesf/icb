@@ -65,7 +65,7 @@ addr	size	kind	status	name	match	src	hint
 00408e10	24	game	reversed	op_fn_preload_custom_anims		src/game/opcodes.c:fn_preload_custom_anims	optable[356]@4c69d8
 00408e30	52	game	reversed	fn_preload_custom_anims		src/game/opcodes.c:fn_preload_custom_anims	op 356, our name: opens the vox image anim file (+1464, hash +1608) in the cache
 00408e70	156	game	reversed	anim_resident		src/game/opcodes.c:fn_route_to_xz	is the anim (and its .rab when drawn) in the cache
-00408f10	1860	game	todo				no live player - must stop
+00408f10	1860	game	skip	mega_load_anims			no live player - must stop; our name: reads the animations it may need next, a few a cycle; ours are in memory
 00409660	531	game	reversed	preload_route_anims		src/game/opcodes.c:fn_route_to_xz	logic +4 = 1; are walk/run (and turn) anims resident: always here
 00409880	2582	game	named	motion_test		src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
 0040a2a0	627	game	reversed	barrier_test		src/game/motion.c:barrier_test	
@@ -116,7 +116,7 @@ addr	size	kind	status	name	match	src	hint
 0040e7b0	70	game	reversed	_game_session_fn_is_current_camera		src/game/opcodes.c:fn_is_current_camera	
 0040e800	146	game	reversed	fn_is_current_location		src/game/opcodes.c:fn_is_current_location	no live player - must stop; op 404
 0040e8a0	47	game	reversed	_game_session_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
-0040e8d0	274	game	todo				
+0040e8d0	274	game	named	megas_on_camera			our name: posts "on_camera" and "off_camera"; no script of the games waits for them
 0040e9f0	24	game	reversed	op_fn_simple_chi		src/game/opcodes.c:fn_simple_chi	optable[140]@4c69d8
 0040ea10	24	game	reversed	op_fn_chi		src/game/opcodes.c:fn_chi	optable[141]@4c69d8
 0040ea30	24	game	reversed	op_fn_start_chi_following		src/game/opcodes.c:fn_start_chi_following	optable[189]@4c69d8
@@ -155,39 +155,39 @@ addr	size	kind	status	name	match	src	hint
 004102e0	30	game	todo				
 00410300	10	game	todo				
 00410310	46	game	todo				
-00410340	129	game	todo				
-004103d0	391	game	todo				opt_missingdisc
-00410560	41	game	todo				
-00410590	48	game	todo				
-004105c0	51	game	todo				
-00410600	477	game	todo	ClusterManager_StartMissionInstall			%sgmovies\loading.bik
-004107e0	16	game	todo				
-004107f0	780	game	todo	ClusterManager_InstallMission			%sm\%s\%s
-00410b00	241	game	todo				
-00410c00	206	game	todo	ClusterManager_InterrogateDrives			ClusterManager::InterrogateDrives() GetLastError(): %s
-00410cd0	12	game	todo				
-00410ce0	118	game	todo	ClusterManager_WhichCD			ClusterManager::WhichCD() can't resolve unknown mission parameter
-00410d60	396	game	todo				ClusterManager::CheckForCD(# %d) unknown CD number to find!
-00410ef0	35	game	todo				minimum
-00410f20	196	game	todo				%sm\%s\
-00410ff0	420	game	todo				Couldn't delete directory: %s
-004111a0	752	game	todo				opt_missingdisc
-00411490	1020	game	todo				opt_missingdisc
-00411890	531	game	todo				%sm\%s\filelist.txt
-00411ab0	112	game	todo				Can't retrieve filelist entry without loading a filelist first!
-00411b20	80	game	todo				
-00411b70	68	game	todo				
-00411bc0	152	game	todo				
-00411c60	58	game	todo				
+00410340	129	game	skip				the installer of missions from the discs (ClusterManager)
+004103d0	391	game	skip				opt_missingdisc; the installer of missions from the discs (ClusterManager)
+00410560	41	game	skip				the installer of missions from the discs (ClusterManager)
+00410590	48	game	skip				the installer of missions from the discs (ClusterManager)
+004105c0	51	game	skip				the installer of missions from the discs (ClusterManager)
+00410600	477	game	skip	ClusterManager_StartMissionInstall			%sgmovies\loading.bik; the installer of missions from the discs (ClusterManager)
+004107e0	16	game	skip				the installer of missions from the discs (ClusterManager)
+004107f0	780	game	skip	ClusterManager_InstallMission			%sm\%s\%s; the installer of missions from the discs (ClusterManager)
+00410b00	241	game	skip				the installer of missions from the discs (ClusterManager)
+00410c00	206	game	skip	ClusterManager_InterrogateDrives			ClusterManager::InterrogateDrives() GetLastError(): %s; the installer of missions from the discs (ClusterManager)
+00410cd0	12	game	skip				the installer of missions from the discs (ClusterManager)
+00410ce0	118	game	skip	ClusterManager_WhichCD			ClusterManager::WhichCD() can't resolve unknown mission parameter; the installer of missions from the discs (ClusterManager)
+00410d60	396	game	skip				ClusterManager::CheckForCD(# %d) unknown CD number to find!; the installer of missions from the discs (ClusterManager)
+00410ef0	35	game	skip				minimum; the installer of missions from the discs (ClusterManager)
+00410f20	196	game	skip				%sm\%s\; the installer of missions from the discs (ClusterManager)
+00410ff0	420	game	skip				Couldn't delete directory: %s; the installer of missions from the discs (ClusterManager)
+004111a0	752	game	skip				opt_missingdisc; the installer of missions from the discs (ClusterManager)
+00411490	1020	game	skip				opt_missingdisc; the installer of missions from the discs (ClusterManager)
+00411890	531	game	skip				%sm\%s\filelist.txt; the installer of missions from the discs (ClusterManager)
+00411ab0	112	game	skip				Can't retrieve filelist entry without loading a filelist first!; the installer of missions from the discs (ClusterManager)
+00411b20	80	game	skip				the installer of missions from the discs (ClusterManager)
+00411b70	68	game	skip				the installer of missions from the discs (ClusterManager)
+00411bc0	152	game	skip				the installer of missions from the discs (ClusterManager)
+00411c60	58	game	skip				the installer of missions from the discs (ClusterManager)
 00411ca0	5	thunk	todo				
-00411cb0	716	game	todo				Couldn't delete directory: %s
-00411f80	109	game	todo				
-00411ff0	938	game	todo				%sm\FP3YNHA\
-004123a0	116	game	todo				MissionIdToName() should never get here - smack AndyB
-00412420	420	game	todo				MakeDirectoryTree(): Failed to make directory: %s
-004125d0	162	game	todo				
-00412680	113	game	todo				
-00412700	187	game	todo				
+00411cb0	716	game	skip				Couldn't delete directory: %s; the installer of missions from the discs (ClusterManager)
+00411f80	109	game	skip				the installer of missions from the discs (ClusterManager)
+00411ff0	938	game	skip				%sm\FP3YNHA\; the installer of missions from the discs (ClusterManager)
+004123a0	116	game	skip				MissionIdToName() should never get here - smack AndyB; the installer of missions from the discs (ClusterManager)
+00412420	420	game	skip				MakeDirectoryTree(): Failed to make directory: %s; the installer of missions from the discs (ClusterManager)
+004125d0	162	game	skip				the installer of missions from the discs (ClusterManager)
+00412680	113	game	skip				the installer of missions from the discs (ClusterManager)
+00412700	187	game	skip				the installer of missions from the discs (ClusterManager)
 004127c0	4	game	todo				
 004127d0	24	game	reversed	op_fn_set_custom_simple_animator		src/game/opcodes.c:fn_set_custom_simple_animator	optable[169]@4c69d8
 004127f0	24	game	reversed	op_fn_set_custom_button_operated_door		src/game/opcodes.c:fn_set_custom_button_operated_door	optable[171]@4c69d8
@@ -203,25 +203,25 @@ addr	size	kind	status	name	match	src	hint
 004134d0	81	game	reversed	fn_hold_auto_door		src/game/opcodes.c:fn_hold_auto_door	This file is not searchable by name and was created as such (name %s); op 238
 00413530	142	game	reversed	_game_session_fn_is_door_open		src/game/opcodes.c:fn_is_door_open	This file is not searchable by name and was created as such (name %s)
 004135c0	23	game	todo				
-004135e0	158	game	todo				too many debug lines wrapping to zero MAX:%d
-00413680	1361	game	todo				%d Lamps
-00413be0	58	game	todo				
+004135e0	158	game	skip				too many debug lines wrapping to zero MAX:%d; debugging text on the screen
+00413680	1361	game	skip				%d Lamps; debugging text on the screen
+00413be0	58	game	skip				debugging text on the screen
 00413c20	134	game	todo				
 00413cb0	35	game	todo				
 00413ce0	46	game	todo				
-00413d10	266	game	todo				
-00413e20	58	game	todo				
-00413e60	102	game	todo				Could not create IDirectInputDevice2 device
-00413ed0	45	game	todo				
-00413f00	76	game	todo				
-00413f50	158	game	todo				Failed to set game device cooperative level.\n
-00413ff0	214	game	todo				Button %d
-004140d0	583	game	todo				+ve Axis %d
-00414320	483	game	todo				Gravis Xterminator
-00414510	124	game	todo				GetJoystick failed
-00414590	336	game	todo				Device not acquired! (PollJoystick)
-004146e0	843	game	todo				direct input ok
-00414a30	331	game	todo				PollNTJoystick failed
+00413d10	266	game	skip				DirectInput: finds and polls the joysticks
+00413e20	58	game	skip				DirectInput: finds and polls the joysticks
+00413e60	102	game	skip				Could not create IDirectInputDevice2 device; DirectInput: finds and polls the joysticks
+00413ed0	45	game	skip				DirectInput: finds and polls the joysticks
+00413f00	76	game	skip				DirectInput: finds and polls the joysticks
+00413f50	158	game	skip				Failed to set game device cooperative level.\n; DirectInput: finds and polls the joysticks
+00413ff0	214	game	skip				Button %d; DirectInput: finds and polls the joysticks
+004140d0	583	game	skip				+ve Axis %d; DirectInput: finds and polls the joysticks
+00414320	483	game	skip				Gravis Xterminator; DirectInput: finds and polls the joysticks
+00414510	124	game	skip				GetJoystick failed; DirectInput: finds and polls the joysticks
+00414590	336	game	skip				Device not acquired! (PollJoystick); DirectInput: finds and polls the joysticks
+004146e0	843	game	skip				direct input ok; DirectInput: finds and polls the joysticks
+00414a30	331	game	skip				PollNTJoystick failed; DirectInput: reads the keyboard
 00414b80	4707	game	reversed	key_name		src/game/options.c:options_key_name	Tabulation; our name; the English names
 00415df0	34	game	named	joystick_name			NT Generic Joystick; our name
 00415e20	37	game	reversed	joystick_button_name		src/game/options.c:options_button_name	our name
@@ -237,29 +237,29 @@ addr	size	kind	status	name	match	src	hint
 00416340	33	game	reversed	key_any		src/main.c:read_controls	our name
 00416370	29	game	todo				
 00416390	53	game	named	key_hit			our name
-004163d0	196	game	todo				read key fail
-004164a0	1778	game	todo				
+004163d0	196	game	skip				read key fail; DirectInput: a read failed
+004164a0	1778	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x48 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 00416ba0	77	game	todo				
-00416bf0	2064	game	todo				
-00417400	2319	game	todo				
-00417d10	2581	game	todo				
-00418730	3317	game	todo				
+00416bf0	2064	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4c with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
+00417400	2319	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x49 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
+00417d10	2581	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4d with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
+00418730	3317	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x08 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 00419430	132	game	todo				
 004194c0	159	game	todo				
 00419560	136	game	reversed			src/gfx/model.c:add_prim	ordering-table insert
-004195f0	5292	game	todo				
+004195f0	5292	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0c with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 0041aaa0	442	game	reversed			src/gfx/model.c:light	corner lighting
 0041ac60	564	game	reversed			src/gfx/model.c:light	corner lighting with wrap and back; third wrap bug kept
-0041aea0	4584	game	todo				
-0041c090	6259	game	todo				
+0041aea0	4584	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x09 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
+0041c090	6259	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0d with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 0041d910	1741	game	todo				
-0041dfe0	499	game	todo				
+0041dfe0	499	game	skip				polygons of type 0x48, which no mesh has
 0041e1e0	567	game	reversed			src/gfx/model.c:draw_list	polygon type 0x4c
-0041e420	615	game	todo				
+0041e420	615	game	skip				polygons of type 0x49, which no mesh has
 0041e690	674	game	reversed			src/gfx/model.c:model_draw	polygon type 0x4d, green from the blue byte
-0041e940	993	game	todo				
+0041e940	993	game	skip				polygons of type 0x08, which no mesh has
 0041ed30	768	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0c
-0041f030	1325	game	todo				
+0041f030	1325	game	skip				polygons of type 0x09, which no mesh has
 0041f560	826	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0d
 0041f8a0	4537	game	todo				
 00420a60	62	game	todo				
@@ -930,12 +930,12 @@ addr	size	kind	status	name	match	src	hint
 00435280	85	game	reversed			src/gfx/model.c:faces_away	cull test of a 16.16 triangle from the high words of the cross products
 004352e0	568	game	todo				
 00435520	304	game	todo				
-00435650	1556	game	todo				
-00435c70	101	game	todo				
-00435ce0	138	game	todo				
-00435d70	2269	game	todo				
-00436650	131	game	todo				
-004366e0	198	game	todo				
+00435650	1556	game	reversed	draw_line_flat		src/gfx/raster.c:raster_line	our name
+00435c70	101	game	reversed	draw_lines_flat_2		src/gfx/model.c:prims_draw	our name
+00435ce0	138	game	reversed	draw_lines_flat_3		src/gfx/model.c:prims_draw	our name
+00435d70	2269	game	reversed	draw_line_shaded		src/gfx/raster.c:raster_line	our name
+00436650	131	game	reversed	draw_lines_shaded_2		src/gfx/model.c:prims_draw	our name
+004366e0	198	game	reversed	draw_lines_shaded_3		src/gfx/model.c:prims_draw	our name
 004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done
 00436930	384	game	todo				
 00436ab0	493	game	named				G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipping (0x437940) not done
@@ -1098,7 +1098,7 @@ addr	size	kind	status	name	match	src	hint
 0043f680	14	game	reversed	text_waits		src/platforms/macos.m:platform_text	our name
 0043f690	85	game	reversed	text_take		src/platforms/macos.m:platform_text	our name
 0043f6f0	2136	game	reversed			src/gfx/lights.c:lights_pick	the three strongest lamps at a point
-0043ff50	332	game	todo				
+0043ff50	332	game	reversed	lights_copy		src/gfx/lights.c:lights_pick	our name: the lights for the drawing
 004400a0	428	game	reversed	_line_of_sight_Initialise		src/game/sight.c:sight_init	pxwglineofsight
 00440250	123	game	reversed	_line_of_sight_Cycle		src/game/sight.c:sight_cycle	Exception in line_of_sight::WhatSeesWhat()
 004402d0	100	game	reversed	_line_of_sight_Subscribe		src/game/sight.c:sight_watch	
@@ -1222,8 +1222,8 @@ addr	size	kind	status	name	match	src	hint
 004460d0	40	game	reversed	movie_volume		src/core/mixer.c:mixer_stream_open	our name; ours is always full
 00446100	49	game	reversed	movie_close		src/movie/cinema.c:cinema_close	our name
 00446140	54	game	todo				
-00446180	302	game	todo				new size %d out of memory alloc %d used %d\n
-004462b0	445	game	todo				delete unknown ptr 0x%08x\n
+00446180	302	game	skip				new size %d out of memory alloc %d used %d\n; new and delete
+004462b0	445	game	skip				delete unknown ptr 0x%08x\n; new and delete
 00446470	289	game	reversed	world_to_film		src/game/camera.c:camera_world_to_film	
 004465a0	67	game	reversed	direction		src/game/player.c:direction_of	
 004465f0	58	game	todo				
@@ -1331,7 +1331,7 @@ addr	size	kind	status	name	match	src	hint
 004540a0	1342	game	reversed	credits_frame		src/game/credits.c:credits_step	+constructing stub+; our name
 004545e0	13	game	todo				
 004545f0	496	game	named	stub_cycle			no stub mode set!; our name: runs the mode on top: 0 mission, 1 game script, 9 movie, 12 title, 13 options, 16 credits, 17 game over
-004547e0	663	game	todo				c:\temp\icb%05d.bmp
+004547e0	663	game	skip				c:\temp\icb%05d.bmp; debugging: the screen to a file, and the time of a frame
 00454a80	54	game	named	stub_push			Push_stub gone too far %d MAX %d; our name: 0x921a58 is a stack of the modes the main loop is in
 00454ac0	12	game	named	stub_pop			our name
 00454ad0	14	game	todo				
@@ -1341,8 +1341,8 @@ addr	size	kind	status	name	match	src	hint
 00454b60	19	game	todo				
 00454b80	1624	game	reversed	ini_read		src/game/options.c:options_read	%sengine\icb.ini; our name
 004551e0	2117	game	reversed	ini_write		src/game/options.c:options_write	%sengine\icb.ini; our name
-00455a30	1227	game	todo				Proccessor Check
-00455f00	145	game	todo				GetModuleFileName() failed
+00455a30	1227	game	skip				Proccessor Check; WinMain and what it asks Windows
+00455f00	145	game	skip				GetModuleFileName() failed; WinMain and what it asks Windows
 00455fa0	302	game	reversed	stub_mission		src/main.c:frame	no live player - must stop; our name, stub mode 0: a frame, and at the end of the mission the game script or the game over screen
 004560d0	51	game	reversed	_Wait_for_frame		src/game/sound.h:FRAME_MS	our name: a frame lasts 7000 / limiter ms, 100 at first (0x921a7c, opt_framelimiter)
 00456110	24	game	reversed	op_fn_player		src/game/opcodes.c:fn_player	optable[12]@4c69d8
@@ -1423,12 +1423,12 @@ addr	size	kind	status	name	match	src	hint
 0045b8e0	38	game	reversed	_player_bullets_per_clip		src/game/opcodes.c:fn_add_bullets	bullets_per_clip; our name: the global bullets_per_clip
 0045b910	24	game	named	op_fn_start_player_interaction			
 0045b930	1355	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:player_find_target	no live player - must stop
-0045be80	344	game	todo				
+0045be80	344	game	skip	draw_target_cross			our name: debugging (0x92236b)
 0045bfe0	558	game	reversed	_player_Interact		src/game/player_icb.c:interact	Object [%s] has no interact script
 0045c210	143	game	named	_game_session_fn_start_player_interaction		src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045c2a0	235	game	reversed	_game_session_Engine_start_interaction		src/game/session.c:session_start_interaction	Engine_start_interaction - named object dont exist
 0045c390	2666	game	reversed	_player_Update_input_state		src/game/stick.c:pm_read_ways	the joystick: stick.c
-0045ce00	1405	game	named	player_draw_stick			our name: debugging: where the stick, the goal and the player point
+0045ce00	1405	game	skip	player_draw_stick			our name: debugging: where the stick, the goal and the player point
 0045d380	11	game	reversed	route_builder_reset		src/game/route.c:create	
 0045d390	175	game	reversed	route_builder_add_line		src/game/route.c:add_line	extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
 0045d440	125	game	reversed	route_builder_give_barriers		src/game/route.c:create	multiple calls to Give_barrier_list; copy kept, never read
@@ -1449,9 +1449,9 @@ addr	size	kind	status	name	match	src	hint
 0045e060	11	game	todo				
 0045e070	5	thunk	todo				
 0045e080	11	game	todo				
-0045e090	318	game	todo				resourc1
-0045e1d0	1612	game	todo				WM_CREATE
-0045e820	455	game	todo				\A\2DART
+0045e090	318	game	skip				resourc1; the window
+0045e1d0	1612	game	skip				WM_CREATE; the window
+0045e820	455	game	skip				\A\2DART; the window
 0045e9f0	184	game	reversed	_remora_reset		src/game/remora.c:remora_reset	our name: at session construction
 0045eab0	66	game	reversed	_remora_Close		src/game/remora.c:remora_close	our name
 0045eb00	48	game	reversed	_remora_Set_mode		src/game/remora.c:remora_set_mode	remora: set mode (+4), keeping the old one in +8; our name
@@ -1517,49 +1517,49 @@ addr	size	kind	status	name	match	src	hint
 00464480	204	game	todo				Bitmap %s has no frames.
 00464550	62	game	todo				
 00464590	657	game	reversed	bitmap_draw_named		src/game/remora_draw.c:picture	Incorrect versions loading [%s] (engine has %d, data has %d; our name
-00464830	61	game	todo				
-00464870	61	game	todo				
-004648b0	409	game	todo				L:\cpp\px\engine\res_man.cpp
-00464a50	134	game	todo				L:\cpp\px\engine\res_man.cpp
-00464ae0	661	game	todo				\ndefrag
-00464d80	89	game	todo				made resman - %d
-00464de0	119	game	todo				
-00464e60	386	game	todo				
-00464ff0	35	game	todo				
-00465020	5	game	todo				
-00465030	148	game	todo				
-004650d0	338	game	todo				res_purge tried to purge %s but file not in memory
-00465230	82	game	todo				
-00465290	205	game	todo				
-00465360	118	game	todo				
-004653e0	25	game	todo				
-00465400	66	game	todo				
-00465450	309	game	todo				---purging ALL---
-00465590	50	game	todo				
-004655d0	272	game	todo				This async shit should not happen on pc, see john
-004656e0	159	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
-00465780	963	game	todo				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks
-00465b50	372	game	todo				adj_len >= total_pool %d >= %d hash:%s cluster:%s
-00465cd0	407	game	todo				ASYNC: Thread active...\n
-00465e70	85	game	todo				starting ASYNC
-00465ed0	548	game	todo				
-00466100	85	game	todo				
-00466160	45	game	todo				
-00466190	149	game	todo				
-00466230	307	game	todo				
-00466370	44	game	todo				ASYNC: flushing (%d items)\n
-004663a0	373	game	todo				MEMORY FOUND %dMB
-00466520	76	game	todo				couldn't malloc %d in Init_memory_manager
-00466570	108	game	todo				
-004665e0	125	game	todo				**Testing file %s in cluster %s
-00466660	23	game	todo				
-00466680	388	game	todo				  fseek to pos %d
-00466810	432	game	named	res_man_OpenFile		src/core/clu.c:clu_read	res_man::OpenFile string len error
-004669c0	194	game	named	res_man_GetFileHeader		src/core/clu.c:clu_find	res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X
-00466a90	692	game	todo				res_man::OpenFile string len error
-00466d50	34	game	todo				
-00466d80	81	game	todo				
-00466de0	165	game	todo				
+00464830	61	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00464870	61	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+004648b0	409	game	skip				L:\cpp\px\engine\res_man.cpp; the resource manager: memory for files, read as needed; ours reads them whole
+00464a50	134	game	skip				L:\cpp\px\engine\res_man.cpp; the resource manager: memory for files, read as needed; ours reads them whole
+00464ae0	661	game	skip				\ndefrag; the resource manager: memory for files, read as needed; ours reads them whole
+00464d80	89	game	skip				made resman - %d; the resource manager: memory for files, read as needed; ours reads them whole
+00464de0	119	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00464e60	386	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00464ff0	35	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465020	5	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465030	148	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+004650d0	338	game	skip				res_purge tried to purge %s but file not in memory; the resource manager: memory for files, read as needed; ours reads them whole
+00465230	82	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465290	205	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465360	118	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+004653e0	25	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465400	66	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00465450	309	game	skip				---purging ALL---; the resource manager: memory for files, read as needed; ours reads them whole
+00465590	50	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+004655d0	272	game	skip				This async shit should not happen on pc, see john; the resource manager: memory for files, read as needed; ours reads them whole
+004656e0	159	game	skip				adj_len >= total_pool %d >= %d hash:%s cluster:%s; the resource manager: memory for files, read as needed; ours reads them whole
+00465780	963	game	skip				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks; the resource manager: memory for files, read as needed; ours reads them whole
+00465b50	372	game	skip				adj_len >= total_pool %d >= %d hash:%s cluster:%s; the resource manager: memory for files, read as needed; ours reads them whole
+00465cd0	407	game	skip				ASYNC: Thread active...\n; the resource manager: memory for files, read as needed; ours reads them whole
+00465e70	85	game	skip				starting ASYNC; the resource manager: memory for files, read as needed; ours reads them whole
+00465ed0	548	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466100	85	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466160	45	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466190	149	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466230	307	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466370	44	game	skip				ASYNC: flushing (%d items)\n; the resource manager: memory for files, read as needed; ours reads them whole
+004663a0	373	game	skip				MEMORY FOUND %dMB; the resource manager: memory for files, read as needed; ours reads them whole
+00466520	76	game	skip				couldn't malloc %d in Init_memory_manager; the resource manager: memory for files, read as needed; ours reads them whole
+00466570	108	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+004665e0	125	game	skip				**Testing file %s in cluster %s; the resource manager: memory for files, read as needed; ours reads them whole
+00466660	23	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466680	388	game	skip				  fseek to pos %d; the resource manager: memory for files, read as needed; ours reads them whole
+00466810	432	game	skip	res_man_OpenFile		src/core/clu.c:clu_read	res_man::OpenFile string len error; the resource manager: memory for files, read as needed; ours reads them whole
+004669c0	194	game	skip	res_man_GetFileHeader		src/core/clu.c:clu_find	res_man::GetFileHeader unknown cluster schema or ID %d %s for %s::0x%X; the resource manager: memory for files, read as needed; ours reads them whole
+00466a90	692	game	skip				res_man::OpenFile string len error; the resource manager: memory for files, read as needed; ours reads them whole
+00466d50	34	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466d80	81	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
+00466de0	165	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
 00466e90	24	game	reversed	op_fn_route_to_marker		src/game/opcodes.c:fn_route_to_marker	optable[108]@4c69d8; op 108
 00466eb0	24	game	reversed	op_fn_route_to_nico		src/game/opcodes.c:fn_route_to_nico	optable[95]@4c69d8; op 95
 00466ed0	24	game	reversed	op_fn_route_to_xz_and_stand		src/game/opcodes.c:fn_route_to_xz_and_stand	optable[11]@4c69d8
@@ -1608,7 +1608,7 @@ addr	size	kind	status	name	match	src	hint
 0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
 0046ae70	124	game	reversed	_game_session_Fetch_named_objects_id		src/game/remora.c:find_doors	Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	reversed	_game_session_Check_on_floor		src/game/session.c:check_on_floor	no live player - must stop
-0046aff0	311	game	todo				idle
+0046aff0	311	game	reversed	mega_idle		src/game/session.c:idle	idle; our name: 25 cycles of waiting, then its "idle" script
 0046b130	191	game	todo				no live player - must stop
 0046b1f0	409	game	todo				%s\data\%s%s.ttrans
 0046b390	64	game	named				the object to highlight: the chosen one when option 0x922371 is set (never), else -1
@@ -1691,7 +1691,7 @@ addr	size	kind	status	name	match	src	hint
 00471580	12	game	reversed	sound_effects_off		src/game/opcodes.c:fn_end_mission	our name: only the menu's effects are heard (0x4c2228 = 1); ours stops them all when the session closes
 00471590	8	game	reversed	sound_effects_on		src/game/mission.c:mission_load	our name
 004715a0	43	game	reversed	_sound_logic_Reset		src/game/hearing.c:hearing_reset	
-004715d0	122	game	todo				
+004715d0	122	game	reversed	_sound_logic_Draw_text		src/game/hud.c:draw_sound_text	our name
 00471650	42	game	reversed	_sound_logic_Suspend		src/game/hearing.c:hearing_suspend	
 00471680	32	game	reversed	_sound_logic_Clear_heard		src/game/hearing.c:hearing_clear_heard	
 004716a0	36	game	reversed	_sound_logic_Cycle		src/game/hearing.c:hearing_cycle	
@@ -1789,7 +1789,7 @@ addr	size	kind	status	name	match	src	hint
 00474740	41	game	reversed	fn_speak_menu_choices_remain		src/game/speech.c:speech_menu_choices	speak_menu_choices_remain reports %d options remain
 00474770	12	game	reversed	fn_speak_end_conversation		src/game/opcodes.c:fn_speak_end_conversation	
 00474780	65	game	reversed	fn_speak_clear_menu		src/game/speech.c:speech_menu_clear	
-004747d0	23	game	todo				
+004747d0	23	game	reversed	text_cycles		src/game/hearing.c:sound_made	our name: 12, and 2 for each space
 004747f0	215	game	reversed	text_sprite_blit		src/gfx/bitmap.c:text_draw	our name
 004748d0	40	game	reversed	text_sprite_set_colour		src/gfx/bitmap.c:text_draw	our name
 00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; which characters and where; clears anim_pan (+168)
@@ -1816,45 +1816,45 @@ addr	size	kind	status	name	match	src	hint
 00477c40	177	game	todo				
 00477d00	10	game	todo				
 00477d10	30	game	todo				
-00477d30	162	game	todo				%s_stage_view_.bin
-00477de0	183	game	todo				
-00477ea0	2969	game	todo				Actor Mode
-00478a40	1527	game	todo				Prop Mode
-00479040	1791	game	todo				Weather Mode
-00479740	76	game	todo				Set_string length violation [%s]
-00479790	77	game	todo				Set_string length violation [%s] - max length = %d
-004797e0	154	game	todo				~surface:Unlock
-00479880	114	game	todo				Created
-00479900	145	game	todo				
-004799a0	259	game	todo				%c%3.1f
-00479ab0	260	game	todo				
-00479bc0	298	game	todo				*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active
-00479cf0	201	game	todo				*SURFACE_MANAGER* Initalizing the Direct Draw interface
-00479dc0	69	game	todo				
-00479e10	151	game	todo				SetCooperativeLevel(...)
-00479eb0	566	game	todo				
-0047a0f0	1603	game	todo				CreateSurface(...)
-0047a740	712	game	todo				*SURFACE_MANAGER* Blit from back to primary FAILED
-0047aa10	14	game	todo				
-0047aa20	635	game	todo				
-0047aca0	203	game	todo				CreateSurface(...)
-0047ad70	525	game	todo				
-0047af80	297	game	todo	_surface_manager_Lock_surface			_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking
-0047b0b0	419	game	todo				Restore(...)
-0047b260	629	game	todo				Can't get device context for a surface that is already locked (%s)
-0047b4e0	557	game	todo				Surface isn't locked (%s)
-0047b710	530	game	todo				**Get_pitch %s - surface is unlocked :O
-0047b930	551	game	todo	_surface_manager_Unlock_surface			Unlock(...)
-0047bb60	417	game	todo				Fill_surface not blitting [%s]\n
-0047bd10	811	game	todo				Use Blit_surface_to_backbuffer
-0047c040	384	game	todo				Blit_fillfx not blitting [%s]\n
-0047c1c0	233	game	todo				SetColorKey(...)
+00477d30	162	game	skip				%s_stage_view_.bin; debugging pages
+00477de0	183	game	skip				debugging pages
+00477ea0	2969	game	skip				Actor Mode; debugging pages
+00478a40	1527	game	skip				Prop Mode; debugging pages
+00479040	1791	game	skip				Weather Mode; debugging pages
+00479740	76	game	skip				Set_string length violation [%s]; debugging pages
+00479790	77	game	skip				Set_string length violation [%s] - max length = %d; debugging pages
+004797e0	154	game	skip				~surface:Unlock; debugging pages
+00479880	114	game	skip				Created; DirectDraw surfaces
+00479900	145	game	skip				DirectDraw surfaces
+004799a0	259	game	skip				%c%3.1f; DirectDraw surfaces
+00479ab0	260	game	skip				DirectDraw surfaces
+00479bc0	298	game	skip				*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active; DirectDraw surfaces
+00479cf0	201	game	skip				*SURFACE_MANAGER* Initalizing the Direct Draw interface; DirectDraw surfaces
+00479dc0	69	game	skip				DirectDraw surfaces
+00479e10	151	game	skip				SetCooperativeLevel(...); DirectDraw surfaces
+00479eb0	566	game	skip				DirectDraw surfaces
+0047a0f0	1603	game	skip				CreateSurface(...); DirectDraw surfaces
+0047a740	712	game	skip				*SURFACE_MANAGER* Blit from back to primary FAILED; DirectDraw surfaces
+0047aa10	14	game	skip				DirectDraw surfaces
+0047aa20	635	game	skip				DirectDraw surfaces
+0047aca0	203	game	skip				CreateSurface(...); DirectDraw surfaces
+0047ad70	525	game	skip				DirectDraw surfaces
+0047af80	297	game	skip	_surface_manager_Lock_surface			_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking; DirectDraw surfaces
+0047b0b0	419	game	skip				Restore(...); DirectDraw surfaces
+0047b260	629	game	skip				Can't get device context for a surface that is already locked (%s); DirectDraw surfaces
+0047b4e0	557	game	skip				Surface isn't locked (%s); DirectDraw surfaces
+0047b710	530	game	skip				**Get_pitch %s - surface is unlocked :O; DirectDraw surfaces
+0047b930	551	game	skip	_surface_manager_Unlock_surface			Unlock(...); DirectDraw surfaces
+0047bb60	417	game	skip				Fill_surface not blitting [%s]\n; DirectDraw surfaces
+0047bd10	811	game	skip				Use Blit_surface_to_backbuffer; DirectDraw surfaces
+0047c040	384	game	skip				Blit_fillfx not blitting [%s]\n; DirectDraw surfaces
+0047c1c0	233	game	skip				SetColorKey(...); DirectDraw surfaces
 0047c2b0	2158	game	reversed	draw_overlay		src/game/fade.c:fade_draw	our name: the fade and the bars
-0047cb20	590	game	todo	_surface_manager_Lock_back_buffer			trying to lock back buffer when already locked
-0047cd70	493	game	todo				trying to unlock back buffer when NOT locked
-0047cf60	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.
-0047d2d0	123	game	todo	_surface_manager_DDBlit			Blt(...)
-0047d350	336	game	todo	_surface_manager_RecordSurface			_surface_manager::RecordSurface( "%s" ) - Failed to create the output file
+0047cb20	590	game	skip	_surface_manager_Lock_back_buffer			trying to lock back buffer when already locked; DirectDraw surfaces
+0047cd70	493	game	skip				trying to unlock back buffer when NOT locked; DirectDraw surfaces
+0047cf60	880	game	skip				DDERR_UNSUPPORTED: The operation is not supported.; DirectDraw surfaces
+0047d2d0	123	game	skip	_surface_manager_DDBlit			Blt(...); DirectDraw surfaces
+0047d350	336	game	skip	_surface_manager_RecordSurface			_surface_manager::RecordSurface( "%s" ) - Failed to create the output file; DirectDraw surfaces
 0047d4a0	139	game	todo				
 0047d530	82	game	todo				
 0047d590	205	game	todo				fonts\font.tdw
@@ -1918,39 +1918,39 @@ addr	size	kind	status	name	match	src	hint
 00480660	174	game	reversed	GlobalVars_SortGlobals		src/script/globals.c:globals_sort	
 00480710	122	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash		src/core/linked.c:linked_find_hash	
 00480790	2908	game	reversed	RunScript		src/script/vm.c:script_run	Internal script loop in object %s
-004812f0	106	game	todo				
-00481360	97	game	todo				
-004813d0	178	game	todo				
-00481490	235	game	todo				
-00481580	92	game	todo				
-004815e0	37	game	todo				
-00481610	138	game	todo				
-004816a0	171	game	todo				
+004812f0	106	game	skip				the string class
+00481360	97	game	skip				the string class
+004813d0	178	game	skip				the string class
+00481490	235	game	skip				the string class
+00481580	92	game	skip				the string class
+004815e0	37	game	skip				the string class
+00481610	138	game	skip				the string class
+004816a0	171	game	skip				the string class
 00481750	763	game	reversed	CompMatrix		src/game/camera.c:camera_box_off_screen	
 00481a50	56	game	todo				
 00481a90	57	game	reversed			src/gfx/model.c:prims_draw	draws one bucket list
 00481ad0	2548	game	reversed			src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; part: draws a primitive by type; an E1 mode word gives the pixel's top byte (0 average 0xE0, 1 add 0x40, 2 subtract 0x80, 3 alpha|0xC0)
 004824d0	184	game	todo				
 00482590	728	game	reversed			src/gfx/model.c:rab_frame	Deltas on frame 0 typeSize %X; .rab frame decode
-00482870	456	game	todo				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(
-00482a40	180	game	todo				
-00482b00	75	game	todo				
-00482b50	62	game	todo				
+00482870	456	game	skip				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(; DirectSound buffers; ours is core/mixer.c
+00482a40	180	game	skip				DirectSound buffers; ours is core/mixer.c
+00482b00	75	game	skip				DirectSound buffers; ours is core/mixer.c
+00482b50	62	game	skip				DirectSound buffers; ours is core/mixer.c
 00482b90	5	thunk	todo				
-00482ba0	360	game	todo	FxMangaer_Poll			FxMangaer::Poll - Failed to play the sound buffer %d\n
-00482d10	155	game	todo				can't load "%s"
-00482db0	80	game	todo				
-00482e00	37	game	todo				
-00482e30	89	game	todo				
-00482e90	91	game	todo				
-00482ef0	73	game	todo				
-00482f40	63	game	todo				
-00482f80	32	game	todo				
-00482fa0	125	game	todo				
-00483020	153	game	todo				%sg\samples.clu
-004830c0	771	game	todo	FxMangaer_Load			%sg\samples.clu
-004833d0	253	game	todo	FxMangaer_CreateBuffer			FxMangaer::CreateBuffer - CreateSoundBuffer Failed
-004834d0	31	game	todo				
+00482ba0	360	game	skip	FxMangaer_Poll			FxMangaer::Poll - Failed to play the sound buffer %d\n; DirectSound buffers; ours is core/mixer.c
+00482d10	155	game	skip				can't load "%s"; DirectSound buffers; ours is core/mixer.c
+00482db0	80	game	skip				DirectSound buffers; ours is core/mixer.c
+00482e00	37	game	skip				DirectSound buffers; ours is core/mixer.c
+00482e30	89	game	skip				DirectSound buffers; ours is core/mixer.c
+00482e90	91	game	skip				DirectSound buffers; ours is core/mixer.c
+00482ef0	73	game	skip				DirectSound buffers; ours is core/mixer.c
+00482f40	63	game	skip				DirectSound buffers; ours is core/mixer.c
+00482f80	32	game	skip				DirectSound buffers; ours is core/mixer.c
+00482fa0	125	game	skip				DirectSound buffers; ours is core/mixer.c
+00483020	153	game	skip				%sg\samples.clu; DirectSound buffers; ours is core/mixer.c
+004830c0	771	game	skip	FxMangaer_Load			%sg\samples.clu; DirectSound buffers; ours is core/mixer.c
+004833d0	253	game	skip	FxMangaer_CreateBuffer			FxMangaer::CreateBuffer - CreateSoundBuffer Failed; DirectSound buffers; ours is core/mixer.c
+004834d0	31	game	skip				DirectSound buffers; ours is core/mixer.c
 004834f0	5	thunk	todo				
 00483500	83	game	reversed	_music_Poll		src/game/sound.c:music_tick	our name
 00483560	168	game	reversed	_music_Load		src/game/sound.c:music	our name
@@ -1959,18 +1959,18 @@ addr	size	kind	status	name	match	src	hint
 00483680	66	game	reversed	_music_Fade		src/game/sound.c:sound_fade_music	our name; the count (+28) is left when music starts in a fade, and then no fade starts again
 004836d0	48	game	reversed	_music_Is_playing		src/game/sound.c:sound_music_playing	our name
 00483700	61	game	reversed	_music_Turn_down		src/game/sound.c:music_tick	our name
-00483740	688	game	todo				
-004839f0	47	game	todo				
-00483a20	22	game	todo				
+00483740	688	game	skip				DirectSound buffers; ours is core/mixer.c
+004839f0	47	game	skip				DirectSound buffers; ours is core/mixer.c
+00483a20	22	game	skip				DirectSound buffers; ours is core/mixer.c
 00483a40	5	thunk	todo				
-00483a50	164	game	todo	SpeechManager_OpenStream			SpeechManager::OpenStream(%s, header) failed
-00483b00	63	game	todo				
-00483b40	46	game	todo				
-00483b70	39	game	todo				
-00483ba0	27	game	todo				
+00483a50	164	game	skip	SpeechManager_OpenStream			SpeechManager::OpenStream(%s, header) failed; DirectSound buffers; ours is core/mixer.c
+00483b00	63	game	skip				DirectSound buffers; ours is core/mixer.c
+00483b40	46	game	skip				DirectSound buffers; ours is core/mixer.c
+00483b70	39	game	skip				DirectSound buffers; ours is core/mixer.c
+00483ba0	27	game	skip				DirectSound buffers; ours is core/mixer.c
 00483bc0	76	game	reversed	_stream_Set_volume		src/game/sound.c:decibels	our name: 20 * (v - 127) hundredths of a decibel
-00483c10	811	game	todo	SpeechMangaer_OpenSpeech			SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed
-00483f40	81	game	todo				
+00483c10	811	game	skip	SpeechMangaer_OpenSpeech			SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed; DirectSound buffers; ours is core/mixer.c
+00483f40	81	game	skip				DirectSound buffers; ours is core/mixer.c
 00483fa0	2094	game	todo				
 004847d0	243	crt	todo				string != NULL
 004848d0	250	crt	todo				string != NULL

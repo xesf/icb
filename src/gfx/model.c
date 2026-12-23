@@ -588,6 +588,7 @@ static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3
     p->flat = 0;
     p->cull = 0;
     p->part = 0;
+    p->lines = out->outline;
     p->textured = tex != NULL;
     p->texture = tex;
     for (k = 0; k < 3; k++) {
@@ -662,6 +663,24 @@ static uint32_t type_size(uint32_t type)
     }
 }
 
+/* ICB 0x41c090 and its like: a line's end is of the lines' colour, as
+ * bright as the light makes the polygon there. Polygons that are not lit
+ * (base NULL) have it plain. */
+static uint32_t line_colour(const uint8_t of[3], const uint8_t *base, uint32_t lit)
+{
+    uint32_t out = 0;
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        uint32_t v = of[k];
+
+        if (base)
+            v = base[k] ? v * (lit >> (16 - 8 * k) & 0xff) / base[k] : 0;
+        out |= (v > 255 ? 255 : v) << (16 - 8 * k);
+    }
+    return out;
+}
+
 /* ICB emitters 0x41f560 (0x0d), 0x41ed30 (0x0c), 0x41e690 (0x4d) and
  * 0x41e1e0 (0x4c); ED 0x428350, 0x427b20, 0x427420, 0x426f50, and for
  * both sides 0x42b4e0, 0x42a8e0, 0x42a040, 0x429a70: polygons of one
@@ -725,6 +744,9 @@ static void draw_list(PrimList *out, const Rap *mesh, uint32_t type, uint32_t at
                 else
                     colour[k] = light(ll, d + from, base, way);
             }
+        if (out->outline)
+            for (k = 0; k < 3; k++)
+                colour[k] = line_colour(out->outline_colour, type & TYPE_COLOUR ? NULL : base, colour[k]);
         if (way < 0) {
             uint32_t s;
 
@@ -1138,7 +1160,12 @@ void prims_draw(PrimList *l, const RasterTarget *dst)
 
         if (p->cull && faces_away(p->v))
             continue;
-        if (p->flat)
+        if (p->lines) {
+            int k;
+
+            for (k = 0; k < 3; k++)
+                raster_line(dst, &p->v[k], &p->v[(k + 1) % 3], p->z);
+        } else if (p->flat)
             raster_flat(dst, p->v, 3, p->z);
         else if (p->textured)
             raster_gouraud_textured(dst, p->v, 3, p->texture, p->z);

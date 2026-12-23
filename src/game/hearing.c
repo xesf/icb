@@ -32,6 +32,7 @@ void hearing_reset(Hearing *h, int el_dorado)
 
     h->count = 0;
     h->subtitle_time = 0;
+    h->subtitle = NULL;
     h->link_count = 0;
     for (i = 0; i < HEARING_RECENT; i++) {
         h->recent[i].name = 0;
@@ -326,8 +327,8 @@ static void hear(const Session *s, Hearer *r, uint32_t name, int vol)
 
 /* ICB 0x471840: a sound named `name` is made at (x, y, z) by `source`.
  * Remembered (the slot of the same name, else the oldest), then every
- * other hearer may hear it. The original also starts the sound's
- * subtitle here, from the global text file; not kept. */
+ * other hearer may hear it. If the game has a text of that name it is the
+ * sound's subtitle, for 12 cycles and 2 more for each space. */
 static void sound_made(Session *s, int32_t source, int32_t x, int32_t y, int32_t z, const uint8_t *sfx, uint32_t name)
 {
     Hearing *h = &s->game->hearing;
@@ -342,6 +343,12 @@ static void sound_made(Session *s, int32_t source, int32_t x, int32_t y, int32_t
                 oldest = h->recent[i].age;
                 slot = i;
             }
+    if (h->subtitle_time == 0 && s->game->hud) {
+        const char *c = h->subtitle = hud_text_of(s->game->hud, name);
+
+        for (h->subtitle_time = c ? 12 : 0; c && *c; c++)   /* 0x4747d0 */
+            h->subtitle_time += *c == ' ' ? 2 : 0;
+    }
     h->recent[slot].age = 0;
     h->recent[slot].x = x;
     h->recent[slot].z = z;

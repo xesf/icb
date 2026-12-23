@@ -479,3 +479,34 @@ void raster_flat(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t
         }
     }
 }
+
+void raster_line(const RasterTarget *dst, const RasterVertex *a, const RasterVertex *b, uint16_t z)
+{
+    int32_t x = a->x >> 16, y = a->y >> 16, dx = (b->x >> 16) - x, dy = (b->y >> 16) - y;
+    int32_t ax = abs(dx), ay = abs(dy), sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
+    int32_t steps = ax > ay ? ax : ay, less = ax > ay ? ay : ax, error = 2 * less - steps, c[3], dc[3], i, k;
+
+    if (steps == 0)
+        return;
+    for (k = 0; k < 3; k++) {
+        c[k] = (int32_t)(a->colour >> (16 - 8 * k) & 0xff) << 8;
+        dc[k] = (((int32_t)(b->colour >> (16 - 8 * k) & 0xff) << 8) - c[k]) / steps;
+    }
+    for (i = 0; i <= steps; i++) {
+        if (x >= 0 && x < dst->width && y >= 0 && y < dst->height) {
+            dst->pixels[y * dst->width + x] = (uint32_t)(c[0] >> 8) << 16 | (uint32_t)(c[1] >> 8) << 8 |
+                                              (uint32_t)(c[2] >> 8);
+            dst->depth[y * dst->width + x] = z;
+        }
+        if (ax > ay) {
+            x += sx;
+            y += error > 0 ? sy : 0;
+        } else {
+            y += sy;
+            x += error > 0 ? sx : 0;
+        }
+        error += error > 0 ? 2 * (less - steps) : 2 * less;
+        for (k = 0; k < 3; k++)
+            c[k] += dc[k];
+    }
+}

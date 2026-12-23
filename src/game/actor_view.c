@@ -219,6 +219,8 @@ void actor_view_draw(const ActorView *v, uint32_t *screen)
     place.m[0] = place.m[4] = place.m[8] = 4096;
     set_camera(v, &proj);
     set_lamp(v, place.pos, &lights);
+    prims.outline = v->outline;
+    memcpy(prims.outline_colour, v->outline_colour, sizeof(prims.outline_colour));
     model_draw(&prims, &mesh, held_data && rap_read(&held, held_data, held_size) ? &held : NULL, &f, still, &place, &proj,
                &lights, &texture, v->strips);
     memset(depth, 0xFF, sizeof(depth));

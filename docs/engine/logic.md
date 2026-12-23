@@ -237,3 +237,17 @@ from the world's origin with `"from_origin"`, moved by (x, z).
 `fn_panless_teleport_to_nico` (our name for the op) keeps its pan,
 `fn_teleport_to_nico_y`, `fn_teleport_z` and `fn_teleport_y_to_id` change
 only the height.
+
+## Standing idle (ICB `0x46aff0`, ED `0x464a60`)
+
+A character that waits does something small now and then: scratches, looks
+round. Each cycle that all of this is so counts one:
+
+- its script waits by counting cycles (logic +12, `fn_pause`);
+- it stands, not crouched, and takes no part in a conversation;
+- it is in the camera's view, and in El Dorado it is not the player.
+
+After 25 of them (mega +1392, ED +1332) the script `<name>::idle` runs, if
+the character has one and level 1 of its logic is running. It runs on level 2: the
+script below waits, and goes on where it was. All characters of both games
+that wait have one.

@@ -352,9 +352,11 @@ static void act(Menu *m, int n)
     actor_view_play(&view, a->set, a->anim, !a->back, a->loops);
 }
 
-/* 0x44fbd0, ED 0x451870 */
+/* 0x44fbd0, ED 0x451870: there the player is drawn as lines, green or
+ * orange. */
 static void open_controls(Menu *m)
 {
+    static const uint8_t green[3] = { 3, 204, 0 }, orange[3] = { 250, 124, 0 };
     static const int32_t offset[3] = { -20, -15, -100 };
 
     open_page(m, MENU_CONTROLS, 0);
@@ -363,6 +365,8 @@ static void open_controls(Menu *m)
         actor_view_open(&view, 1, m->root, "tulio", "standard", "stand", offset);
     else
         actor_view_open(&view, 0, m->root, "cord", "flack_jacket", "stand", offset);
+    view.outline = 1;
+    memcpy(view.outline_colour, m->el_dorado ? orange : green, sizeof(view.outline_colour));
 }
 
 /* 0x44e5a0. Two have more outfits, for who holds a digit. */

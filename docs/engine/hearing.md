@@ -86,3 +86,10 @@ mission's list first. An item:
 | 52 | far range |
 
 The rest is for playing it: [sound.md](sound.md).
+
+## The text of a sound (ICB `0x4715d0`, ED `0x46afa0`)
+
+A sound that is made (ICB `0x471840`) puts a text on the screen when the
+game's texts have one of the sound's name: a gunshot has `<gunshot>`. It is
+white, in the middle at 460 down, for 12 cycles and 2 more for each space
+in it. One that shows is not replaced. The Subtitles option turns it off.

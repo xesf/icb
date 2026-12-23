@@ -52,4 +52,8 @@ void raster_gouraud(const RasterTarget *dst, const RasterVertex *v, int n, uint1
  * colour with its top byte (the blend mode). */
 void raster_flat(const RasterTarget *dst, const RasterVertex *v, int n, uint16_t z);
 
+/* ICB 0x435d70: a line between two points, its colour going from one's to
+ * the other's. */
+void raster_line(const RasterTarget *dst, const RasterVertex *a, const RasterVertex *b, uint16_t z);
+
 #endif

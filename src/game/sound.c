@@ -303,7 +303,10 @@ static void update_effect(Session *s, SoundEffect *e, int32_t volume, int32_t pa
     envelope = clamp(curve(sfx, phase(e->position, (int8_t)sfx[16])), -0x8000, 0x7FFF);
     level = e->ending ? e->level
                       : clamp(snd->master * (volume * envelope / 128) / 128, 0, 127);
-    snd->loudness += level * level;
+    /* One that ends before it was heard has no level yet (0xFFFF), and the
+     * original's sum overflows; it is silent here. */
+    if (level <= 127)
+        snd->loudness += level * level;
     if (level != e->level || pan != e->pan) {
         e->level = level;
         e->pan = pan;

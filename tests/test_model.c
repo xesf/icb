@@ -325,6 +325,31 @@ static void test_depth(void)
     CHECK(zb[2] == DEPTH_NONE && zb[640 * 100 + 100] == DEPTH_NONE);
 }
 
+/* A line, both ways, across the edge of the picture. */
+static void lines(void)
+{
+    static uint32_t px[8 * 8];
+    static uint16_t z[8 * 8];
+    RasterTarget dst = { px, z, 8, 8 };
+    RasterVertex a, b;
+    int i, n = 0;
+
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    a.x = 1 * 65536, a.y = 2 * 65536, a.colour = 0x800000;
+    b.x = 5 * 65536, b.y = 4 * 65536, b.colour = 0x0000ff;
+    raster_line(&dst, &a, &b, 7);
+    CHECK(px[2 * 8 + 1] == 0x800000 && z[2 * 8 + 1] == 7);
+    CHECK((px[4 * 8 + 5] & 0xff) >= 0xfc && (px[4 * 8 + 5] >> 16) <= 1);
+    for (i = 0; i < 64; i++)
+        n += z[i] == 7;
+    CHECK(n == 5);
+    a.x = -3 * 65536, a.y = 7 * 65536;
+    b.x = 20 * 65536, b.y = -9 * 65536;
+    raster_line(&dst, &a, &b, 9);   /* only what is inside */
+    raster_line(&dst, &a, &a, 9);
+}
+
 int main(void)
 {
     test_rab();
@@ -335,6 +360,7 @@ int main(void)
     test_effects();
     test_lights();
     test_depth();
+    lines();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;

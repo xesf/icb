@@ -116,8 +116,9 @@ starts red.
   are the texts `prf_<who>_name`, `_age`, `_height`, `_weight` and `_info`.
   Who holds a digit while choosing Cord (1 to 4) or Chi (1, 2) sees another
   outfit.
-- **The controls page** has the player (Cord, or Tulio) doing what the
-  chosen control does: up to five animations, one after the other (ICB
+- **The controls page** has the player (Cord, or Tulio) drawn as lines, in
+  green (3, 204, 0) or orange (250, 124, 0), lit like the polygons, doing
+  what the chosen control does: up to five animations, one after the other (ICB
   `0x446680`, ED `0x44ab90`).
 
 ## Not done

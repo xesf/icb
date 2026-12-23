@@ -221,6 +221,18 @@ static void draw_line(const Hud *h, const Session *s, uint32_t *screen)
     }
 }
 
+/* 0x4715d0, ED 0x46afa0: what a sound is, for who cannot hear it. */
+static void draw_sound_text(const Hud *h, const Session *s, uint32_t *screen)
+{
+    static const uint8_t white[3] = { 255, 255, 255 };
+    const Hearing *k = &s->game->hearing;
+    Bitmap font;
+
+    if (k->subtitle_time > 0 && k->subtitle && s->game->options.subtitles &&
+        hud_open_art(h, "fonts\\pc\\font.pcfont", &font))
+        draw_text(&font, screen, k->subtitle, 320, 460, TEXT_TOP_MIDDLE, 0, 300, 0, 0, white, s->game->el_dorado);
+}
+
 /* 0x43cc00, ED 0x4418e0. */
 static void draw_menu(const Hud *h, const Session *s, uint32_t *screen)
 {
@@ -392,9 +404,11 @@ static void draw_timer(GameState *g, uint32_t *screen)
 
 /* --- the menus' texts and boxes ---------------------------------------- */
 
-const char *hud_text(const Hud *h, const char *name)
+const char *hud_text(const Hud *h, const char *name) { return hud_text_of(h, hash_string(name)); }
+
+const char *hud_text_of(const Hud *h, uint32_t hash)
 {
-    int32_t at = h->text.count ? linked_find_hash(&h->text, hash_string(name)) : -1;
+    int32_t at = h->text.count ? linked_find_hash(&h->text, hash) : -1;
     const char *text;
     uint32_t size;
 
@@ -632,8 +646,10 @@ void hud_draw(Hud *h, const Session *s, uint32_t *screen)
         remora_draw(h, s, screen);   /* instead of the scene */
     else if (s->map == MAP_UP)
         draw_map(h, s, screen);
-    else
+    else {
         draw_line(h, s, screen);
+        draw_sound_text(h, s, screen);
+    }
     draw_timer(s->game, screen);
     draw_menu(h, s, screen);
     if (s->dice.up == DICE_UP)

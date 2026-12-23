@@ -128,6 +128,7 @@ typedef struct {
 typedef struct {
     uint8_t              flat;       /* one colour, the first corner's (0x420aa0) */
     uint8_t              textured;
+    uint8_t              lines;      /* only its edges */
     uint8_t              cull;       /* tested at drawing (ICB 0x435280) */
     uint8_t              part;       /* which triangle of a quad */
     uint16_t             z;          /* +6: written to the depth buffer */
@@ -142,6 +143,10 @@ typedef struct {
 typedef struct {
     Prim     prim[PRIM_MAX];
     uint32_t count;
+    /* The menus' viewer can draw a mesh as lines, in one colour, lit
+     * (ICB 0x922320, 0x4b56c0): set before model_draw. */
+    uint8_t  outline;
+    uint8_t  outline_colour[3];
 } PrimList;
 
 int  rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out);

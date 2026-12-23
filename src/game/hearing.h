@@ -34,6 +34,7 @@ typedef struct {
 typedef struct {
     uint32_t count;                 /* +0 */
     int32_t  subtitle_time;         /* +4: cycles the last sound's subtitle stays */
+    const char *subtitle;           /* +8: a text of the Hud, or NULL */
     Hearer   hearer[HEARING_MAX];   /* +12 */
     /* +1260: the last sounds made, with where; scripts can walk to them. */
     struct {

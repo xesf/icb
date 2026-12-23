@@ -82,6 +82,7 @@ typedef struct {
     uint8_t  evil;             /* +1333: fn_set_evil; the armed player targets it first */
     char     custom[16];       /* +884: animation set of fn_speak_set_custom */
     uint8_t  use_custom;       /* +1331: plays the custom set */
+    uint8_t  stood_still;      /* +1392, ED +1332: cycles seen waiting, until it does its idle script */
     int32_t  next_anim;        /* +792: the animation type asked for */
     uint8_t  speech_colour[3]; /* +1340: of its lines; (0, 230, 230) at start */
     uint8_t  dead;             /* +1385: fn_set_to_dead; no animation then */

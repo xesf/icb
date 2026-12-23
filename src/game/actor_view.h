@@ -25,6 +25,7 @@ typedef struct {
     /* A lamp that goes round and up and down, and changes colour. */
     int32_t    angle, height, colour[3];
     uint8_t    rises, grows[3];
+    uint8_t    outline, outline_colour[3];   /* 0x922320, 0x4b56c0: drawn as lines */
 } ActorView;
 
 /* 0x406420: 0 if there is no such character or outfit. */

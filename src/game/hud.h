@@ -55,6 +55,7 @@ const uint8_t *hud_art_item(const Hud *h, const char *name, uint32_t *size, uint
  * (-1); a box; and a page's title in its box. */
 typedef enum { HUD_WHITE, HUD_RED, HUD_GREY } HudShade;
 const char *hud_text(const Hud *h, const char *name);
+const char *hud_text_of(const Hud *h, uint32_t hash);
 int  hud_menu_height(const Hud *h);
 int  hud_menu_width(const Hud *h, const char *text);
 void hud_menu_text(const Hud *h, uint32_t *screen, const char *text, int x, int y, HudShade shade);
