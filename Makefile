@@ -11,11 +11,17 @@
 #                  is a logic cycle, two when the camera changes.
 #                  SESSION=<path to a .sex file> runs that one session and
 #                  prints its full trace and object list instead.
-#   make play-icb  open In Cold Blood in a window (macOS for now); the
+#   make play-icb  open In Cold Blood in a window; the
 #                  keys are listed in src/main.c
 #   make play-ed   ... El Dorado
 #                  They start at the beginning; SESSION=<path to a
 #                  .sex file> starts there.
+#   make windows   build/win-x86_64/icb.exe with MinGW-w64; WINARCH=i686 for
+#                  build/win-i686
+#   make android   platforms/android/build/icb.apk (platforms/android/README.md);
+#                  VERSION=v1.2.3 names it
+#   make android-install   ... and puts it on the connected device
+#   make android-data      copies the games of data/ to the device
 #   make progress  update docs/PROGRESS.md from decomp/functions/
 #   make clean     remove build/
 
@@ -43,7 +49,7 @@ endef
 PLAY_ICB ?= data/icb
 PLAY_ED  ?= data/eldorado
 
-.PHONY: all test check walk run run-icb run-ed play-icb play-ed progress clean
+.PHONY: windows android android-install android-data all test check walk run run-icb run-ed play-icb play-ed progress clean
 
 all:
 	$(CMAKE) -S . -B $(BUILD) -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -80,6 +86,33 @@ play-icb: all
 
 play-ed: all
 	$(BUILD)/icb "$(if $(SESSION),$(SESSION),$(PLAY_ED))"
+
+WINARCH ?= x86_64
+VERSION ?= v0.0.0
+ADB     ?= $(shell command -v adb || echo $(ANDROID_HOME)/platform-tools/adb)
+ANDROID_FILES = /sdcard/Android/data/io.github.xesf.icb/files
+
+windows:
+	$(CMAKE) -S . -B $(BUILD)/win-$(WINARCH) -DCMAKE_BUILD_TYPE=Release -DARCH=$(WINARCH) \
+		-DCMAKE_TOOLCHAIN_FILE=platforms/windows/mingw.cmake
+	$(CMAKE) --build $(BUILD)/win-$(WINARCH)
+
+android:
+	platforms/android/build.sh $(VERSION)
+
+android-install: android
+	$(ADB) install -r platforms/android/build/icb.apk
+
+# Only what the games read, and nothing that is there already.
+android-data:
+	@for g in icb eldorado; do \
+		for d in a c engine g gmovies m movies __support; do \
+			[ -d data/$$g/$$d ] || continue; \
+			echo "$$g/$$d"; \
+			$(ADB) shell mkdir -p $(ANDROID_FILES)/$$g && \
+			$(ADB) push --sync data/$$g/$$d $(ANDROID_FILES)/$$g/ | tail -1 || exit 1; \
+		done; \
+	done
 
 progress:
 	python3 tools/progress.py --write
