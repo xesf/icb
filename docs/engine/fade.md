@@ -47,6 +47,10 @@ El Dorado fades a still ("Screen Fade"), except with blend 3: it copies
 the picture when the fade starts, and shows only that until the overlay
 is off. In Cold Blood fades the moving picture.
 
+A new mission starts without an overlay and without bars (ICB `0x479dc0`,
+ED `0x473b40`, from `___init_mission`). El Dorado needs it: the tales told
+between its missions end on a fade to black.
+
 ## Screen bars
 
 ICB ops 203 (`fn_widescreen(on)`) and 312 (`fn_screen_bars(mode, r, g,

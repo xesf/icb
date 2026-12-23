@@ -1533,7 +1533,7 @@ addr	size	kind	status	name	match	src	hint
 00473820	263	game	skip				as in ICB: Windows, DirectX or debugging
 00473930	305	game	skip		~00479bc0		*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active; as ICB
 00473a70	201	game	skip		~00479cf0		*SURFACE_MANAGER* Initalizing the Direct Draw interface; as ICB
-00473b40	91	game	skip				as in ICB: Windows, DirectX or debugging
+00473b40	91	game	reversed		00479dc0	src/game/fade.c:overlay_clear	called by ___init_mission: no fade, no bars; also frees the still
 00473ba0	151	game	skip		~00479e10		SetCooperativeLevel(...); as ICB
 00473c40	566	game	skip		00479eb0		same code as ICB
 00473e80	1603	game	skip		~0047a0f0		CreateSurface(...); as ICB

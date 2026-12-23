@@ -46,6 +46,13 @@ int main(void)
     CHECK(faded(FADE_SOLID, 255, 0xFFFFFF) == 0xC86400);
     CHECK(faded(FADE_SOLID, 0, 0xFFFFFF) == 0x000000);
 
+    /* A mission starts without what the last one left. */
+    g.fade.mode = FADE_SUBTRACT;
+    g.fade.alpha = 255;
+    memset(&b, 0x7F, sizeof(b));
+    overlay_clear(&g.fade, &b);
+    CHECK(g.fade.mode == 0 && g.fade.alpha == 0 && b.top == 0 && b.bottom == 480 && b.alpha == 0);
+
     memset(&b, 0, sizeof(b));
     b.bottom = 480;
     memset(px, 0x55, sizeof(px));

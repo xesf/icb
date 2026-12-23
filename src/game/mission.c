@@ -86,6 +86,8 @@ int mission_open(GameState *g, Session *s, const char *root, const char *mission
     s->trace_return = trace_return;
     s->speech_line = speech_line;
     memset(&g->micro, 0, sizeof(g->micro));
+    /* El Dorado's tales between the missions end on black. */
+    overlay_clear(&g->fade, &g->bars);
     snprintf(g->session_key, sizeof(g->session_key), "%s", session);
     g->player_globals_done = 0;
     g->bullets = g->clips = g->health_packs = 0;

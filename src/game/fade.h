@@ -40,6 +40,10 @@ typedef struct {
     int32_t cycle;         /* ICB 0x4df7f0: 0 when no change runs */
 } Bars;
 
+/* ICB 0x479dc0, ED 0x473b40: a mission starts with neither. A change that
+ * was running is not forgotten, as in the original. */
+void overlay_clear(Fade *f, Bars *b);
+
 /* ICB 0x427300: one cycle of the bars moving to `percent` of half the
  * screen (0: away) over `cycles` cycles. Returns the script code. */
 int bars_cycle(Bars *b, int32_t mode, const int32_t colour[3], int32_t percent, int32_t cycles);

@@ -7,8 +7,22 @@
 #include "fade.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "../script/vm.h"
+
+void overlay_clear(Fade *f, Bars *b)
+{
+    int32_t step = f->step;
+
+    memset(f, 0, sizeof(*f));
+    f->step = step;
+    b->top = 0;
+    b->bottom = 480;
+    memset(b->colour, 0, sizeof(b->colour));
+    b->alpha = 0;
+    b->mode = 0;
+}
 
 int bars_cycle(Bars *b, int32_t mode, const int32_t colour[3], int32_t percent, int32_t cycles)
 {
