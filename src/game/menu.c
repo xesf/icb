@@ -1124,7 +1124,7 @@ static Frame home_frame(const Menu *m, const Hud *h)
     MenuPage page = m->page;
     const Item *item;
     Frame f;
-    int n;
+    int n = 0;
 
     at->page = m->home;
     item = items_of(m, &n);

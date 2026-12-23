@@ -564,7 +564,7 @@ static RasterVertex between(const RasterVertex *a, const RasterVertex *b, int32_
     for (k = 0; k < 24; k += 8) {
         int32_t from = (int32_t)(a->colour >> k & 0xff), to = (int32_t)(b->colour >> k & 0xff);
 
-        c.colour |= (uint32_t)(from + (t * (to - from) >> 8) & 0xff) << k;
+        c.colour |= (uint32_t)((from + (t * (to - from) >> 8)) & 0xff) << k;
     }
     return c;
 }

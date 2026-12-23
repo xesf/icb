@@ -5,11 +5,13 @@
  * A character's animation set. See vox.h.
  */
 #include "vox.h"
+#include "raj.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/files.h"
 #include "../core/hash.h"
 
 /* ICB 0x4acce0: 16 bytes each. */
@@ -46,7 +48,7 @@ static const VoxOutfit *open_outfit(VoxOutfits *o, const char *path)
     f = &o->outfit[o->count++];
     memset(f, 0, sizeof(*f));
     snprintf(f->path, sizeof(f->path), "%s", path);
-    fp = fopen(path, "rb");
+    fp = file_open(path);
     if (fp == NULL)
         return NULL;
     if (fseek(fp, 0, SEEK_END) == 0 && (size = ftell(fp)) > 0 && fseek(fp, 0, SEEK_SET) == 0 &&
@@ -170,6 +172,14 @@ const uint8_t *vox_raj(const VoxImage *v, uint32_t type, uint32_t *size)
     if (size)
         *size = e->size;
     return v->file->data + e->offset;
+}
+
+uint32_t vox_frames(const VoxImage *v, uint32_t type)
+{
+    uint32_t size = 0;
+    const uint8_t *raj = vox_raj(v, type, &size);   /* first: it sets the size */
+
+    return raj_frames(raj, size);
 }
 
 const uint8_t *vox_file(const VoxImage *v, const char *name, uint32_t *size)

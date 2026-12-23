@@ -19,6 +19,7 @@
 #include "motion.h"
 #include "custom.h"
 #include "../core/clu.h"
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "../core/random.h"
 
@@ -110,7 +111,7 @@ static uint8_t *load(FILE *f, const Clu *clu, const char *name, uint32_t *size)
  * Returns 0 on success. */
 int session_open(Session *s, GameState *game, const char *cluster_path)
 {
-    FILE *f = fopen(cluster_path, "rb");
+    FILE *f = file_open(cluster_path);
     Clu clu;
     ScriptHost host;
     uint32_t i, world_size[2] = { 0, 0 };

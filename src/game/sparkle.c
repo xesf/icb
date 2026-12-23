@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "../core/files.h"
+
 #include "session.h"
 
 #define SIZE     32
@@ -50,7 +52,7 @@ uint8_t *sparkles_load(const char *root)
     FILE *f;
 
     snprintf(path, sizeof(path), "%s/engine/linc/engine.exe", root);
-    if ((f = fopen(path, "rb")) == NULL)
+    if ((f = file_open(path)) == NULL)
         return NULL;
     px = malloc(BYTES);
     at = file_offset(head, (uint32_t)fread(head, 1, sizeof(head), f), ADDRESS);

@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../core/files.h"
+
 #define FADE_STEPS 62     /* 0x445d20: 1 to 0xff / 4 */
 #define FADE_BY    4      /* off each colour a step */
 #define FADE_MS    16     /* our choice: the original's is a loop of its window */
@@ -23,7 +25,7 @@ int cinema_open(Cinema *c, Mixer *mixer, const char *root, const char *name, int
     memset(c, 0, sizeof(*c));
     for (i = 0; i < 2; i++) {
         snprintf(c->path, sizeof(c->path), "%s/%s/%s.bik", root, folder[i], name);
-        if ((f = fopen(c->path, "rb")) != NULL) {
+        if ((f = file_open(c->path)) != NULL) {
             fclose(f);
             break;
         }

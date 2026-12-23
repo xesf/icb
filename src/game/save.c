@@ -12,8 +12,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/stat.h>
 
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "camera.h"
 #include "motion.h"
@@ -76,7 +78,7 @@ int save_list(const char *root, int el_dorado, SaveHeader header[SAVE_SLOTS])
         FILE *f;
 
         save_path(path, sizeof(path), root, el_dorado, i, 0);
-        if ((f = fopen(path, "rb")) == NULL)
+        if ((f = file_open(path)) == NULL)
             continue;
         if (fread(b, 1, sizeof(b), f) == sizeof(b)) {
             header[i].used = 1;
@@ -562,7 +564,7 @@ static void parse(Reader *r, Saved *d, int ed)
 
 static uint8_t *read_file(const char *path, size_t *size)
 {
-    FILE *f = fopen(path, "rb");
+    FILE *f = file_open(path);
     uint8_t *b = NULL;
     long n;
 

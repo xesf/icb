@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/files.h"
+
 /* --- bits --------------------------------------------------------------- */
 
 void bink_bits_init(BinkBits *b, const uint8_t *p, size_t size)
@@ -844,7 +846,7 @@ Bink *bink_open_at(const char *path, uint32_t base)
 
     if (b == NULL)
         return NULL;
-    if ((b->f = fopen(path, "rb")) == NULL)
+    if ((b->f = file_open(path)) == NULL)
         return refuse(b, path, "not there");
     b->base = base;
     if (fseek(b->f, (long)base, SEEK_SET) != 0)

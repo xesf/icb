@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "../core/clu.h"
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "../core/random.h"
 #include "session.h"
@@ -485,7 +486,7 @@ int camera_set_read(CameraSet *c, const char *path)
 
     if (c->path != path)
         snprintf(c->path, sizeof(c->path), "%s", path);
-    f = fopen(path, "rb");
+    f = file_open(path);
     if (f == NULL)
         return 0;
     if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) <= 0 || fseek(f, 0, SEEK_SET) != 0 ||

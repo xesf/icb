@@ -11,6 +11,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "../core/random.h"
 #include "start.h"
@@ -48,7 +49,7 @@ static void file_of(const char *root, const char *folder, const char *name, char
 
     if (strlen(name) == HASH_NAME_LEN) {
         snprintf(path, sizeof(path), "%s/m/%s/%s.sex", root, folder, name);
-        if ((f = fopen(path, "rb")) != NULL) {
+        if ((f = file_open(path)) != NULL) {
             fclose(f);
             snprintf(out, HASH_NAME_LEN + 1, "%s", name);
             return;

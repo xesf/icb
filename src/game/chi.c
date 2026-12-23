@@ -166,11 +166,11 @@ static int pick_target(Session *s)
 static void holster(Session *s)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
-    uint32_t size = 0, frames;
+    uint32_t frames;
 
     L->anim = ANIM_DRAW;
     vox_has(&L->mega->vox, ANIM_DRAW);
-    frames = raj_frames(vox_raj(&L->mega->vox, ANIM_DRAW, &size), size);
+    frames = vox_frames(&L->mega->vox, ANIM_DRAW);
     L->anim_step = frames >= 2 ? frames - 2 : 0;
     L->mega->next_anim = ANIM_NONE;
     s->chi.state = ST_HOLSTER;

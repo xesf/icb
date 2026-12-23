@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "../core/clu.h"
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "../core/random.h"
 #include "hearing.h"
@@ -42,7 +43,7 @@ static int32_t clamp(int32_t v, int32_t low, int32_t high)
  * size; 0 if it is not there. */
 static int find_file(const char *cluster, uint32_t hash, uint32_t *offset, uint32_t *size)
 {
-    FILE *f = fopen(cluster, "rb");
+    FILE *f = file_open(cluster);
     const CluEntry *e = NULL;
     Clu clu;
 
@@ -61,7 +62,7 @@ static int find_file(const char *cluster, uint32_t hash, uint32_t *offset, uint3
 
 static uint8_t *read_part(const char *cluster, uint32_t offset, uint32_t size)
 {
-    FILE *f = fopen(cluster, "rb");
+    FILE *f = file_open(cluster);
     uint8_t *p;
 
     if (f == NULL)

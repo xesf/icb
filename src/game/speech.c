@@ -207,7 +207,7 @@ static void idle_cycle(Session *s)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
     Mega *m = L->mega;
-    uint32_t size = 0, frames, was = L->anim_step;
+    uint32_t frames, was = L->anim_step;
     int32_t mood = m->mood >= 0 && m->mood < 6 ? m->mood : 0, anim;
 
     switch (m->idle_step) {
@@ -231,7 +231,7 @@ static void idle_cycle(Session *s)
         m->idle_step = IDLE_INTO;
         break;
     case IDLE_INTO:
-        frames = raj_frames(vox_raj(&m->vox, (uint32_t)L->anim, &size), size);
+        frames = vox_frames(&m->vox, (uint32_t)L->anim);
         if (frames < 2 || was >= frames - 2) {
             m->idle_step = IDLE_STAY;
             idle_wait(m);
@@ -246,7 +246,7 @@ static void idle_cycle(Session *s)
             m->idle_wait--;
             break;
         }
-        frames = raj_frames(vox_raj(&m->vox, (uint32_t)L->anim, &size), size);
+        frames = vox_frames(&m->vox, (uint32_t)L->anim);
         L->anim_step = frames >= 2 ? frames - 2 : 0;
         m->idle_step = IDLE_BACK;
         break;

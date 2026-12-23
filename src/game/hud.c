@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "session.h"
 
@@ -29,7 +30,7 @@ static uint8_t *read_item(const char *root, const char *file, const char *item, 
     FILE *f;
 
     snprintf(path, sizeof(path), "%s/%s", root, file);
-    if ((f = fopen(path, "rb")) == NULL) {
+    if ((f = file_open(path)) == NULL) {
         fprintf(stderr, "%s: cannot open\n", path);
         return NULL;
     }

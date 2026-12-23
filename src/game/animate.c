@@ -103,10 +103,8 @@ int animate_face_object(Session *s, const char *name)
  * there. */
 static uint32_t anim_frames(Mega *m, uint32_t anim)
 {
-    uint32_t size = 0;
-
     vox_has(&m->vox, anim);
-    return raj_frames(vox_raj(&m->vox, anim, &size), size);
+    return vox_frames(&m->vox, anim);
 }
 
 /* The first call of a generic animation op: ask for the animation (mega

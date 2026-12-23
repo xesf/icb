@@ -15,6 +15,7 @@ else()
 endif()
 
 add_library(icbcore STATIC
+    src/core/files.c
     src/core/hash.c
     src/core/clu.c
     src/gfx/backdrop.c

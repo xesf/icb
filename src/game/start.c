@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "../core/clu.h"
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "../script/opnames.h"
 #include "opcodes.h"
@@ -24,7 +25,7 @@ char *game_global_item(const char *root, const char *name, uint32_t *size)
     Clu clu;
 
     snprintf(path, sizeof(path), "%s/g/g", root);
-    if ((f = fopen(path, "rb")) == NULL)
+    if ((f = file_open(path)) == NULL)
         return NULL;
     if (clu_read(&clu, f) == CLU_OK) {
         e = clu_find(&clu, hash_string(name));

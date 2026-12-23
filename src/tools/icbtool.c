@@ -906,7 +906,7 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     static uint32_t px[BACKDROP_W * BACKDROP_H];
     static Hud hud;
     unsigned i;
-    int err;
+    int err, n;
 
     err = game_start_session(&game, &s, table, path, NULL, NULL);
     if (err) {
@@ -927,7 +927,8 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
         stage_draw_props(&s, &s.cameras.set, px);
         sparkles_draw(&hud, &s, px);
-        printf("%s: %d characters\n", s.cameras.set.path, stage_draw_actors(&s, px));
+        n = stage_draw_actors(&s, px);
+        printf("%s: %d characters\n", s.cameras.set.path, n);
         stage_shake(&s, px);
         hud_draw(&hud, &s, px);
     } else {

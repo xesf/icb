@@ -56,7 +56,7 @@ typedef struct {
     uint8_t       *file;
     const uint8_t *set;
     uint32_t       set_size;
-    char           path[260];      /* +524: the file the set came from */
+    char           path[1024];     /* +524 (260 there): the file the set came from */
     uint8_t        loaded;         /* +4700 (session +130040) */
     /* +4712: world to camera, 4096 = 1. The rows are the camera's x, y
      * (pointing down the screen, so negated) and z axes; the z row is
