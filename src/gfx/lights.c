@@ -231,9 +231,9 @@ int32_t lights_pick(const CameraLights *c, const int32_t pos[3], const uint16_t 
         if (d2 > d2max || d2 < d2min)
             continue;
         if (d2 < d2full)
-            v = v * (d2 - d2min) / (d2full - d2min);
+            v = (int32_t)((uint32_t)v * (uint32_t)(d2 - d2min)) / (d2full - d2min);   /* wraps far away */
         else if (d2fade < 0x40000000 && d2 > d2fade)
-            v = v * (d2max - d2) / (d2max - d2fade);
+            v = (int32_t)((uint32_t)v * (uint32_t)(d2max - d2)) / (d2max - d2fade);
         if (v == 0)
             continue;
         if (L[1] == 1) {
@@ -289,7 +289,7 @@ int32_t lights_pick(const CameraLights *c, const int32_t pos[3], const uint16_t 
         v = shaded(c, 0, pos, s, v);
         /* The three strongest, the first one in winning a tie. */
         {
-            int32_t power = v * rd16(s + 6);
+            int32_t power = (int32_t)((uint32_t)v * rd16(s + 6));
 
             if (power < slot[best[2]].power)
                 continue;

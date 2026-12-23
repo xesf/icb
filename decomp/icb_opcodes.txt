@@ -2,11 +2,11 @@
 # number	address	name
 0	0042b540	fn_do_nothing
 1	0042b560	fn_create_mega
-2	00441a70	
+2	00441a70	fn_kill_me
 3	00407760	fn_prop_animate
 4	0042b520	fn_set_voxel_image_path
-5	0042b580	
-6	0042b5a0	
+5	0042b580	fn_set_xyz
+6	0042b5a0	fn_floor_exists
 7	0042b5c0	fn_init_from_nico_file
 8	0042b5e0	fn_init_from_marker_file
 9	0042c7f0	fn_set_pan
@@ -46,7 +46,7 @@
 43	004277e0	fn_add_inventory_item
 44	00427800	fn_remove_inventory_item
 45	004276a0	fn_is_carrying
-46	0042b6a0	
+46	0042b6a0	fn_reset_player
 47	00472920	fn_speak
 48	004728a0	fn_request_speech
 49	004728c0	fn_add_talker
@@ -58,13 +58,13 @@
 55	004729a0	fn_speak_play_generic_anim
 56	004729c0	fn_speak_wait_for_everyone
 57	0042be20	fn_is_armed
-58	0042b6c0	
+58	0042b6c0	fn_wait_for_player
 59	004276e0	fn_chose_icon
 60	00427720	fn_clear_icon_selected
 61	00427700	fn_is_icon_selected
 62	00422650	fn_set_last_frame_generic_anim
 63	0042a980	fn_play_common_xa_music
-64	00441020	
+64	00441020	fn_pass_flag_to_engine
 65	00429120	fn_is_remora_up
 66	00422690	fn_easy_play_generic_anim
 67	0042b6e0	fn_teleport
@@ -95,11 +95,11 @@
 92	00429160	fn_set_remora_mode
 93	0042b900	fn_teleport_y_to_id
 94	0042b920	fn_call_socket_id
-95	00466eb0	
+95	00466eb0	fn_route_to_nico
 96	0042b940	fn_lift_process_list_megas
 97	0042b980	fn_object_name_to_list
 98	0042b960	fn_object_id_to_list
-99	0042b9a0	
+99	0042b9a0	fn_hold_while_list_near_nico
 100	0042b9c0	fn_set_watch
 101	00441060	fn_get_persons_weapon
 102	00441080	fn_kill_me
@@ -130,8 +130,8 @@
 127	0042ba60	fn_change_session
 128	0042ba80	fn_changed_sessions
 129	004293e0	fn_set_remora_zoom
-130	00427d30	
-131	00427d50	
+130	00427d30	fn_player_has_target
+131	00427d50	fn_get_player_target
 132	00427d70	fn_is_object_interact_object
 133	00472a20	fn_speak_user_chose
 134	00472a00	fn_speak_user_chooser
@@ -150,7 +150,7 @@
 147	00472ae0	fn_speak_clear_menu
 148	00472b00	fn_speak_add_special_chooser_icon
 149	0040d9f0	fn_floor_and_floor_camera_linked
-150	0042baa0	
+150	0042baa0	fn_is_object_on_linked_floor
 151	0042bac0	fn_is_object_on_this_floor
 152	0042bae0	fn_get_objects_lvar_value
 153	004429f0	fn_mega_generic_interact
@@ -159,8 +159,8 @@
 156	004260a0	fn_set_sight_height
 157	00425f20	fn_is_registered_for_event
 158	00425f40	fn_is_object_registered_for_event
-159	0042bb20	
-160	0042bb40	
+159	0042bb20	fn_screen_log_on
+160	0042bb40	fn_screen_log_off
 161	00426180	fn_sound_heard_this
 162	00426120	fn_can_see_in_dark
 163	00426140	fn_mega_never_in_shadow
@@ -200,7 +200,7 @@
 197	0040ea70	fn_get_chi_mode
 198	0042bc20	fn_lift_process_list
 199	0042bc40	fn_set_interacting
-200	0042bc60	
+200	0042bc60	fn_clear_interacting
 201	00429400	fn_remora_noise
 202	00429480	fn_is_mail
 203	004270a0	fn_widescreen
@@ -228,7 +228,7 @@
 225	0040ead0	fn_add_to_chi_history
 226	0042bca0	fn_set_ids_lvar_value
 227	0042bcc0	fn_teleport_to_nico_y
-228	00456150	
+228	00456150	fn_is_player_id
 229	00441100	fn_set_to_exclusive_coords
 230	0040eaf0	fn_chi_catch_up
 231	0042bce0	fn_set_evil
@@ -238,7 +238,7 @@
 235	0042bd20	fn_get_objects_x
 236	0042bd40	fn_get_objects_y
 237	0042bd60	fn_get_objects_z
-238	00412830	
+238	00412830	fn_hold_auto_door
 239	0042bd80	fn_are_we_on_screen
 240	00427740	fn_reset_icon_list
 241	00472b60	fn_get_speech_status
@@ -248,7 +248,7 @@
 245	0042bdc0	fn_end_mission
 246	004293a0	fn_set_remora_max_zoom
 247	004293c0	fn_set_remora_min_zoom
-248	00466f10	
+248	00466f10	fn_route_near
 249	0040eb10	fn_stop_chi_following
 250	0042bde0	fn_set_anim_set
 251	0042be00	fn_is_crouching
@@ -263,7 +263,7 @@
 260	00429300	fn_remora_option_text
 261	00429320	fn_remora_warning_text
 262	00441120	fn_object_rerun_logic_context
-263	00466f30	
+263	00466f30	fn_route_to_interacting_mega
 264	0042be40	fn_am_i_player
 265	00441160	fn_set_shoot_overide
 266	00441140	fn_set_strike_overide
@@ -293,35 +293,35 @@
 290	0042a4e0	fn_sfx_from_object
 291	0042a500	fn_object_sfx_restart
 292	00427820	fn_add_health_pack
-293	00427840	
+293	00427840	fn_remove_health_packs
 294	00427860	fn_add_clips
-295	00427880	
+295	00427880	fn_remove_clips
 296	0042bf40	fn_set_bullets
 297	0042bf60	fn_show_health
 298	0042bf80	fn_set_player_pose
 299	00472b80	fn_end_conversation
-300	00441180	
-301	004411a0	
+300	00441180	fn_is_player_running
+301	004411a0	fn_is_player_walking
 302	0042bfa0	fn_set_anim_speed
 303	0042bfc0	fn_push_coords
 304	0042bfe0	fn_drop_pushed_coords
-305	004228b0	
-306	00426200	
+305	004228b0	fn_face_coord_speed
+306	00426200	fn_face_sound
 307	00429500	fn_add_remora_floor_range
 308	00429520	fn_clear_remora_floor_ranges
 309	0040eb50	fn_send_chi_to_named_object
 310	00427170	fn_fade_to_colour
 311	004271a0	fn_fade_from_colour
 312	004272c0	fn_screen_bars
-313	00426220	
+313	00426220	fn_route_to_sound
 314	00426240	fn_sound_suspend
 315	00426260	fn_sound_unsuspend
 316	00427e30	fn_use_prop_custom_stay
 317	00427e50	fn_use_prop_stay
 318	0042c000	fn_set_texture
-319	0042c020	
+319	0042c020	fn_set_palette
 320	0042b540	fn_do_nothing
-321	0042c040	
+321	0042c040	fn_ask_about_direct_x
 322	004272e0	fn_fade
 323	004271d0	fn_fade_to_colour_1
 324	00427200	fn_fade_from_colour_1
@@ -345,7 +345,7 @@
 342	0040d7e0	fn_set_smoke
 343	004411c0	fn_set_dynamic_light
 344	004411e0	fn_set_mega_dynamic_light
-345	00466f50	
+345	00466f50	fn_route_near_no_stand
 346	00466f70	fn_spectre_route_to_mega
 347	0042c120	fn_set_shade_percentage
 348	004561d0	fn_can_hear_players_feet
@@ -386,7 +386,7 @@
 383	0042c2a0	fn_set_mega_wait_for_player
 384	0042c2c0	fn_set_mega_off_camera_hold
 385	0042c2e0	fn_set_mega_slice_hold
-386	0042c300	
+386	0042c300	fn_set_mesh
 387	00422910	fn_sync_with_object
 388	00466f90	fn_route_to_xz_straight
 389	0042c320	fn_interact_crouched
@@ -400,16 +400,16 @@
 397	0042ab20	fn_speak_stop_music
 398	0042ab40	fn_speak_deallocate_music
 399	0042a560	fn_set_sfx
-400	0042c360	
+400	0042c360	fn_wait_for_control
 401	0042b540	fn_do_nothing
 402	0042c380	fn_lock_y
-403	0042c3a0	
+403	0042c3a0	fn_unlock_y
 404	0040da70	fn_is_current_location
-405	0042c3c0	
-406	0042c400	
-407	0042c3e0	
-408	00422930	
-409	00466fb0	
+405	0042c3c0	fn_turn_round
+406	0042c400	fn_snap_to_ladder_top
+407	0042c3e0	fn_snap_to_ladder_foot
+408	00422930	fn_face_exactly
+409	00466fb0	fn_route_to_xz_in_box
 410	00422950	fn_preload_generic_anim
 411	00422970	fn_preload_custom_anim
 412	00441200	fn_set_sparkle

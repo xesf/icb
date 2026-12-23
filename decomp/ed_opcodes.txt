@@ -2,7 +2,7 @@
 # number	address	name
 0	00435a50	fn_set_weapon
 1	004109d0	fn_set_custom_button_operated_door
-2	00410990	
+2	00410990	fn_hold_auto_door
 3	004109b0	fn_is_door_open
 4	00435a90	fn_create_mega
 5	004460a0	
@@ -38,13 +38,13 @@
 35	00435b30	fn_call_socket
 36	004068e0	fn_prop_set_to_last_frame
 37	00406900	fn_prop_set_to_first_frame
-38	00435b50	
+38	00435b50	fn_is_mega_near_prop
 39	00435b70	socket_force_new_logic
 40	00431c50	fn_set_field_of_view
 41	004333e0	fn_add_item_to_list
 42	00433400	fn_remove_item_from_list
 43	004333a0	fn_is_carrying_in_list
-44	00435b90	
+44	00435b90	fn_reset_player
 45	0046c2b0	fn_speak
 46	0046c230	fn_request_speech
 47	0046c250	fn_add_talker
@@ -58,9 +58,9 @@
 55	00433340	fn_chose_icon
 56	00433380	fn_forget_icon_choice
 57	00433360	fn_is_icon_chosen
-58	0042d710	
+58	0042d710	fn_set_last_frame_generic_anim
 59	00434ed0	fn_play_common_xa_music
-60	00445860	
+60	00445860	fn_pass_flag_to_engine
 61	0042d750	fn_easy_play_generic_anim
 62	00435bb0	fn_teleport
 63	0042d730	fn_play_custom_anim
@@ -76,7 +76,7 @@
 73	00431a70	fn_did_object_send_last_event
 74	00431a90	fn_get_id_of_last_object_to_post_event
 75	00435cd0	fn_is_object_near
-76	0042d770	fn_load_custom_anim
+76	0042d770	fn_easy_play_custom_anim
 77	0042d790	fn_snap_face_object
 78	00435cf0	fn_teleport_z
 79	00435d10	fn_are_we_on_camera
@@ -86,7 +86,7 @@
 83	00435d50	fn_object_near_nico
 84	00435d70	fn_teleport_y_to_id
 85	00435d90	fn_call_socket_id
-86	00460500	
+86	00460500	fn_route_to_nico
 87	00435db0	fn_set_watch
 88	004458a0	fn_kill_me
 89	004458c0	fn_kill_object
@@ -99,13 +99,13 @@
 96	00434f20	fn_play_mission_fx
 97	004332c0	fn_add_icon_to_icon_list
 98	004332e0	fn_remove_icon_from_icon_list
-99	0040bd80	
+99	0040bd80	fn_breathe
 100	00433320	fn_destroy_icon_list
 101	004458e0	fn_new_script
 102	00435df0	fn_random
-103	00435e10	
-104	00433790	
-105	004337b0	
+103	00435e10	fn_change_session
+104	00433790	fn_player_has_target
+105	004337b0	fn_get_player_target
 106	004337d0	fn_is_object_interact_object
 107	0046c3b0	fn_speak_user_chose
 108	0046c390	fn_speak_user_chooser
@@ -141,7 +141,7 @@
 138	0040caf0	fn_switch_to_manual_camera
 139	0040cb10	fn_release_manual_camera
 140	004333c0	fn_carrying_how_many_in_list
-141	0042d850	
+141	0042d850	fn_reverse_generic_anim
 142	004337f0	fn_register_for_auto_interaction
 143	00431d50	fn_sound_set_hearing_sensitivity
 144	00431b50	fn_suspend_events
@@ -157,7 +157,7 @@
 154	00433830	fn_go_to_prop
 155	0040d4d0	fn_get_chi_mode
 156	00435ed0	fn_set_interacting
-157	00435ef0	
+157	00435ef0	fn_clear_interacting
 158	00432c80	fn_widescreen
 159	00431cb0	fn_line_of_sight_suspend
 160	00431cd0	fn_line_of_sight_unsuspend
@@ -166,8 +166,8 @@
 163	00431cf0	fn_line_of_sight_now
 164	004349d0	fn_object_sfx
 165	004349f0	fn_stop_object_sfx
-166	0042d890	
-167	0042d8b0	
+166	0042d890	fn_set_first_frame_generic_anim
+167	0042d8b0	fn_easy_play_generic_anim_with_pan
 168	0046c4b0	fn_speak_set_custom
 169	0046c4d0	fn_speak_play_custom_anim
 170	0040d4f0	fn_is_chi_following
@@ -175,8 +175,8 @@
 172	0040d530	fn_add_to_chi_history
 173	00435f30	fn_set_ids_lvar_value
 174	00435f50	fn_teleport_to_nico_y
-175	00457060	
-176	00445920	
+175	00457060	fn_is_player_id
+176	00445920	fn_set_to_exclusive_coords
 177	0040d550	fn_chi_catch_up
 178	00435f70	fn_get_objects_x
 179	00435f90	fn_get_objects_y
@@ -187,7 +187,7 @@
 184	00433300	fn_interact_choose
 185	00435ff0	fn_is_mega_within_area
 186	00436010	fn_end_mission
-187	00460560	
+187	00460560	fn_route_near
 188	0040d570	fn_stop_chi_following
 189	00436030	fn_set_weapon
 190	00436050	fn_is_crouching
@@ -196,7 +196,7 @@
 193	004570a0	fn_release_player
 194	0042d8d0	fn_face_object_speed
 195	00445940	fn_object_rerun_logic_context
-196	00460580	
+196	00460580	fn_route_to_interacting_mega
 197	00436070	fn_am_i_player
 198	0045acc0	fn_start_player_interaction
 199	00436090	fn_register_conveyor
@@ -214,8 +214,8 @@
 211	00431dd0	fn_sound_remove_entry
 212	004349b0	fn_do_nothing
 213	00436550	fn_set_manual_interact_object
-214	00436570	
-215	004360f0	
+214	00436570	fn_clear_manual_interact_object
+215	004360f0	fn_set_object_type
 216	00436110	fn_register_ladder
 217	00434650	fn_play_movie
 218	00436130	fn_get_persons_weapon
@@ -224,25 +224,25 @@
 221	00434a50	fn_object_sfx_restart
 222	00436170	fn_set_player_pose
 223	0046c510	fn_end_conversation
-224	00445960	
-225	00445980	
+224	00445960	fn_is_player_running
+225	00445980	fn_is_player_walking
 226	00436190	fn_set_anim_speed
 227	004361b0	fn_push_coords
 228	004361d0	fn_drop_pushed_coords
-229	0042d950	
-230	00431df0	
+229	0042d950	fn_face_coord_speed
+230	00431df0	fn_face_sound
 231	0040d5b0	fn_send_chi_to_named_object
 232	00432d50	fn_fade_to_colour
 233	00432d80	fn_fade_from_colour
-234	00432ec0	
-235	00431e10	
+234	00432ec0	fn_screen_bars
+235	00431e10	fn_route_to_sound
 236	00431e30	fn_sound_suspend
 237	00431e50	fn_sound_unsuspend
 238	00433870	fn_use_prop_custom_stay
 239	00433890	fn_use_prop_stay
 240	004361f0	fn_set_texture
-241	00436210	
-242	00436230	
+241	00436210	fn_set_palette
+242	00436230	fn_ask_about_direct_x
 243	00432ee0	fn_fade
 244	00432db0	fn_fade_to_colour_1
 245	00432de0	fn_fade_from_colour_1
@@ -261,10 +261,10 @@
 258	0040c5a0	fn_simple_look
 259	0040c5c0	fn_object_simple_look
 260	004362b0	fn_panless_teleport_to_nico
-261	004459a0	
-262	004459c0	
-263	004605a0	
-264	004605c0	
+261	004459a0	fn_set_dynamic_light
+262	004459c0	fn_set_mega_dynamic_light
+263	004605a0	fn_route_near_no_stand
+264	004605c0	fn_spectre_route_to_mega
 265	004362d0	fn_set_shade_percentage
 266	004570c0	fn_can_hear_players_feet
 267	00468f10	fn_set_screen_offset
@@ -312,42 +312,42 @@
 309	004349b0	fn_do_nothing
 310	004349b0	fn_do_nothing
 311	00434ab0	fn_set_sfx
-312	004364f0	
+312	004364f0	fn_wait_for_control
 313	0042cb10	fn_set_as_player
 314	00436510	fn_lock_y
-315	00436530	
+315	00436530	fn_unlock_y
 316	0040cb50	fn_is_current_location
-317	0042da30	
+317	0042da30	fn_turn_to_camera
 318	0045ace0	fn_set_interact_distance
 319	00436590	fn_display_objects_lvar
 320	00435a30	fn_load_custom_anim
 321	00435a10	fn_get_found_object
 322	0040c5e0	fn_speak_set_mood
-323	0040c600	
-324	0040c620	
+323	0040c600	fn_speak_start_gestures
+324	0040c620	fn_speak_stop_gestures
 325	004349b0	fn_do_nothing
 326	004349b0	fn_do_nothing
-327	0042da50	
-328	004459e0	
-329	0042d9d0	
-330	004365b0	
-331	004365d0	
-332	004365f0	
-333	00436610	
-334	00436650	
-335	00436650	
-336	00436670	
-337	0042da70	
+327	0042da50	fn_cycle_custom_anim
+328	004459e0	fn_is_player_still
+329	0042d9d0	fn_face_exactly
+330	004365b0	fn_set_held_object
+331	004365d0	fn_reset_held_object
+332	004365f0	fn_preload_file
+333	00436610	fn_preload_file
+334	00436650	fn_preload_file
+335	00436650	fn_preload_file
+336	00436670	fn_preload_file
+337	0042da70	fn_use_prop_custom
 338	00436690	fn_inventory_active
 339	004366b0	fn_dice_game
-340	00460600	
-341	00457000	
+340	00460600	fn_chase_mega
+341	00457000	fn_nothing_341
 342	004366d0	fn_radial_interact
 343	004366f0	fn_link_interact_floors
 344	00433420	fn_close_icon_menu
-345	0042d9f0	
-346	0042da10	
-347	00436630	
+345	0042d9f0	fn_preload_generic_anim
+346	0042da10	fn_preload_custom_anim
+347	00436630	fn_preload_file
 348	00436710	fn_close_map
 349	00436750	fn_set_shadows
 350	0042da90	fn_preload_megas_custom_anim

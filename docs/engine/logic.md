@@ -214,6 +214,17 @@ errors and no runaway loops.
 - **`fn_mega_interacts(object, script)`** makes a character use an object
   as the player would. The object's script runs as logic level 2, and the
   character's own script then goes on.
+- **`fn_mega_generic_interact(object)`** does so with the script
+  `interact`, and **`fn_interact_with_id(id, script)`** with an object
+  given by id. `fn_set_interacting(object)` only sets the object it uses,
+  and op 200 (`fn_clear_interacting`, our name) clears it.
+- **`fn_sony_door_interact(near, far, sides)`** picks which of a door's
+  two objects the character uses: the near side's if it faces it, else
+  the far side's.
+- **`fn_hold_while_list_near_nico(nico, near)`** holds a door open: the
+  script waits while a living character of its near list is there.
+- **`fn_kill_object(object)`** shuts an object down for good, and
+  **`fn_restart_object()`** makes this object's context choose again.
 - **`fn_set_sleep(object, on)`** freezes an object's logic, and
   `fn_set_mega_wait_for_player()` holds a character until it comes into
   view (mode 4).

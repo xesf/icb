@@ -11,7 +11,10 @@
 #include <string.h>
 
 #include "../core/hash.h"
+#include "../core/random.h"
+#include "motion.h"
 #include "player_moves.h"
+#include "raj.h"
 #include "session.h"
 
 uint8_t speech_default_colour[3] = { 255, 245, 100 };
@@ -128,6 +131,118 @@ static void put_away(Session *s, int32_t id)
     icon_menu_close(&s->game->menu);
 }
 
+/* --- gestures (El Dorado) --------------------------------------------
+ * A talker who stood when the conversation began gestures while it has
+ * nothing to do: after 12 to 71 cycles it goes from standing into one of
+ * its mood's three "idle" animations, stays there 12 to 71 cycles, and
+ * plays it backwards. In Cold Blood's characters do not. */
+#define ED_FIRST_GESTURE 71   /* 0x4b0058: neutral, happy, sad, upset, puzzled, angry; 3 each */
+enum { IDLE_BEGIN, IDLE_STAND, IDLE_INTO, IDLE_STAY, IDLE_BACK };
+
+/* A request or an invitation: only someone standing gestures. */
+static void idle_begin(Session *s, int32_t id)
+{
+    ObjectLogic *L = &s->logic[id];
+
+    if (!s->game->el_dorado || L->mega == NULL)
+        return;
+    L->mega->idle = L->anim == anim_slots(1)->stand;
+    if (L->mega->idle)
+        L->mega->idle_step = IDLE_BEGIN;
+}
+
+/* ED 0x46ce10 (part) */
+void speech_idle_start(Session *s, int32_t id)
+{
+    Mega *m = s->logic[id].mega;
+
+    if (m) {
+        m->idle = 1;
+        m->idle_step = IDLE_BEGIN;
+    }
+}
+
+/* ED 0x46d2d0: 1 when it stands; else it is told to hurry back, and 0. */
+int speech_idle_settle(Session *s, int32_t id)
+{
+    Mega *m = s->logic[id].mega;
+
+    if (m == NULL || m->idle_step == IDLE_BEGIN || m->idle_step == IDLE_STAND)
+        return 1;
+    if (m->idle_wait > 0)
+        m->idle_wait = 0;
+    return 0;
+}
+
+static void idle_wait(Mega *m)
+{
+    m->idle_wait = msvc_rand() % 60 + 12;
+}
+
+/* ED 0x46cf00: a cycle of the current character's gestures. */
+static void idle_cycle(Session *s)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+    uint32_t size = 0, frames, was = L->anim_step;
+    int32_t mood = m->mood >= 0 && m->mood < 6 ? m->mood : 0, anim;
+
+    switch (m->idle_step) {
+    case IDLE_BEGIN:
+        idle_wait(m);
+        m->idle_pick = msvc_rand() % 3;
+        m->idle_step = IDLE_STAND;
+        break;
+    case IDLE_STAND:
+        if (m->idle_wait) {
+            m->idle_wait--;
+            break;
+        }
+        anim = ED_FIRST_GESTURE + 3 * mood + m->idle_pick;
+        if (!vox_has(&m->vox, (uint32_t)anim)) {
+            m->idle_pick = msvc_rand() % 3;   /* it has not got that one */
+            break;
+        }
+        L->anim = anim;
+        L->anim_step = 0;
+        m->idle_step = IDLE_INTO;
+        break;
+    case IDLE_INTO:
+        frames = raj_frames(vox_raj(&m->vox, (uint32_t)L->anim, &size), size);
+        if (frames < 2 || was >= frames - 2) {
+            m->idle_step = IDLE_STAY;
+            idle_wait(m);
+            break;
+        }
+        motion_frame_retry(s, s->cur_id, (uint32_t)L->anim, 0, 1);
+        if (L->anim_step == was)
+            L->anim_step++;
+        break;
+    case IDLE_STAY:
+        if (m->idle_wait) {
+            m->idle_wait--;
+            break;
+        }
+        frames = raj_frames(vox_raj(&m->vox, (uint32_t)L->anim, &size), size);
+        L->anim_step = frames >= 2 ? frames - 2 : 0;
+        m->idle_step = IDLE_BACK;
+        break;
+    case IDLE_BACK:
+        if (was) {
+            motion_reverse_retry(s, s->cur_id, (uint32_t)L->anim, 0, 1);
+            if (L->anim_step == was)
+                L->anim_step--;
+            break;
+        }
+        m->idle_step = IDLE_STAND;
+        idle_wait(m);
+        m->idle_pick = msvc_rand() % 3;
+        L->anim = anim_slots(1)->stand;
+        L->anim_step = 0;
+        break;
+    }
+}
+
 /* ICB 0x472d30: fn_request_speech(scene), op 48. Waits while another
  * conversation goes on or the player is in the remora; in In Cold Blood
  * others wait while the player has an icon menu open. */
@@ -143,6 +258,7 @@ int speech_request(Session *s, const char *scene, int32_t *result)
     put_away(s, (int32_t)s->cur_id);
     if (!s->game->el_dorado && s->game->menu.active)
         return SCRIPT_FN_REPEAT;
+    idle_begin(s, (int32_t)s->cur_id);
     c->state = SPEECH_WAITING;
     sp->active++;
     snprintf(name, sizeof(name), "scenes::%s", scene);
@@ -192,6 +308,7 @@ int speech_issue_request(Session *s)
     for (i = 0; i < c->count; i++) {
         s->logic[c->talker[i]].context_request = 1;
         s->logic[c->talker[i]].conversation = 0;
+        idle_begin(s, c->talker[i]);
     }
     return SCRIPT_FN_PAUSE;
 }
@@ -287,9 +404,15 @@ int speech_converse(Session *s)
     uint32_t i;
 
     if (L->conversation == SPEECH_NO_CONVERSATION) {
+        if (s->game->el_dorado && !speech_idle_settle(s, (int32_t)s->cur_id)) {
+            idle_cycle(s);   /* " coming out of conversation pose!" */
+            return SCRIPT_FN_REPEAT;
+        }
         L->speech_state--;
         return SCRIPT_FN_CONTINUE;
     }
+    if (s->game->el_dorado && L->mega && L->mega->idle)
+        idle_cycle(s);
     sp->c.replies++;
     if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id)) {
         Player *p = &s->player;
@@ -305,6 +428,22 @@ int speech_converse(Session *s)
     }
     for (i = 0; i < SPEECH_COMMANDS; i++)
         if (sp->c.command[i].active == 1 && sp->c.command[i].id == (int32_t)s->cur_id) {
+            /* It stops gesturing first. It goes on after the command only
+             * if that took a single cycle: the original remembers whether
+             * it did (mega +1271) afresh each cycle. */
+            if (s->game->el_dorado && L->mega) {
+                uint8_t idle = L->mega->idle;
+
+                if (idle && !speech_idle_settle(s, (int32_t)s->cur_id))
+                    break;
+                L->mega->idle = 0;
+                run_command(s, &sp->c.command[i]);
+                if (!sp->c.command[i].active) {
+                    L->mega->idle = idle;
+                    L->mega->idle_step = IDLE_BEGIN;
+                }
+                break;
+            }
             run_command(s, &sp->c.command[i]);
             break;
         }

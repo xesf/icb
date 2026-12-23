@@ -116,7 +116,7 @@ typedef struct {
     int32_t  lamp_pos[3];      /* +1260: where it was last drawn */
     uint8_t  interacting;      /* +1329 (ED +1274) */
     /* +1393/+1396 (ED +1340/+1344): when set, this height is used instead
-     * of y to find the floor. Set by functions not reversed yet. */
+     * of y to find the floor (fn_lock_y, fn_unlock_y). */
     uint8_t  floor_y_set;
     float    floor_y;
     /* The logic's +140 in the original: its animation set, made by
@@ -169,6 +169,12 @@ typedef struct {
     BoneTurn neck, jaw, look;
     BoneTurn brow_r, brow_l;   /* El Dorado (vox +1994, +2014) */
     int16_t  look_wish[3];
+    /* El Dorado: what a talker does while it listens (speech_idle).
+     * +1270 on, +1248 which step, +1252 cycles to wait, +1256 which of
+     * the three animations of its mood. */
+    uint8_t  idle;
+    int32_t  idle_step, idle_wait, idle_pick;
+    char     held_set[32];     /* ED vox +29916: holds this set's pose.rap; "": its own set's */
     int32_t  height;           /* ED +1260: fn_set_mega_height; 170 at start */
 } Mega;
 
@@ -318,6 +324,7 @@ typedef struct {
     char             mission_number[3];     /* "08", of m08_entering_island_base; "" if not known */
     char             movie[16];             /* a movie to show before the next frame, or "" */
     uint8_t          movie_loops;
+    uint8_t          follow_running;        /* ED 0x6086a0: op 340's character runs */
     uint8_t          seed_from_clock;       /* for whoever wants El Dorado's random numbers to differ */
     /* The timer on the screen (ICB 0x94535c..0x945368, ops 357, 358): it
      * shows a global that a script counts down. */
@@ -374,7 +381,8 @@ struct Session {
     int32_t      socket_id;      /* +4: the object whose socket was called last */
     /* +135116: objects used by walking into reach (id + 1). */
     uint8_t      auto_interact[AUTO_INTERACT_MAX];
-    uint8_t      ladder_top;     /* +135801: the player gets on or off at a ladder's top */
+    uint8_t      ladder_top;     /* +135801: the player gets on or off at a ladder's
+                                  * top; the camera stays meanwhile */
     Stairs       stairs;         /* +121928 (ED +146100) */
     /* +24324: areas that carry the player along (ICB op 268). */
     struct {

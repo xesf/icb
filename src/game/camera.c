@@ -304,7 +304,7 @@ int cameras_direct(Session *s)
     m = player->mega;
     /* ICB 0x40e380 */
     c->player_floor = player->floor;
-    if (c->manual || c->held)
+    if (c->manual || s->ladder_top)
         return 0;
     if (c->in_walkarea) {
         const Walkarea *w = &c->walkarea[c->walkarea_in];

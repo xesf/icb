@@ -79,6 +79,9 @@ int nico_find(const Linked *features, const char *name, Nico *out);
 
 /* pxwgpropanims: an item per prop, a u16 count and u16 offsets of its
  * animations (docs/formats/world.md). */
+/* The height a character stands at on frame i of a prop's animation (a
+ * platform that goes up, say): 0 if the animation has none. */
+int propanims_height(const uint8_t *item, uint32_t size, const uint8_t *anim, uint32_t i, int32_t *y);
 #define PROPANIM_FRAMES(a)   ((a)[6])
 #define PROPANIM_FRAME(a, i) ((a)[8 + (i)])
 

@@ -50,7 +50,7 @@ int animate_set_last_frame_generic_anim(Session *s, const char *name)
 /* Turning to face something (ICB 0x4229c0, 0x422c20): set the turn up
  * once, then play the turn animation a frame a cycle until it is done,
  * and stand. Answers nothing. */
-static int face_point(Session *s, ObjectLogic *L, float x, float z)
+static int face_point(Session *s, ObjectLogic *L, float x, float z, int32_t speed)
 {
     if (L->looping == 0) {
         if (!motion_face(s, s->cur_id, x, z))
@@ -58,7 +58,7 @@ static int face_point(Session *s, ObjectLogic *L, float x, float z)
         L->looping = 1;
     }
     if (L->mega->turn_left != 0.0f) {
-        motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, 1);
+        motion_turn(s, s->cur_id, (uint32_t)anim_slots(s->game->el_dorado)->turn, speed);
         return SCRIPT_FN_REPEAT;
     }
     L->looping = 0;
@@ -67,14 +67,16 @@ static int face_point(Session *s, ObjectLogic *L, float x, float z)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x4229c0, ED 0x42dc70: op 14, fn_face_coord (our name)(x, z). */
-int animate_face_coord(Session *s, int32_t x, int32_t z)
+/* ICB 0x4229c0, ED 0x42dc70: op 14, fn_face_coord (our name)(x, z), and
+ * ICB 0x422e90 (op 305), ED 0x42e170 (229): the same, turning `speed`
+ * times faster. */
+int animate_face_coord(Session *s, int32_t x, int32_t z, int32_t speed)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
 
     if (L->mega == NULL)
         return SCRIPT_FN_CONTINUE;
-    return face_point(s, L, (float)x, (float)z);
+    return face_point(s, L, (float)x, (float)z, speed);
 }
 
 /* ICB 0x422c20, ED 0x42df00: op 15, fn_face_object (our name)(object). A character is
@@ -93,8 +95,8 @@ int animate_face_object(Session *s, const char *name)
     }
     T = &s->logic[id];
     if (L->looping == 0 && T->image_type == 1 && T->mega)
-        return face_point(s, L, T->mega->x, T->mega->z);
-    return face_point(s, L, T->prop_x, T->prop_z);
+        return face_point(s, L, T->mega->x, T->mega->z, 1);
+    return face_point(s, L, T->prop_x, T->prop_z, 1);
 }
 
 /* Frames of animation `anim` of the character, 0 if its file is not
@@ -335,7 +337,7 @@ int animate_play_custom_anim(Session *s, const char *name)
     return SCRIPT_FN_REPEAT;
 }
 
-/* ICB 0x425160: op 83, fn_easy_play_custom_anim (our name)(anim). As
+/* ICB 0x425160, ED 0x431320 (op 76): op 83, fn_easy_play_custom_anim (our name)(anim). As
  * fn_play_custom_anim, through barriers; its first cycle is as
  * fn_easy_play_generic_anim's. */
 int animate_easy_play_custom_anim(Session *s, const char *name)
@@ -352,6 +354,26 @@ int animate_easy_play_custom_anim(Session *s, const char *name)
     L->anim_step = 0;
     L->looping = 1;
     return SCRIPT_FN_REPEAT;
+}
+
+/* ED 0x4310a0: op 327, fn_cycle_custom_anim (our name)(anim). As
+ * fn_easy_play_custom_anim, but it first moves the character by the
+ * animation's last step, as the generic ones do: for one that goes round
+ * (swinging along a rope). */
+int animate_cycle_custom_anim(Session *s, const char *name)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    int first = L->looping == 0 || L->looping == 100;
+    int r = animate_easy_play_custom_anim(s, name);
+    uint32_t frames;
+
+    if (L->mega && first && r == SCRIPT_FN_REPEAT &&
+        (frames = anim_frames(L->mega, (uint32_t)L->anim)) >= 2) {
+        L->anim_step = frames - 2;
+        motion_easy_frame(s, s->cur_id, (uint32_t)L->anim, 1);
+        L->anim_step = 0;
+    }
+    return r;
 }
 
 /* ICB 0x424130: op 331, fn_easy_play_custom_anim_with_pan(anim). */
@@ -447,8 +469,7 @@ int animate_preload_custom_anim(Session *s, const char *name)
 }
 
 /* ICB 0x424c70 (and 0x430d70): ops 179 and 355, fn_load_custom_anim
- * (our name)(anim); ED 0x430af0 (op 320) and 0x431320 (op 76, which also
- * delays the character a few cycles when the file is not cached). As fn_preload_custom_anim, then waits (looping 100)
+ * (our name)(anim); ED 0x430af0 (op 320). As fn_preload_custom_anim, then waits (looping 100)
  * for the file; every file is in memory here, so it goes on at once. */
 int animate_load_custom_anim(Session *s, const char *name)
 {

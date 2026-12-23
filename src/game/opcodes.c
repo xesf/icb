@@ -17,7 +17,9 @@
 #include "stairs.h"
 #include "icons.h"
 #include "chi.h"
+#include "player_moves.h"
 #include "remora.h"
+#include "raj.h"
 #include "../core/random.h"
 #include "../core/hash.h"
 
@@ -691,9 +693,15 @@ static int fn_set_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
  * set's folder (0x408430: back to standing, frame 0). The player also
  * goes to the still state of the set (0x4acd28): stood, armed, crouched
  * or crouched armed. */
+static int32_t still_state(const Session *s, uint32_t set)
+{
+    static const int32_t icb[4] = { PLAYER_STOOD, PLAYER_ARMED, PLAYER_CROUCHED, PLAYER_ARMED_CROUCHED };
+
+    return s->game->el_dorado ? (set ? ED_PLAYER_CROUCHED : ED_PLAYER_STOOD) : icb[set & 3];
+}
+
 static int fn_set_anim_set(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    static const int32_t still_state[4] = { 0, 8, 7, 9 };
     Session *s = ctx;
     ObjectLogic *L = cur_logic(ctx);
     uint32_t i;
@@ -707,8 +715,34 @@ static int fn_set_anim_set(void *ctx, ScriptValue *result, ScriptValue *params)
         return SCRIPT_FN_CONTINUE;
     L->mega->weapon = i;
     if (s->player_live && (int32_t)s->cur_id == s->player_id)
-        s->player.state = still_state[i];   /* ICB 0x4576d0 */
+        s->player.state = still_state(s, i);   /* ICB 0x4576d0 */
     vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit, i);
+    L->anim = anim_slots(s->game->el_dorado)->stand;
+    L->anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42e950 (op 298), ED 0x438920 (222): fn_set_player_pose(set). As
+ * fn_set_anim_set, for the player, who is then still and goes back to
+ * that state after being held. The original logs the names it tries. */
+static int fn_set_player_pose(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t i = weapon_find(s, STR(params[0]));
+
+    (void)result;
+    if (i < 0) {
+        fprintf(stderr, "WARNING - fn_set_player_pose %s specified weapon does not exist [%s]\n", cur_name(ctx),
+                STR(params[0]));
+        return SCRIPT_FN_PAUSE;
+    }
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    L->mega->weapon = (uint32_t)i;
+    s->player.state = s->player.previous = still_state(s, (uint32_t)i);
+    vox_init(&L->mega->vox, s->game->el_dorado, &s->outfits, s->root, L->mega->character, L->mega->outfit,
+             (uint32_t)i);
     L->anim = anim_slots(s->game->el_dorado)->stand;
     L->anim_step = 0;
     return SCRIPT_FN_CONTINUE;
@@ -4688,9 +4722,8 @@ static int fn_inventory_active(void *ctx, ScriptValue *result, ScriptValue *para
 }
 
 /* ED 0x46ccd0 (op 322): fn_speak_set_mood(object, mood). The face of an
- * El Dorado hero while it talks (mega +1124). The original waits for the
- * expression that plays to end (mega +1248, +1252), but expressions are
- * not reversed yet. */
+ * El Dorado hero while it talks (mega +1124), and the gestures it makes
+ * while it listens. Waits until a gesture under way is over. */
 static int fn_speak_set_mood(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     static const char *const moods[] = { "neutral", "happy", "sad", "upset", "puzzled", "angry" };   /* 0x4b0038 */
@@ -4702,9 +4735,12 @@ static int fn_speak_set_mood(void *ctx, ScriptValue *result, ScriptValue *params
         fprintf(stderr, "speak_set_mood(%s) object not found!\n", STR(params[0]));
         return SCRIPT_FN_CONTINUE;
     }
+    if (!speech_idle_settle(ctx, object_id(ctx, params[0])))
+        return SCRIPT_FN_REPEAT;
     for (i = 0; i < 6; i++)
         if (strcmp(moods[i], STR(params[1])) == 0) {
             L->mega->mood = i;
+            L->mega->idle_step = 0;
             return SCRIPT_FN_CONTINUE;
         }
     fprintf(stderr, "Unrecognised mood %s for mega %s\n", STR(params[1]), STR(params[0]));
@@ -4714,7 +4750,28 @@ static int fn_speak_set_mood(void *ctx, ScriptValue *result, ScriptValue *params
 static int fn_face_coord(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     (void)result;
-    return animate_face_coord(ctx, (int32_t)params[0], (int32_t)params[1]);
+    return animate_face_coord(ctx, (int32_t)params[0], (int32_t)params[1], 1);
+}
+
+/* ICB 0x422e90 (op 305), ED 0x42e170 (229): fn_face_coord_speed (our
+ * name)(x, z, speed). */
+static int fn_face_coord_speed(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_face_coord(ctx, (int32_t)params[0], (int32_t)params[1], (int32_t)params[2]);
+}
+
+/* ICB 0x426df0 (op 306), ED 0x4329e0 (230): fn_face_sound (our
+ * name)(sound, speed). Turns to where that sound was last heard, by
+ * anyone; nothing if it never was. */
+static int fn_face_sound(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t x = 0, z = 0;
+
+    (void)result;
+    if (!cur_logic(ctx)->looping && !hearing_last_place(HEARING(ctx), STR(params[0]), &x, &z))
+        return SCRIPT_FN_CONTINUE;
+    return animate_face_coord(ctx, x, z, (int32_t)params[1]);
 }
 
 static int fn_face_object_speed(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -5101,10 +5158,1078 @@ static int fn_is_current_camera(void *ctx, ScriptValue *result, ScriptValue *par
     return SCRIPT_FN_CONTINUE;
 }
 
+/* --- following and going up to someone ------------------------------- */
+
+/* The first cycles of a route function: 1 when a route is wanted now, 0
+ * to ask again next cycle (another character made one in this one). */
+static int route_turn_to_ask(Session *s, ObjectLogic *L)
+{
+    L->looping = 1;   /* ICB 0x409660, ED 0x408960: loads the animations */
+    return !route_busy(s);
+}
+
+/* What the simpler ones share: a route to (x, z), then along it. */
+static int route_to_place(void *ctx, ScriptValue *result, float x, float z, int run, int barriers, int end_stand)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t r = 0;
+
+    if (L->looping < 2) {
+        if (!route_turn_to_ask(s, L))
+            return SCRIPT_FN_REPEAT;
+        if (!route_make(s, &r, (int32_t)x, (int32_t)z, run, barriers, end_stand)) {
+            *result = r;
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    if (route_follow(s)) {
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x467890 (op 95), ED 0x460ef0 (86): fn_route_to_nico(nico, run,
+ * unused). Goes to a nico position, round the barriers, and stands. The
+ * name is the one in its messages. */
+static int fn_route_to_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    Nico n;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (((Session *)ctx)->game->el_dorado && L->looping == 42) {   /* as op 300 */
+        if (L->turning)
+            return SCRIPT_FN_REPEAT;
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (!nico_find(&((Session *)ctx)->features, STR(params[0]), &n)) {
+        fprintf(stderr, "fn_route_to_nico - object [%s] cant find nico [%s]\n", cur_name(ctx), STR(params[0]));
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return route_to_place(ctx, result, n.x, n.z, params[1] != 0, 0, 1);
+}
+
+/* ICB 0x468450 (op 108), ED 0x462160 (94): fn_route_to_marker(marker,
+ * run, unused, unused). */
+static int fn_route_to_marker(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    const Marker *m = markers_find(&((Session *)ctx)->markers, STR(params[0]));
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (m == NULL) {
+        fprintf(stderr, "fn_route_to_marker - object [%s] cant find marker [%s]\n", cur_name(ctx), STR(params[0]));
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return route_to_place(ctx, result, m->x, m->z, params[1] != 0, 0, 1);
+}
+
+/* ICB 0x4675f0 (op 409): fn_route_to_xz_in_box (our name)(x, z, run,
+ * end_stand). Only the barriers of the routing box at the end count. */
+static int fn_route_to_xz_in_box(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    if (cur_logic(ctx)->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    return route_to_place(ctx, result, (float)(int32_t)params[0], (float)(int32_t)params[1], params[2] != 0, 1,
+                          params[3] != 0);
+}
+
+/* ICB 0x468120 (op 248) and 0x4680f0 (345), ED 0x461e30 (187) and
+ * 0x461e00 (263): to within `near` of a nico position or, when there is
+ * none of that name, of a character. */
+static int go_near(void *ctx, ScriptValue *result, ScriptValue *params, int end_stand)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t r = 0;
+    float x, z;
+    Nico n;
+    int rc;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (nico_find(&s->features, STR(params[0]), &n)) {
+        x = n.x;
+        z = n.z;
+    } else {
+        const ObjectLogic *o = named_logic(ctx, params[0]);
+
+        if (o == NULL || o->mega == NULL) {
+            fprintf(stderr, "[%s] calling route_to_near finds no nico or character [%s]\n", cur_name(ctx),
+                    STR(params[0]));
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+        x = o->mega->x;
+        z = o->mega->z;
+    }
+    rc = route_go_near(s, &r, x, z, params[1] != 0, (int32_t)params[3], end_stand);
+    *result = r;
+    return rc;
+}
+
+/* fn_route_near (our name)(name, run, unused, near): ends in a stand. */
+static int fn_route_near(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return go_near(ctx, result, params, 1);
+}
+
+/* fn_route_near_no_stand (our name): the script goes on at once. */
+static int fn_route_near_no_stand(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    return go_near(ctx, result, params, 0);
+}
+
+/* The route ends here once the character is within `near`. */
+static int cut_when_near(void *ctx, int r, double d2, int32_t near)
+{
+    if (r == SCRIPT_FN_REPEAT && cur_logic(ctx)->looping >= 2 && (double)(near * near) > d2)
+        route_cut_short(&cur_logic(ctx)->mega->path);
+    return r;
+}
+
+/* ICB 0x4679d0 (op 263), ED 0x461080 (196):
+ * fn_route_to_interacting_mega (our name)(run, unused, near). Up to
+ * within `near` of the character it uses (a body to search). */
+static int fn_route_to_interacting_mega(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    Mega *m = L->mega;
+    const Mega *o = m && m->interact_target < s->count ? s->logic[m->interact_target].mega : NULL;
+    int32_t near = (int32_t)params[2];
+    double d2, dx, dz;
+
+    if (o == NULL)
+        return SCRIPT_FN_CONTINUE;
+    dx = o->x - m->x;
+    dz = o->z - m->z;
+    d2 = dx * dx + dz * dz;
+    if (L->looping < 2) {
+        if (!route_turn_to_ask(s, L))
+            return SCRIPT_FN_REPEAT;
+        if ((double)(near * near) > d2) {
+            L->looping = 0;
+            *result = 1;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    return cut_when_near(ctx, route_to_place(ctx, result, o->x, o->z, params[0] != 0, 0, 1), d2, near);
+}
+
+/* ICB 0x426f00 (op 313), ED 0x432af0 (235): fn_route_to_sound (our
+ * name)(sound, run, unused, near). To where that sound was last heard. */
+static int fn_route_to_sound(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t x, z, near = (int32_t)params[3], d2, r = 0;
+
+    if (L->mega == NULL || !hearing_last_place(HEARING(ctx), STR(params[0]), &x, &z))
+        return SCRIPT_FN_CONTINUE;
+    d2 = (z - (int32_t)L->mega->z) * (z - (int32_t)L->mega->z) + (x - (int32_t)L->mega->x) * (x - (int32_t)L->mega->x);
+    if (!L->looping) {
+        if (d2 < near * near) {
+            *result = 1;
+            return SCRIPT_FN_CONTINUE;
+        }
+        /* This one does not wait its turn. */
+        if (!route_make(s, &r, x, z, params[1] != 0, 0, 1)) {
+            *result = r;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    if (route_follow(s)) {
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (d2 < near * near)
+        route_cut_short(&L->mega->path);
+    return SCRIPT_FN_REPEAT;
+}
+
+static int follow(void *ctx, ScriptValue *result, ScriptValue name, RouteFollow *f)
+{
+    Session *s = ctx;
+    int32_t r = 0;
+    int rc;
+
+    f->id = object_id(ctx, name);
+    if (f->id < 0 || s->logic[f->id].mega == NULL || cur_logic(ctx)->mega == NULL) {
+        fprintf(stderr, "fn_spectre_route_to_mega - illegal object [%s]\n", STR(name));
+        return SCRIPT_FN_CONTINUE;
+    }
+    rc = route_to_mega(s, &r, f);
+    *result = r;
+    return rc;
+}
+
+/* ICB 0x467b90 (op 346), ED 0x4618a0 (264): fn_spectre_route_to_mega(
+ * character, run, unused, near, moved). Follows a character, on to other
+ * floors too, until within `near`; a new route each time it has moved
+ * `moved` from where the last one led. */
+static int fn_spectre_route_to_mega(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    RouteFollow f = { 0, 0, 0, 0, 0, 0 };
+
+    f.run = params[1] != 0;
+    f.near = (int32_t)params[3];
+    f.moved = (int32_t)params[4];
+    return follow(ctx, result, params[0], &f);
+}
+
+/* ED 0x461240 (op 340): fn_chase_mega (our name)(character, near, walk,
+ * moved). The same at its own pace: walking within `walk`, running again
+ * from there up to `moved`; farther off it goes on as it was. */
+static int fn_chase_mega(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    RouteFollow f = { 0, 0, 0, 0, 0, 0 };
+
+    f.own_pace = 1;
+    f.near = (int32_t)params[1];
+    f.walk_near = (int32_t)params[2];
+    f.moved = (int32_t)params[3];
+    return follow(ctx, result, params[0], &f);
+}
+
+/* --- where things are, continued ------------------------------------- */
+
+/* ICB 0x42dbb0 (op 71), ED 0x437dc0 (66): fn_are_we_on_this_floor(floor).
+ * 0 in the session's first cycle. */
+static int fn_are_we_on_this_floor(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t floor = linked_find_hash(&s->floors.file, hash_string(STR(params[0])));
+
+    *result = !s->first_cycle && floor >= 0 && floor == cur_logic(ctx)->floor;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Is the character within `near` of the nico, and 200 in height? */
+static int near_nico(const Mega *m, const Nico *n, int32_t near)
+{
+    double dx = m->x - n->x, dz = m->z - n->z;
+
+    return fabs((double)m->y - n->y) < 200.0 && (double)(near * near) > dx * dx + dz * dz;
+}
+
+/* ICB 0x42f2e0 (op 90), ED 0x439460 (83): fn_object_near_nico(character,
+ * nico, near). */
+static int fn_object_near_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const ObjectLogic *o = named_logic(ctx, params[0]);
+    Nico n;
+
+    *result = 0;
+    if (o == NULL || o->mega == NULL || !nico_find(&((Session *)ctx)->features, STR(params[1]), &n))
+        fprintf(stderr, "fn_object_near_nico: [%s] or [%s] is wrong\n", STR(params[0]), STR(params[1]));
+    else
+        *result = near_nico(o->mega, &n, (int32_t)params[2]);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x430340 (op 99): fn_hold_while_list_near_nico(nico, near). Waits
+ * while a character of the object's near list is there and alive: its
+ * "give_state" answers 0. For doors that must not close on anybody. */
+static int fn_hold_while_list_near_nico(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t i, n = LOGIC_AREA(L, 32);
+    Nico at;
+
+    if (n <= 0) {
+        *result = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (!nico_find(&s->features, STR(params[0]), &at)) {
+        fprintf(stderr, "[%s] fn_hold_while_list_near_nico: no nico [%s]\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    for (i = 0; i < n && i < 10; i++) {
+        int32_t id = LOGIC_AREA(L, 36 + 4 * i), state = 0;
+
+        if (id < 0 || (uint32_t)id >= s->count || s->logic[id].mega == NULL)
+            continue;
+        if (!session_call_socket(s, (uint32_t)id, "give_state", &state))
+            fprintf(stderr, "fn_hold_while_list_near_nico - object doesnt have 'give_state' script. Perhaps its not a mega\n");
+        if (!state && near_nico(s->logic[id].mega, &at, (int32_t)params[1]))
+            return SCRIPT_FN_REPEAT;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42f510 (op 98): fn_object_id_to_list(id). As
+ * fn_object_name_to_list. */
+static int fn_object_id_to_list(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t n = LOGIC_AREA(L, 32);
+
+    (void)result;
+    if (n < 0 || n >= 10) {
+        fprintf(stderr, "%s: fn_object_id_to_list: list full\n", cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    LOGIC_AREA(L, 36 + 4 * n) = (int32_t)params[0];
+    LOGIC_AREA(L, 32) = n + 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- heights --------------------------------------------------------- */
+
+/* ICB 0x408210 (op 188), ED 0x407380 (148) and ICB 0x407f60 (194), ED
+ * 152: the character stands on a prop that moves: while the prop plays
+ * the animation, it takes the height the animation gives, a frame a
+ * cycle. It is not disturbed meanwhile (speech state 1). */
+static int inherit_height(void *ctx, int32_t prop, const char *anim, int by_id)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    uint32_t size = 0;
+    int32_t item = prop < 0 ? -1 : linked_find_hash(&s->prop_anims, hash_string(object_name(&s->obj[prop]))), i, y = 0;
+    const uint8_t *p = item < 0 ? NULL : linked_item(&s->prop_anims, (uint32_t)item, &size), *a;
+
+    if (L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    i = propanims_find(p, size, anim);
+    if ((a = i < 0 ? NULL : propanims_anim(p, size, (uint32_t)i)) == NULL) {
+        fprintf(stderr, "fn_inherit_prop_anim_height object [%s] prop [%s] cant find anim [%s]\n", cur_name(ctx),
+                prop < 0 ? "?" : object_name(&s->obj[prop]), anim);
+        return SCRIPT_FN_PAUSE;
+    }
+    if (!L->looping) {
+        /* Only the one by id looks whether the animation has heights;
+         * without them the other would read the item's start. */
+        if (!propanims_height(p, size, a, 0, &y)) {
+            if (!by_id)
+                fprintf(stderr, "[%s] fn_inherit_prop_anim_height: [%s] has no heights\n", cur_name(ctx), anim);
+            return SCRIPT_FN_CONTINUE;
+        }
+        LOGIC_AREA(L, 36) = 0;
+        L->looping = 1;
+        L->speech_state = 1;
+    } else {
+        if (LOGIC_AREA(L, 36) >= PROPANIM_FRAMES(a) - 1) {
+            L->looping = 0;
+            L->speech_state = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+        LOGIC_AREA(L, 36)++;
+        if (!propanims_height(p, size, a, (uint32_t)LOGIC_AREA(L, 36), &y))
+            return SCRIPT_FN_REPEAT;
+    }
+    L->mega->y = (float)y;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* fn_inherit_prop_anim_height(prop, anim) */
+static int fn_inherit_prop_anim_height(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return inherit_height(ctx, object_id(ctx, params[0]), STR(params[1]), 0);
+}
+
+/* fn_inherit_prop_anim_height_id(id, anim) */
+static int fn_inherit_prop_anim_height_id(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = (int32_t)params[0];
+
+    (void)result;
+    return inherit_height(ctx, id >= 0 && (uint32_t)id < ((Session *)ctx)->count ? id : -1, STR(params[1]), 1);
+}
+
+/* ICB 0x42d0c0 (op 193), ED 0x4372b0 (151): fn_snap_to_nico_y(nico). To
+ * the height of the floor the nico stands on. */
+static int fn_snap_to_nico_y(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+    Nico n;
+
+    (void)result;
+    if (m == NULL || !nico_find(&((Session *)ctx)->features, STR(params[0]), &n))
+        fprintf(stderr, "[%s] fn_snap_to_nico_y: no nico marker [%s]\n", cur_name(ctx), STR(params[0]));
+    else
+        m->y = n.floor_y;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x425a50 (op 214): fn_apply_anim_y(anim). Moves the character by
+ * the height a generic animation climbs, first frame to last: playing it
+ * does not. */
+static int fn_apply_anim_y(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Mega *m = cur_logic(ctx)->mega;
+    int type = anim_type(s->game->el_dorado, STR(params[0]));
+    uint32_t size = 0, frames;
+    const uint8_t *raj;
+
+    (void)result;
+    if (m == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (type >= anim_slots(s->game->el_dorado)->count) {
+        fprintf(stderr, "fn_apply_anim_y [%s] cant find generic anim [%s]\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    vox_has(&m->vox, (uint32_t)type);
+    raj = vox_raj(&m->vox, (uint32_t)type, &size);
+    if ((frames = raj_frames(raj, size)) == 0)
+        fprintf(stderr, "engine finds anim [%s] missing for object [%s]\n", STR(params[0]), cur_name(ctx));
+    else
+        m->y += (float)(raj_org_y(raj, frames - 1) - raj_org_y(raj, 0));
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x432440 (op 402), ED 0x43ad70 (314): fn_lock_y(nico). The
+ * character's floor is looked for at the nico's height, not its own, as
+ * while it climbs between two floors. */
+static int fn_lock_y(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+    Nico n;
+
+    (void)result;
+    if (m == NULL || !nico_find(&((Session *)ctx)->features, STR(params[0]), &n)) {
+        fprintf(stderr, "fn_lock_y by [%s] for nico [%s] finds no such nico\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    m->floor_y_set = 1;
+    m->floor_y = n.y;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4324e0 (op 403), ED 0x43ae10 (315): fn_unlock_y (our name). */
+static int fn_unlock_y(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (cur_logic(ctx)->mega)
+        cur_logic(ctx)->mega->floor_y_set = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- ladders for characters ------------------------------------------
+ * The player climbs by itself (player_moves.c); others climb by script,
+ * with these. */
+
+/* ICB 0x432500 (op 405): fn_turn_round (our name). Half a turn at once.
+ * The pan is not brought back into range. */
+static int fn_turn_round(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->pan += 0.5f;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4325b0, 0x432520 (0x4334a0): stands `off` in front of the ladder
+ * the character uses. */
+static int snap_to_ladder(void *ctx, double off)
+{
+    Session *s = ctx;
+    Mega *m = cur_logic(ctx)->mega;
+    uint32_t i;
+
+    for (i = 0; m && i < s->stairs.count; i++)
+        if (s->stairs.s[i].owner == m->interact_target) {
+            const Stair *t = &s->stairs.s[i];
+            double a = ((double)t->pan + 0.5) * 6.2831855;
+
+            m->x = (float)(sin(a) * off + t->x);
+            m->z = (float)(cos(a) * off + t->z);
+            break;
+        }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Op 406: fn_snap_to_ladder_top (our name): to climb down. */
+static int fn_snap_to_ladder_top(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return snap_to_ladder(ctx, 85.0);
+}
+
+/* Op 407: fn_snap_to_ladder_foot (our name): to climb up. */
+static int fn_snap_to_ladder_foot(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return snap_to_ladder(ctx, 40.0);
+}
+
+/* ICB 0x422990 (op 408), ED 0x42dc40 (329): fn_face_exactly (our name).
+ * After a turn, or a face function that found it near enough and turned
+ * the torso the rest of the way: the whole body faces the target. */
+static int fn_face_exactly(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+
+    (void)result;
+    (void)params;
+    if (L->mega) {
+        L->mega->look.to[2] = 0;
+        L->pan = L->mega->face_pan;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- using objects --------------------------------------------------- */
+
+/* The character uses object id; the object's script of that name runs as
+ * its own (level 2), with the object's variables. */
+static int interact_with(void *ctx, int32_t id, const char *script, const char *op)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t i;
+
+    if (id < 0 || (uint32_t)id >= s->count || L->mega == NULL) {
+        fprintf(stderr, "%s: [%s] has no such object\n", op, cur_name(ctx));
+        return SCRIPT_FN_CONTINUE;
+    }
+    L->mega->interact_target = (uint32_t)id;
+    L->mega->interacting = 1;
+    if ((i = object_script_find(&s->obj[id], hash_string(script))) < 0) {
+        fprintf(stderr, "%s cant find script [%s] of [%s] for [%s]\n", op, script, object_name(&s->obj[id]),
+                cur_name(ctx));
+        return SCRIPT_FN_PAUSE;
+    }
+    L->pc[2] = session_script(s, object_script_hash(&s->obj[id], (uint32_t)i));
+    L->level = 2;
+    return SCRIPT_FN_PAUSE_TOO;
+}
+
+/* ICB 0x442cd0 (op 153), ED op 121: fn_mega_generic_interact(object). */
+static int fn_mega_generic_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return interact_with(ctx, object_id(ctx, params[0]), "interact", "fn_mega_generic_interact");
+}
+
+/* ICB 0x442a30 (op 270), ED op 201: fn_interact_with_id(id, script). */
+static int fn_interact_with_id(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return interact_with(ctx, (int32_t)params[0], STR(params[1]), "fn_interact_with_id");
+}
+
+/* ICB 0x427e70 (op 199), ED op 156: fn_set_interacting(object). The
+ * character counts as using the object, for the functions that go to it
+ * and play on it. */
+static int fn_set_interacting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id < 0 || m == NULL) {
+        fprintf(stderr, "fn_set_interacting: [%s] finds no object [%s]\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    m->interact_target = (uint32_t)id;
+    m->interacting = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427ef0 (op 200), ED 0x433930 (157): fn_clear_interacting (our
+ * name). The script goes on next cycle. */
+static int fn_clear_interacting(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (cur_logic(ctx)->mega)
+        cur_logic(ctx)->mega->interacting = 0;
+    return SCRIPT_FN_PAUSE;
+}
+
+/* A door side the character can use: on its floor at the character's
+ * height, and, if `faced`, turned as the character is. */
+static int door_side(Session *s, const ObjectLogic *L, int32_t id, int faced)
+{
+    const ObjectLogic *o = &s->logic[id];
+    double d = (double)L->pan - o->prop_pan;
+
+    if (floors_find(&s->floors, o->prop_x, o->prop_z, L->mega->y, 0) != L->floor)
+        return 0;
+    if (d > 0.5)
+        d -= 1.0;
+    else if (d < -0.5)
+        d += 1.0;
+    return !faced || fabs(d) < 0.2;
+}
+
+/* ICB 0x428070 (op 213): fn_sony_door_interact(near side, far side,
+ * sides). A door has an object for each side; picks the one on the
+ * character's side as what it uses: the near one if faced, else the far
+ * one when the door has 2 sides. Result 1 when there is one. The player
+ * standing within 50 of it steps back. */
+static int fn_sony_door_interact(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    int32_t id;
+
+    *result = 0;
+    if (params[2] < 1 || params[2] > 2)
+        fprintf(stderr, "fn_sony_door_interact - illegal number of sides %d\n", (int)params[2]);
+    if (L->looping || L->mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if ((id = object_id(ctx, params[0])) < 0 || !door_side(s, L, id, 1)) {
+        if (params[2] == 1)
+            return SCRIPT_FN_CONTINUE;
+        if ((id = object_id(ctx, params[1])) < 0 || !door_side(s, L, id, 0))
+            return SCRIPT_FN_CONTINUE;
+    }
+    L->mega->interact_target = (uint32_t)id;
+    if (s->player.target_dist < 2500.0f)
+        L->mega->backwards = 1;
+    *result = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x4134d0 (op 238), ED 0x411720 (2): fn_hold_auto_door (our
+ * name)(door, held). An automatic door stays as it is while held (logic
+ * +56, the last parameter of fn_set_custom_auto_door). */
+static int fn_hold_auto_door(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *o = named_logic(ctx, params[0]);
+
+    (void)result;
+    if (o)
+        CUSTOM(o, 56) = (int32_t)params[1];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* --- the player ------------------------------------------------------ */
+
+/* ICB 0x428bb0 (op 130), ED 0x434480 (104): fn_player_has_target (our
+ * name). Is there something the player could use? */
+static int fn_player_has_target(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->player.has_target;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428bd0 (op 131), ED 0x4344a0 (105): fn_get_player_target (our
+ * name): its id. */
+static int fn_get_player_target(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->player.target;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428bf0 (op 132), ED 0x4344c0 (106):
+ * fn_is_object_interact_object(object). */
+static int fn_is_object_interact_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    if (id < 0)
+        fprintf(stderr, "fn_is_object_interact_object finds [%s] is not an object\n", STR(params[0]));
+    *result = id == ((Session *)ctx)->player.target;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x43ae30 (op 213): fn_set_manual_interact_object(object): what the
+ * player uses next. ED 0x43aea0 (op 214): fn_clear_manual_interact_object
+ * (our name). */
+static int fn_set_manual_interact_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id < 0)
+        fprintf(stderr, "fn_set_manual_interact_object finds [%s] is not an object\n", STR(params[0]));
+    ((Session *)ctx)->player.target = id;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_clear_manual_interact_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->player.target = -1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42d6b0 (op 46; 0x45b6a0), ED 0x4378c0 (44; 0x45aaf0):
+ * fn_reset_player (our name). After a script has moved the player's
+ * character about: it stands, and what it had begun is forgotten. (Two
+ * more bytes that nothing reads are cleared, player +589 and ED +649.) */
+static int fn_reset_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    Player *p = &s->player;
+
+    (void)result;
+    (void)params;
+    if (s->game->el_dorado)
+        s->ladder_top = 0;   /* the camera follows again */
+    p->step_count = 0;
+    p->latch_forward = 0;
+    p->latch_interact = 0;
+    p->state = PLAYER_STOOD;   /* ICB 0x4576e0 */
+    if (s->player_id >= 0)
+        s->logic[s->player_id].anim_step = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x42c420 (op 58): fn_wait_for_player (our name). Until the
+ * player's own logic ran in the last frame: it is not in a script. */
+static int fn_wait_for_player(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    return ((Session *)ctx)->player.moved_before ? SCRIPT_FN_CONTINUE : SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x456a40 (op 228), ED 0x457420 (175): fn_is_player_id (our
+ * name)(id). */
+static int fn_is_player_id(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    const Session *s = ctx;
+
+    *result = s->player_live && (int32_t)params[0] == s->player_id;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441640 (op 300), ED 0x445ca0 (224), and ICB 0x441660 (301), ED
+ * 0x445cc0 (225): fn_is_player_running and fn_is_player_walking (our
+ * names): its state. */
+static int fn_is_player_running(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->player.state == PLAYER_RUNNING;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_is_player_walking(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)params;
+    *result = ((Session *)ctx)->player.state == PLAYER_WALKING;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x445c60 (op 328): fn_is_player_still (our name): standing,
+ * crouched or with the inventory open. */
+static int fn_is_player_still(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t state = ((Session *)ctx)->player.state;
+
+    (void)params;
+    *result = state == ED_PLAYER_STOOD || state == ED_PLAYER_CROUCHED || state == ED_PLAYER_INVENTORY;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* Which controls ops 400 and 312 mean. */
+static int control_held(const Player *p, int32_t which)
+{
+    switch (which) {
+    case 0: return (p->buttons & PLAYER_BUTTON_INTERACT) != 0;
+    case 1: return (p->buttons & PLAYER_BUTTON_ATTACK) != 0;
+    case 2: return p->momentum == PLAYER_FORWARD;
+    case 3: return p->momentum == PLAYER_BACK;
+    case 4: return p->turn == PLAYER_TURN_RIGHT || p->turn == 4;
+    case 5: return p->turn == PLAYER_TURN_LEFT || p->turn == 3;
+    case 6: return (p->buttons & PLAYER_BUTTON_INVENTORY) != 0;
+    }
+    return 0;
+}
+
+/* ICB 0x430050 (op 400), ED 0x4395e0 (312): fn_wait_for_control (our
+ * name)(which). Until the control is held: 0 interact, 1 attack, 2
+ * forward, 3 back, 4 right, 5 left. El Dorado adds 6, the inventory, and
+ * -1, any of them: the result says which. While waiting its result is
+ * 999. */
+static int fn_wait_for_control(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t which = (int32_t)params[0], i;
+
+    player_read_controls(s);
+    if (!s->game->el_dorado)
+        return which >= 0 && which < 6 && control_held(&s->player, which) ? SCRIPT_FN_CONTINUE : SCRIPT_FN_REPEAT;
+    for (i = 0; i < 7; i++)
+        if ((which == -1 || which == i) && control_held(&s->player, i)) {
+            if (which == -1)
+                *result = i;
+            return SCRIPT_FN_CONTINUE;
+        }
+    *result = 999;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* --- El Dorado's conversations and files ----------------------------- */
+
+/* ED 0x46ce10 (op 323): fn_speak_start_gestures (our name)(character).
+ * It gestures while it has nothing to do (speech.c). */
+static int fn_speak_start_gestures(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id >= 0)
+        speech_idle_start(ctx, id);
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x46ce80 (op 324): fn_speak_stop_gestures (our name)(character).
+ * Waits until it stands. */
+static int fn_speak_stop_gestures(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id < 0 || s->logic[id].mega == NULL)
+        return SCRIPT_FN_CONTINUE;
+    if (!speech_idle_settle(s, id))
+        return SCRIPT_FN_REPEAT;
+    s->logic[id].mega->idle = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x4388e0 (op 330; 0x407fb0, Set_override_pose):
+ * fn_set_held_object (our name)(set). The character holds the object of
+ * that animation set ("<set>\\pose.rap") whatever it plays. ED 0x438900
+ * (op 331; 0x408000): fn_reset_held_object (our name). */
+static int fn_set_held_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Mega *m = cur_logic(ctx)->mega;
+
+    (void)result;
+    if (m && (size_t)snprintf(m->held_set, sizeof(m->held_set), "%s", STR(params[0])) >= sizeof(m->held_set))
+        fprintf(stderr, "_vox_image::Set_override_pose [%s] string too long\n", STR(params[0]));
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_reset_held_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    if (cur_logic(ctx)->mega)
+        cur_logic(ctx)->mega->held_set[0] = '\0';
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x43aec0 (op 332), 0x43afa0 (333), 0x43b030 (334, 335), 0x43b0c0
+ * (336) and 0x43aef0 (347): fn_preload_file (our name): a file, a mesh,
+ * a texture or the two files of an animation of the character's outfit.
+ * They wait until it is loaded; ours are in memory. */
+static int fn_preload_file(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)result;
+    (void)params;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ED 0x4308d0 (op 350): fn_preload_megas_custom_anim(character, set,
+ * anim). As fn_set_custom and fn_preload_custom_anim, for another. */
+static int fn_preload_megas_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *o = named_logic(ctx, params[0]);
+
+    (void)result;
+    if (o == NULL || o->mega == NULL) {
+        fprintf(stderr, "fn_preload_megas_custom_anim: [%s] is not a mega\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    snprintf(o->mega->custom, sizeof(o->mega->custom), "%s", STR(params[1]));
+    vox_init_custom(&o->mega->vox, STR(params[2]), o->mega->custom, 1);
+    o->mega->use_custom = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_cycle_custom_anim(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    return animate_cycle_custom_anim(ctx, STR(params[0]));
+}
+
+/* --- the rest -------------------------------------------------------- */
+
+/* ICB 0x441950 (op 103), ED 0x445f80 (89): fn_kill_object(object). It
+ * shuts down for good, like fn_kill_me, and forgets its events; a prop
+ * shows its first state. */
+static int fn_kill_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    int32_t id = object_id(ctx, params[0]);
+
+    (void)result;
+    if (id < 0) {
+        fprintf(stderr, "fn_kill_object finds no object [%s]\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    if ((uint32_t)id == s->cur_id)
+        fprintf(stderr, "fn_kill_object dont kill yourself! [%s]\n", STR(params[0]));
+    events_shut_down_object(EVENTS(ctx), (uint32_t)id);
+    s->prop_state[id] = 0;
+    s->logic[id].status = OBJ_STATUS_HELD;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441bf0 (op 89), ED 0x446220 (82): fn_restart_object. Its logic
+ * context chooses again, this cycle. */
+static int fn_restart_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    cur_logic(ctx)->level = 0;
+    return SCRIPT_FN_TERMINATE;
+}
+
+/* ICB 0x4231e0 (op 84), ED op 77: fn_snap_face_object(object). Faces it
+ * at once; within 0.1 of a turn the torso turns instead. */
+static int fn_snap_face_object(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx);
+    const ObjectLogic *o = named_logic(ctx, params[0]);
+    float x, y, z;
+
+    (void)result;
+    if (o == NULL || L->mega == NULL) {
+        fprintf(stderr, "fn_snap_face_object finds no object [%s]\n", STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    position(o, &x, &y, &z);
+    if (motion_face(s, s->cur_id, x, z)) {
+        L->pan = L->mega->turn_to;
+        L->mega->turn_to = 0.0f;
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x427a80 (op 293) and 0x427b50 (295): fn_remove_health_packs and
+ * fn_remove_clips (our names)(count). No script uses them. */
+static int fn_remove_health_packs(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    ((Session *)ctx)->game->health_packs -= (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+static int fn_remove_clips(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    ((Session *)ctx)->game->clips -= (int32_t)params[0];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x40e800 (op 404), ED op 316: fn_is_current_location(location).
+ * Always 1: the original makes the location's name and does not compare
+ * it. No script uses it. */
+static int fn_is_current_location(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)ctx;
+    (void)params;
+    *result = 1;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x441b10 (ops 414 to 418), ED 0x446140 (352 to 356):
+ * fn_missing_routine. */
+static int fn_missing_routine(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    fprintf(stderr, "fn_missing_routine shutting down [%s]\n", cur_name(ctx));
+    session_shut_down_object(ctx, "by fn_missing_routine");
+    return SCRIPT_FN_PAUSE;
+}
+
 static const struct {
     const char *name;
     ScriptFn    fn;
 } reversed[] = {
+    { "fn_route_to_nico", fn_route_to_nico },
+    { "fn_route_to_marker", fn_route_to_marker },
+    { "fn_route_to_xz_in_box", fn_route_to_xz_in_box },
+    { "fn_route_near", fn_route_near },
+    { "fn_route_near_no_stand", fn_route_near_no_stand },
+    { "fn_route_to_interacting_mega", fn_route_to_interacting_mega },
+    { "fn_route_to_sound", fn_route_to_sound },
+    { "fn_spectre_route_to_mega", fn_spectre_route_to_mega },
+    { "fn_chase_mega", fn_chase_mega },
+    { "fn_are_we_on_this_floor", fn_are_we_on_this_floor },
+    { "fn_object_near_nico", fn_object_near_nico },
+    { "fn_hold_while_list_near_nico", fn_hold_while_list_near_nico },
+    { "fn_object_id_to_list", fn_object_id_to_list },
+    { "fn_inherit_prop_anim_height", fn_inherit_prop_anim_height },
+    { "fn_inherit_prop_anim_height_id", fn_inherit_prop_anim_height_id },
+    { "fn_snap_to_nico_y", fn_snap_to_nico_y },
+    { "fn_apply_anim_y", fn_apply_anim_y },
+    { "fn_lock_y", fn_lock_y },
+    { "fn_unlock_y", fn_unlock_y },
+    { "fn_turn_round", fn_turn_round },
+    { "fn_snap_to_ladder_top", fn_snap_to_ladder_top },
+    { "fn_snap_to_ladder_foot", fn_snap_to_ladder_foot },
+    { "fn_face_exactly", fn_face_exactly },
+    { "fn_mega_generic_interact", fn_mega_generic_interact },
+    { "fn_interact_with_id", fn_interact_with_id },
+    { "fn_set_interacting", fn_set_interacting },
+    { "fn_clear_interacting", fn_clear_interacting },
+    { "fn_sony_door_interact", fn_sony_door_interact },
+    { "fn_hold_auto_door", fn_hold_auto_door },
+    { "fn_player_has_target", fn_player_has_target },
+    { "fn_get_player_target", fn_get_player_target },
+    { "fn_is_object_interact_object", fn_is_object_interact_object },
+    { "fn_set_manual_interact_object", fn_set_manual_interact_object },
+    { "fn_clear_manual_interact_object", fn_clear_manual_interact_object },
+    { "fn_reset_player", fn_reset_player },
+    { "fn_wait_for_player", fn_wait_for_player },
+    { "fn_is_player_id", fn_is_player_id },
+    { "fn_is_player_running", fn_is_player_running },
+    { "fn_is_player_walking", fn_is_player_walking },
+    { "fn_is_player_still", fn_is_player_still },
+    { "fn_wait_for_control", fn_wait_for_control },
+    { "fn_speak_start_gestures", fn_speak_start_gestures },
+    { "fn_speak_stop_gestures", fn_speak_stop_gestures },
+    { "fn_set_held_object", fn_set_held_object },
+    { "fn_reset_held_object", fn_reset_held_object },
+    { "fn_preload_file", fn_preload_file },
+    { "fn_preload_megas_custom_anim", fn_preload_megas_custom_anim },
+    { "fn_cycle_custom_anim", fn_cycle_custom_anim },
+    { "fn_kill_object", fn_kill_object },
+    { "fn_restart_object", fn_restart_object },
+    { "fn_snap_face_object", fn_snap_face_object },
+    { "fn_remove_health_packs", fn_remove_health_packs },
+    { "fn_remove_clips", fn_remove_clips },
+    { "fn_is_current_location", fn_is_current_location },
+    { "fn_missing_routine", fn_missing_routine },
+    { "fn_set_player_pose", fn_set_player_pose },
+    { "fn_face_coord_speed", fn_face_coord_speed },
+    { "fn_face_sound", fn_face_sound },
+    { "fn_play_common_xa_music", fn_do_nothing },
+    { "fn_play_mission_xa_music", fn_do_nothing },
+    { "fn_play_common_vag_music", fn_do_nothing },
+    { "fn_play_mission_vag_music", fn_do_nothing },
+    { "fn_play_common_fx", fn_do_nothing },
+    { "fn_play_mission_fx", fn_do_nothing },
+    { "fn_set_xyz", fn_do_nothing },
+    { "fn_set_pan", fn_do_nothing },
+    { "fn_breathe", fn_do_nothing },
+    { "fn_floor_exists", fn_do_nothing },
+    { "fn_nothing_341", fn_do_nothing },
+    { "fn_message_var", fn_print },
+    { "fn_display_objects_lvar", fn_print },
     { "fn_register_for_event", fn_register_for_event },
     { "fn_unregister_for_event", fn_unregister_for_event },
     { "fn_register_object_for_event", fn_register_object_for_event },

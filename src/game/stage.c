@@ -277,6 +277,10 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
                 set = v->name[slots->custom];
                 length = (int)(end - set);
             }
+            if (s->logic[a->id].mega->held_set[0]) {   /* ED 0x46f8e0 */
+                set = s->logic[a->id].mega->held_set;
+                length = (int)strlen(set);
+            }
             snprintf(name, sizeof(name), "%.*s\\pose.rap", length, set);
             held_data = vox_file(v, name, &held_size);
         }

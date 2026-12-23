@@ -120,10 +120,34 @@ whose names come from their debug messages.
 - The conversation is 856 bytes, with room for 4 talkers.
 - A request does not wait for the Remora, and a player who asks does
   not stand.
-- `fn_converse` has no line skipping. Before a command, it can play a
-  pose to start a conversation (mega +1270; not reversed, never set
-  here).
+- `fn_converse` has no line skipping.
+- A talker with nothing to do gestures (ED `0x46cf00`, below).
 - `fn_hold_player` and `fn_release_player` act only when the player
   calls them. A player whose stance is 1 is kept crouched (state 4).
 - The voice-overs `vo_tulio` and `vo_miguel` speak in Tulio's and
   Miguel's colours.
+
+### Gestures
+
+A talker that is in the `stand` animation when the conversation is
+requested gestures while it listens (mega +1270). It goes round these
+steps (+1248):
+
+1. It stands for 12 to 71 cycles (+1252).
+2. It plays one of the three animations of its mood (+1256, at random):
+   `<mood>_stand_to_idle1` to `3`. A missing one is picked again.
+3. It stays on the last frame for 12 to 71 cycles.
+4. It plays the animation backwards, then starts again at 1.
+
+A command from the scene, a new mood (`fn_speak_set_mood`), op 324 and
+the end of the conversation all wait until the talker stands. They cut
+step 3 short.
+
+After a command that takes more than one cycle, the talker no longer
+gestures: each cycle, the original stores again whether it did (+1271).
+Scenes start the gestures again with op 323.
+
+| Op | Name (ours) | What it does |
+|---:|---|---|
+| 323 | `fn_speak_start_gestures(character)` | It gestures from now on. |
+| 324 | `fn_speak_stop_gestures(character)` | Waits until it stands; then it gestures no more. |

@@ -12,6 +12,19 @@ animation frame along it each cycle, until it arrives. Code:
 | 388 | `fn_route_to_xz_straight` | x, z, run, end_stand | A straight line to (x, z), through barriers. |
 | 170 | `fn_route_to_xz` | x, z, run, unused | Round the barriers near the way (below); if no way is found, a straight line. Never ends in a stand. |
 
+| 11 | `fn_route_to_xz_and_stand` | x, z, run, unused | As op 170, ending in a stand. |
+| 409 | `fn_route_to_xz_in_box` | x, z, run, end_stand | Only the barriers of the routing box at the end. No script uses it. |
+| 95 | `fn_route_to_nico` (original) | nico, run, unused | To a nico position, round the barriers, ending in a stand. |
+| 108 | `fn_route_to_marker` (original) | marker, run, unused, unused | The same, to a marker. |
+| 248 | `fn_route_near` | name, run, unused, near | To within `near` of a nico, or of the character of that name. Ends in a stand. |
+| 345 | `fn_route_near_no_stand` | name, run, unused, near | The same; the script goes on without a stand. |
+| 263 | `fn_route_to_interacting_mega` | run, unused, near | To within `near` of the character it uses, for example a body to search. |
+| 313 | `fn_route_to_sound` | sound, run, unused, near | To where that sound was last heard. |
+| 346 | `fn_spectre_route_to_mega` (original) | character, run, unused, near, moved | Follows a character ("Following", below). |
+
+El Dorado's numbers are 300, 134, 11, 86, 94, 187, 263, 196, 235 and 264
+for ops 388, 170, 11, 95, 108, 248, 345, 263, 313 and 346.
+
 `run` picks the run animation (type 12) instead of the walk (type 0).
 `end_stand` ends the route by stepping into a stand (below).
 
@@ -117,6 +130,28 @@ when its `+1344` is set):
   way. The character is drawn at a second pan (logic `+176`) that follows
   0.1 of a turn per cycle until it catches up. Logic `+202` is set while
   this pan differs.
+
+## Following (ICB `0x467b90`, ED `0x4618a0`)
+
+`fn_spectre_route_to_mega` takes a character after another one until it
+is within `near`. Each cycle it does one of these:
+
+- **On the same floor:** it goes straight for the other one. When that
+  one is `moved` or more from where the last route led, it makes a new
+  route.
+- **The other one has just left the floor:** it goes to the point where
+  the *player* last left this floor. From there it goes from entry to
+  entry of the player's floor history (`player.md`), so it only finds the
+  player this way.
+- **On another floor from the start:** it goes toward the other one's
+  place.
+
+A follower does not climb stairs. It reaches another floor only when
+barriers and floors let it walk there.
+
+El Dorado's op 340 (ED `0x461240`), `fn_chase_mega(character, near, walk,
+moved)` (our name), picks its own pace: it walks within `walk`, runs from
+there up to `moved`, and beyond that keeps the pace it had.
 
 ## El Dorado
 

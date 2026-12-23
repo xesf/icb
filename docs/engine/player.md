@@ -210,7 +210,26 @@ running. For each character other than the player:
   12 cycles. Then, if the player is 30 or more from the last crumb, the
   engine drops another crumb there.
 
-Other code reads these points; it is not reversed yet.
+Chi and `fn_spectre_route_to_mega` follow these points (`chi.md`,
+`route.md`).
+
+## Script functions about the player
+
+Names are ours unless marked.
+
+| Op | ED | Function | What it does |
+|---:|---:|---|---|
+| 46 | 44 | `fn_reset_player()` | After a script moved the player's character: it stands, and what it had begun is forgotten. |
+| 58 | | `fn_wait_for_player()` | Until the player's own logic ran in the last frame. |
+| 130 | 104 | `fn_player_has_target()` | Is there something to use? |
+| 131 | 105 | `fn_get_player_target()` | Its id. |
+| 132 | 106 | `fn_is_object_interact_object(object)` (original) | Is it this object? |
+| | 213, 214 | `fn_set_manual_interact_object(object)` (original), `fn_clear_manual_interact_object()` | Picks what the player uses; nothing. |
+| 228 | 175 | `fn_is_player_id(id)` | Is this the player? |
+| 298 | 222 | `fn_set_player_pose(set)` (original) | Changes the animation set; the player is then still. |
+| 300, 301 | 224, 225 | `fn_is_player_running()`, `fn_is_player_walking()` | Its state. |
+| | 328 | `fn_is_player_still()` | Standing, crouched or with the inventory open. |
+| 400 | 312 | `fn_wait_for_control(which)` | Until a control is held: 0 interact, 1 attack, 2 forward, 3 back, 4 right, 5 left. El Dorado adds 6, the inventory, and -1, any. |
 
 ## In conversations
 

@@ -91,20 +91,25 @@ play a frame a cycle (or more, with `fn_set_anim_speed`).
 | `fn_preload_generic_anim` (410), `fn_preload_custom_anim` (411) | Load the files ahead. |
 | `fn_face_coord(x, z)` (op 14), `fn_face_object(object)` (op 15) | Turn to face a point, or a character or prop; then stand. |
 | `fn_face_object_speed(object, speed)` (op 256) | The same, `speed` frames a cycle. |
+| `fn_face_coord_speed(x, z, speed)` (op 305) | `fn_face_coord`, `speed` times faster. |
+| `fn_face_sound(sound, speed)` (op 306) | Turn to where that sound was last heard. |
+| `fn_snap_face_object(object)` (op 84) | Face it at once. Within 0.1 of a turn, the torso turns instead. |
+| `fn_face_exactly()` (op 408) | The body faces what the last turn aimed at; the torso goes back. |
+| `fn_apply_anim_y(anim)` (op 214) | Moves the character by the height an animation climbs. Playing it does not. |
+| `fn_cycle_custom_anim(anim)` (El Dorado's op 327) | `fn_easy_play_custom_anim`, first moving by the last step, for one that goes round. |
+| `fn_set_held_object(set)`, `fn_reset_held_object()` (El Dorado's ops 330 and 331) | The character holds the object of that animation set (`<set>\pose.rap`) whatever it plays. |
 | `fn_face_nico(nico)` (op 271) | Turn to a nico position's pan. |
 | `fn_face_nico_or_away(nico, away)` (El Dorado's op 202, our name) | The same, or half a turn from it. |
 | `fn_set_anim_speed(frames)` | How many frames a cycle the character plays. Characters only. |
 
 Names marked in the opcode table as ours are not in the executables:
 ops 14, 15, 16, 62, 66, 68, 83, 104, 105, 181, 219, 220, 256, 271, 277,
-410 and 411.
+305, 306, 408, 410 and 411.
 
 Conversations use the same functions for their commands (`speech.md`).
 
 ## Not done
 
-- Stairs and ladders: no session registers a stairway in its first 300
-  cycles.
 - The player's own movement path in `0x409880`, which crosses lines
   instead of sliding.
 - The weapon set a character starts with: the original starts at 5 (no

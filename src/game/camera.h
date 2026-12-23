@@ -105,7 +105,6 @@ typedef struct {
     uint32_t     walkarea_in;         /* +20212 */
     float        saved[3];            /* +20216: where the player was */
     uint8_t      manual;              /* +135800: fn_switch_to_manual_camera */
-    uint8_t      held;                /* +135801: by the player's own modes */
     uint8_t      in_walkarea;         /* +135802 */
     uint8_t      walkarea_settle;     /* +135803: 30 units to move first */
     uint8_t      floor_settle;        /* +135804: the same, after a walkarea */

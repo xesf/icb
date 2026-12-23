@@ -77,6 +77,26 @@ int route_make(struct Session *s, int32_t *result, int32_t x, int32_t z, int run
 int route_approach(struct Session *s, float x, float z, int back);
 /* ICB 0x467370: one cycle along the route; 1 at its end. */
 int route_follow(struct Session *s);
+/* ICB 0x468150, ED 0x461e60: one cycle of going to within `near` of
+ * (x, z), round the barriers of the square about it as wide as the way
+ * is long, else straight. end_stand 0 stops there at once; 1 ends the
+ * route there, stepping into a stand. A SCRIPT_FN_* code. */
+void route_cut_short(Route *r);
+int route_go_near(struct Session *s, int32_t *result, float x, float z, int run, int32_t near, int end_stand);
+/* What a character needs to follow another one anywhere. */
+typedef struct {
+    int32_t id;         /* who to follow */
+    int     run;
+    int32_t near;       /* arrived this close */
+    int32_t moved;      /* a new route once the other has gone this far */
+    /* El Dorado's op 340: walks within walk_near, runs again from there
+     * to `moved`; `run` is then not used. */
+    int     own_pace;
+    int32_t walk_near;
+} RouteFollow;
+/* ICB 0x467b90, ED 0x4618a0 and 0x461240: one cycle of following a
+ * character, on to other floors by the player's floor history. */
+int route_to_mega(struct Session *s, int32_t *result, const RouteFollow *f);
 /* ICB 0x468b80: a character turning while it walks turns its drawn pan
  * a tenth of a turn a cycle. */
 void route_turn(struct Session *s);

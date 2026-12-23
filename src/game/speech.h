@@ -97,7 +97,10 @@ int speech_add_talker(struct Session *s, const char *name);                  /* 
 int speech_issue_request(struct Session *s);                                 /* 0x473040 */
 int speech_confirm(struct Session *s, int32_t *result);                      /* 0x473110 */
 int speech_check_invite(struct Session *s, int32_t *result);                 /* 0x473240 */
-int speech_converse(struct Session *s);                                      /* 0x473310 */
+int speech_converse(struct Session *s);
+/* El Dorado: a character starts or stops gesturing while it listens. */
+void speech_idle_start(struct Session *s, int32_t id);
+int speech_idle_settle(struct Session *s, int32_t id);                                      /* 0x473310 */
 int speech_status(struct Session *s, int32_t *result);                       /* 0x472c40 */
 int speech_speak(struct Session *s, const char *who, const char *line);      /* 0x4737e0 */
 int speech_command(struct Session *s, const char *who, int kind, const char *what);

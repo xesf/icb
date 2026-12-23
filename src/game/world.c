@@ -285,3 +285,13 @@ int32_t propanims_find(const uint8_t *item, uint32_t size, const char *name)
     }
     return -1;
 }
+
+int propanims_height(const uint8_t *item, uint32_t size, const uint8_t *anim, uint32_t i, int32_t *y)
+{
+    uint32_t at = rd16(anim + 4);
+
+    if (at == 0 || at + 2 * i + 2 > size)
+        return 0;
+    *y = (int16_t)rd16(item + at + 2 * i);
+    return 1;
+}

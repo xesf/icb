@@ -74,6 +74,11 @@ void raj_org_xz(const uint8_t *raj, uint32_t f, int32_t *x, int32_t *z)
     *z = m.z;
 }
 
+int32_t raj_org_y(const uint8_t *raj, uint32_t f)
+{
+    return raj_marker(raj, f, 0).y;
+}
+
 int32_t raj_frame_leg(const uint8_t *raj, uint32_t f)
 {
     return (int16_t)rd16(frame_at(raj, f));

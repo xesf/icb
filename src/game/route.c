@@ -733,6 +733,10 @@ static int step(Session *s, Route *r)
     double a, c, sn, x, z, ddx, ddz, moved;
     float dx, dz;
 
+    if (r->count == 0) {     /* no way was found; the original walks through stale points */
+        r->done = 1;
+        return 1;
+    }
     if (r->left == 0.0f) {   /* "end of seg" */
         if (r->at == r->count - 1) {
             r->done = 1;     /* "end of route" */
@@ -835,4 +839,185 @@ void route_turn(Session *s)
         L->draw_pan = (float)((double)L->draw_pan - 1.0f);
     else if (L->draw_pan <= -0.5f)
         L->draw_pan = (float)((double)L->draw_pan - -1.0f);
+}
+
+/* The routes to come only mind the barriers crossing this square. */
+static void limit_to(RouteBuilder *b, int32_t x, int32_t z, int32_t d)
+{
+    b->limited = 1;
+    b->limit[0] = x - d;
+    b->limit[1] = z - d;
+    b->limit[2] = x + d;
+    b->limit[3] = z + d;
+}
+
+static double distance2(float x0, float z0, float x1, float z1)
+{
+    float dx = x1 - x0, dz = z1 - z0;
+
+    return (double)dx * dx + (double)dz * dz;
+}
+
+/* The route ends where the character is: the last leg has nothing left. */
+void route_cut_short(Route *r)
+{
+    r->left = 0.0f;
+    r->at = r->count - 1;
+}
+
+int route_go_near(Session *s, int32_t *result, float x, float z, int run, int32_t near, int end_stand)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    Mega *m = L->mega;
+    int32_t d2 = (int32_t)distance2(m->x, m->z, x, z), r = 0, d;
+
+    if (L->looping < 2) {
+        L->looping = 1;   /* the animations are loaded here */
+        if (route_busy(s))
+            return SCRIPT_FN_REPEAT;
+        if (d2 < near * near) {
+            *result = 1;
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+        d = (int32_t)(fabs((double)z - m->z) + fabs((double)x - m->x));
+        limit_to(&s->route_builder, (int32_t)x, (int32_t)z, d);
+        r = 0;
+        if (!route_make(s, &r, (int32_t)x, (int32_t)z, run, 0, end_stand)) {
+            s->route_builder.limited = 0;
+            if (r) {
+                L->looping = 0;
+                *result = 1;
+                return SCRIPT_FN_CONTINUE;
+            }
+            route_make(s, &r, (int32_t)x, (int32_t)z, run, 3, end_stand);
+        }
+        s->route_builder.limited = 0;
+    }
+    if (route_follow(s)) {
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (near * near > d2) {
+        route_cut_short(&m->path);
+        if (!end_stand) {
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    return SCRIPT_FN_REPEAT;
+}
+
+/* While following (logic +40): on the way to the last place the other
+ * was seen on another floor, or along the player's floor history. */
+#define FOLLOW_FAR   4242
+#define FOLLOW_TRAIL 4269
+
+/* To (x, z) with these barriers, then with `other`. 0: no way. */
+static int make_either(Session *s, int32_t *result, float x, float z, int run, int barriers, int other)
+{
+    int ok = route_make(s, result, (int32_t)x, (int32_t)z, run, barriers, 0);
+
+    s->route_builder.limited = 0;
+    return ok || *result || route_make(s, result, (int32_t)x, (int32_t)z, run, other, 0) || *result;
+}
+
+int route_to_mega(Session *s, int32_t *result, const RouteFollow *f)
+{
+    ObjectLogic *L = &s->logic[s->cur_id];
+    const ObjectLogic *T = &s->logic[f->id];
+    const Mega *to = T->mega;
+    Mega *m = L->mega;
+    Player *p = &s->player;
+    RouteBuilder *b = &s->route_builder;
+    int32_t at;
+    int run = f->own_pace ? s->game->follow_running : f->run, new_pace = 0;
+    double d2, gone;
+
+    *result = 0;
+    if (!L->looping && L->floor != T->floor) {
+        LOGIC_AREA(L, 40) = FOLLOW_FAR;
+        if (!route_make(s, result, (int32_t)to->x, (int32_t)to->z, run, 1, 0)) {
+            if (!*result)
+                fprintf(stderr, "fn_spectre_route_to_mega route failed\n");
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    d2 = distance2(m->x, m->z, to->x, to->z);
+    if ((double)(f->near * f->near) > d2) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    if (f->own_pace) {
+        if (d2 < (double)(f->walk_near * f->walk_near)) {
+            new_pace = run;
+            run = 0;
+        } else if (d2 < (double)(f->moved * f->moved)) {
+            new_pace = !run;
+            run = 1;
+        }
+        s->game->follow_running = (uint8_t)run;
+    }
+    if (L->floor == T->floor) {
+        LOGIC_AREA(L, 36) = p->history_at;
+        LOGIC_AREA(L, 40) = 0;
+        /* A new route when the other has moved away from where the last
+         * one led (kept at mega +912, +920). */
+        gone = L->looping ? distance2(m->saved_x, m->saved_z, to->x, to->z) : 1.0;
+        if (!L->looping || (double)(f->moved * f->moved) < gone || new_pace) {
+            m->saved_x = to->x;
+            m->saved_z = to->z;
+            m->backwards = 0;
+            limit_to(b, (int32_t)to->x, (int32_t)to->z, f->moved);
+            if (!make_either(s, result, to->x, to->z, run, 0, 3)) {
+                L->looping = 0;
+                return SCRIPT_FN_CONTINUE;
+            }
+            return SCRIPT_FN_REPEAT;
+        }
+    } else if (!LOGIC_AREA(L, 40)) {
+        /* It has just left this floor: to where the player last did. */
+        const float *out = p->floor_exit[L->floor >= 0 && L->floor < PLAYER_FLOOR_MAX ? L->floor : 0];
+        int ok;
+
+        LOGIC_AREA(L, 40) = FOLLOW_TRAIL;
+        if (f->own_pace) {
+            limit_to(b, (int32_t)out[0], (int32_t)out[1], 200);
+            ok = route_make(s, result, (int32_t)out[0], (int32_t)out[1], run, 0, 0) || *result;
+            b->limited = 0;
+            if (!ok) {
+                /* The original gives up here even when this one is made. */
+                route_make(s, result, (int32_t)out[0], (int32_t)out[1], run, 3, 0);
+                ok = *result;
+            }
+        } else {
+            ok = route_make(s, result, (int32_t)out[0], (int32_t)out[1], run, 3, 0);
+        }
+        if (!ok) {
+            if (!*result)
+                fprintf(stderr, "fn_spectre_route_to_mega route failed\n");
+            L->looping = 0;
+            return SCRIPT_FN_CONTINUE;
+        }
+    }
+    if (!route_follow(s))
+        return SCRIPT_FN_REPEAT;
+    if (LOGIC_AREA(L, 40) != FOLLOW_TRAIL) {
+        LOGIC_AREA(L, 40) = 0;
+        L->looping = 0;
+        *result = 1;
+        return SCRIPT_FN_CONTINUE;
+    }
+    /* On to where the player stepped onto the next floor. */
+    at = LOGIC_AREA(L, 36) + 1;
+    if (at < 0 || at >= PLAYER_HISTORY)
+        at = 0;
+    LOGIC_AREA(L, 36) = at;
+    limit_to(b, (int32_t)p->history[at].x, (int32_t)p->history[at].z, 200);
+    if (!make_either(s, result, p->history[at].x, p->history[at].z, run, 1, 3)) {
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    return SCRIPT_FN_REPEAT;
 }
