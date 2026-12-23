@@ -114,10 +114,10 @@ int game_change_session(GameState *g, Session *s)
     s->trace = trace;
     s->trace_return = trace_return;
     s->speech_line = speech_line;
-    snprintf(g->session_key, sizeof(g->session_key), "%s", name);
+    snprintf(g->session_key, sizeof(g->session_key), "%s", g->next_session);
     micro_restore_vars(&g->micro, g->session_key, s);
     session_init_objects(s);
-    micro_restore_coords(&g->micro, g->session_key, s);
+    micro_restore_coords(&g->micro, g->session_key, s, 0);
     g->arrived = 0;   /* ICB 0x442fe0 */
     return 1;
 }

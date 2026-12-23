@@ -17,4 +17,7 @@ uint32_t hash_string(const char *s);
 void hash_encode(uint32_t hash, char out[HASH_NAME_LEN + 1]);
 uint32_t hash_name(const char *s, char out[HASH_NAME_LEN + 1]);
 
+/* The same hashed name? Folders on a disc can have them in lower case. */
+int hash_name_same(const char *a, const char *b);
+
 #endif

@@ -4037,19 +4037,11 @@ static int fn_floor_and_floor_camera_linked(void *ctx, ScriptValue *result, Scri
  * view, until fn_release_manual_camera. */
 static int fn_switch_to_manual_camera(void *ctx, ScriptValue *result, ScriptValue *params)
 {
-    Cameras *c = CAMS(ctx);
-    static char path[257], name[HASH_NAME_LEN + 1];
+    char path[256];
 
     (void)result;
-    c->current = cameras_of_floor(c, floor_named(ctx, params[2]));
-    c->manual = 1;
     snprintf(path, sizeof(path), "%s\\pc\\%s", STR(params[0]), STR(params[1]));
-    /* The file is named by the path's hash ("Built name"). */
-    hash_name(path, name);
-    c->shown_path = path;
-    c->shown_name = name;
-    c->changes++;
-    camera_set_load(ctx, path, name);
+    cameras_show_manual(ctx, path, cameras_of_floor(CAMS(ctx), floor_named(ctx, params[2])));
     return SCRIPT_FN_CONTINUE;
 }
 

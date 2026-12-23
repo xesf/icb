@@ -9,15 +9,30 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../core/hash.h"
 #include "../script/object.h"
 #include "session.h"
+
+/* The same session? One of them can be the hashed file name. */
+static int same(const char *a, const char *b)
+{
+    char hashed[HASH_NAME_LEN + 1];
+
+    if (strcmp(a, b) == 0)
+        return 1;
+    hash_name(a, hashed);
+    if (hash_name_same(hashed, b))
+        return 1;
+    hash_name(b, hashed);
+    return hash_name_same(hashed, a);
+}
 
 static int find(const MicroSessions *ms, const char *name)
 {
     uint32_t i;
 
     for (i = 0; i < ms->count; i++)
-        if (strcmp(ms->slot[i].name, name) == 0)
+        if (same(ms->slot[i].name, name))
             return (int)i;
     return -1;
 }
@@ -96,7 +111,7 @@ void micro_restore_vars(const MicroSessions *ms, const char *name, Session *s)
     }
 }
 
-void micro_restore_coords(const MicroSessions *ms, const char *name, Session *s)
+void micro_restore_coords(const MicroSessions *ms, const char *name, Session *s, int all)
 {
     const MicroSession *m;
     uint32_t i, mega = 0;
@@ -113,7 +128,7 @@ void micro_restore_coords(const MicroSessions *ms, const char *name, Session *s)
         if (L->image_type != 1 || L->mega == NULL || mega >= MICRO_MEGAS)
             continue;
         c = m->coords[mega++];
-        if (L->mega->exclusive_coords &&
+        if (!all && L->mega->exclusive_coords &&
             !(s->chi_id == (int32_t)i && s->chi.mode != CHI_FOLLOWING))
             continue;
         L->mega->x = (float)c[0];

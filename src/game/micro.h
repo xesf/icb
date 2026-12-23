@@ -17,7 +17,7 @@
 #define MICRO_MEGAS    24    /* x, y, z, pan from +15108 of a slot */
 
 typedef struct {
-    char     name[32];       /* +0 (mission +492): the session, hashed here */
+    char     name[32];       /* +0 (mission +492): the session, or its hashed file name */
     uint32_t objects;        /* +256 */
     struct {
         int32_t  var[MICRO_VARS];  /* the integer variables, in order */
@@ -42,7 +42,8 @@ void micro_save(MicroSessions *ms, const char *name, const struct Session *s);
 void micro_restore_vars(const MicroSessions *ms, const char *name, struct Session *s);
 /* ICB 0x443dd0: after them, the status again and the characters'
  * places, except those the scripts place themselves
- * (fn_set_to_exclusive_coords), but chi when she does not follow. */
-void micro_restore_coords(const MicroSessions *ms, const char *name, struct Session *s);
+ * (fn_set_to_exclusive_coords), but chi when she does not follow; from a
+ * saved game (all), every one. */
+void micro_restore_coords(const MicroSessions *ms, const char *name, struct Session *s, int all);
 
 #endif

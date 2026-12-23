@@ -700,3 +700,19 @@ int camera_box_off_screen(const CameraSet *c, const int32_t pos[3], const int16_
     return lo[0] > CAMERA_SCREEN_W || lo[1] > CAMERA_SCREEN_H || hi[0] < -CAMERA_SCREEN_W ||
            hi[1] < -CAMERA_SCREEN_H || hi[2] < CAMERA_NEAR || lo[2] > CAMERA_FAR;
 }
+
+void cameras_show_manual(Session *s, const char *camera, int32_t current)
+{
+    static char path[257], name[HASH_NAME_LEN + 1];
+    Cameras *c = &s->cameras;
+
+    c->current = current;
+    c->manual = 1;
+    snprintf(path, sizeof(path), "%s", camera);
+    /* The file is named by the path's hash ("Built name"). */
+    hash_name(path, name);
+    c->shown_path = path;
+    c->shown_name = name;
+    c->changes++;
+    camera_set_load(s, path, name);
+}

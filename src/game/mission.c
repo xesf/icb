@@ -39,7 +39,25 @@ static void number(GameState *g, const char *mission)
     snprintf(g->mission_number, sizeof(g->mission_number), "%.2s", mission[0] ? mission + 1 : "");
 }
 
-int mission_load(GameState *g, Session *s, const char *root, const char *mission, const char *session)
+/* The file name of a name; or the name itself when that is one already,
+ * as it is in the saves of a session started by its file. */
+static void file_of(const char *root, const char *folder, const char *name, char out[HASH_NAME_LEN + 1])
+{
+    char path[1024];
+    FILE *f;
+
+    if (strlen(name) == HASH_NAME_LEN) {
+        snprintf(path, sizeof(path), "%s/m/%s/%s.sex", root, folder, name);
+        if ((f = fopen(path, "rb")) != NULL) {
+            fclose(f);
+            snprintf(out, HASH_NAME_LEN + 1, "%s", name);
+            return;
+        }
+    }
+    hash_name(name, out);
+}
+
+int mission_open(GameState *g, Session *s, const char *root, const char *mission, const char *session)
 {
     char path[1024], folder[HASH_NAME_LEN + 1], file[HASH_NAME_LEN + 1];
     SessionTrace trace = s->trace;
@@ -48,7 +66,7 @@ int mission_load(GameState *g, Session *s, const char *root, const char *mission
     int err;
 
     hash_name(mission, folder);
-    hash_name(session, file);
+    file_of(root, folder, session, file);
     snprintf(path, sizeof(path), "%s/m/%s/%s.sex", root, folder, file);
     mission_close(g, s);
     if ((err = session_open(s, g, path)) != 0) {
@@ -68,13 +86,20 @@ int mission_load(GameState *g, Session *s, const char *root, const char *mission
     s->trace_return = trace_return;
     s->speech_line = speech_line;
     memset(&g->micro, 0, sizeof(g->micro));
-    snprintf(g->session_key, sizeof(g->session_key), "%s", file);
+    snprintf(g->session_key, sizeof(g->session_key), "%s", session);
     g->player_globals_done = 0;
     g->bullets = g->clips = g->health_packs = 0;
     g->change_session = g->arrived = g->mission_over = 0;
     g->watch = g->watch_remora = 0;
     g->movie[0] = '\0';
     number(g, mission);
+    return 1;
+}
+
+int mission_load(GameState *g, Session *s, const char *root, const char *mission, const char *session)
+{
+    if (!mission_open(g, s, root, mission, session))
+        return 0;
     session_init_objects(s);
     return 1;
 }
@@ -254,10 +279,10 @@ int gamescript_seek(GameScript *gs, GameState *g, const char *mission_key, const
                 return 1;
             }
             hash_name(a[0], key);
-            if (strcmp(key, mission_key) != 0 || exact)
+            if (!hash_name_same(key, mission_key) || exact)
                 continue;
             hash_name(a[1], key);
-            exact = strcmp(key, session_key) == 0;
+            exact = hash_name_same(key, session_key);
             if (exact || !found)
                 found = line;
         }
@@ -317,7 +342,7 @@ void game_over_open(GameState *g, Session *s)
 
     g->over.up = 1;
     g->over.black = mission_player_state(s) == 2;
-    /* The original starts on "Load Game", which there is nothing for yet. */
+    /* The original starts on "Load Game". */
     g->over.item = GAME_OVER_RESTART;
     g->over.held = 1;
     snprintf(line, sizeof(line), "player_death%d", last ? 5 : death_line(g));

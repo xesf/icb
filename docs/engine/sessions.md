@@ -27,7 +27,7 @@ object (ICB 0x921a8c) carries what passes between them:
    0x4433b0), the engine closes the session and opens the new one in
    the same mission folder: `<hash of name>.sex`. Next, it restores
    the variables and positions saved when the new session was last
-   visited (0x443bc0, 0x443dd0: not reversed). It runs the init
+   visited (0x443bc0, 0x443dd0). It runs the init
    scripts, and then clears the arrival (0x442fe0).
 3. **The init scripts read the arrival.**
    - `fn_changed_sessions()` (op 128, 0x430850) returns 1 while
@@ -63,7 +63,8 @@ it saves:
 the status before the init scripts (0x443bc0). After the init scripts
 (0x443dd0), it sets the status again and puts the characters back.
 Characters that the scripts place themselves (`fn_set_to_exclusive_coords`)
-are not moved; chi is the exception when she is not following.
+are not moved; chi is the exception when she is not following. Loading a
+saved game puts every character back.
 
-The original keys the slots by session name. Here, the key is the hashed
-file name, because the first session is opened by its file.
+The slots are keyed by session name. For a session opened by its file, the
+hashed file name can stand for it.

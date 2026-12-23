@@ -6,6 +6,7 @@
  * Cold Blood's.
  */
 #include "hud.h"
+#include "mission.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -378,42 +379,91 @@ static void draw_timer(GameState *g, uint32_t *screen)
     digit(screen, 618, 460, seconds % 10, c);
 }
 
-/* 0x452b30: a line of an option screen, in the middle; red when it is the
- * one chosen. */
-static void draw_option(const Hud *h, const Bitmap *font, uint32_t *screen, const char *name, int y, int chosen,
-                        int boxed)
+/* --- the menus' texts and boxes ---------------------------------------- */
+
+const char *hud_text(const Hud *h, const char *name)
 {
-    static const uint32_t white[3] = { 0xFEFEFE, 0xC1C1C1, 0x646464 }, red[3] = { 0xCA0000, 0x960000, 0x640000 };
     int32_t at = h->text.count ? linked_find_hash(&h->text, hash_string(name)) : -1;
-    const char *text = "missing text";
-    uint32_t size, fw, fh;
+    const char *text;
+    uint32_t size;
+
+    if (at < 0)
+        return NULL;
+    text = (const char *)linked_item(&h->text, (uint32_t)at, &size);
+    return text && *text == '&' ? text + 1 : text;
+}
+
+static int menu_font(const Hud *h, Bitmap *font)
+{
+    return hud_open_art(h, "fonts\\pc\\futura.pcfont", font);
+}
+
+int hud_menu_height(const Hud *h)
+{
+    uint32_t w, high = 0;
+    Bitmap font;
+
+    if (menu_font(h, &font))
+        bitmap_frame(&font, 'W' - 32, &w, &high);
+    return (int)high;
+}
+
+int hud_menu_width(const Hud *h, const char *text)
+{
+    Bitmap font;
     TextBlock t;
 
-    if (at >= 0)
-        text = (const char *)linked_item(&h->text, (uint32_t)at, &size);
-    text_make(&t, font, text, BITMAP_SCREEN_W, 0, 1);
-    text_draw_shades(&t, font, screen, 320 - (t.width + 1) / 2, y, TEXT_CORNER, chosen ? red : white);
-    if (boxed && bitmap_frame(font, 'W' - 32, &fw, &fh) != NULL) {   /* 0x452c20, 0x452710 */
-        const uint32_t light = 0x2E579C, dark = 0x162A4C;
-        int x = 270 - (t.width + 1) / 2, w = t.width + 1 + 100, high = (int)fh + 6;
+    if (text == NULL || !menu_font(h, &font))
+        return 0;
+    text_make(&t, &font, text, BITMAP_SCREEN_W, 0, 1);
+    return t.width + 1;
+}
 
-        y -= 3;
-        line(screen, x - 1, y - 1, high + 2, 1, light);
-        line(screen, x + w, y - 1, high + 2, 1, light);
-        line(screen, x, y - 1, w, 0, light);
-        line(screen, x, y + high, w, 0, light);
-        line(screen, x, y, high, 1, dark);
-        line(screen, x + w + 1, y - 1, high + 3, 1, dark);
-        line(screen, x, y, w, 0, dark);
-        line(screen, x - 1, y + high + 1, w + 2, 0, dark);
-    }
+/* 0x452b30 */
+void hud_menu_text(const Hud *h, uint32_t *screen, const char *text, int x, int y, HudShade shade)
+{
+    static const uint32_t colour[3][3] = {
+        { 0xFEFEFE, 0xC1C1C1, 0x646464 }, { 0xCA0000, 0x960000, 0x640000 }, { 0x808080, 0x6E6E6E, 0x505050 }
+    };
+    Bitmap font;
+    TextBlock t;
+
+    if (!menu_font(h, &font))
+        return;
+    text_make(&t, &font, text ? text : "missing text", BITMAP_SCREEN_W, 0, 1);
+    text_draw_shades(&t, &font, screen, x < 0 ? 320 - (t.width + 1) / 2 : x, y, TEXT_CORNER, colour[shade]);
+}
+
+/* 0x452710: blue, or red for what is chosen. */
+void hud_menu_box(uint32_t *screen, int x, int y, int w, int high, int red)
+{
+    const uint32_t light = red ? 0xCA0000 : 0x2E579C, dark = red ? 0x5A0000 : 0x162A4C;
+
+    line(screen, x - 1, y - 1, high + 2, 1, light);
+    line(screen, x + w, y - 1, high + 2, 1, light);
+    line(screen, x, y - 1, w, 0, light);
+    line(screen, x, y + high, w, 0, light);
+    line(screen, x, y, high, 1, dark);
+    line(screen, x + w + 1, y - 1, high + 3, 1, dark);
+    line(screen, x, y, w, 0, dark);
+    line(screen, x - 1, y + high + 1, w + 2, 0, dark);
+}
+
+/* 0x452c20: with a box round it. */
+void hud_menu_title(const Hud *h, uint32_t *screen, const char *name, int y)
+{
+    const char *text = hud_text(h, name);
+    int w = hud_menu_width(h, text ? text : "missing text");
+
+    hud_menu_text(h, screen, text, -1, y, HUD_WHITE);
+    hud_menu_box(screen, 270 - w / 2, y - 3, w + 100, hud_menu_height(h) + 6, 0);
 }
 
 /* 0x4487a0, state 21: over the last picture, left in red (0x4525a0), or over
  * black when the mission failed without a death. */
 static void draw_game_over(const Hud *h, const GameState *g, uint32_t *screen)
 {
-    Bitmap font;
+    static const char *const item[GAME_OVER_ITEMS] = { "opt_loadgame", "opt_restart", "opt_quit" };
     int i;
 
     for (i = 0; i < BITMAP_SCREEN_W * BITMAP_SCREEN_H; i++) {
@@ -421,12 +471,9 @@ static void draw_game_over(const Hud *h, const GameState *g, uint32_t *screen)
 
         screen[i] = 0xFF000000u | (red > 50 ? red - 50 : 0) << 16;
     }
-    if (!hud_open_art(h, "fonts\\pc\\futura.pcfont", &font))
-        return;
-    draw_option(h, &font, screen, "opt_gameover", 80, 0, 1);
-    draw_option(h, &font, screen, "opt_loadgame", 150, g->over.item == 0, 0);
-    draw_option(h, &font, screen, "opt_restart", 170, g->over.item == 1, 0);
-    draw_option(h, &font, screen, "opt_quit", 190, g->over.item == 2, 0);
+    hud_menu_title(h, screen, "opt_gameover", 80);
+    for (i = 0; i < GAME_OVER_ITEMS; i++)
+        hud_menu_text(h, screen, hud_text(h, item[i]), -1, 150 + 20 * i, g->over.item == i ? HUD_RED : HUD_WHITE);
 }
 
 /* 0x43d4f0: the bullets in the gun and the spare clips, each with the

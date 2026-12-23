@@ -75,7 +75,7 @@ int stairs_register(Session *s, const char *other, int down, uint32_t length, in
 
     dx = t->x1 - t->x2;
     dz = t->z1 - t->z2;
-    len = (double)(int32_t)sqrt((double)(dx * dx + dz * dz));
+    len = (double)(int32_t)(int64_t)sqrt((double)(dx * dx + dz * dz));
     nz = dx / len;
     nx = -(dz / len);
     t->nx = (float)nx;

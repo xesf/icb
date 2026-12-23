@@ -46,6 +46,8 @@ int  gamescript_seek(GameScript *gs, GameState *g, const char *mission_key, cons
 /* ICB 0x443000, ED 0x447dc0: a new mission, from one of its sessions. 0
  * if it cannot be opened (then no session is). */
 int  mission_load(GameState *g, Session *s, const char *root, const char *mission, const char *session);
+/* The first part of it, without the init scripts: for a saved game. */
+int  mission_open(GameState *g, Session *s, const char *root, const char *mission, const char *session);
 /* ICB 0x443320, ED 0x4480a0 */
 void mission_close(GameState *g, Session *s);
 /* ICB 0x445960: from the game over screen. The globals start again. */

@@ -48,6 +48,16 @@ void hud_open(Hud *h, const char *root);
 void hud_close(Hud *h);
 /* A picture or font of a/2dart by its path there; 0 if it is not there. */
 int  hud_open_art(const Hud *h, const char *name, Bitmap *b);
+/* The menus: a text of the game (NULL if there is none of that name);
+ * how high a letter and how wide a text is; a text at x, or in the middle
+ * (-1); a box; and a page's title in its box. */
+typedef enum { HUD_WHITE, HUD_RED, HUD_GREY } HudShade;
+const char *hud_text(const Hud *h, const char *name);
+int  hud_menu_height(const Hud *h);
+int  hud_menu_width(const Hud *h, const char *text);
+void hud_menu_text(const Hud *h, uint32_t *screen, const char *text, int x, int y, HudShade shade);
+void hud_menu_box(uint32_t *screen, int x, int y, int w, int high, int red);
+void hud_menu_title(const Hud *h, uint32_t *screen, const char *name, int y);
 /* sparkle.c: reads the pictures; and draws the sparkles over the props,
  * before the characters. */
 uint8_t *sparkles_load(const char *root);

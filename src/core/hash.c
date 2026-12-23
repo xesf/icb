@@ -11,6 +11,8 @@
  */
 #include "hash.h"
 
+#include <ctype.h>
+
 #include <stddef.h>
 
 static const char hash_digits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345";
@@ -47,4 +49,11 @@ uint32_t hash_name(const char *s, char out[HASH_NAME_LEN + 1])
 
     hash_encode(h, out);
     return h;
+}
+
+int hash_name_same(const char *a, const char *b)
+{
+    for (; *a && tolower((unsigned char)*a) == tolower((unsigned char)*b); a++, b++)
+        ;
+    return *a == *b;
 }

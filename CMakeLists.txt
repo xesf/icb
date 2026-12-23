@@ -43,7 +43,7 @@ add_library(icbcore STATIC
     src/game/barriers.c
     src/game/sight.c
     src/game/camera.c src/game/hearing.c src/game/player.c src/game/player_icb.c src/game/player_ed.c src/game/player_moves.c src/game/lift.c src/game/speech.c src/game/anim.c
-    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/iconmenu.c src/game/hud.c src/game/weather.c src/game/sparkle.c src/game/chi.c src/game/remora.c src/game/dice.c src/game/remora_draw.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/animate.c
+    src/game/raj.c src/game/vox.c src/game/motion.c src/game/route.c src/game/stairs.c src/game/icons.c src/game/iconmenu.c src/game/hud.c src/game/weather.c src/game/sparkle.c src/game/chi.c src/game/remora.c src/game/dice.c src/game/remora_draw.c src/game/fade.c src/game/footstep.c src/game/look.c src/game/micro.c src/game/save.c src/game/menu.c src/game/animate.c
     src/game/opcodes.c
 )
 target_include_directories(icbcore PUBLIC src)
@@ -105,6 +105,9 @@ add_test(NAME sound COMMAND test_sound)
 add_executable(test_opcodes tests/test_opcodes.c)
 target_link_libraries(test_opcodes PRIVATE icbcore)
 add_test(NAME opcodes COMMAND test_opcodes)
+add_executable(test_save tests/test_save.c)
+target_link_libraries(test_save PRIVATE icbcore)
+add_test(NAME save COMMAND test_save)
 add_executable(test_mission tests/test_mission.c)
 target_link_libraries(test_mission PRIVATE icbcore)
 add_test(NAME mission COMMAND test_mission)

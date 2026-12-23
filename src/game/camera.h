@@ -143,6 +143,9 @@ int  camera_set_read(CameraSet *c, const char *path);
 void camera_set_free(CameraSet *c);
 /* ICB 0x46ba20: does the camera's picture show the prop? */
 int  camera_set_has_prop(const CameraSet *c, const char *name);
+/* Shows a camera file ("set\pc\camera") as if camera `current` were in
+ * view, until cameras_reset. */
+void cameras_show_manual(struct Session *s, const char *camera, int32_t current);
 /* ICB 0x4697b0: props in view wake; props held by fn_set_camera_hold
  * sleep out of it. */
 void camera_update_props(struct Session *s);

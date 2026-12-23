@@ -288,8 +288,8 @@ addr	size	kind	status	name	match	src	hint
 00421770	85	game	reversed	_event_manager_PostNamedEvent		src/game/events.c:events_post	
 004217d0	102	game	reversed	_event_manager_CycleEventManager		src/game/events.c:events_cycle	
 00421840	185	game	reversed	_event_manager_PostRepeatingEvent		src/game/events.c:events_post_repeating	Run out of event timer slots in _event_manager::PostRepeatingEvent()
-00421900	115	game	todo				
-00421980	305	game	todo				Error restoring event timers from save file
+00421900	115	game	reversed	_event_manager_Save		src/game/save.c:save_write	
+00421980	305	game	reversed	_event_manager_Restore		src/game/save.c:apply	Error restoring event timers from save file
 00421ac0	709	game	reversed	_floor_world_Initialise		src/game/world.c:floors_init	pxwgfloors
 00421d90	62	game	reversed	_floor_world_IsFloorHeight		src/game/world.c:floors_is_height	
 00421dd0	104	game	reversed	_floor_world_Align_with_floor		src/game/player.c:snap_to_height	
@@ -1198,9 +1198,9 @@ addr	size	kind	status	name	match	src	hint
 00443730	1162	game	reversed	_mission_Save_micro_session		src/game/micro.c:micro_save	\n\nSAVING session %s; our name; 5 slots of 15492 at mission +492, count +488
 00443bc0	524	game	reversed	_mission_Restore_micro_session_vars		src/game/micro.c:micro_restore_vars	\n\nRestore_micro_session_vars session %s
 00443dd0	548	game	reversed	_mission_Restore_micro_session_coords		src/game/micro.c:micro_restore_coords	\n\nRestore_micro_session_coords session %s
-00444000	2624	game	todo				\nsaving file [%s]
-00444a40	801	game	todo				 %d sessions
-00444d70	1946	game	todo				\nLoad game [%s]
+00444000	2624	game	reversed	save_write		src/game/save.c:save_write	\nsaving file [%s]
+00444a40	801	game	reversed	save_read_micro_sessions		src/game/save.c:get_micro	 %d sessions
+00444d70	1946	game	reversed	save_read		src/game/save.c:save_read	\nLoad game [%s]; 1 old version, 2 globals mismatch, 3 done
 00445510	773	game	todo				unknown game display mode
 00445820	320	game	reversed	mission_start_again		src/game/mission.c:mission_restart	missionelapsedtime; our name: mission n (1 to 10) from its first session, with new globals
 00445960	80	game	reversed	mission_restart		src/game/mission.c:mission_restart	Can't restart a deleted mission; our name
@@ -1232,13 +1232,13 @@ addr	size	kind	status	name	match	src	hint
 00446680	919	game	todo				crouched
 00446a20	23	game	todo				
 00446a40	79	game	reversed	options_colours_init		src/game/hud.c:draw_option	our name
-00446a90	48	game	todo				saves\ICBgame0%d.index
-00446ac0	48	game	todo				saves\ICBgame0%d.thumb
+00446a90	48	game	reversed	save_index_name		src/game/save.c:save_path	saves\ICBgame0%d.index
+00446ac0	48	game	reversed	save_thumb_name		src/game/save.c:save_path	saves\ICBgame0%d.thumb
 00446af0	1723	game	todo				m01intro
 004471b0	68	game	todo				Movies information out-of-date!
 00447200	91	game	todo				
-00447260	208	game	todo				SaveThumbnail() failed to open a file
-00447330	224	game	todo				LoadThumbnail() failed to open a file
+00447260	208	game	reversed	SaveThumbnail		src/game/save.c:thumb_write	SaveThumbnail() failed to open a file
+00447330	224	game	reversed	LoadThumbnail		src/game/save.c:thumb_read	LoadThumbnail() failed to open a file
 00447410	411	game	todo				images\pc\movie0%d.thb
 004475b0	293	game	todo				
 004476e0	5	thunk	todo				
@@ -1250,39 +1250,39 @@ addr	size	kind	status	name	match	src	hint
 00447dd0	220	game	todo				
 00447eb0	8	game	todo				
 00447ec0	151	game	reversed	game_over_cycle		src/game/mission.c:game_over_cycle	our name
-00447f60	79	game	todo				
+00447f60	79	game	reversed	options_set_box		src/game/menu.c:draw_frame	
 00447fb0	498	game	todo				%sgmovies\title.bik
 004481b0	21	game	todo				opt_newgame
 004481d0	376	game	todo				
-00448350	724	game	todo				opt_investigatemine
-00448630	355	game	todo				Thumbnail
+00448350	724	game	reversed	options_open_pause		src/game/menu.c:menu_open_pause	opt_investigatemine
+00448630	355	game	reversed	thumb_make		src/game/save.c:thumb_make	Thumbnail
 004487a0	331	game	named	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not
-004488f0	2368	game	todo				opt_continue
-00449230	335	game	todo				opt_exitgame
-00449380	319	game	todo				questttl
-004494c0	988	game	todo				opt_newgame
+004488f0	2368	game	named	options_draw_pause		src/game/menu.c:menu_draw	opt_continue; the options pages are not done
+00449230	335	game	reversed	options_draw_confirm		src/game/menu.c:draw_question	opt_exitgame
+00449380	319	game	reversed	options_draw_overwrite		src/game/menu.c:draw_question	questttl
+004494c0	988	game	named	options_draw_title		src/game/menu.c:menu_draw	opt_newgame; the options and extras are not done
 004498a0	1125	game	todo				demo
 00449d10	70	game	todo				
 00449d60	69	game	todo				
 00449db0	69	game	todo				
 00449e00	488	game	todo				%sg\samples.clu
-00449ff0	1900	game	todo				demo
+00449ff0	1900	game	named	options_move		src/game/menu.c:move	demo; up and down; not the options and extras
 0044a760	1880	game	todo				
 0044aec0	262	game	todo				
-0044afd0	200	game	todo				
+0044afd0	200	game	reversed	options_read_thumbs		src/game/menu.c:read_thumbs	
 0044b0a0	600	game	todo				
 0044b300	186	game	todo				
 0044b3c0	538	game	todo				
 0044b5e0	268	game	todo				
-0044b6f0	4480	game	todo				opt_loadgame
+0044b6f0	4480	game	named	options_choose		src/game/menu.c:choose	opt_loadgame; not the options and extras
 0044c870	176	game	todo				
 0044c920	12	game	todo				
-0044c930	873	game	todo				
-0044cca0	393	game	todo				Failed to open save file: %s
+0044c930	873	game	named	options_type_name			typing a save name
+0044cca0	393	game	reversed	save_list		src/game/save.c:save_list	Failed to open save file: %s
 0044ce30	43	game	todo				
-0044ce60	1268	game	todo				opt_empty
+0044ce60	1268	game	reversed	options_draw_slots		src/game/menu.c:draw_list	opt_empty
 0044d360	1330	game	todo				opt_movie0%d
-0044d8a0	562	game	todo				opt_loadgame
+0044d8a0	562	game	reversed	options_draw_load		src/game/menu.c:draw_list	opt_loadgame
 0044dae0	457	game	todo				opt_movies
 0044dcb0	493	game	todo				opt_extras
 0044dea0	53	game	todo				
@@ -1300,10 +1300,10 @@ addr	size	kind	status	name	match	src	hint
 00450df0	881	game	todo				opt_audiosettings
 00451170	865	game	todo				opt_videosettings
 004514e0	1558	game	todo				
-00451b00	143	game	todo				
+00451b00	143	game	named	options_move_box			from a list to a title
 00451b90	1048	game	todo				
-00451fb0	1334	game	todo				
-004524f0	163	game	todo				
+00451fb0	1334	game	named	options_open_box			the pause box grows and shrinks
+004524f0	163	game	reversed	options_darken_pause		src/game/menu.c:open_menu	80 off each colour
 004525a0	165	game	reversed	options_darken		src/game/hud.c:draw_game_over	our name: takes 255 off blue and green and 50 off red
 00452650	188	game	reversed	options_box_colour		src/game/hud.c:draw_option	our name
 00452710	329	game	reversed	options_draw_box		src/game/hud.c:draw_option	our name
@@ -1464,8 +1464,8 @@ addr	size	kind	status	name	match	src	hint
 0045f150	582	game	reversed	_remora_SetText		src/game/remora.c:remora_add_text	Run out of adding blank line in Remora text - limit %d
 0045f3a0	491	game	reversed	_remora_Set_picture		src/game/remora.c:remora_add_picture	You cannot put a picture in the Remora until a heading has been set for the screen.; our name
 0045f590	111	game	reversed	_remora_AddFloorRange		src/game/remora.c:remora_add_floor_range	Range (%d-%d) greater than maximum %d in _remora::AddFloorRange(); bytes at +820+4n; count +1030
-0045f600	29	game	todo				
-0045f620	82	game	todo	_remora_Restore			Error restoring email ID string in _remora::Restore()
+0045f600	29	game	reversed	_remora_Save		src/game/save.c:save_write	
+0045f620	82	game	reversed	_remora_Restore		src/game/save.c:apply	Error restoring email ID string in _remora::Restore()
 0045f680	144	game	reversed	_remora_Scroll		src/game/remora.c:scroll_by	our name
 0045f710	45	game	reversed	_remora_Zoom		src/game/remora.c:scan	our name
 0045f740	93	game	reversed	_remora_Find_text		src/game/remora.c:remora_text	our name
@@ -1634,8 +1634,8 @@ addr	size	kind	status	name	match	src	hint
 0046d140	501	game	reversed	draw_sparkles		src/game/sparkle.c:sparkles_draw	our name: 12 of every 32 frames, a 32x32 image from the executable added at the sparkle point of each object in view
 0046d340	2898	game	reversed	draw_weather		src/game/weather.c:weather_draw	draws the weather particles; our name
 0046dea0	1565	game	reversed	_set_Init_projection		src/game/camera.c:set_projection	ERROR : Camera scalex != scaley %f != %f
-0046e4c0	326	game	todo				
-0046e610	326	game	todo				
+0046e4c0	326	game	reversed	fades_restore		src/game/save.c:parse	
+0046e610	326	game	reversed	fades_save		src/game/save.c:save_write	
 0046e760	865	game	reversed			src/gfx/lights.c:lights_shade	a shade between a lamp and a point
 0046ead0	407	game	reversed			src/gfx/model.c:model_shadow	draws the shadows: the shadow mesh (keeping no finer bits) once per light; simple mode only
 0046ec70	2183	game	reversed			src/gfx/model.c:model_shadow	one shadow: world, onto the plane along the light, camera, project; screen box not done
@@ -1890,12 +1890,12 @@ addr	size	kind	status	name	match	src	hint
 0047f950	58	game	todo				
 0047f990	55	game	todo				
 0047f9d0	228	game	todo				error opening zipped file %s\n
-0047fac0	42	game	todo				
-0047faf0	132	game	todo				
-0047fb80	355	game	todo				
-0047fcf0	315	game	todo				
-0047fe30	79	game	todo				
-0047fe80	15	game	todo				
+0047fac0	42	game	reversed	DataPacker_construct		src/game/save.c:put_micro	
+0047faf0	132	game	reversed	DataPacker_Open		src/game/save.c:put_micro	
+0047fb80	355	game	reversed	DataPacker_Put		src/game/save.c:pack_put	
+0047fcf0	315	game	reversed	DataPacker_Get		src/game/save.c:pack_get	
+0047fe30	79	game	reversed	DataPacker_Close		src/game/save.c:put_micro	
+0047fe80	15	game	reversed	DataPacker_clear		src/game/save.c:pack_put	
 0047fe90	807	game	reversed	_lines_intersect		src/game/sight.c:segments_cross	
 004801c0	61	game	reversed			src/game/look.c:approach	
 00480200	15	game	reversed			src/game/look.c:turn_to	clears a turn target

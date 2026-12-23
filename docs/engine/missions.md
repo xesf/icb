@@ -62,12 +62,11 @@ there are others. The last two missions always have `player_death5`.
 
 | Choice | What it does |
 |---|---|
-| Load Game | Not done yet. |
+| Load Game | The list of saved games ([menus.md](menus.md)); Back returns here. |
 | Restart Mission | The first session of the mission, with new globals. `demo`, `mission9` and `missionelapsedtime` keep their values. |
-| Quit | The original asks first and goes to the title screen. Ours stops the program. |
+| Quit | To the title screen. The original asks first; ours does not. |
 
-The original starts on Load Game. Ours starts on Restart Mission, as there
-is nothing to load.
+The original starts on Load Game. Ours starts on Restart Mission.
 
 ## Movies
 
@@ -94,6 +93,5 @@ train, all cars but the first set off the bomb at once.
 
 ## Not done
 
-- The title screen, saved games, movies and the credits. At the start, the
-  title screen counts as "new game"; after the last mission, the program
-  stops there.
+- Movies and the credits.
+- The question before Quit on the game over screen.

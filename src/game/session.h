@@ -304,9 +304,9 @@ typedef struct {
     float            speech_secs;
     uint8_t          change_session;        /* +77952 */
     uint8_t          arrived;               /* +77953 */
-    /* +437: the session running, as its hashed file name (the original
-     * keeps the name). */
-    char             session_key[8];
+    /* +437: the session running; its hashed file name when it was started
+     * by its file and the game script does not name it (micro.h). */
+    char             session_key[32];
     MicroSessions    micro;                 /* +488 */
     /* The screen's shake (ICB 0x939ddc..0x939df8, fn_shake_screen): the
      * offset the scene is drawn at now (x, and y in half pixels), the
