@@ -27,7 +27,7 @@ static const Item title_items_ed[] = {
     { "opt_newgame", 180 }, { "opt_loadgame", 200 }, { "opt_options", 220 }, { "opt_movies", 240 }, { "opt_credits", 260 },
     { "opt_exitgame", 280 }
 };
-static const Item title_items_ed_completed[] = {
+static const Item title_items_ed_play[] = {
     { "opt_newgame", 180 }, { "opt_loadgame", 200 }, { "opt_options", 220 }, { "opt_movies", 240 }, { "opt_playselect", 260 },
     { "opt_exitgame", 280 }
 };
@@ -83,7 +83,7 @@ static const Item *items_of(const Menu *m, int *n)
     case MENU_PROFILES: *n = COUNT(profile_items); return profile_items;
     case MENU_TITLE:
         *n = m->el_dorado ? COUNT(title_items_ed) : COUNT(title_items);
-        return !m->el_dorado ? title_items : m->g->options.completed ? title_items_ed_completed : title_items_ed;
+        return !m->el_dorado ? title_items : m->g->options.play_mission ? title_items_ed_play : title_items_ed;
     default:
         return NULL;
     }
@@ -147,8 +147,23 @@ void menu_close(Menu *m)
 
 static void open_page(Menu *m, MenuPage page, int item)
 {
+    static const char *const title[MENU_SLIDES + 1] = {
+        [MENU_OPTIONS] = "opt_options", [MENU_SAVE] = "opt_savegame", [MENU_LOAD] = "opt_loadgame",
+        [MENU_QUIT] = "opt_quit", [MENU_EXTRAS] = "opt_extras", [MENU_MOVIES] = "opt_movies",
+        [MENU_PLAY] = "opt_playselect", [MENU_EXIT] = "opt_exitgame"
+    };
+
     if (page != m->page)
         actor_view_close(&view);
+    m->turning = 0;
+    if (page != m->page && m->page == m->home && title[page]) {   /* 0x451b00 */
+        m->box = BOX_LEAVES;
+        m->box_since = m->clock;
+        m->box_title = title[page];
+    } else if (page != m->page && page == m->home && m->box_title) {
+        m->box = BOX_RETURNS;
+        m->box_since = m->clock;
+    }
     m->moved = m->clock;
     m->page = page;
     m->item = item;
@@ -181,7 +196,9 @@ static void open_menu(Menu *m, GameState *g, const char *root, const uint32_t *s
 
     memset(m, 0, sizeof(*m));
     m->up = 1;
-    m->home = page;
+    m->home = m->page = page;
+    m->quiet_most = 60000;
+    m->box = page == MENU_PAUSE ? BOX_OPENS : BOX_RESTS;
     m->held = 1;
     m->g = g;
     m->button = m->axis = -1;
@@ -513,6 +530,16 @@ static void open_films(Menu *m)
         m->g->options.seen[0] = 1;
 }
 
+/* 0x4514e0 starts. */
+static void turn_page(Menu *m, int from, int on)
+{
+    if (m->clock == 0)
+        return;
+    m->turning = on ? 1 : -1;
+    m->turning_since = m->clock;
+    m->old_first = from;
+}
+
 static MenuAnswer choose_film(Menu *m)
 {
     if (m->item == MENU_FILM_BACK) {
@@ -597,7 +624,7 @@ static MenuAnswer choose_on_title(Menu *m)
         open_films(m);
     } else if (m->item == TITLE_ED_EXIT) {
         open_page(m, MENU_EXIT, 1);
-    } else if (m->g->options.completed) {
+    } else if (m->g->options.play_mission) {
         open_page(m, MENU_PLAY, 0);
     } else {
         return MENU_CREDITS;
@@ -781,23 +808,35 @@ static void secret_word(Menu *m)
 {
     static const uint8_t test_breakdown[] = { 0x14, 0x12, 0x1F, 0x14, 0x30, 0x13, 0x12, 0x1E, 0x25, 0x20, 0x18, 0x11, 0x31 };
     static const uint8_t ca5248[] = { 0x2E, 0x1E, 0x06, 0x03, 0x05, 0x09 };
-    const uint8_t *word = m->page == MENU_TITLE ? test_breakdown : ca5248;
-    int n = m->page == MENU_TITLE ? COUNT(test_breakdown) : COUNT(ca5248);
+    static const uint8_t real_deal[] = { 0x13, 0x12, 0x1E, 0x26, 0x20, 0x12, 0x1E, 0x26 };
+    const uint8_t *word = NULL;
+    int n = 0;
 
+    if (m->page == (m->el_dorado ? MENU_MOVIES : MENU_TITLE))
+        word = test_breakdown, n = COUNT(test_breakdown);
+    else if (m->el_dorado && m->page == MENU_TITLE)
+        word = real_deal, n = COUNT(real_deal);
+    else if (m->page == MENU_EXTRAS)
+        word = ca5248, n = COUNT(ca5248);
     if (m->notice_left && --m->notice_left == 0)
         m->notice = NULL;
-    if ((m->page != MENU_TITLE && m->page != MENU_EXTRAS) || ++m->idle == 20)
+    if (word != m->word || ++m->idle == 20)
         m->typed = m->idle = 0;
-    if ((m->page != MENU_TITLE && m->page != MENU_EXTRAS) || m->key != word[m->typed])
+    m->word = word;
+    if (word == NULL || m->key != word[m->typed])
         return;
     m->idle = 0;
     if (++m->typed < n)
         return;
     m->typed = 0;
     m->notice_left = 14;
-    if (m->page == MENU_TITLE) {
+    if (word == test_breakdown) {
         memset(m->g->options.seen, 1, sizeof(m->g->options.seen));
         m->notice = "Movies visible";
+    } else if (word == real_deal) {
+        m->g->options.play_mission ^= 1;
+        m->notice = "OK";
+        return;
     } else {
         m->g->options.completed = 1;
         m->notice = "Extras unlocked";
@@ -877,7 +916,10 @@ static MenuAnswer pressed(Menu *m, GameScript *gs, Session *s)
     } else if (list && (left || right)) {
         int first = m->first + (right ? MENU_ROWS : -MENU_ROWS);
 
-        if (first >= 0 && first + MENU_ROWS <= SAVE_SLOTS) {
+        if (!m->turning && first >= 0 && first + MENU_ROWS <= SAVE_SLOTS) {
+            memcpy(m->old_has, m->has_thumb, sizeof(m->old_has));
+            memcpy(m->old_thumb, m->thumb, sizeof(m->old_thumb));
+            turn_page(m, m->first, right);
             m->first = first;
             read_thumbs(m);
         }
@@ -899,6 +941,18 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
     MenuAnswer a = MENU_NOTHING;
 
     m->g = g;
+    if (m->quiet_since == 0)
+        m->quiet_since = m->clock;
+    if (!m->el_dorado && m->home == MENU_TITLE && m->clock - m->quiet_since >= m->quiet_most) {
+        /* 0x4498a0: nobody is there. The next time it waits half as long. */
+        m->quiet_most = m->quiet_most < 10000 ? 5000 : m->quiet_most / 2000 * 1000;
+        m->quiet_since = 0;
+        m->waiting = m->escape = 0;
+        open_page(m, MENU_TITLE, TITLE_NEW);
+        m->box = BOX_RESTS;
+        m->wanted = "demo";
+        return MENU_MOVIE;
+    }
     m->arrows = (m->arrows + 1) % 14;
     secret_word(m);
     if (m->waiting)
@@ -914,6 +968,19 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
         sound_menu(&g->sound, m->root, 1);
     else if (m->item != item)
         sound_menu(&g->sound, m->root, 0);
+    if (m->film != film && page == MENU_MOVIES && m->page == page) {
+        if (m->turning) {   /* one turn at a time */
+            m->film = film;
+            m->item = item;
+        } else {
+            turn_page(m, film, m->film > film);
+        }
+    }
+    if (a != MENU_NOTHING || m->page != page || m->item != item || m->first != first || m->film != film ||
+        m->second != second || memcmp(&before, &g->options, sizeof(before)) != 0) {
+        m->quiet_since = 0;   /* 0x446a20 */
+        m->quiet_most = 60000;
+    }
     return a;
 }
 
@@ -928,11 +995,19 @@ static void draw_items(const Menu *m, const Hud *h, uint32_t *screen, const Item
                       m->item == i ? HUD_RED : can_choose(m, i) ? HUD_WHITE : HUD_GREY);
 }
 
-/* 0x447f60: the box round a list, about (320, 180), El Dorado's title
- * about (320, 240): two lines, as wide as the widest item and 30. */
-static void draw_frame(const Hud *h, uint32_t *screen, const Item *item, int n, int middle)
+/* The box round the first page. leg: how much of its sides there is, from
+ * each corner. */
+typedef struct { int x0, y0, x1, y1, leg; } Frame;
+
+#define BOX_MS     15
+#define OPEN_STEPS 20
+
+/* 0x447f60: about (320, 180), El Dorado's title about (320, 240); as wide
+ * as the widest item and 30. */
+static Frame frame_of(const Hud *h, const Item *item, int n, int middle)
 {
-    int i, w = 0, high = 5 * (hud_menu_height(h) + 10), x0, x1, y0, y1;
+    int i, w = 0, high = 5 * (hud_menu_height(h) + 10);
+    Frame f;
 
     for (i = 0; i < n; i++) {
         int t = hud_menu_width(h, hud_text(h, item[i].text));
@@ -941,29 +1016,211 @@ static void draw_frame(const Hud *h, uint32_t *screen, const Item *item, int n, 
             w = t;
     }
     w += 30;
-    x0 = 320 - w / 2, x1 = 320 + w / 2, y0 = middle - high / 2, y1 = middle + high / 2;
-    hud_menu_box(screen, x0, y0, x1 - x0, y1 - y0, 0);
+    f.x0 = 320 - w / 2;
+    f.x1 = 320 + w / 2;
+    f.y0 = middle - high / 2;
+    f.y1 = middle + high / 2;
+    f.leg = 10;
+    return f;
+}
+
+static void fill(uint32_t *screen, int x0, int y0, int x1, int y1, uint32_t colour)
+{
+    int x, y;
+
+    x0 = x0 < 0 ? 0 : x0, y0 = y0 < 0 ? 0 : y0, x1 = x1 > 640 ? 640 : x1, y1 = y1 > 480 ? 480 : y1;
+    for (y = y0; y < y1; y++)
+        for (x = x0; x < x1; x++)
+            screen[y * 640 + x] = colour;
+}
+
+static void put_frame(uint32_t *screen, Frame f, int two)
+{
+    const uint32_t light = 0xFF2E579Cu, dark = 0xFF162A4Cu;
+
+    if (two) {
+        fill(screen, f.x0, f.y0, f.x0 + 1, f.y0 + f.leg, dark);
+        fill(screen, f.x1, f.y0, f.x1 + 1, f.y0 + f.leg, dark);
+        fill(screen, f.x0, f.y0, f.x1, f.y0 + 1, dark);
+        fill(screen, f.x0, f.y1 - f.leg, f.x0 + 1, f.y1, dark);
+        fill(screen, f.x1, f.y1 - f.leg, f.x1 + 1, f.y1 + 1, dark);
+        fill(screen, f.x0, f.y1, f.x1, f.y1 + 1, dark);
+    }
+    fill(screen, f.x0 - 1, f.y0 - 1, f.x0, f.y0 + f.leg, light);
+    fill(screen, f.x1 + 1, f.y0 - 1, f.x1 + 2, f.y0 + f.leg, light);
+    fill(screen, f.x0 - 1, f.y0 - 1, f.x1 + 1, f.y0, light);
+    fill(screen, f.x0 - 1, f.y1 - f.leg, f.x0, f.y1 + 2, light);
+    fill(screen, f.x1 + 1, f.y1 - f.leg, f.x1 + 2, f.y1 + 2, light);
+    fill(screen, f.x0, f.y1 + 1, f.x1 + 1, f.y1 + 2, light);
+}
+
+/* 0x451fb0: how the box is after so many steps of opening: a line that
+ * grows to both sides, which then parts in two. */
+static Frame opened(const Frame *full, int steps)
+{
+    Frame f = { 320, 180, 320, 180, 0 };
+    int k, first = OPEN_STEPS / 3, by;
+
+    f.y0 = f.y1 = (full->y0 + full->y1) / 2;
+    for (k = 0; k < steps && k <= OPEN_STEPS; k++) {
+        if (k < first) {
+            by = k == 0 ? 1 : k == first - 1 ? 15 : k <= first - 3 ? (317 - full->x0) / (first - 4) : 0;
+            f.x0 = f.x0 - by < full->x0 ? full->x0 : f.x0 - by;
+            f.x1 = f.x1 + by > full->x1 ? full->x1 : f.x1 + by;
+            continue;
+        }
+        if (k == first)
+            by = 1;
+        else if (k == OPEN_STEPS - 1)
+            by = 15;
+        else if (k <= OPEN_STEPS - 3)
+            by = (237 - full->y0) / (OPEN_STEPS - first - 4) + (k % 2 == 0);
+        else
+            by = 2;
+        f.y0 = f.y0 - by < full->y0 ? full->y0 : f.y0 - by;
+        f.y1 = f.y1 + by > full->y1 ? full->y1 : f.y1 + by;
+        f.leg = f.y1 - f.y0 < 10 ? f.y1 - f.y0 : 10;
+    }
+    return f;
+}
+
+static int step_to(int from, int to, int steps, int k)
+{
+    int by = (to - from) / steps;
+
+    if (by == 0)
+        by = to >= from ? 1 : -1;
+    return k >= steps ? to : from + by * k;
+}
+
+/* 0x451b90: k steps on the way from the first page's box to the title of
+ * another page. */
+static Frame moved(const Hud *h, const Frame *full, const char *title, int steps, int k)
+{
+    const char *text = hud_text(h, title);
+    int w = hud_menu_width(h, text ? text : "missing text");
+    Frame f = *full, to;
+
+    to.x0 = 270 - w / 2;
+    to.x1 = to.x0 + w + 100;
+    to.y0 = 77;
+    to.y1 = 83 + hud_menu_height(h);
+    f.x0 = step_to(full->x0, to.x0, steps, k);
+    f.x1 = step_to(full->x1, to.x1, steps, k);
+    f.y0 = step_to(full->y0, to.y0, steps, k);
+    f.y1 = step_to(full->y1, to.y1, steps, k);
+    if (f.y0 < to.y0)
+        f.y0 = to.y0;
+    if (f.y1 < to.y1)
+        f.y1 = to.y1;
+    if (f.leg > f.y1 - f.y0)
+        f.leg = f.y1 - f.y0;
+    return f;
+}
+
+static Frame home_frame(const Menu *m, const Hud *h)
+{
+    Menu *at = (Menu *)(uintptr_t)m;
+    MenuPage page = m->page;
+    const Item *item;
+    Frame f;
+    int n;
+
+    at->page = m->home;
+    item = items_of(m, &n);
+    at->page = page;
+    f = frame_of(h, item, n < 5 ? n : m->el_dorado && m->home == MENU_TITLE ? n : 5,
+                 m->el_dorado && m->home == MENU_TITLE ? 240 : 180);
+    return f;
+}
+
+/* The box on its way, drawn instead of the page; 0 when it is there. */
+static int draw_box(Menu *m, const Hud *h, uint32_t *screen)
+{
+    int k = (int)((m->clock - m->box_since) / BOX_MS), steps;
+    Frame full;
+
+    if (m->box == BOX_RESTS || m->clock == 0 || (m->home != MENU_PAUSE && m->home != MENU_TITLE)) {
+        m->box = BOX_RESTS;
+        return 0;
+    }
+    full = home_frame(m, h);
+    steps = m->box == BOX_OPENS ? OPEN_STEPS
+          : strcmp(m->box_title, "opt_options") == 0 || (m->el_dorado && strcmp(m->box_title, "opt_movies") == 0) ? 8 : 7;
+    if (k > steps) {
+        m->box = BOX_RESTS;
+        return 0;
+    }
+    if (m->box == BOX_OPENS)
+        put_frame(screen, opened(&full, k), 0);
+    else
+        put_frame(screen, moved(h, &full, m->box_title, steps, m->box == BOX_LEAVES ? k : steps - k), 0);
+    return 1;
+}
+
+int menu_draw_closing(Menu *m, const Hud *h, uint32_t *screen)
+{
+    int k = (int)((m->clock - m->box_since) / BOX_MS);
+    Frame full = home_frame(m, h);
+
+    if (m->clock == 0 || k > OPEN_STEPS)
+        return 0;
+    memcpy(screen, m->behind, sizeof(m->behind));
+    put_frame(screen, opened(&full, OPEN_STEPS + 1 - k), 0);
+    return 1;
+}
+
+/* 0x4514e0: where the two pages of a list are, k steps after it turned:
+ * the new one comes 50 points a step, and the old one goes faster and
+ * faster. 0 when the new one is there. */
+static int page_places(const Menu *m, int *coming, int *going)
+{
+    int k = (int)((m->clock - m->turning_since) / BOX_MS), i, at;
+
+    if (m->turning == 0)
+        return 0;
+    for (i = 0, at = 639 - 86; i <= k && at > 0; i++)
+        at = at >= 10 ? at - 50 : at - 1;
+    if (at <= 0)
+        return 0;
+    *coming = m->turning * at;
+    *going = -m->turning * 25 * k * (k + 1);
+    return 1;
+}
+
+/* What is drawn on m->picture, moved to the side, where the lists are. */
+static void put_page(Menu *m, uint32_t *screen, int by)
+{
+    int x, y;
+
+    for (y = 128; y < 376; y++)
+        for (x = 86; x < 554; x++)
+            if (x + by >= 0 && x + by < 640 && (m->picture[y * 640 + x] & 0xFFFFFF))
+                screen[y * 640 + x + by] = m->picture[y * 640 + x];
+    memset(m->picture, 0, sizeof(m->picture));
+    m->slide_shown = 0;
 }
 
 /* 0x44ce60: the rows; 0x44d8a0 and 0x4488f0: what is round them. */
-static void draw_list(const Menu *m, const Hud *h, uint32_t *screen)
+static void draw_rows(const Menu *m, const Hud *h, uint32_t *screen, int first, const uint8_t *has,
+                      const uint32_t (*thumb)[THUMB_W * THUMB_H])
 {
     char line[40];
-    int i, x, y, y0 = 240 - hud_menu_height(h) / 2, tall = hud_menu_height(h) - 2, w;
+    int i, y;
 
     for (i = 0; i < MENU_ROWS; i++) {
-        const SaveHeader *e = &m->header[m->first + i];
+        const SaveHeader *e = &m->header[first + i];
         int shade = m->item == i ? HUD_RED : HUD_WHITE, py;
         int naming = m->naming && m->item == i;
         uint32_t t = naming ? m->seconds : e->seconds;
 
         y = 130 + 62 * i;
-        snprintf(line, sizeof(line), "%d", m->first + i + 1);
+        snprintf(line, sizeof(line), "%d", first + i + 1);
         hud_menu_text(h, screen, line, 150 - hud_menu_width(h, line), y, shade);
         hud_menu_box(screen, 159, y - 1, 65, 49, m->item == i);
-        if (m->has_thumb[i] && !naming)
+        if (has[i] && !naming)
             for (py = 0; py < THUMB_H; py++)
-                memcpy(screen + (y + py) * 640 + 160, m->thumb[i] + py * THUMB_W, THUMB_W * sizeof(uint32_t));
+                memcpy(screen + (y + py) * 640 + 160, thumb[i] + py * THUMB_W, THUMB_W * sizeof(uint32_t));
         if (naming) {
             snprintf(line, sizeof(line), "%s%s", m->typed_name, m->cursor < 7 ? "_" : " ");
             hud_menu_text(h, screen, line, 240, y, shade);
@@ -972,6 +1229,22 @@ static void draw_list(const Menu *m, const Hud *h, uint32_t *screen)
         }
         snprintf(line, sizeof(line), "%02u:%02u:%02u", t / 3600 % 100, t / 60 % 60, t % 60);
         hud_menu_text(h, screen, line, 240, y + 18, shade);
+    }
+}
+
+static void draw_list(Menu *m, const Hud *h, uint32_t *screen)
+{
+    int x, y0 = 240 - hud_menu_height(h) / 2, tall = hud_menu_height(h) - 2, w, coming, going;
+
+    if (page_places(m, &coming, &going)) {
+        memset(m->picture, 0, sizeof(m->picture));
+        draw_rows(m, h, m->picture, m->first, m->has_thumb, (const uint32_t (*)[THUMB_W * THUMB_H])m->thumb);
+        put_page(m, screen, coming);
+        draw_rows(m, h, m->picture, m->old_first, m->old_has, (const uint32_t (*)[THUMB_W * THUMB_H])m->old_thumb);
+        put_page(m, screen, going);
+    } else {
+        m->turning = 0;
+        draw_rows(m, h, screen, m->first, m->has_thumb, (const uint32_t (*)[THUMB_W * THUMB_H])m->thumb);
     }
     x = m->home == MENU_PAUSE ? 40 : 60;
     if (m->first) {
@@ -999,15 +1272,6 @@ static void draw_question(const Menu *m, const Hud *h, uint32_t *screen, const c
     hud_menu_text(h, screen, yes, 310 - hud_menu_width(h, yes), 172, m->item == 0 ? HUD_RED : HUD_WHITE);
     hud_menu_text(h, screen, "/", -1, 172, HUD_WHITE);
     hud_menu_text(h, screen, hud_text(h, "opt_no"), 330, 172, m->item == 1 ? HUD_RED : HUD_WHITE);
-}
-
-static void fill(uint32_t *screen, int x0, int y0, int x1, int y1, uint32_t colour)
-{
-    int x, y;
-
-    for (y = y0; y < y1; y++)
-        for (x = x0; x < x1; x++)
-            screen[y * 640 + x] = colour;
 }
 
 /* A label that ends at x, and what it is set to after it. */
@@ -1145,21 +1409,20 @@ static void draw_arrow(const Hud *h, uint32_t *screen, const char *text, int x, 
 
 /* 0x44dae0 and 0x44d360, ED 0x451070 and 0x4508b0: the movies seen, each
  * a picture of 100 x 56, without its colours unless it is the one. */
-static void draw_films(const Menu *m, const Hud *h, uint32_t *screen)
+static void draw_film_rows(const Menu *m, const Hud *h, uint32_t *screen, int film)
 {
     const Options *o = &m->g->options;
     int count = options_movie_count(m->el_dorado), i;
     char name[40];
 
-    hud_menu_title(h, screen, "opt_movies", 80);
-    for (i = 0; i < MENU_FILMS && m->film + i < count; i++) {
+    for (i = 0; i < MENU_FILMS && film + i < count; i++) {
         int x0 = 89 + 120 * (i & 3), y0 = 130 + 75 * (i >> 2), x, y;
         const uint8_t *p;
         uint32_t size, at;
 
         hud_menu_box(screen, x0, y0, 101, 57, m->item == i);
-        snprintf(name, sizeof(name), "images\\pc\\movie%02d.thb", m->film + i);
-        if (!o->seen[m->film + i] || (p = hud_art_item(h, name, &size, &at)) == NULL || size < 100 * 56 * 4)
+        snprintf(name, sizeof(name), "images\\pc\\movie%02d.thb", film + i);
+        if (!o->seen[film + i] || (p = hud_art_item(h, name, &size, &at)) == NULL || size < 100 * 56 * 4)
             continue;
         for (y = 0; y < 56; y++)
             for (x = 0; x < 100; x++, p += 4) {
@@ -1169,6 +1432,25 @@ static void draw_films(const Menu *m, const Hud *h, uint32_t *screen)
                     0xFF000000u | (m->item == i ? (uint32_t)p[2] << 16 | (uint32_t)p[1] << 8 | p[0] : grey * 0x010101u);
             }
     }
+}
+
+static void draw_films(Menu *m, const Hud *h, uint32_t *screen)
+{
+    const Options *o = &m->g->options;
+    int coming, going;
+    char name[40];
+
+    if (page_places(m, &coming, &going)) {
+        memset(m->picture, 0, sizeof(m->picture));
+        draw_film_rows(m, h, m->picture, m->film);
+        put_page(m, screen, coming);
+        draw_film_rows(m, h, m->picture, m->old_first);
+        put_page(m, screen, going);
+    } else {
+        m->turning = 0;
+        draw_film_rows(m, h, screen, m->film);
+    }
+    hud_menu_title(h, screen, "opt_movies", 80);
     if (m->item < MENU_FILM_BACK) {
         const char *text;
 
@@ -1287,6 +1569,47 @@ static void draw_profile(Menu *m, const Hud *h, uint32_t *screen)
     hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 390, HUD_RED);
 }
 
+/* A Bink movie of one picture among the art, in the middle, with its first
+ * point's colour round it. */
+static void read_still(const Menu *m, uint32_t at, uint32_t *out)
+{
+    const int16_t *sound;
+    size_t samples;
+    char path[600];
+    Bink *b;
+
+    memset(out, 0, 640 * 480 * sizeof(*out));
+    snprintf(path, sizeof(path), "%s/a/2dart", m->root);
+    if ((b = bink_open_at(path, at)) != NULL) {
+        const BinkInfo *info = bink_info(b);
+
+        if (info->width <= 640 && info->height <= 480 && bink_next(b, &sound, &samples)) {
+            int left = 320 - (int)info->width / 2, top = 240 - (int)info->height / 2;
+
+            bink_draw(b, out, 640, 480, left, top);
+            fill(out, 0, 0, 640, top, out[top * 640 + left]);
+            fill(out, 0, 480 - top, 640, 480, out[top * 640 + left]);
+            fill(out, 0, top, left, 480 - top, out[top * 640 + left]);
+            fill(out, 640 - left, top, 640, 480 - top, out[top * 640 + left]);
+        }
+        bink_close(b);
+    }
+}
+
+/* ED 0x44bb80: a picture behind the title screen, and one without the
+ * game's name behind the pages that come from it. */
+static void draw_title_still(Menu *m, const Hud *h)
+{
+    int page = m->page != MENU_TITLE || m->box == BOX_RETURNS;
+    uint32_t size, at;
+
+    if (m->still == page + 1)
+        return;
+    m->still = page + 1;
+    if (hud_art_item(h, page ? "images\\pc\\title_screen_basic.bink" : "images\\pc\\title_screen.bink", &size, &at))
+        read_still(m, at, m->behind);
+}
+
 /* 0x453470 */
 static int slide_there(const Hud *h, int i, uint32_t *at)
 {
@@ -1301,9 +1624,6 @@ static int slide_there(const Hud *h, int i, uint32_t *at)
  * colour round it. While it turns the last one is pressed to a side. */
 static void draw_slides(Menu *m, const Hud *h, uint32_t *screen)
 {
-    const int16_t *sound;
-    size_t samples;
-    char path[600];
     uint32_t at = 0;
     int x, y, x0 = 0, x1 = 640;
 
@@ -1316,25 +1636,8 @@ static void draw_slides(Menu *m, const Hud *h, uint32_t *screen)
         slide_there(h, m->slide, &at);
     }
     if (m->slide_step == 0 && m->slide_shown != m->slide + 1) {
-        Bink *b;
-
         m->slide_shown = m->slide + 1;
-        memset(m->picture, 0, sizeof(m->picture));
-        snprintf(path, sizeof(path), "%s/a/2dart", m->root);
-        if ((b = bink_open_at(path, at)) != NULL) {
-            const BinkInfo *info = bink_info(b);
-
-            if (info->width <= 640 && info->height <= 480 && bink_next(b, &sound, &samples)) {
-                int left = 320 - (int)info->width / 2, top = 240 - (int)info->height / 2;
-
-                bink_draw(b, m->picture, 640, 480, left, top);
-                fill(m->picture, 0, 0, 640, top, m->picture[top * 640 + left]);
-                fill(m->picture, 0, 480 - top, 640, 480, m->picture[top * 640 + left]);
-                fill(m->picture, 0, top, left, 480 - top, m->picture[top * 640 + left]);
-                fill(m->picture, 640 - left, top, 640, 480 - top, m->picture[top * 640 + left]);
-            }
-            bink_close(b);
-        }
+        read_still(m, at, m->picture);
     }
     if (m->slide_step > 0)
         x1 = 20 * (m->slide_step + 2);
@@ -1354,16 +1657,25 @@ void menu_draw(Menu *m, const Hud *h, uint32_t *screen)
     int n;
 
     move_view(m);
+    if (m->el_dorado && m->home == MENU_TITLE)
+        draw_title_still(m, h);
     memcpy(screen, m->behind, sizeof(m->behind));
+    if (draw_box(m, h, screen))
+        return;
     if ((item = items_of(m, &n)) != NULL)
         draw_items(m, h, screen, item, n);
     switch (m->page) {
     case MENU_PAUSE:
-        draw_frame(h, screen, item, n, 180);
+        put_frame(screen, home_frame(m, h), 1);
         break;
     case MENU_TITLE:
-        if (m->el_dorado)
-            draw_frame(h, screen, item, 5, 240);
+        put_frame(screen, home_frame(m, h), 1);
+        if (m->el_dorado) {
+            hud_menu_text(h, screen, "Copyright (c) 2000 DreamWorks SKG", -1, 360, HUD_GREY);
+            hud_menu_text(h, screen, "Copyright (c) 2000 Revolution Software Ltd", -1, 380, HUD_GREY);
+        } else {
+            hud_menu_text(h, screen, "Copyright 2000 Revolution Software", -1, 380, HUD_GREY);
+        }
         break;
     case MENU_OPTIONS:
         hud_menu_title(h, screen, "opt_options", 80);

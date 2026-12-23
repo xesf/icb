@@ -274,7 +274,7 @@ addr	size	kind	status	name	match	src	hint
 00427b20	781	game	reversed		0041ed30	src/gfx/model.c:draw_list	
 00427e30	1306	game	skip				polygons of a type no mesh has
 00428350	839	game	reversed		0041f560	src/gfx/model.c:draw_list	
-004286a0	4396	game	todo				
+004286a0	4396	game	skip		0041f8a0		as ICB: its switch 0x5f5464 is never set
 004297d0	62	game	todo				
 00429810	601	game	skip				polygons of a type no mesh has
 00429a70	694	game	reversed			src/gfx/model.c:draw_list	type 0x1004c: both sides
@@ -1066,9 +1066,9 @@ addr	size	kind	status	name	match	src	hint
 0044b8c0	214	game	todo				
 0044b9a0	56	game	todo				
 0044b9e0	277	game	todo				
-0044bb00	12	game	todo				
+0044bb00	12	game	skip				how often to copy the title picture again
 0044bb10	104	game	reversed	options_set_box	00447f60	src/game/menu.c:draw_frame	our name
-0044bb80	791	game	todo				images\pc\title_screen.bink
+0044bb80	791	game	reversed			src/game/menu.c:draw_title_still	images\pc\title_screen.bink
 0044bea0	372	game	reversed	options_open_title	004481d0	src/game/menu.c:menu_open_title	our name; the introduction counts as seen
 0044c020	736	game	reversed	options_open_pause	00448350	src/game/menu.c:menu_open_pause	opt_spain; the same but for the items
 0044c300	346	game	reversed	thumb_make	00448630	src/game/save.c:thumb_make	Thumbnail; the same but for the items
@@ -1076,7 +1076,7 @@ addr	size	kind	status	name	match	src	hint
 0044cda0	335	game	reversed	options_draw_confirm	00449230	src/game/menu.c:draw_question	opt_exitgame; the same but for the items
 0044cef0	319	game	reversed	options_draw_overwrite	00449380	src/game/menu.c:draw_question	questttl; the same but for the items
 0044d030	1016	game	reversed	options_page_title		src/game/menu.c:title_items_ed	opt_newgame; our name; page 9; no extras: movies and credits instead
-0044d430	743	game	todo				
+0044d430	743	game	reversed		004498a0	src/game/menu.c:menu_cycle	no demo
 0044d720	107	game	todo				
 0044d790	69	game	reversed	options_sound_select	00449d60	src/game/sound.c:sound_menu	our name
 0044d7e0	69	game	reversed	options_sound_choose	00449db0	src/game/sound.c:sound_menu	our name
@@ -1108,10 +1108,10 @@ addr	size	kind	status	name	match	src	hint
 004526b0	334	game	reversed	options_page_options	00450ca0	src/game/menu.c:options_items	opt_options; our name; page 1, 11
 00452800	881	game	reversed	options_page_audio	00450df0	src/game/menu.c:draw_audio	opt_audiosettings; our name; page 2, 12
 00452b80	865	game	reversed	options_page_video	00451170	src/game/menu.c:draw_video	opt_videosettings; our name; page 3, 13; not the shadows and the frame limiter
-00452ef0	1551	game	todo				
-00453500	143	game	todo				
-00453590	1096	game	todo				
-004539e0	1334	game	todo				
+00452ef0	1551	game	reversed		004514e0	src/game/menu.c:page_places	
+00453500	143	game	reversed		00451b00	src/game/menu.c:moved	
+00453590	1096	game	reversed		00451b90	src/game/menu.c:moved	also changes the picture behind
+004539e0	1334	game	reversed		00451fb0	src/game/menu.c:opened	
 00453f20	163	game	reversed	options_darken_pause	004524f0	src/game/menu.c:open_menu	the same but for the items
 00453fd0	188	game	reversed	options_box_colour	00452650	src/game/hud.c:draw_option	the same but for the items
 00454090	329	game	reversed	options_draw_box	00452710	src/game/hud.c:draw_option	same code as ICB
@@ -1125,7 +1125,7 @@ addr	size	kind	status	name	match	src	hint
 004545f0	288	game	reversed	options_draw_letter	00452c70	src/gfx/bitmap.c:text_draw_shades	the same but for the items
 00454710	19	game	reversed	movies_all_seen	00452d90	src/game/options.c:options_complete	our name
 00454730	120	game	reversed	options_cheat_movies	00452db0	src/game/menu.c:secret_word	Movies visible; our name
-004547b0	1010	game	todo				
+004547b0	1010	game	reversed	options_keys	00452e30	src/game/menu.c:secret_word	REALDEAL, TESTBREAKDOWN; APRICOT is not done
 00454bb0	158	game	reversed	options_page_credits	00453310	src/main.c:show_film	%sgmovies\title.bik; the same but for the items
 00454c50	121	game	reversed	options_start_credits	004533c0	src/game/credits.c:credits_open	english.crd; our name
 00454cd0	36	game	reversed	stub_credits	00453440	src/game/credits.c:credits_step	our name
@@ -1507,10 +1507,10 @@ addr	size	kind	status	name	match	src	hint
 0046f5b0	71	game	named		004752b0		same code as ICB
 0046f600	84	game	todo				
 0046f660	337	game	reversed		00475350	src/gfx/raster.c:raster_texture	Invalid revtex_API id file %s API %s in file %s; version 2
-0046f7c0	205	game	todo				
+0046f7c0	205	game	reversed			src/gfx/raster.c:raster_texture	finds a texture registered before, or reads it; ours reads it each time
 0046f890	67	game	todo		~00475550		Cant open texture:palette %s:%s\n
 0046f8e0	2418	game	named		00475590		Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor; sets mega +1280 in shadow from +1279
-00470260	5704	game	todo				[STAGE_DRAW_POLY A] - Camera Prop File is out of data.  File %s schema = %d.  This engine 
+00470260	5704	game	reversed		00476450	src/game/stage.c:stage_draw	[STAGE_DRAW_POLY A] - Camera Prop File is out of data.  File %s schema = %d.  This engine ; as ICB
 004718b0	5	thunk	todo				
 004718c0	133	game	todo				
 00471950	5	thunk	todo				
@@ -1687,22 +1687,22 @@ addr	size	kind	status	name	match	src	hint
 0047d530	2269	game	reversed	draw_line_shaded	00435d70	src/gfx/raster.c:raster_line	same code as ICB
 0047de10	131	game	reversed	draw_lines_shaded_2	00436650	src/gfx/model.c:prims_draw	same code as ICB
 0047dea0	198	game	reversed	draw_lines_shaded_3	004366e0	src/gfx/model.c:prims_draw	same code as ICB
-0047df70	390	game	todo				
-0047e100	399	game	todo				
-0047e290	493	game	todo				
+0047df70	390	game	reversed		004367b0	src/gfx/model.c:prims_draw	
+0047e100	399	game	skip		00436930		as ICB
+0047e290	493	game	reversed		00436ab0	src/gfx/model.c:prims_draw	
 0047e480	554	game	todo				
-0047e6b0	674	game	todo				
-0047e960	679	game	todo				
-0047ec10	783	game	todo				
-0047ef20	848	game	todo				
-0047f270	897	game	todo				
-0047f600	256	game	todo				
-0047f700	944	game	todo				
-0047fab0	983	game	todo				
+0047e6b0	674	game	skip		00436ed0		as ICB
+0047e960	679	game	skip		00437110		as ICB
+0047ec10	783	game	reversed		00437380	src/gfx/model.c:prims_draw	also with holes, by the texture's flag
+0047ef20	848	game	skip		00437630		as ICB
+0047f270	897	game	reversed		00437940	src/gfx/raster.c:raster_clip	
+0047f600	256	game	reversed			src/gfx/raster.c:between	mixes two colours
+0047f700	944	game	reversed			src/gfx/raster.c:clip_side	
+0047fab0	983	game	reversed			src/gfx/raster.c:clip_side	
 0047fe90	763	game	reversed	CompMatrix	00481750	src/game/camera.c:camera_box_off_screen	
 00480190	55	game	todo				
 004801d0	57	game	reversed		00481a90	src/gfx/model.c:prims_draw	same code as ICB
-00480210	2660	game	todo		~00481ad0		Primitive %X length %d != TILE length %d\n
+00480210	2660	game	reversed		00481ad0	src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; as ICB; +12 of a primitive: its texture has holes
 00480c80	177	game	todo				
 00480d40	712	game	reversed		00482590	src/gfx/model.c:rab_frame	schema 8
 00481010	635	game	todo				%c%c%c%c%c%c%c%c%c%c

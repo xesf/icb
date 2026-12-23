@@ -85,12 +85,28 @@ typedef struct {
     int         arrows;        /* 0x9354d8: 0..13 */
     int         second;        /* +1155, the other way round: the other half of the controls */
     int         film;          /* +788: the movie of the first picture */
+    const uint8_t *word;       /* the page's secret word */
     int         typed, idle;   /* 0x9354dc, 0x9354e0: letters of the page's secret word, and frames since */
     const char *notice;        /* a line at the foot, for some frames */
     int         notice_left;
     int         slide, slide_step;   /* +9600, +9604 */
     int         slide_shown;         /* which one is in `picture`, + 1 */
     uint32_t    picture[640 * 480];
+    /* The box round the first page: it opens, goes to the title of the
+     * next page, and comes back. since: the clock when it began; 15 ms a
+     * step. Nothing moves while clock is 0. */
+    enum { BOX_RESTS, BOX_OPENS, BOX_LEAVES, BOX_RETURNS } box;
+    uint32_t    box_since;
+    const char *box_title;     /* a text's name */
+    /* A list's page that goes, while the next one comes. */
+    int         turning;       /* 1 on, -1 back, 0 */
+    uint32_t    turning_since;
+    int         old_first;
+    uint8_t     old_has[MENU_ROWS];
+    uint32_t    old_thumb[MENU_ROWS][THUMB_W * THUMB_H];
+    int         still;         /* El Dorado: which title picture is `behind`, + 1 */
+    uint32_t    quiet_since;   /* 0x9354c4: the last thing done, for In Cold Blood's demo */
+    uint32_t    quiet_most;    /* 0x4b79d4, in ms */
 } Menu;
 
 /* ICB 0x448350: over the picture on the screen. */
@@ -108,5 +124,7 @@ void menu_close(Menu *m);
 /* Escape: as Back, or No. */
 void menu_escape(Menu *m);
 void menu_draw(Menu *m, const Hud *h, uint32_t *screen);
+/* After "Continue": the box closes. 0 when it has; draw again until then. */
+int  menu_draw_closing(Menu *m, const Hud *h, uint32_t *screen);
 
 #endif

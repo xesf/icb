@@ -28,11 +28,29 @@ saved games, left and right go four slots back or on. A list opens at the
 game saved last.
 
 **El Dorado has no Extras page.** Its title screen has Movies and Credits
-instead, and Credits becomes Play Mission once the game was completed.
+instead. Behind it is a still picture, `images\pc\title_screen.bink` in
+`a/2dart` (a film of one picture), and behind the pages that come from it
+`title_screen_basic.bink`, which has no name on it (ED `0x44bb80`). In Cold
+Blood has a film there.
 
 **Behind the pause menu** is the picture at that moment, 80 darker on each
 colour (ICB `0x4524f0`). Its box is round (320, 180), as wide as its widest
 line and 30.
+
+**The box moves** (15 ms a step). When the game pauses, a line grows from the
+middle to both sides in 6 steps, then parts in two in 14 (ICB `0x451fb0`, ED
+`0x4539e0`). On Continue the same runs backwards. When another page is chosen,
+the box goes to where that page's title is in 7 or 8 steps, and back when the
+page is left (ICB `0x451b00` and `0x451b90`, ED `0x453500` and `0x453590`).
+Only its corners' sides are drawn.
+
+**Lists slide** (ICB `0x4514e0`, ED `0x452ef0`). When a list of saved games or
+movies turns, the new page comes in 50 points a step, and the old one leaves
+faster and faster: 50 points more each step.
+
+**In Cold Blood shows its demo** when nobody does anything on the title screen
+or its pages for 60 seconds (ICB `0x4498a0`): the film `demo.bik`. The next
+wait is half as long, down to 5 seconds, until something is pressed.
 
 **Saving is not always possible.** The item is grey unless the player's own
 logic ran in the last frame (session +0). So the game cannot be saved during
@@ -93,11 +111,20 @@ have it. What it does is in [player.md](player.md#the-joystick).
 Slideshow, Play Mission and Character Profiles are grey until the game was
 played to its end (the game script's `Z`).
 
-Two words can be typed, as in the original (ICB `0x452e30`), with less than
-20 frames between two letters: TESTBREAKDOWN on the title screen shows all
-movies, and CA5248 on the extras page opens the extras. It has three more,
-for a movie at double size, a viewer in the profiles, and two more video
-options (the shadows and the most frames a second).
+Words can be typed, as in the originals (ICB `0x452e30`, ED `0x4547b0`), with
+less than 20 frames between two letters.
+
+| Game | Page | Word | What it does |
+|---|---|---|---|
+| In Cold Blood | Title | TESTBREAKDOWN | shows all movies |
+| | Extras | CA5248 | opens the extras |
+| El Dorado | Movies | TESTBREAKDOWN | shows all movies |
+| | Title | REALDEAL | Play Mission instead of Credits, or back. Not saved |
+
+In El Dorado that word is the only way to Play Mission: finishing the game does
+not open it. We leave out a word for more video options (the shadows and the
+most frames a second; APRICOT in El Dorado), and In Cold Blood's words for a
+movie at double size and for a viewer in the profiles.
 
 ## The character on the page
 
@@ -123,6 +150,5 @@ starts red.
 
 ## Not done
 
-- The boxes that open and move, and the pages that slide.
 - How often the original moves the player on the controls page is not
   known. Here it is as often as the game, each 70 ms.

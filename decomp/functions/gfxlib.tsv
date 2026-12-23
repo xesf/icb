@@ -5,18 +5,18 @@
 # match (ED only): ICB address of the same function, ~addr = automatic guess, new = ED only
 addr	size	kind	status	name	match	src	hint
 10001000	1018	game	reversed	?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_flat	export:?DrawFlatUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z
-10001400	81	game	todo				
-10001460	170	game	todo				
-10001510	2253	game	todo	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z
-10001de0	2145	game	todo	?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
-10002650	205	game	todo				
+10001400	81	game	skip				flat textured: not used by what the games draw
+10001460	170	game	skip				flat textured: not used by what the games draw
+10001510	2253	game	skip	?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedPolygon@@YAHPBUvertex2D@@HG@Z; flat textured: not used by what the games draw
+10001de0	2145	game	skip	?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawFlatTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z; flat textured: not used by what the games draw
+10002650	205	game	reversed			src/gfx/raster.c:fill	the left side of a plain Gouraud polygon
 10002720	1846	game	reversed	?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud	export:?DrawGouraudUnTexturedPolygon@@YAHPBUvertex2D@@HG@Z; 4th lane = first corner top byte, no step
-10002e60	81	game	todo				
-10002ec0	280	game	todo				
+10002e60	81	game	reversed			src/gfx/raster.c:fill	the right side of a textured polygon
+10002ec0	280	game	reversed			src/gfx/raster.c:fill	the left side of a textured polygon
 10002fe0	2959	game	reversed	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z; part: linear texels, no tiles
-10003b70	2865	game	todo	?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z			export:?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z
+10003b70	2865	game	reversed	?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z; with holes; El Dorado, for Altivo
 100046b0	67	game	todo	?SetRenderDevice@@YAHPAURevRenderDevice@@@Z			export:?SetRenderDevice@@YAHPAURevRenderDevice@@@Z
-10004700	221	game	todo	?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z			export:?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z
+10004700	221	game	reversed	?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z		src/gfx/raster.c:raster_texture	export:?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z
 100047e0	36	game	todo	?UnregisterTexture@@YAHPAVTextureHandle@@@Z			export:?UnregisterTexture@@YAHPAVTextureHandle@@@Z
 10004810	12	game	todo	?SetTextureState@@YAHPAVTextureHandle@@@Z			export:?SetTextureState@@YAHPAVTextureHandle@@@Z
 10004820	3	game	todo	?ClearProcessorState@@YAXXZ			export:?ClearProcessorState@@YAXXZ
@@ -26,21 +26,21 @@ addr	size	kind	status	name	match	src	hint
 100049a0	232	game	todo				
 10004a88	59	game	reversed			src/gfx/raster.c:raster_flat	flat span: colour and depth, no test
 10004ac3	203	game	reversed			src/gfx/raster.c:raster_gouraud	Gouraud span: 4 MMX lanes biased 0x8000, >> 8, packed; depth word with no test
-10004b8e	1070	game	todo				
-10004fbc	252	game	todo				
-100050b8	3426	game	todo				
-10005e1a	45	game	todo				
-10005e47	328	game	todo				__MSVCRT_HEAP_SELECT
-10005f8f	93	game	todo				
-10005fec	283	game	todo				
-10006107	2014	game	todo				
-100068e5	324	game	todo				
-10006a29	86	game	todo				
-10006a7f	194	game	todo				
-10006b41	87	game	todo				
-10006b98	69	game	todo				
-10006bdd	520	game	todo				
-10006de5	2740	game	todo				
+10004b8e	1070	crt	todo				
+10004fbc	252	crt	todo				
+100050b8	3426	crt	todo				
+10005e1a	45	crt	todo				
+10005e47	328	crt	todo				__MSVCRT_HEAP_SELECT
+10005f8f	93	crt	todo				
+10005fec	283	crt	todo				
+10006107	2014	crt	todo				
+100068e5	324	crt	todo				
+10006a29	86	crt	todo				
+10006a7f	194	crt	todo				
+10006b41	87	crt	todo				
+10006b98	69	crt	todo				
+10006bdd	520	crt	todo				
+10006de5	2740	crt	todo				
 10007899	339	crt	todo				<program name unknown>
 100079ec	70	crt	todo				
 10007a32	17	crt	todo	LONG			

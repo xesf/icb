@@ -324,7 +324,8 @@ static void show_movie(void *user, const char *name, int fade, const char *credi
 /* The film behind the title menu, round and round. */
 static void title_film(void)
 {
-    if (!menu.up || menu.home != MENU_TITLE) {
+    /* El Dorado has a picture there instead (menu.c). */
+    if (!menu.up || menu.home != MENU_TITLE || game.el_dorado) {
         if (title.bink)
             cinema_close(&title);
         return;
@@ -397,6 +398,14 @@ static int menu_frame(void)
     case MENU_CREDITS:   /* 0x453310, over the title's film */
         show_film("title", 0, "english.crd", 0, 1);
         return 1;
+    case MENU_CONTINUE:
+        menu.box_since = menu.clock = platform_ticks(window);
+        while (platform_pump_events(window) && menu_draw_closing(&menu, &hud, screen)) {
+            platform_blit_rgba(window, (const uint8_t *)screen);
+            platform_delay(5);
+            menu.clock = platform_ticks(window);
+        }
+        break;
     default:
         break;
     }
@@ -548,6 +557,7 @@ int main(int argc, char **argv)
         } else if (pause_hit(p) && !game.over.up) {
             mixer_pause(&mixer, 1);
             menu_open_pause(&menu, &hud, &game, &s, &script, screen);
+            menu.clock = menu.box_since = now;
         }
         if (own_key(p, PKEY_P))
             mixer_pause(&mixer, paused = !paused);

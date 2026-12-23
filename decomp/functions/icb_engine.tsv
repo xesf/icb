@@ -261,7 +261,7 @@ addr	size	kind	status	name	match	src	hint
 0041ed30	768	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0c
 0041f030	1325	game	skip				polygons of type 0x09, which no mesh has
 0041f560	826	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0d
-0041f8a0	4537	game	todo				
+0041f8a0	4537	game	skip				a character's box in flat quads, for debugging: its switch 0x922338 is never set
 00420a60	62	game	todo				
 00420aa0	555	game	reversed			src/gfx/model.c:model_shadow	emits the shadow's flat triangles (code 0x22, mode 0xE1000140: subtract), both faces
 00420cd0	92	game	reversed	_event_list_IsEventInList		src/game/events.c:list_find	
@@ -936,19 +936,19 @@ addr	size	kind	status	name	match	src	hint
 00435d70	2269	game	reversed	draw_line_shaded		src/gfx/raster.c:raster_line	our name
 00436650	131	game	reversed	draw_lines_shaded_2		src/gfx/model.c:prims_draw	our name
 004366e0	198	game	reversed	draw_lines_shaded_3		src/gfx/model.c:prims_draw	our name
-004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done
-00436930	384	game	todo				
-00436ab0	493	game	named				G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipping (0x437940) not done
+004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done; now clipped
+00436930	384	game	skip				flat quad 0x28: only 0x41f8a0 makes it
+00436ab0	493	game	reversed			src/gfx/model.c:prims_draw	G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipping (0x437940) not done; now clipped
 00436ca0	554	game	reversed			src/gfx/model.c:prims_draw	G4 quad: corners 0,1,3,2 fanned into triangles, each culled (0x435280), to DrawGouraudUnTexturedPolygon; clipping (0x437940) not done
-00436ed0	567	game	todo				
-00437110	609	game	todo				
-00437380	683	game	reversed			src/gfx/model.c:add_prim	GT3 to gfxlib vertices
-00437630	782	game	todo				
-00437940	713	game	todo				
-00437c10	101	game	todo				
-00437c80	584	game	todo				
-00437ed0	619	game	todo				
-00438140	610	game	todo				
+00436ed0	567	game	skip				flat textured 0x24: only polygon types no mesh has, and the viewer unlit
+00437110	609	game	skip				0x2c: nothing makes it
+00437380	683	game	reversed			src/gfx/model.c:prims_draw	GT3 to gfxlib vertices; now clipped
+00437630	782	game	skip				0x3c: nothing makes it
+00437940	713	game	reversed			src/gfx/raster.c:raster_clip	a triangle cut to the screen
+00437c10	101	game	reversed			src/gfx/raster.c:between	
+00437c80	584	game	reversed			src/gfx/raster.c:clip_side	
+00437ed0	619	game	reversed			src/gfx/raster.c:clip_side	
+00438140	610	game	reversed			src/gfx/raster.c:clip_side	
 004383b0	58	game	todo				
 004383f0	58	game	todo				
 00438430	74	game	todo				
@@ -1230,7 +1230,7 @@ addr	size	kind	status	name	match	src	hint
 00446630	58	game	todo				
 00446670	11	game	reversed	game_over_death_lines_reset		src/game/mission.c:death_line	our name
 00446680	919	game	reversed	controls_acts		src/game/menu.c:acts_icb	crouched; our name
-00446a20	23	game	todo				
+00446a20	23	game	reversed			src/game/menu.c:menu_cycle	60 seconds again until the demo
 00446a40	79	game	reversed	options_colours_init		src/game/hud.c:draw_option	our name
 00446a90	48	game	reversed	save_index_name		src/game/save.c:save_path	saves\ICBgame0%d.index
 00446ac0	48	game	reversed	save_thumb_name		src/game/save.c:save_path	saves\ICBgame0%d.thumb
@@ -1247,22 +1247,22 @@ addr	size	kind	status	name	match	src	hint
 00447a60	54	game	todo				
 00447aa0	68	game	reversed	game_over_death_line		src/game/mission.c:death_line	no live player - must stop; our name
 00447af0	736	game	reversed	game_over_open		src/game/mission.c:game_over_open	our name
-00447dd0	220	game	todo				
+00447dd0	220	game	reversed			src/game/menu.c:menu_cycle	a cycle of the pause menu
 00447eb0	8	game	todo				
 00447ec0	151	game	reversed	game_over_cycle		src/game/mission.c:game_over_cycle	our name
-00447f60	79	game	reversed	options_set_box		src/game/menu.c:draw_frame	
+00447f60	79	game	reversed	options_set_box		src/game/menu.c:frame_of	
 00447fb0	498	game	reversed	options_open_title		src/game/menu.c:menu_open_title	%sgmovies\title.bik; our name
 004481b0	21	game	todo				opt_newgame
 004481d0	376	game	todo				
 00448350	724	game	reversed	options_open_pause		src/game/menu.c:menu_open_pause	opt_investigatemine
 00448630	355	game	reversed	thumb_make		src/game/save.c:thumb_make	Thumbnail
 004487a0	331	game	named	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not
-004488f0	2368	game	named	options_draw_pause		src/game/menu.c:menu_draw	opt_continue; the options pages are not done
+004488f0	2368	game	reversed	options_draw_pause		src/game/menu.c:menu_draw	opt_continue; the options pages are not done
 00449230	335	game	reversed	options_draw_confirm		src/game/menu.c:draw_question	opt_exitgame
 00449380	319	game	reversed	options_draw_overwrite		src/game/menu.c:draw_question	questttl
-004494c0	988	game	named	options_draw_title		src/game/menu.c:menu_draw	opt_newgame; the options and extras are not done
-004498a0	1125	game	todo				demo
-00449d10	70	game	todo				
+004494c0	988	game	reversed	options_draw_title		src/game/menu.c:menu_draw	opt_newgame; the options and extras are not done
+004498a0	1125	game	reversed			src/game/menu.c:menu_cycle	demo; a cycle of the title screen; the demo when nobody is there
+00449d10	70	game	reversed			src/main.c:menu_frame	game over, pause or title
 00449d60	69	game	reversed	options_sound_select		src/game/sound.c:sound_menu	our name
 00449db0	69	game	reversed	options_sound_choose		src/game/sound.c:sound_menu	our name
 00449e00	488	game	reversed	options_load_sounds		src/game/sound.c:sound_menu	%sg\samples.clu; our name
@@ -1299,10 +1299,10 @@ addr	size	kind	status	name	match	src	hint
 00450ca0	334	game	reversed	options_page_options		src/game/menu.c:options_items	opt_options; our name; page 1, 11
 00450df0	881	game	reversed	options_page_audio		src/game/menu.c:draw_audio	opt_audiosettings; our name; page 2, 12
 00451170	865	game	reversed	options_page_video		src/game/menu.c:draw_video	opt_videosettings; our name; page 3, 13; not the shadows and the frame limiter
-004514e0	1558	game	todo				
-00451b00	143	game	named	options_move_box			from a list to a title
-00451b90	1048	game	todo				
-00451fb0	1334	game	named	options_open_box			the pause box grows and shrinks
+004514e0	1558	game	reversed			src/game/menu.c:page_places	the two pages of a list, one coming and one going
+00451b00	143	game	reversed	options_move_box		src/game/menu.c:moved	from a list to a title
+00451b90	1048	game	reversed			src/game/menu.c:moved	a step of the box on its way
+00451fb0	1334	game	reversed	options_open_box		src/game/menu.c:opened	the pause box grows and shrinks
 004524f0	163	game	reversed	options_darken_pause		src/game/menu.c:open_menu	80 off each colour
 004525a0	165	game	reversed	options_darken		src/game/hud.c:draw_game_over	our name: takes 255 off blue and green and 50 off red
 00452650	188	game	reversed	options_box_colour		src/game/hud.c:draw_option	our name
