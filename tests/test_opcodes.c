@@ -255,6 +255,41 @@ static void gestures(void)
     CHECK(guard.held_set[0] == '\0');
 }
 
+/* What playing El Dorado's first mission found (walks/ed_m01_spain.walk). */
+static void el_dorados_town(void)
+{
+    ScriptValue r = 0;
+
+    g.el_dorado = 1;
+    opcodes_build(table, ed_opnames, ED_OPCODE_COUNT);
+    /* A change of player: both choose their logic again. */
+    logic[G].context_request = logic[P].context_request = 0;
+    s.player.latch_interact = 1;
+    s.player_id = P;
+    call("fn_set_as_player", P, &r, (ScriptValue)"guard", 0, 0, 0);
+    CHECK(s.player_id == G && logic[G].context_request && logic[P].context_request);
+    CHECK(s.player.latch_interact == 0 && s.player.state == PLAYER_STOOD);
+    s.player_id = P;
+    /* Who creeps is seen to be crouching. */
+    guard.vox.ed = 1;
+    guard.weapon = 1;
+    call("fn_is_an_object_crouching", P, &r, (ScriptValue)"guard", 0, 0, 0);
+    CHECK(r == 1);
+    guard.weapon = 0;
+    call("fn_is_an_object_crouching", P, &r, (ScriptValue)"guard", 0, 0, 0);
+    CHECK(r == 0);
+    /* Another session, without a door to arrive by. */
+    CHECK(call("fn_change_session", P, &r, (ScriptValue)"Docks", 0, 0, 0) == SCRIPT_FN_PAUSE);
+    CHECK(g.change_session && strcmp(g.next_session, "docks") == 0 && !g.arrived);
+    g.change_session = 0;
+    /* A conveyor is stopped by the corner it starts at. */
+    s.conveyor[0].used = 1, s.conveyor[0].x0 = 1844, s.conveyor[0].y = 240, s.conveyor[0].z0 = 2646;
+    call("fn_stop_conveyor", P, &r, 1844, 240, 0, 0);
+    CHECK(s.conveyor[0].used);
+    call("fn_stop_conveyor", P, &r, 1844, 2646, 0, 0);
+    CHECK(!s.conveyor[0].used);
+}
+
 int main(void)
 {
     setup();
@@ -263,5 +298,6 @@ int main(void)
     the_player();
     following();
     gestures();
+    el_dorados_town();
     return failures != 0;
 }

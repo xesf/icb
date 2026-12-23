@@ -2340,8 +2340,8 @@ static int fn_register_conveyor(void *ctx, ScriptValue *result, ScriptValue *par
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x4313a0 (thunk 0x42be80): op 269, fn_stop_conveyor(x0, y), our
- * name: the conveyor that starts at x0 at height y. */
+/* ICB 0x4313a0 (thunk 0x42be80): op 269, fn_stop_conveyor(x0, z0), our
+ * name: the conveyor that starts at that corner. */
 static int fn_stop_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     Session *s = ctx;
@@ -2350,7 +2350,7 @@ static int fn_stop_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
     (void)result;
     for (i = 0; i < 10; i++)
         if (s->conveyor[i].used == 1 && (float)(int32_t)params[0] == s->conveyor[i].x0 &&
-            (float)(int32_t)params[1] == s->conveyor[i].y) {
+            (float)(int32_t)params[1] == s->conveyor[i].z0) {
             s->conveyor[i].used = 0;
             return SCRIPT_FN_CONTINUE;
         }
