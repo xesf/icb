@@ -50,7 +50,7 @@ Once she has caught up, she decides each cycle (state 7):
   then stops through `walk_to_stand` (state 3).
 - **Trouble.** If she is on screen, within the far distance and at the
   player's height, and either the player is in trouble (+23930, op 354)
-  or she sees the player armed, she goes to fight (state 6).
+  or she sees the player armed, she goes to fight (state 6, below).
 
 ## Script calls
 
@@ -71,14 +71,46 @@ Only `fn_start_chi_following`, `fn_stop_chi_following`,
 `fn_simple_chi` and `fn_send_chi_to_named_object` are names from the
 executable; the other names are ours.
 
-## Not reversed yet
+## Fighting
 
-- **Fighting** (states 4, 5, 6 and 11 to 13). She picks a target, aims
-  and shoots, with a gunshot sound, a muzzle light and a "gunshot"
-  event. Here she stands instead.
-- **A failed interaction.** When an object has no `chi` or `interact`
-  script, the original leaves her "interacting", so she would run her
-  own script on the object's variables. The reimplementation clears it.
+She fights when the player is armed in her sight, or in trouble. "In
+trouble" (+23930) is set by her script, through op 354, when she hears a
+shot.
+
+| State | What she does |
+|---:|---|
+| 6 | Waits (+23929: 3 cycles, or none if the player was in trouble), then takes her gun and picks a target. |
+| 4 | Plays `pull_out_weapon` or `stand_and_shoot`, then goes to 11. |
+| 11 | Decides, below, after a wait. |
+| 13 | Turns to the target, 3 times as fast. |
+| 5 | Turns to face anywhere, 2 times as fast. |
+| 12 | Plays `pull_out_weapon` backwards, puts the gun away and follows again (state 7). |
+
+**Her target** (+23924, 0x40eef0) is the first evil character of the
+session's list that is alive, in view and seen by her.
+
+**In state 11** she puts the gun away (0x40efd0) in any of these cases:
+
+- The player has gone on to another floor or through a door.
+- The player is not in trouble, holds no gun and she sees them.
+- She is out of view.
+- She does not see the player, though she faces them (within 0.2 of a
+  turn): something is between them.
+
+Otherwise, when the wait is over:
+
+- **A target, and the player in trouble:** she shoots if she faces the
+  target, else she turns to it. Every shot hits: the target's `gun_shot`
+  script runs. She then waits 1 to 10 cycles.
+- **A target, but no trouble:** she turns to it and only aims.
+- **No target:** she picks one, or looks about when there is none, and
+  the player is no longer in trouble. She then waits 6 to 15 cycles.
+
+## A failed interaction
+
+When an object has no `chi` or `interact` script, the original leaves
+her "interacting", so she would run her own script on the object's
+variables. The reimplementation clears it.
 
 ## El Dorado's sidekick
 

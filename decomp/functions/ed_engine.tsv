@@ -111,18 +111,18 @@ addr	size	kind	status	name	match	src	hint
 0040d280	146	game	reversed	fn_is_current_location	~0040e800	src/game/opcodes.c:fn_is_current_location	no live player - must stop; op 316
 0040d320	47	game	reversed	_game_session_fn_release_manual_camera	0040e8a0	src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
 0040d350	274	game	todo				
-0040d470	24	game	todo	op_fn_chi	~0040ea10		optable[110]@4b3e88
-0040d490	24	game	todo	op_fn_start_chi_following	~0040ea30		optable[149]@4b3e88
-0040d4b0	24	game	todo	op_fn_add_interaction_to_chi_history	~0040ea50		optable[150]@4b3e88
-0040d4d0	24	game	todo	op_fn_get_chi_mode	~0040ea70		optable[155]@4b3e88
-0040d4f0	24	game	todo	op_fn_is_chi_following	~0040ea90		optable[170]@4b3e88
-0040d510	24	game	todo	op_fn_wait_for_chi	~0040eab0		optable[171]@4b3e88
-0040d530	24	game	todo	op_fn_add_to_chi_history	~0040ead0		optable[172]@4b3e88
-0040d550	24	game	todo	op_fn_chi_catch_up	~0040eaf0		optable[177]@4b3e88
-0040d570	24	game	todo	op_fn_stop_chi_following	~0040eb10		optable[188]@4b3e88
-0040d590	24	game	todo	op_fn_register_chi	~0040eb30		optable[204]@4b3e88
-0040d5b0	24	game	todo	op_fn_send_chi_to_named_object	~0040eb50		optable[231]@4b3e88
-0040d5d0	24	game	todo	op_fn_set_chi_distances	~0040eb90		optable[289]@4b3e88
+0040d470	24	game	reversed	op_fn_chi	~0040ea10	src/game/opcodes.c:fn_chi	optable[110]@4b3e88
+0040d490	24	game	reversed	op_fn_start_chi_following	~0040ea30	src/game/opcodes.c:fn_start_chi_following	optable[149]@4b3e88
+0040d4b0	24	game	reversed	op_fn_add_interaction_to_chi_history	~0040ea50	src/game/opcodes.c:fn_add_interaction_to_chi_history	optable[150]@4b3e88
+0040d4d0	24	game	reversed	op_fn_get_chi_mode	~0040ea70	src/game/opcodes.c:fn_get_chi_mode	optable[155]@4b3e88
+0040d4f0	24	game	reversed	op_fn_is_chi_following	~0040ea90	src/game/opcodes.c:fn_is_chi_following	optable[170]@4b3e88
+0040d510	24	game	reversed	op_fn_wait_for_chi	~0040eab0	src/game/opcodes.c:fn_wait_for_chi	optable[171]@4b3e88
+0040d530	24	game	reversed	op_fn_add_to_chi_history	~0040ead0	src/game/opcodes.c:fn_add_to_chi_history	optable[172]@4b3e88
+0040d550	24	game	reversed	op_fn_chi_catch_up	~0040eaf0	src/game/opcodes.c:fn_chi_catch_up	optable[177]@4b3e88
+0040d570	24	game	reversed	op_fn_stop_chi_following	~0040eb10	src/game/opcodes.c:fn_stop_chi_following	optable[188]@4b3e88
+0040d590	24	game	reversed	op_fn_register_chi	~0040eb30	src/game/opcodes.c:fn_register_chi	optable[204]@4b3e88
+0040d5b0	24	game	reversed	op_fn_send_chi_to_named_object	~0040eb50	src/game/opcodes.c:fn_send_chi_to_named_object	optable[231]@4b3e88
+0040d5d0	24	game	reversed	op_fn_set_chi_distances	~0040eb90	src/game/opcodes.c:fn_set_chi_distances	optable[289]@4b3e88
 0040d5f0	85	game	reversed	fn_start_chi_following	0040ebd0	src/game/opcodes.c:fn_start_chi_following	-+fn_start_chi_following - history=%d +-
 0040d650	53	game	reversed	fn_stop_chi_following	0040ec30	src/game/opcodes.c:fn_stop_chi_following	-+fn_stop_chi_following
 0040d690	131	game	reversed	fn_add_interaction_to_chi_history	0040ec60	src/game/opcodes.c:fn_add_interaction_to_chi_history	-> [%s] %d
@@ -326,27 +326,27 @@ addr	size	kind	status	name	match	src	hint
 0042d5d0	58	game	reversed	_floor_world_Level_below	004224f0	src/game/world.c:floors_level_below	
 0042d610	249	game	reversed	_floor_world_Return_floor_level_at	00422530	src/game/sight.c:floor_level_at	
 0042d710	24	game	reversed	op_fn_set_last_frame_generic_anim	~00422650	src/game/opcodes.c:fn_set_last_frame_generic_anim	optable[58]@4b3e88; op 58
-0042d730	24	game	todo	op_fn_play_custom_anim	~00422670		optable[63]@4b3e88
+0042d730	24	game	reversed	op_fn_play_custom_anim	~00422670	src/game/opcodes.c:fn_play_custom_anim	optable[63]@4b3e88
 0042d750	24	game	reversed	op_fn_easy_play_generic_anim	00422690	src/game/animate.c:animate_easy_play_generic_anim	optable[61]@4b3e88
 0042d770	24	game	reversed	op_fn_easy_play_custom_anim	~004226b0	src/game/opcodes.c:fn_easy_play_custom_anim	optable[76]@4b3e88; op 76
 0042d790	24	game	reversed	op_fn_snap_face_object	~004226d0	src/game/opcodes.c:fn_snap_face_object	optable[77]@4b3e88; op 77
-0042d7b0	24	game	todo	op_fn_face_coord	~004226f0		optable[14]@4b3e88
-0042d7d0	24	game	todo	op_fn_face_object	~00422710		optable[15]@4b3e88
+0042d7b0	24	game	reversed	op_fn_face_coord	~004226f0	src/game/opcodes.c:fn_face_coord	optable[14]@4b3e88
+0042d7d0	24	game	reversed	op_fn_face_object	~00422710	src/game/opcodes.c:fn_face_object	optable[15]@4b3e88
 0042d7f0	24	game	reversed	op_fn_set_first_frame_custom_anim	00422730	src/game/animate.c:animate_set_first_frame_custom_anim	optable[90]@4b3e88
-0042d810	24	game	todo	op_fn_set_last_frame_custom_anim	~00422750		optable[91]@4b3e88
-0042d830	24	game	todo	op_fn_play_generic_anim	~00422790		optable[16]@4b3e88
+0042d810	24	game	reversed	op_fn_set_last_frame_custom_anim	~00422750	src/game/opcodes.c:fn_set_last_frame_custom_anim	optable[91]@4b3e88
+0042d830	24	game	reversed	op_fn_play_generic_anim	~00422790	src/game/opcodes.c:fn_play_generic_anim	optable[16]@4b3e88
 0042d850	24	game	reversed	op_fn_reverse_generic_anim	~004227b0	src/game/opcodes.c:fn_reverse_generic_anim	optable[141]@4b3e88; op 141
 0042d870	24	game	reversed	op_fn_apply_anim_y	~004227d0	src/game/opcodes.c:fn_apply_anim_y	optable[162]@4b3e88; op 162
 0042d890	24	game	reversed	op_fn_set_first_frame_generic_anim	~004227f0	src/game/opcodes.c:fn_set_first_frame_generic_anim	optable[166]@4b3e88; op 166
 0042d8b0	24	game	reversed	op_fn_easy_play_generic_anim_with_pan	~00422810	src/game/opcodes.c:fn_easy_play_generic_anim_with_pan	optable[167]@4b3e88; op 167
-0042d8d0	24	game	todo	op_fn_face_object_speed	~00422830		optable[194]@4b3e88
+0042d8d0	24	game	reversed	op_fn_face_object_speed	~00422830	src/game/opcodes.c:fn_face_object_speed	optable[194]@4b3e88
 0042d8f0	24	game	reversed	op_fn_face_nico_or_away		src/game/animate.c:animate_face_nico	optable[202]@4b3e88
 0042d910	24	game	reversed	op_fn_add_y	00422870	src/game/opcodes.c:fn_add_y	optable[205]@4b3e88
-0042d930	24	game	todo	op_fn_reverse_custom_anim	~00422890		optable[208]@4b3e88
+0042d930	24	game	reversed	op_fn_reverse_custom_anim	~00422890	src/game/opcodes.c:fn_reverse_custom_anim	optable[208]@4b3e88
 0042d950	24	game	reversed	op_fn_face_coord_speed	~004228b0	src/game/opcodes.c:fn_face_coord_speed	optable[229]@4b3e88; op 229
-0042d970	24	game	todo	op_fn_easy_play_custom_anim_with_pan	~004228d0		optable[252]@4b3e88
+0042d970	24	game	reversed	op_fn_easy_play_custom_anim_with_pan	~004228d0	src/game/opcodes.c:fn_easy_play_custom_anim_with_pan	optable[252]@4b3e88
 0042d990	24	game	reversed	op_fn_load_custom_anim	0042bba0	src/game/animate.c:animate_load_custom_anim	optable[271]@4b3e88
-0042d9b0	24	game	todo	op_fn_sync_with_object	~00422910		optable[299]@4b3e88
+0042d9b0	24	game	reversed	op_fn_sync_with_object	~00422910	src/game/opcodes.c:fn_sync_with_object	optable[299]@4b3e88
 0042d9d0	24	game	reversed	op_fn_face_exactly	~00422930	src/game/opcodes.c:fn_face_exactly	optable[329]@4b3e88; op 329
 0042d9f0	24	game	reversed	op_fn_preload_generic_anim	~00422950	src/game/opcodes.c:fn_preload_generic_anim	optable[345]@4b3e88; op 345
 0042da10	24	game	reversed	op_fn_preload_custom_anim	~00422970	src/game/opcodes.c:fn_preload_custom_anim	optable[346]@4b3e88; op 346
@@ -481,17 +481,17 @@ addr	size	kind	status	name	match	src	hint
 00432ee0	24	game	reversed	op_fn_fade	004272e0	src/game/opcodes.c:fn_fade	optable[243]@4b3e88
 00432f00	581	game	reversed	fn_screen_bars	00427300	src/game/fade.c:bars_cycle	op 234
 00433150	330	game	reversed	fn_fade		src/game/fade.c:fade_cycle	
-004332a0	24	game	todo	op_fn_reset_icon_list	~00427740		optable[182]@4b3e88
-004332c0	24	game	todo	op_fn_add_icon_to_icon_list	~00427760		optable[97]@4b3e88
-004332e0	24	game	todo	op_fn_remove_icon_from_icon_list	~00427780		optable[98]@4b3e88
+004332a0	24	game	reversed	op_fn_reset_icon_list	~00427740	src/game/opcodes.c:fn_reset_icon_list	optable[182]@4b3e88
+004332c0	24	game	reversed	op_fn_add_icon_to_icon_list	~00427760	src/game/opcodes.c:fn_add_icon_to_icon_list	optable[97]@4b3e88
+004332e0	24	game	reversed	op_fn_remove_icon_from_icon_list	~00427780	src/game/opcodes.c:fn_remove_icon_from_icon_list	optable[98]@4b3e88
 00433300	24	game	reversed	op_fn_interact_choose	004277a0	src/game/opcodes.c:fn_interact_choose	optable[184]@4b3e88
-00433320	24	game	todo	op_fn_destroy_icon_list	~004277c0		optable[100]@4b3e88
+00433320	24	game	reversed	op_fn_destroy_icon_list	~004277c0	src/game/opcodes.c:fn_destroy_icon_list	optable[100]@4b3e88
 00433340	24	game	reversed	op_fn_chose_icon	004276e0	src/game/opcodes.c:fn_chose_icon	optable[55]@4b3e88
 00433360	24	game	reversed	op_fn_is_icon_chosen		src/game/opcodes.c:fn_is_icon_chosen	optable[57]@4b3e88
 00433380	24	game	reversed	op_fn_forget_icon_choice		src/game/opcodes.c:fn_forget_icon_choice	optable[56]@4b3e88
-004333a0	24	game	todo	op_fn_is_carrying_in_list			optable[43]@4b3e88
-004333c0	24	game	todo	op_fn_carrying_how_many_in_list			optable[140]@4b3e88
-004333e0	24	game	todo	op_fn_add_item_to_list			optable[41]@4b3e88
+004333a0	24	game	reversed	op_fn_is_carrying_in_list		src/game/opcodes.c:fn_is_carrying_in_list	optable[43]@4b3e88
+004333c0	24	game	reversed	op_fn_carrying_how_many_in_list		src/game/opcodes.c:fn_carrying_how_many_in_list	optable[140]@4b3e88
+004333e0	24	game	reversed	op_fn_add_item_to_list		src/game/opcodes.c:fn_add_item_to_list	optable[41]@4b3e88
 00433400	24	game	reversed	op_fn_remove_item_from_list			optable[42]@4b3e88
 00433420	24	game	reversed	op_fn_close_icon_menu		src/game/opcodes.c:fn_close_icon_menu	optable[344]@4b3e88
 00433440	40	game	reversed	fn_is_carrying_in_list		src/game/opcodes.c:fn_is_carrying_in_list	op 43, our name
@@ -535,7 +535,7 @@ addr	size	kind	status	name	match	src	hint
 00434650	24	game	reversed	op_fn_play_movie	00428d80	src/game/opcodes.c:fn_play_movie	optable[217]@4b3e88; our name
 00434670	102	game	reversed	fn_play_movie	00428da0	src/game/opcodes.c:fn_play_movie	op 217, our name
 004346e0	716	game	named	register_movie	00428e10	src/game/opcodes.c:fn_play_movie	Movie stream name must not exceed 8 characters in length!!!; our name
-004349b0	24	game	todo	op_fn_do_nothing	~0042b540		optable[209]@4b3e88; ops 209, 255, 326
+004349b0	24	game	reversed	op_fn_do_nothing	~0042b540	src/game/opcodes.c:fn_do_nothing	optable[209]@4b3e88; ops 209, 255, 326
 004349d0	24	game	reversed	op_fn_object_sfx	0042a480	src/game/opcodes.c:fn_object_sfx	optable[164]@4b3e88
 004349f0	24	game	reversed	op_fn_stop_object_sfx	0042a4a0	src/game/opcodes.c:fn_stop_object_sfx	optable[165]@4b3e88
 00434a10	24	game	reversed	op_fn_sfx_at_point	0042a4c0	src/game/opcodes.c:fn_sfx_at_point	optable[206]@4b3e88
@@ -573,9 +573,9 @@ addr	size	kind	status	name	match	src	hint
 00435490	107	game	reversed	fn_set_footstep_weight	0042b110	src/game/opcodes.c:fn_set_footstep_weight	Cant set footstep weight for non-mega %s\n
 00435500	130	game	reversed	fn_set_special_footsteps	0042b180	src/game/opcodes.c:fn_set_special_footsteps	Cant set special footsteps for non-mega %s\n
 00435590	1141	game	reversed	footstep_cycle	0042b210	src/game/footstep.c:footstep_cycle	engine finds anim [%s] '%s' %X missing for object [%s]; tulio and miguel step on frame 2 of walk and run
-00435a10	24	game	todo	op_fn_get_found_object	~0042ba20		optable[321]@4b3e88
-00435a30	24	game	todo	op_fn_load_custom_anim	~0042bba0		optable[320]@4b3e88; op 320
-00435a50	24	game	todo	op_fn_set_weapon			optable[0]@4b3e88
+00435a10	24	game	reversed	op_fn_get_found_object	~0042ba20	src/game/opcodes.c:fn_get_found_object	optable[321]@4b3e88
+00435a30	24	game	reversed	op_fn_load_custom_anim	~0042bba0	src/game/opcodes.c:fn_load_custom_anim	optable[320]@4b3e88; op 320
+00435a50	24	game	reversed	op_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	optable[0]@4b3e88
 00435a70	24	game	reversed	op_fn_set_voxel_image_path	0042b520	src/game/opcodes.c:fn_set_voxel_image_path	optable[7]@4b3e88
 00435a90	24	game	reversed	op_fn_create_mega	0042b560	src/game/opcodes.c:fn_create_mega	optable[4]@4b3e88
 00435ab0	24	game	reversed	op_fn_init_from_nico_file	0042b5c0	src/game/opcodes.c:fn_init_from_nico_file	optable[8]@4b3e88
@@ -592,7 +592,7 @@ addr	size	kind	status	name	match	src	hint
 00435c10	24	game	reversed	op_fn_are_we_on_this_floor	~0042b740	src/game/opcodes.c:fn_are_we_on_this_floor	optable[66]@4b3e88; op 66
 00435c30	24	game	reversed	op_fn_is_object_on_our_floor	0042b760	src/game/opcodes.c:fn_is_object_on_our_floor	optable[67]@4b3e88
 00435c50	24	game	reversed	op_fn_is_object_on_screen	0042b780	src/game/opcodes.c:fn_is_object_on_screen	optable[68]@4b3e88
-00435c70	24	game	todo	op_fn_set_custom	~0042b7e0		optable[69]@4b3e88
+00435c70	24	game	reversed	op_fn_set_custom	~0042b7e0	src/game/opcodes.c:fn_set_custom	optable[69]@4b3e88
 00435c90	24	game	reversed	op_fn_print	0042b800	src/game/opcodes.c:fn_print	optable[70]@4b3e88
 00435cb0	24	game	reversed	op_fn_message_var	~0042b820	src/game/opcodes.c:fn_do_nothing	optable[130]@4b3e88; op 130
 00435cd0	24	game	reversed	op_fn_is_object_near	0042b860	src/game/opcodes.c:fn_is_object_near	optable[75]@4b3e88
@@ -603,12 +603,12 @@ addr	size	kind	status	name	match	src	hint
 00435d70	24	game	reversed	op_fn_teleport_y_to_id	~0042b900	src/game/opcodes.c:fn_teleport_y_to_id	optable[84]@4b3e88
 00435d90	24	game	reversed	op_fn_call_socket_id	0042b920	src/game/opcodes.c:fn_call_socket_id	optable[85]@4b3e88
 00435db0	24	game	reversed	op_fn_set_watch	0042b9c0	src/game/opcodes.c:fn_set_watch	optable[87]@4b3e88
-00435dd0	24	game	todo	op_fn_three_sixty_interact	~0042b9e0		optable[93]@4b3e88
+00435dd0	24	game	reversed	op_fn_three_sixty_interact	~0042b9e0	src/game/opcodes.c:fn_three_sixty_interact	optable[93]@4b3e88
 00435df0	24	game	reversed	op_fn_random	0042ba40	src/game/opcodes.c:fn_random	optable[102]@4b3e88
 00435e10	24	game	reversed	op_fn_change_session	~0042ba60	src/game/opcodes.c:fn_change_session	optable[103]@4b3e88; op 103
 00435e30	24	game	reversed	op_fn_is_object_on_this_floor	0042bac0	src/game/opcodes.c:fn_is_object_on_this_floor	optable[119]@4b3e88
 00435e50	24	game	reversed	op_fn_get_objects_lvar_value	0042bae0	src/game/opcodes.c:fn_get_objects_lvar_value	optable[120]@4b3e88
-00435e70	24	game	todo	op_fn_set_objects_lvar_value	~0042bb00		optable[122]@4b3e88
+00435e70	24	game	reversed	op_fn_set_objects_lvar_value	~0042bb00	src/game/opcodes.c:fn_set_objects_lvar_value	optable[122]@4b3e88
 00435e90	24	game	reversed	op_fn_no_logic	0042bb60	src/game/opcodes.c:fn_no_logic	optable[131]@4b3e88
 00435eb0	24	game	reversed	op_fn_snap_to_nico_y	~0042bc00	src/game/opcodes.c:fn_snap_to_nico_y	optable[151]@4b3e88; op 151
 00435ed0	24	game	reversed	op_fn_set_interacting	~0042bc40	src/game/opcodes.c:fn_set_interacting	optable[156]@4b3e88; op 156
@@ -623,34 +623,34 @@ addr	size	kind	status	name	match	src	hint
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	reversed	op_fn_end_mission	0042bdc0	src/game/opcodes.c:fn_end_mission	optable[186]@4b3e88; our name
 00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
-00436050	24	game	todo	op_fn_is_crouching	~0042be00		optable[190]@4b3e88
-00436070	24	game	todo	op_fn_am_i_player	~0042be40		optable[197]@4b3e88
-00436090	24	game	todo	op_fn_register_conveyor	~0042be60		optable[199]@4b3e88; op 199
-004360b0	24	game	todo	op_fn_stop_conveyor	~0042be80		optable[200]@4b3e88; op 200
-004360d0	24	game	todo	op_fn_register_stairway	~0042bea0		optable[207]@4b3e88
+00436050	24	game	reversed	op_fn_is_crouching	~0042be00	src/game/opcodes.c:fn_is_crouching	optable[190]@4b3e88
+00436070	24	game	reversed	op_fn_am_i_player	~0042be40	src/game/opcodes.c:fn_am_i_player	optable[197]@4b3e88
+00436090	24	game	reversed	op_fn_register_conveyor	~0042be60	src/game/opcodes.c:fn_register_conveyor	optable[199]@4b3e88; op 199
+004360b0	24	game	reversed	op_fn_stop_conveyor	~0042be80	src/game/opcodes.c:fn_stop_conveyor	optable[200]@4b3e88; op 200
+004360d0	24	game	reversed	op_fn_register_stairway	~0042bea0	src/game/opcodes.c:fn_register_stairway	optable[207]@4b3e88
 004360f0	24	game	reversed	op_fn_set_object_type	~0042bec0	src/game/opcodes.c:fn_set_object_type	optable[215]@4b3e88; op 215
-00436110	24	game	todo	op_fn_register_ladder	~0042bee0		optable[216]@4b3e88
+00436110	24	game	reversed	op_fn_register_ladder	~0042bee0	src/game/opcodes.c:fn_register_ladder	optable[216]@4b3e88
 00436130	24	game	reversed	op_fn_get_persons_weapon	00441060	src/game/opcodes.c:fn_get_persons_weapon	optable[218]@4b3e88
 00436150	24	game	reversed	op_fn_snap_to_height	~0042bf20	src/game/opcodes.c:fn_snap_to_height	optable[219]@4b3e88
 00436170	24	game	reversed	op_fn_set_player_pose	~0042bf80	src/game/opcodes.c:fn_set_player_pose	optable[222]@4b3e88; op 222
-00436190	24	game	todo	op_fn_set_anim_speed	~0042bfa0		optable[226]@4b3e88
+00436190	24	game	reversed	op_fn_set_anim_speed	~0042bfa0	src/game/opcodes.c:fn_set_anim_speed	optable[226]@4b3e88
 004361b0	24	game	reversed	op_fn_push_coords	0042bfc0	src/game/opcodes.c:fn_push_coords	optable[227]@4b3e88
 004361d0	24	game	reversed	op_fn_drop_pushed_coords	0042bfe0	src/game/opcodes.c:fn_drop_pushed_coords	optable[228]@4b3e88
 004361f0	24	game	reversed	op_fn_set_texture	0042c000	src/game/opcodes.c:fn_set_texture	optable[240]@4b3e88
 00436210	24	game	named	op_fn_set_palette			optable[241]@4b3e88; op 241
 00436230	24	game	named	op_fn_ask_about_direct_x			optable[242]@4b3e88; op 242
 00436250	24	game	reversed	op_fn_is_mega_near_mega	0042c060	src/game/opcodes.c:fn_is_mega_near_mega	optable[251]@4b3e88
-00436270	24	game	todo	op_fn_shadows_on	~0042c0a0		optable[253]@4b3e88
-00436290	24	game	todo	op_fn_shadows_off	~0042c0c0		optable[254]@4b3e88
+00436270	24	game	reversed	op_fn_shadows_on	~0042c0a0	src/game/opcodes.c:fn_shadows_on	optable[253]@4b3e88
+00436290	24	game	reversed	op_fn_shadows_off	~0042c0c0	src/game/opcodes.c:fn_shadows_off	optable[254]@4b3e88
 004362b0	24	game	reversed	op_fn_panless_teleport_to_nico	0042c0e0	src/game/opcodes.c:fn_panless_teleport_to_nico	optable[260]@4b3e88
-004362d0	24	game	todo	op_fn_set_shade_percentage	~0042c120		optable[265]@4b3e88
+004362d0	24	game	reversed	op_fn_set_shade_percentage	~0042c120	src/game/opcodes.c:fn_set_shade_percentage	optable[265]@4b3e88
 004362f0	24	game	reversed	op_fn_do_not_disturb	~0042c140	src/game/opcodes.c:fn_do_not_disturb	optable[269]@4b3e88
-00436310	24	game	todo	op_fn_has_mega_our_height	~0042c160		optable[270]@4b3e88
-00436330	24	game	todo	op_fn_activate_stair_or_ladder	~0042c1a0		optable[283]@4b3e88
-00436350	24	game	todo	op_fn_deactivate_stair_or_ladder	~0042c1c0		optable[284]@4b3e88
+00436310	24	game	reversed	op_fn_has_mega_our_height	~0042c160	src/game/opcodes.c:fn_has_mega_our_height	optable[270]@4b3e88
+00436330	24	game	reversed	op_fn_activate_stair_or_ladder	~0042c1a0	src/game/opcodes.c:fn_activate_stair_or_ladder	optable[283]@4b3e88
+00436350	24	game	reversed	op_fn_deactivate_stair_or_ladder	~0042c1c0	src/game/opcodes.c:fn_deactivate_stair_or_ladder	optable[284]@4b3e88
 00436370	24	game	reversed	op_fn_set_door_width	~0042c1e0	src/game/opcodes.c:fn_set_door_width	optable[285]@4b3e88
 00436390	24	game	reversed	op_fn_set_look_height	0042c200	src/game/opcodes.c:fn_set_look_height	optable[286]@4b3e88
-004363b0	24	game	todo	op_fn_set_visible	~0042c220		optable[287]@4b3e88
+004363b0	24	game	reversed	op_fn_set_visible	~0042c220	src/game/opcodes.c:fn_set_visible	optable[287]@4b3e88
 004363d0	24	game	reversed	op_fn_set_object_visible	~0042c240	src/game/opcodes.c:fn_set_object_visible	optable[288]@4b3e88
 004363f0	24	game	reversed	op_fn_set_to_dead	0042c260	src/game/opcodes.c:fn_set_to_dead	optable[290]@4b3e88
 00436410	24	game	reversed	op_fn_set_camera_hold	0042c280	src/game/opcodes.c:fn_set_camera_hold	optable[294]@4b3e88
@@ -675,11 +675,11 @@ addr	size	kind	status	name	match	src	hint
 00436670	24	game	reversed	op_fn_preload_file		src/game/opcodes.c:fn_preload_file	optable[336]@4b3e88; op 336
 00436690	24	game	reversed	op_fn_inventory_active		src/game/opcodes.c:fn_inventory_active	optable[338]@4b3e88
 004366b0	24	game	reversed	op_fn_dice_game		src/game/opcodes.c:fn_dice_game	optable[339]@4b3e88
-004366d0	24	game	todo	op_fn_radial_interact			optable[342]@4b3e88
-004366f0	24	game	todo	op_fn_link_interact_floors			optable[343]@4b3e88
+004366d0	24	game	reversed	op_fn_radial_interact		src/game/opcodes.c:fn_radial_interact	optable[342]@4b3e88
+004366f0	24	game	reversed	op_fn_link_interact_floors		src/game/opcodes.c:fn_link_interact_floors	optable[343]@4b3e88
 00436710	24	game	reversed	op_fn_close_map		src/game/opcodes.c:fn_close_map	optable[348]@4b3e88
 00436730	24	game	todo				optable[306]@4b3e88
-00436750	24	game	todo	op_fn_set_shadows			optable[349]@4b3e88; ops 349, 351
+00436750	24	game	reversed	op_fn_set_shadows		src/game/opcodes.c:fn_set_shadows	optable[349]@4b3e88; ops 349, 351
 00436770	192	game	reversed	_game_session_fn_create_mega	0042c440	src/game/opcodes.c:fn_create_mega	FN_create_mega
 00436830	309	game	reversed	socket_force_new_logic	0042c500	src/game/opcodes.c:socket_force_new_logic	socket_force_new_logic - obj %s, script %s
 00436970	554	game	reversed	_game_session_fn_set_voxel_image_path	0042c640	src/game/opcodes.c:fn_set_voxel_image_path	fn_set_voxel_image_path %s is not a mega
@@ -944,9 +944,9 @@ addr	size	kind	status	name	match	src	hint
 004458a0	24	game	reversed	op_fn_kill_me	00441080	src/game/opcodes.c:fn_kill_me	optable[88]@4b3e88
 004458c0	24	game	reversed	op_fn_kill_object	~004410a0	src/game/opcodes.c:fn_kill_object	optable[89]@4b3e88; op 89
 004458e0	24	game	reversed	op_fn_new_script	004410c0	src/game/opcodes.c:fn_new_script	optable[101]@4b3e88
-00445900	24	game	todo	op_fn_gosub	~004410e0		optable[132]@4b3e88
+00445900	24	game	reversed	op_fn_gosub	~004410e0	src/game/opcodes.c:fn_gosub	optable[132]@4b3e88
 00445920	24	game	reversed	op_fn_set_to_exclusive_coords	~00441100	src/game/opcodes.c:fn_set_to_exclusive_coords	optable[176]@4b3e88; op 176
-00445940	24	game	todo	op_fn_object_rerun_logic_context	~00441120		optable[195]@4b3e88
+00445940	24	game	reversed	op_fn_object_rerun_logic_context	~00441120	src/game/opcodes.c:fn_object_rerun_logic_context	optable[195]@4b3e88
 00445960	24	game	reversed	op_fn_is_player_running	~00441180	src/game/opcodes.c:fn_is_player_running	optable[224]@4b3e88; op 224
 00445980	24	game	reversed	op_fn_is_player_walking	~004411a0	src/game/opcodes.c:fn_is_player_walking	optable[225]@4b3e88; op 225
 004459a0	24	game	reversed	op_fn_set_dynamic_light	~004411c0	src/game/opcodes.c:fn_set_dynamic_light	optable[261]@4b3e88; op 261
@@ -1151,7 +1151,7 @@ addr	size	kind	status	name	match	src	hint
 00456ea0	303	game	reversed	stub_mission	00455fa0	src/main.c:frame	no live player - must stop; our name
 00456fd0	47	game	todo				
 00457000	19	game	reversed	fn_nothing_341		src/game/opcodes.c:fn_do_nothing	op 341
-00457020	24	game	todo	op_fn_player	~00456110		optable[12]@4b3e88
+00457020	24	game	reversed	op_fn_player	~00456110	src/game/opcodes.c:fn_player	optable[12]@4b3e88
 00457040	24	game	reversed	op_fn_prime_player_history	00456130	src/game/opcodes.c:fn_prime_player_history	optable[147]@4b3e88
 00457060	24	game	reversed	op_fn_is_player_id	~00456150	src/game/opcodes.c:fn_is_player_id	optable[175]@4b3e88; op 175
 00457080	24	game	reversed	op_fn_hold_player	~00456170	src/game/opcodes.c:fn_hold_player	optable[191]@4b3e88
@@ -1198,7 +1198,7 @@ addr	size	kind	status	name	match	src	hint
 0045aaf0	46	game	reversed	player_forget	~0045b6a0	src/game/opcodes.c:fn_reset_player	also session +158329, the camera held
 0045ab20	403	game	todo				no live player - must stop
 0045acc0	24	game	named	op_fn_start_player_interaction	0045b910		
-0045ace0	24	game	todo	op_fn_set_interact_distance			optable[318]@4b3e88
+0045ace0	24	game	reversed	op_fn_set_interact_distance		src/game/opcodes.c:fn_set_interact_distance	optable[318]@4b3e88
 0045ad00	1280	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:find_target_ed	no live player - must stop; our name; none while crouching
 0045b200	344	game	todo				
 0045b360	501	game	reversed		0045bfe0	src/game/player_ed.c:interact	Object [%s] has no interact script
@@ -1267,13 +1267,13 @@ addr	size	kind	status	name	match	src	hint
 00460430	165	game	todo				
 004604e0	24	game	reversed	op_fn_route_to_marker	~00466e90	src/game/opcodes.c:fn_route_to_marker	optable[94]@4b3e88; op 94
 00460500	24	game	reversed	op_fn_route_to_nico	~00466eb0	src/game/opcodes.c:fn_route_to_nico	optable[86]@4b3e88; op 86
-00460520	24	game	todo	op_fn_route_to_xz_and_stand	~00466ed0		optable[11]@4b3e88
-00460540	24	game	todo	op_fn_route_to_xz	00466ef0		optable[134]@4b3e88
+00460520	24	game	reversed	op_fn_route_to_xz_and_stand	~00466ed0	src/game/opcodes.c:fn_route_to_xz_and_stand	optable[11]@4b3e88
+00460540	24	game	reversed	op_fn_route_to_xz	00466ef0	src/game/opcodes.c:fn_route_to_xz	optable[134]@4b3e88
 00460560	24	game	reversed	op_fn_route_near	~00466f10	src/game/opcodes.c:fn_route_near	optable[187]@4b3e88; op 187
 00460580	24	game	reversed	op_fn_route_to_interacting_mega	~00466f30	src/game/opcodes.c:fn_route_to_interacting_mega	optable[196]@4b3e88; op 196
 004605a0	24	game	reversed	op_fn_route_near_no_stand	~00466f50	src/game/opcodes.c:fn_route_near_no_stand	optable[263]@4b3e88; op 263
 004605c0	24	game	reversed	op_fn_spectre_route_to_mega	~00466f70	src/game/opcodes.c:fn_spectre_route_to_mega	optable[264]@4b3e88; op 264
-004605e0	24	game	todo	op_fn_route_to_xz_straight	00466f90		optable[300]@4b3e88
+004605e0	24	game	reversed	op_fn_route_to_xz_straight	00466f90	src/game/opcodes.c:fn_route_to_xz_straight	optable[300]@4b3e88
 00460600	24	game	reversed	op_fn_chase_mega		src/game/opcodes.c:fn_chase_mega	optable[340]@4b3e88; op 340
 00460620	14	game	todo		~00466fd0		--new sesssion: reseting route manager service--
 00460630	88	game	reversed	route_needed	00466fe0	src/game/route.c:create	
@@ -1426,13 +1426,13 @@ addr	size	kind	status	name	match	src	hint
 0046be90	70	game	reversed	_sfx_Channel_volume_pan	004724c0	src/game/sound.c:set_level	Setting channel %d vol=%d pan=%d
 0046bee0	50	game	reversed	_sfx_Channel_rate	00472510	src/game/sound.c:update_effect	Setting channel %d pitch=%d
 0046bf20	784	game	reversed	_speech_Play	00472560	src/game/sound.c:sound_speak	%s\speech\%s.wav
-0046c230	24	game	named	op_fn_request_speech		src/game/opcodes.c:fn_request_speech	optable[46]@4b3e88
+0046c230	24	game	reversed	op_fn_request_speech		src/game/opcodes.c:fn_request_speech	optable[46]@4b3e88
 0046c250	24	game	reversed	op_fn_add_talker	~004728c0	src/game/opcodes.c:fn_add_talker	optable[47]@4b3e88
-0046c270	24	game	named	op_fn_issue_speech_request	~004728e0	src/game/opcodes.c:fn_issue_speech_request	optable[48]@4b3e88
+0046c270	24	game	reversed	op_fn_issue_speech_request	~004728e0	src/game/opcodes.c:fn_issue_speech_request	optable[48]@4b3e88
 0046c290	24	game	reversed	op_fn_check_speech_invite	00472900	src/game/opcodes.c:fn_check_speech_invite	optable[50]@4b3e88
-0046c2b0	24	game	named	op_fn_speak	~00472920	src/game/opcodes.c:fn_speak	optable[45]@4b3e88
+0046c2b0	24	game	reversed	op_fn_speak	~00472920	src/game/opcodes.c:fn_speak	optable[45]@4b3e88
 0046c2d0	24	game	reversed	op_fn_confirm_requests	~00472940	src/game/opcodes.c:fn_confirm_requests	optable[49]@4b3e88
-0046c2f0	24	game	named	op_fn_converse	~00472960	src/game/opcodes.c:fn_converse	optable[51]@4b3e88
+0046c2f0	24	game	reversed	op_fn_converse	~00472960	src/game/opcodes.c:fn_converse	optable[51]@4b3e88
 0046c310	24	game	reversed	op_fn_speak_face_object	~00472980	src/game/opcodes.c:fn_speak_face_object	optable[52]@4b3e88
 0046c330	24	game	reversed	op_fn_speak_play_generic_anim	~004729a0	src/game/opcodes.c:fn_speak_play_generic_anim	optable[53]@4b3e88
 0046c350	24	game	reversed	op_fn_speak_wait_for_everyone	~004729c0	src/game/opcodes.c:fn_speak_wait_for_everyone	optable[54]@4b3e88
