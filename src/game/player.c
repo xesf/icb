@@ -486,7 +486,8 @@ void player_prime_history(Session *s)
     if (m == NULL)
         return;
     p->history[p->history_at].used = 0;
-    f = floors_find(&s->floors, m->x, m->z, m->y, 0);
+    /* ICB 0x422090; El Dorado's is less strict. */
+    f = s->game->el_dorado ? floors_find_near(&s->floors, m->x, m->z, m->y) : floors_find(&s->floors, m->x, m->z, m->y, 0);
     if (f == -1)
         fprintf(stderr, "fn_prime_player_history hasnt got a legal coordinate from player?\n");
     p->history[p->history_at].floor = f;

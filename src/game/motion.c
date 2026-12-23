@@ -297,7 +297,8 @@ int motion_test(Session *s, uint32_t id, float x, float y, float z, int player)
             r = barrier_test(s, L, &b, x, z, radius, &ignored);
             if (r != 1)
                 return r;
-            far[i] = (uint8_t)ignored;
+            /* The original has no use for what the test says of it. */
+            far[i] = 0;
         }
     }
     /* The feet of stairs are barriers too, unless something was met or

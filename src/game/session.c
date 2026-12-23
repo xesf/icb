@@ -247,6 +247,7 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     script_vm_init(&s->vm, &host);
     s->vm.stop_runaway = 1;
     s->player_id = s->chi_id = s->player.target = -1;
+    s->chi.mode = CHI_STOPPED;   /* ICB 0x468e20, ED 0x462c20 */
     return 0;
 }
 
@@ -727,8 +728,7 @@ static void wake(Session *s)
     hearing_clear_heard(&s->game->hearing, (int32_t)s->cur_id);
 }
 
-/* ICB 0x469fa0. Not reversed yet: the sound and conversation updates
- * around the loop. */
+/* ICB 0x469fa0, ED 0x463aa0. */
 void session_cycle(Session *s)
 {
     uint32_t i;
@@ -736,9 +736,9 @@ void session_cycle(Session *s)
     sight_cycle(s);   /* ICB 0x440250, first in the cycle */
     hearing_cycle(&s->game->hearing);   /* ICB 0x4716a0 */
     speech_cycle(s);                    /* ICB 0x473640 */
-    icon_menu_new_cycle(s);
     route_new_cycle(s);                 /* ICB 0x468de0 */
     events_cycle(&s->game->events);
+    icon_menu_new_cycle(s);
     for (i = 0; i < s->count; i++) {
         ObjectLogic *L = &s->logic[i];
 

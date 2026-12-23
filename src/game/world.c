@@ -114,6 +114,20 @@ int32_t floors_find(const FloorWorld *fw, float x, float z, float y, uint32_t ma
     return -1;
 }
 
+int32_t floors_find_near(const FloorWorld *fw, float x, float z, float y)
+{
+    float h = (float)(int32_t)y;
+    uint32_t i;
+
+    for (i = 0; i < fw->count; i++) {
+        FloorRect r = floors_rect(fw, i);
+
+        if (h - r.y > -5.0f && h - r.y < 5.0f && x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2)
+            return (int32_t)i;
+    }
+    return -1;
+}
+
 /* ICB 0x421fe0: is the point on this floor, as floors_find tests it? */
 int floors_holds(const FloorWorld *fw, uint32_t floor, float x, float z, float y, uint32_t margin)
 {
