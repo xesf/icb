@@ -168,6 +168,10 @@ bool platform_key_pressed(platform_t *p, int keycode);
  * re-latch. */
 bool platform_key_hit(platform_t *p, int keycode);
 
+/* The characters typed since the last call, one each time, 0 when there
+ * are no more: Latin-1, with 8 for backspace and 13 for return. */
+int platform_text(platform_t *p);
+
 /* Coordinates in framebuffer space; returns PMOUSE_* bits. */
 int platform_mouse_state(platform_t *p, int *out_x, int *out_y);
 

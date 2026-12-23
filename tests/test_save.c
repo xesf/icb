@@ -169,13 +169,39 @@ static void menus(void)
     key(PCTRL_INTERACT);
     CHECK(menu.page == MENU_SAVE && menu.item == 3 && menu.first == 0);   /* on the latest */
     key(PCTRL_INTERACT);
-    CHECK(menu.page == MENU_OVERWRITE && menu.item == 1);
+    CHECK(menu.naming && strcmp(menu.typed_name, "A name far longer than") == 0);
+    menu_type(&menu, 'x');          /* no room */
+    menu_type(&menu, 8);
+    menu_type(&menu, '~');          /* not one of the letters */
+    menu_type(&menu, 'N');
+    CHECK(strcmp(menu.typed_name, "A name far longer thaN") == 0);
+    key(PCTRL_DOWN);
+    CHECK(menu.naming && menu.item == 3);
+    menu_type(&menu, 13);
+    menu_cycle(&menu, &gs, &g, &s);
+    CHECK(menu.page == MENU_OVERWRITE && menu.item == 1 && !menu.naming);
     menu_escape(&menu);
     menu_cycle(&menu, &gs, &g, &s);
     CHECK(menu.page == MENU_SAVE && menu.item == 3);
     key(PCTRL_RIGHT);
     CHECK(menu.first == 4);
-    key(PCTRL_INTERACT);   /* slot 7 is free: saved at once */
+    key(PCTRL_INTERACT);   /* slot 7 is free: the mission's name, until a letter is typed */
+    CHECK(menu.naming && strcmp(menu.typed_name, menu.name) == 0);
+    menu_escape(&menu);
+    CHECK(!menu.naming && menu.page == MENU_SAVE);
+    key(PCTRL_INTERACT);
+    menu_type(&menu, 'm');
+    menu_type(&menu, 'e');
+    menu_type(&menu, 8);
+    menu_type(&menu, 8);
+    menu_type(&menu, 8);
+    menu_type(&menu, 13);
+    menu_cycle(&menu, &gs, &g, &s);
+    CHECK(menu.naming);             /* not without a name */
+    menu_type(&menu, 'q');
+    menu_type(&menu, 13);
+    menu_cycle(&menu, &gs, &g, &s);
+    CHECK(strcmp(menu.header[7].name, "q") == 0);
     CHECK(menu.header[7].used && menu.latest == 7 && menu.item == MENU_BACK);
     save_path(path, sizeof(path), "test", 0, 7, 0);
     CHECK(remove(path) == 0);

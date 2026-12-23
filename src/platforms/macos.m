@@ -36,6 +36,8 @@ struct platform_t {
     bool key_state[MAX_KEYS];
     bool key_prev[MAX_KEYS];
     bool key_hit[MAX_KEYS];
+    unsigned char text[32];   /* typed and not taken yet */
+    int  text_count;
     int  mouse_x;
     int  mouse_y;
     int  mouse_buttons;
@@ -216,6 +218,14 @@ static int macos_vk_to_pkey(unsigned short vk) {
 }
 
 - (void)keyDown:(NSEvent *)event {
+    NSString *typed = event.characters;
+    for (NSUInteger i = 0; i < typed.length; i++) {
+        unichar c = [typed characterAtIndex:i];
+        if (c == 127) c = 8;   /* the Mac's backspace */
+        if (c == 3) c = 13;    /* Enter */
+        if (c > 0 && c < 256 && self.platform->text_count < 32)
+            self.platform->text[self.platform->text_count++] = (unsigned char)c;
+    }
     int k = macos_vk_to_pkey(event.keyCode);
     if (k >= 0 && k < MAX_KEYS) {
         if (!self.platform->key_state[k]) self.platform->key_hit[k] = true;
@@ -617,6 +627,13 @@ bool platform_key_hit(platform_t *p, int keycode) {
     bool hit = p->key_hit[keycode];
     p->key_hit[keycode] = false;
     return hit;
+}
+
+int platform_text(platform_t *p) {
+    if (!p || p->text_count == 0) return 0;
+    int c = p->text[0];
+    memmove(p->text, p->text + 1, (size_t)--p->text_count);
+    return c;
 }
 
 bool platform_key_pressed(platform_t *p, int keycode) {

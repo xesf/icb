@@ -19,6 +19,8 @@ each page, which we keep.
 | Extras | 15 | Movies, Slideshow, Play Mission, Character Profiles, Credits, Back |
 | Movies | 16 (ED 15) | twelve pictures, two arrows, Back |
 | Play Mission | 17 | the nine missions (ED: four), Back |
+| Character Profiles | 18 | ten characters, Back |
+| A profile | 20 | up and down move the text, Back |
 | Exit Game | 19 | Yes, No |
 
 Up and down go round the items, past what cannot be chosen. On the lists of
@@ -36,8 +38,12 @@ line and 30.
 logic ran in the last frame (session +0). So the game cannot be saved during
 a conversation, or while a script moves the player.
 
-**A new save's name** is the mission's name in the menus, such as
-`opt_submarine`. Mission 8 has two, by the global `mission9`.
+**A save's name** can be typed once its slot is chosen: up to 22 of the
+characters 32 to 122, and in El Dorado the Spanish n with its tilde. A free
+slot starts with the mission's name in the menus, such as `opt_submarine`
+(mission 8 has two, by the global `mission9`), and the first letter replaces
+all of it. A used slot starts with the name it has. Return saves, or asks
+first when the slot is used; Escape leaves it as it was.
 
 **Two sounds** of `g/samples.clu` go with the menus: `options_select.wav`
 when another item is chosen, `options_choose.wav` when something happens.
@@ -93,10 +99,29 @@ movies, and CA5248 on the extras page opens the extras. It has three more,
 for a movie at double size, a viewer in the profiles, and two more video
 options (the shadows and the most frames a second).
 
+## The character on the page
+
+Code: `src/game/actor_view.c` (ICB `0x406420` to `0x406a10`, ED `0x405540`
+to `0x405b50`). A character stands before a camera of its own, at
+(offset + 170, offset, offset + 1800), turned half round x and a twelfth
+round y, with a zoom of 2476. The frame's origin puts it at its height,
+less 112.
+
+One lamp lights it, with an ambient light of 128. It goes round the
+character at a distance of 100, 10 degrees a frame, and up and down by 200.
+Its red, green and blue grow and shrink each at a speed of its own. It
+starts red.
+
+- **A profile** has the character walking, a frame each 40 ms. Its facts
+  are the texts `prf_<who>_name`, `_age`, `_height`, `_weight` and `_info`.
+  Who holds a digit while choosing Cord (1 to 4) or Chi (1, 2) sees another
+  outfit.
+- **The controls page** has the player (Cord, or Tulio) doing what the
+  chosen control does: up to five animations, one after the other (ICB
+  `0x446680`, ED `0x44ab90`).
+
 ## Not done
 
-- The character profiles, and the player who shows each control on the
-  controls page. Both need the original's viewer of models (ICB `0x406420`
-  to `0x406640`).
-- Typing another name for a save.
 - The boxes that open and move, and the pages that slide.
+- How often the original moves the player on the controls page is not
+  known. Here it is as often as the game, each 70 ms.

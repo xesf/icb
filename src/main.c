@@ -133,18 +133,25 @@ static void read_controls(platform_t *p)
     const Options *o = &game.options;
     uint8_t held[256], button[PAD_BUTTONS];
     int32_t axis[AXES];
-    int i, listing = menu.up || game.over.up, tapped = 0;
+    int i, listing = menu.up || game.over.up, tapped = 0, c;
 
     read_pad(p, axis, button);
     if (menu.up != was_menu)
         forget_keys(p);
     was_menu = menu.up;
+    while ((c = platform_text(p)) != 0)
+        if (menu.up)
+            menu_type(&menu, c);   /* only while it asks for a name */
     if (menu.up) {
         /* One new key a frame; those after it wait for the next. */
         for (i = 1; i < 256 && !tapped; i++)
             if (platform_key_hit(p, i))
                 tapped = i;
         menu.key = tapped;
+        menu.digit = 0;
+        for (i = 1; i <= 4; i++)
+            if (platform_key_down(p, PKEY_1 + i - 1))
+                menu.digit = i;
         menu.button = menu.axis = -1;
         for (i = 0; i < PAD_BUTTONS && menu.button < 0; i++)
             if (button[i])
@@ -393,7 +400,7 @@ static int menu_frame(void)
     default:
         break;
     }
-    menu.up = 0;
+    menu_close(&menu);
     mixer_pause(&mixer, 0);
     switch (a) {
     case MENU_LOADED:
@@ -586,6 +593,7 @@ int main(int argc, char **argv)
                 memset(background, 0, sizeof(background));
         }
         title_film();
+        menu.clock = now;
         if (menu.up)
             menu_draw(&menu, &hud, screen);
         else

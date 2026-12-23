@@ -23,17 +23,17 @@ addr	size	kind	status	name	match	src	hint
 004054a0	128	game	todo				
 00405520	5	thunk	todo				
 00405530	11	game	todo				
-00405540	330	game	todo		~00406420		\C\%s\%s.OFT
-00405690	227	game	todo		~00406550		ChangeAnimPlaying() cannot set active animation to NULL!
-00405780	973	game	todo		~00406640		ActorViewDraw() exception in drawOTList
-00405b50	1771	game	todo				L:\cpp\ed\engine\actor_view_pc.cpp
-00406240	596	game	todo				
-004064a0	90	game	todo				
-00406500	21	game	todo				
-00406520	155	game	todo				
-004065c0	362	game	todo				
-00406730	313	game	todo		~004075d0		ActorView light rgb %d,%d,%d out of range (0-255)
-00406870	78	game	todo				
+00405540	330	game	reversed	ActorView_open	00406420	src/game/actor_view.c:actor_view_open	\C\%s\%s.OFT; our name
+00405690	227	game	reversed	ActorView_play	00406550	src/game/actor_view.c:actor_view_play	ChangeAnimPlaying() cannot set active animation to NULL!; our name
+00405780	973	game	reversed	ActorViewDraw	00406640	src/game/actor_view.c:actor_view_step	ActorViewDraw() exception in drawOTList
+00405b50	1771	game	reversed	ActorView_draw_frame	00406a10	src/game/actor_view.c:actor_view_draw	L:\cpp\ed\engine\actor_view_pc.cpp; our name
+00406240	596	game	reversed	ActorView_camera_matrix	004070e0	src/game/actor_view.c:set_camera	our name
+004064a0	90	game	reversed	ActorView_set_camera	00407340	src/game/actor_view.c:set_camera	our name
+00406500	21	game	reversed	ActorView_no_turn	004073a0	src/game/actor_view.c:actor_view_draw	our name
+00406520	155	game	reversed	ActorView_make_lamp	004073c0	src/game/actor_view.c:set_lamp	our name
+004065c0	362	game	reversed	ActorView_move_lamp	00407460	src/game/actor_view.c:move_lamp	our name
+00406730	313	game	reversed	ActorView_set_lamp	004075d0	src/game/actor_view.c:set_lamp	ActorView light rgb %d,%d,%d out of range (0-255); our name
+00406870	78	game	reversed	ActorView_name	00407710	src/game/actor_view.c:file_of	our name: sprintf
 004068c0	24	game	reversed	op_fn_prop_animate	00407760	src/game/opcodes.c:fn_prop_animate	optable[6]@4b3e88
 004068e0	24	game	reversed	op_fn_prop_set_to_last_frame	00407780	src/game/opcodes.c:fn_prop_set_to_last_frame	optable[36]@4b3e88
 00406900	24	game	reversed	op_fn_prop_set_to_first_frame	004077a0	src/game/opcodes.c:fn_prop_set_to_first_frame	optable[37]@4b3e88
@@ -1050,7 +1050,7 @@ addr	size	kind	status	name	match	src	hint
 0044aac0	67	game	reversed	direction	004465a0	src/game/player.c:direction_of	
 0044ab10	58	game	todo				
 0044ab50	58	game	todo				
-0044ab90	517	game	todo				walk_right
+0044ab90	517	game	reversed	controls_acts	00446680	src/game/menu.c:acts_icb	walk_right; our name
 0044ada0	83	game	todo				
 0044ae00	48	game	todo				saves\EDgame0%d.index
 0044ae30	48	game	todo				saves\EDgame0%d.thumb
@@ -1092,7 +1092,7 @@ addr	size	kind	status	name	match	src	hint
 0044ee10	4048	game	reversed	options_choose	0044b6f0	src/game/menu.c:choose	opt_loadgame; our name
 0044fde0	82	game	todo				
 0044fe40	12	game	todo				
-0044fe50	887	game	todo				
+0044fe50	887	game	reversed	options_type_name	0044c930	src/game/menu.c:menu_type	our name; the Spanish n too
 004501d0	393	game	todo		~0044cca0		Failed to open save file: %s
 00450360	43	game	todo				
 00450390	1309	game	todo		~0044ce60		opt_empty
@@ -1102,7 +1102,7 @@ addr	size	kind	status	name	match	src	hint
 00451240	53	game	todo				
 00451280	394	game	reversed	options_page_play	0044dee0	src/game/menu.c:play_items	opt_playselect; our name; page 17
 00451410	1120	game	reversed	options_take_control	0044f6a0	src/game/menu.c:take_control	our name: waits for the key or button of a control
-00451870	236	game	todo				standard
+00451870	236	game	reversed	options_open_controls	0044fbd0	src/game/menu.c:open_controls	standard; our name: Tulio
 00451960	1616	game	reversed	options_page_controls	0044fcc0	src/game/menu.c:draw_controls	opt_controls; our name; page 7, 14; not the player at the right
 00451fb0	1786	game	reversed	options_draw_controls	00450340	src/game/menu.c:draw_controls	opt_forwards; our name
 004526b0	334	game	reversed	options_page_options	00450ca0	src/game/menu.c:options_items	opt_options; our name; page 1, 11

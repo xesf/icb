@@ -2,8 +2,7 @@
 /**
  * menu.c
  *
- * See menu.h. Positions, colours and texts are the original's. Typing a
- * save's name and the character profiles are not done.
+ * See menu.h. Positions, colours and texts are the original's.
  */
 #include "menu.h"
 
@@ -12,6 +11,7 @@
 
 #include "../core/hash.h"
 #include "../movie/bink.h"
+#include "actor_view.h"
 
 /* The items of the pages with a plain list, and where each is. */
 typedef struct { const char *text; int y; } Item;
@@ -46,6 +46,10 @@ static const Item play_items[] = {      /* 0x44dee0 */
 static const Item play_items_ed[] = {   /* ED 0x451280 */
     { "opt_spain", 130 }, { "opt_ship", 150 }, { "opt_jungle", 170 }, { "opt_eldorado", 190 }, { "opt_back", 230 }
 };
+static const Item profile_items[] = {   /* 0x44e360: the names are not of the texts */
+    { "Cord", 130 }, { "Chi", 150 }, { "Gregor", 170 }, { "Nagarov", 190 }, { "Lukyan", 210 }, { "Keiffer", 230 },
+    { "Tolstov", 250 }, { "Alexandra", 270 }, { "Oliakov", 290 }, { "Spectre", 310 }, { "opt_back", 350 }
+};
 /* The bookmarks of the game script they go to. */
 static const char *const bookmarks[] = {
     "m01_investigate_mine", "m02_security_hq", "m03_land_train", "m04_raid_on_containment", "m05_sabotage_refinery",
@@ -76,6 +80,7 @@ static const Item *items_of(const Menu *m, int *n)
     case MENU_PLAY:
         *n = m->el_dorado ? COUNT(play_items_ed) : COUNT(play_items);
         return m->el_dorado ? play_items_ed : play_items;
+    case MENU_PROFILES: *n = COUNT(profile_items); return profile_items;
     case MENU_TITLE:
         *n = m->el_dorado ? COUNT(title_items_ed) : COUNT(title_items);
         return !m->el_dorado ? title_items : m->g->options.completed ? title_items_ed_completed : title_items_ed;
@@ -108,9 +113,7 @@ static int can_choose(const Menu *m, int item)
 {
     if (m->page == MENU_PAUSE)
         return item != PAUSE_SAVE || m->can_save;
-    if (m->page == MENU_EXTRAS && item == EXTRAS_PROFILES)
-        return 0;
-    if (m->page == MENU_EXTRAS && (item == EXTRAS_SLIDES || item == EXTRAS_PLAY))
+    if (m->page == MENU_EXTRAS && (item == EXTRAS_SLIDES || item == EXTRAS_PLAY || item == EXTRAS_PROFILES))
         return m->g->options.completed;
     if (m->page == MENU_CONTROLS && item >= CONTROLS_FIRST && item < CONTROLS_FIRST + halves(m))
         return control_at(m, item - CONTROLS_FIRST) != OPTION_CONTROLS;
@@ -133,8 +136,20 @@ static int items_on(const Menu *m)
     }
 }
 
+/* The character of a page; there is one at a time. */
+static ActorView view;
+
+void menu_close(Menu *m)
+{
+    actor_view_close(&view);
+    m->up = 0;
+}
+
 static void open_page(Menu *m, MenuPage page, int item)
 {
+    if (page != m->page)
+        actor_view_close(&view);
+    m->moved = m->clock;
     m->page = page;
     m->item = item;
 }
@@ -239,21 +254,155 @@ void menu_open_load(Menu *m, GameState *g, const char *root, const uint32_t *scr
     open_list(m, MENU_LOAD);
 }
 
+#define NAME_LETTERS 22
+
+/* 0x44c930, ED 0x44fe50. El Dorado's names can have the Spanish n too. */
+void menu_type(Menu *m, int c)
+{
+    size_t n = strlen(m->typed_name);
+
+    if (!m->naming)
+        return;
+    if (c == 13) {
+        m->enter = n != 0;
+    } else if (c == 8) {
+        if (n)
+            m->typed_name[n - 1] = '\0';
+        m->fresh = 0;
+    } else if ((c >= 32 && c <= 122) || (m->el_dorado && (c == 0xF1 || c == 0xD1))) {
+        if (m->fresh)
+            n = 0;
+        m->fresh = 0;
+        if (n < NAME_LETTERS) {
+            m->typed_name[n] = (char)c;
+            m->typed_name[n + 1] = '\0';
+        }
+    }
+}
+
 static void write_slot(Menu *m, GameScript *gs, GameState *g, Session *s)
 {
     char path[700];
 
     save_path(path, sizeof(path), m->root, m->el_dorado, m->slot, 0);
-    if (save_write(path, m->name, m->seconds, gs, g, s)) {
+    if (save_write(path, m->typed_name, m->seconds, gs, g, s)) {
         save_path(path, sizeof(path), m->root, m->el_dorado, m->slot, 1);
         thumb_write(path, m->now);
         m->latest = m->slot;
         m->header[m->slot].used = 1;
-        snprintf(m->header[m->slot].name, sizeof(m->header[0].name), "%s", m->name);
+        snprintf(m->header[m->slot].name, sizeof(m->header[0].name), "%s", m->typed_name);
         m->header[m->slot].seconds = m->seconds;
     }
     read_thumbs(m);
     open_page(m, MENU_SAVE, MENU_BACK);
+}
+
+/* What the character does on the controls page: up to five animations for
+ * each control, one after the other (0x446680, ED 0x44ab90). set NULL:
+ * "unarmed". */
+typedef struct { const char *set, *anim; uint8_t back, loops; } Act;
+#define ACTS 5
+static const Act acts_icb[OPTION_CONTROLS][ACTS] = {
+    { { NULL, "stand_to_walk", 0, 0 }, { NULL, "walk", 0, 3 }, { NULL, "walk_to_stand", 0, 0 }, { NULL, "stand", 0, 20 } },
+    { { NULL, "stand_to_walk", 0, 0 }, { NULL, "walk", 0, 3 }, { NULL, "walk_to_stand", 0, 0 },
+      { NULL, "step_backward", 0, 3 }, { NULL, "stand", 0, 20 } },
+    { { NULL, "stand_to_walk", 0, 0 }, { NULL, "walk", 0, 3 }, { NULL, "walk_to_stand", 0, 0 },
+      { NULL, "sidestep_left", 0, 3 }, { NULL, "stand", 0, 20 } },
+    { { NULL, "stand_to_walk", 0, 0 }, { NULL, "walk", 0, 3 }, { NULL, "walk_to_stand", 0, 0 },
+      { NULL, "sidestep_left", 1, 3 }, { NULL, "stand", 0, 20 } },
+    { { NULL, "sidestep_left", 0, 3 }, { NULL, "stand", 0, 10 }, { NULL, "step_backward", 0, 3 },
+      { NULL, "sidestep_left", 1, 3 }, { NULL, "stand", 0, 30 } },
+    { { NULL, "stand_to_run", 0, 0 }, { NULL, "run", 0, 5 }, { NULL, "run_to_stand", 0, 0 } },
+    { { NULL, "stand", 0, 0 }, { "crouched", "stand_crouch_to_stand", 1, 0 }, { "crouched", "stand", 0, 20 },
+      { "crouched", "stand_crouch_to_stand", 0, 0 } },
+    { { NULL, "pick_up_object_from_table", 0, 0 }, { NULL, "use_card_on_slot", 0, 0 } },
+    { { "gun", "pull_out_weapon", 0, 0 }, { "gun", "stand", 0, 30 }, { "gun", "put_away_weapon", 0, 0 } },
+    { { NULL, "low_strike", 0, 0 }, { "gun", "pull_out_weapon", 0, 0 }, { "gun", "stand_and_shoot", 0, 3 },
+      { "gun", "put_away_weapon", 0, 0 }, { NULL, "stand", 0, 12 } },
+    { { NULL, "stand", 0, 0 } },
+    { { NULL, "use_remora", 0, 0 }, { NULL, "use_remora", 1, 0 } },
+    { { NULL, "shrug", 0, 0 }, { NULL, "stand", 0, 15 } }
+};
+#define WALKS { { NULL, "walk_left", 0, 0 }, { NULL, "walk_right", 0, 0 } }
+static const Act acts_ed[OPTION_CONTROLS][ACTS] = {
+    WALKS, WALKS, WALKS, WALKS,
+    { { NULL, "sidestep_right", 0, 1 }, { NULL, "stand", 0, 5 }, { NULL, "step_backward", 0, 1 },
+      { NULL, "sidestep_right", 1, 1 }, { NULL, "stand", 0, 20 } },
+    { { NULL, "run_right", 0, 0 }, { NULL, "run_left", 0, 0 } },
+    { { "crouched", "stand_crouch_to_stand", 1, 0 }, { "crouched", "stand", 0, 10 },
+      { "crouched", "stand_crouch_to_stand", 0, 0 }, { NULL, "stand", 0, 10 } },
+    { { "common", "thinking", 0, 0 }, { "common", "pick_up_object_from_table", 0, 0 }, { "common", "manipulate", 0, 0 } },
+    { { NULL, NULL, 0, 0 } }, { { NULL, NULL, 0, 0 } },
+    { { "common", "put_in_pocket", 0, 0 }, { "common", "put_in_pocket", 1, 0 } },
+    { { NULL, NULL, 0, 0 } },
+    { { "common", "shrug", 0, 0 } }
+};
+
+static void act(Menu *m, int n)
+{
+    int c = control_at(m, m->item - CONTROLS_FIRST);
+    const Act *a = c < OPTION_CONTROLS ? (m->el_dorado ? acts_ed : acts_icb)[c] : NULL;
+
+    if (a == NULL) {
+        actor_view_play(&view, NULL, "stand", 1, 0);
+        return;
+    }
+    m->act = n < ACTS && a[n].anim ? n : 0;
+    a += m->act;
+    actor_view_play(&view, a->set, a->anim, !a->back, a->loops);
+}
+
+/* 0x44fbd0, ED 0x451870 */
+static void open_controls(Menu *m)
+{
+    static const int32_t offset[3] = { -20, -15, -100 };
+
+    open_page(m, MENU_CONTROLS, 0);
+    m->second = 0;
+    if (m->el_dorado)
+        actor_view_open(&view, 1, m->root, "tulio", "standard", "stand", offset);
+    else
+        actor_view_open(&view, 0, m->root, "cord", "flack_jacket", "stand", offset);
+}
+
+/* 0x44e5a0. Two have more outfits, for who holds a digit. */
+static void open_profile(Menu *m)
+{
+    static const struct { const char *who, *outfit[5]; int32_t offset[3]; } actor[] = {
+        { "cord", { "casual_wear", "flack_jacket", "arctic_wear", "tech_suit", "vest" }, { -55, -23, -348 } },
+        { "chi", { "arctic_wear", "casual_wear", "menial_wear", NULL, NULL }, { -55, -26, -348 } },
+        { "gregor", { "combats", NULL, NULL, NULL, NULL }, { -55, -18, -210 } },
+        { "nagarov", { "uniform", NULL, NULL, NULL, NULL }, { -55, -20, -308 } },
+        { "lukyan", { "uniform", NULL, NULL, NULL, NULL }, { -55, -17, -210 } },
+        { "keiffer", { "outfit", NULL, NULL, NULL, NULL }, { -55, -23, -348 } },
+        { "scientist_contact", { "labcoat", NULL, NULL, NULL, NULL }, { -55, -20, -338 } },
+        { "scientists_daughter", { "outfit", NULL, NULL, NULL, NULL }, { -55, -30, -368 } },
+        { "oliakov", { "outfit", NULL, NULL, NULL, NULL }, { -55, -17, -280 } },
+        { "spectre", { "outfit", NULL, NULL, NULL, NULL }, { -28, -10, 0 } }
+    };
+    int who = m->item, d = m->digit;
+
+    m->who = who;
+    m->scrolled = m->text_ends = 0;
+    open_page(m, MENU_PROFILE, 0);
+    actor_view_open(&view, 0, m->root, actor[who].who, actor[who].outfit[d >= 0 && d < 5 && actor[who].outfit[d] ? d : 0],
+                    "walk", actor[who].offset);
+}
+
+/* The original's profiles show a picture each 40 ms; how often its
+ * controls page did is not known: here as often as the game. */
+static void move_view(Menu *m)
+{
+    uint32_t each = m->page == MENU_PROFILE ? 40 : FRAME_MS;
+    int n;
+
+    for (n = 0; m->clock - m->moved >= each && n < 4; n++) {
+        m->moved += each;
+        if (actor_view_step(&view) && m->page == MENU_CONTROLS)
+            act(m, m->act + 1);
+    }
+    if (n == 4)
+        m->moved = m->clock;
 }
 
 /* Back from the options: they are kept. */
@@ -452,6 +601,24 @@ static MenuAnswer choose_on_title(Menu *m)
     return MENU_NOTHING;
 }
 
+/* The name is typed: saved, or first the question. */
+static void name_slot(Menu *m, GameScript *gs, GameState *g, Session *s)
+{
+    if (m->button != 0)
+        m->held = 0;
+    else if (!m->held && m->g->stick.on)   /* its first button is as Return */
+        m->enter = m->typed_name[0] != '\0';
+    m->cursor = (m->cursor + 1) % 14;
+    if (!m->enter)
+        return;
+    m->naming = 0;
+    m->held = 1;
+    if (m->header[m->slot].used)
+        open_page(m, MENU_OVERWRITE, 1);
+    else
+        write_slot(m, gs, g, s);
+}
+
 /* 0x44b6f0: an item is chosen. */
 static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
 {
@@ -473,7 +640,7 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
         switch (m->item) {
         case OPTIONS_VIDEO:    open_page(m, MENU_VIDEO, 0); break;
         case OPTIONS_AUDIO:    open_page(m, MENU_AUDIO, 0); break;
-        case OPTIONS_CONTROLS: open_page(m, MENU_CONTROLS, 0); m->second = 0; break;
+        case OPTIONS_CONTROLS: open_controls(m); break;
         default:               options_over(m);
         }
         break;
@@ -493,9 +660,19 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
         case EXTRAS_MOVIES:  open_films(m); break;
         case EXTRAS_SLIDES:  open_page(m, MENU_SLIDES, 0); m->slide = m->slide_step = m->slide_shown = 0; break;
         case EXTRAS_PLAY:    open_page(m, MENU_PLAY, 0); break;
+        case EXTRAS_PROFILES: open_page(m, MENU_PROFILES, 0); break;
         case EXTRAS_CREDITS: return MENU_CREDITS;
         case EXTRAS_BACK:    open_page(m, MENU_TITLE, TITLE_EXTRAS); break;
         }
+        break;
+    case MENU_PROFILES:
+        if (m->item == COUNT(profile_items) - 1)
+            open_page(m, MENU_EXTRAS, EXTRAS_PROFILES);
+        else
+            open_profile(m);
+        break;
+    case MENU_PROFILE:
+        open_page(m, MENU_PROFILES, m->who);
         break;
     case MENU_MOVIES:
         return choose_film(m);
@@ -508,11 +685,14 @@ static MenuAnswer choose(Menu *m, GameScript *gs, GameState *g, Session *s)
             open_page(m, MENU_PAUSE, PAUSE_CONTINUE);
             break;
         }
-        m->slot = m->first + m->item;
-        if (m->header[m->slot].used)
-            open_page(m, MENU_OVERWRITE, 1);
-        else
-            write_slot(m, gs, g, s);
+        /* The name it has can be changed; another comes in place of the
+         * mission's. */
+        m->slot = m->latest = m->first + m->item;
+        m->fresh = !m->header[m->slot].used;
+        snprintf(m->typed_name, sizeof(m->typed_name), "%.*s", NAME_LETTERS,
+                 m->fresh ? m->name : m->header[m->slot].name);
+        m->naming = 1;
+        m->enter = m->cursor = 0;
         break;
     case MENU_OVERWRITE:
         if (m->item == 0)
@@ -564,6 +744,11 @@ void menu_escape(Menu *m)
 {
     if (m->waiting)
         return;
+    if (m->naming) {
+        m->naming = 0;
+        m->held = 1;
+        return;
+    }
     switch (m->page) {
     case MENU_PAUSE:
         m->item = PAUSE_CONTINUE;
@@ -663,6 +848,13 @@ static MenuAnswer pressed(Menu *m, GameScript *gs, Session *s)
         turn_slides(m, left, right);
         return MENU_NOTHING;
     }
+    if (m->page == MENU_PROFILE && (up || down)) {   /* 0x449ff0: 2 at a time */
+        if (up)
+            m->scrolled -= m->scrolled ? 2 : 0;
+        else if (!m->text_ends)
+            m->scrolled += 2;
+        return MENU_NOTHING;
+    }
     if (m->page == MENU_AUDIO && m->item != AUDIO_BACK && !up && !down && !chosen && (left || right)) {
         change_volume(m, right);   /* for as long as it is held */
         return MENU_NOTHING;
@@ -698,7 +890,7 @@ static MenuAnswer pressed(Menu *m, GameScript *gs, Session *s)
 MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
 {
     MenuPage page = m->page;
-    int item = m->item, first = m->first, film = m->film, second = m->second, waited = m->waiting;
+    int item = m->item, first = m->first, film = m->film, second = m->second, waited = m->waiting, naming = m->naming;
     Options before = g->options;
     MenuAnswer a = MENU_NOTHING;
 
@@ -707,10 +899,14 @@ MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s)
     secret_word(m);
     if (m->waiting)
         take_control(m);
+    else if (m->naming)
+        name_slot(m, gs, g, s);
     else
         a = pressed(m, gs, s);
+    if (m->page == MENU_CONTROLS && page == MENU_CONTROLS && (m->item != item || m->second != second))
+        act(m, 0);
     if (a != MENU_NOTHING || m->page != page || m->first != first || m->film != film || m->second != second ||
-        m->waiting != waited || memcmp(&before, &g->options, sizeof(before)) != 0)
+        m->waiting != waited || m->naming != naming || memcmp(&before, &g->options, sizeof(before)) != 0)
         sound_menu(&g->sound, m->root, 1);
     else if (m->item != item)
         sound_menu(&g->sound, m->root, 0);
@@ -724,7 +920,7 @@ static void draw_items(const Menu *m, const Hud *h, uint32_t *screen, const Item
     int i;
 
     for (i = 0; i < n; i++)
-        hud_menu_text(h, screen, hud_text(h, item[i].text), -1, item[i].y,
+        hud_menu_text(h, screen, item[i].text[3] == '_' ? hud_text(h, item[i].text) : item[i].text, -1, item[i].y,
                       m->item == i ? HUD_RED : can_choose(m, i) ? HUD_WHITE : HUD_GREY);
 }
 
@@ -754,16 +950,22 @@ static void draw_list(const Menu *m, const Hud *h, uint32_t *screen)
     for (i = 0; i < MENU_ROWS; i++) {
         const SaveHeader *e = &m->header[m->first + i];
         int shade = m->item == i ? HUD_RED : HUD_WHITE, py;
-        uint32_t t = e->seconds;
+        int naming = m->naming && m->item == i;
+        uint32_t t = naming ? m->seconds : e->seconds;
 
         y = 130 + 62 * i;
         snprintf(line, sizeof(line), "%d", m->first + i + 1);
         hud_menu_text(h, screen, line, 150 - hud_menu_width(h, line), y, shade);
         hud_menu_box(screen, 159, y - 1, 65, 49, m->item == i);
-        if (m->has_thumb[i])
+        if (m->has_thumb[i] && !naming)
             for (py = 0; py < THUMB_H; py++)
                 memcpy(screen + (y + py) * 640 + 160, m->thumb[i] + py * THUMB_W, THUMB_W * sizeof(uint32_t));
-        hud_menu_text(h, screen, e->used ? e->name : hud_text(h, "opt_empty"), 240, y, shade);
+        if (naming) {
+            snprintf(line, sizeof(line), "%s%s", m->typed_name, m->cursor < 7 ? "_" : " ");
+            hud_menu_text(h, screen, line, 240, y, shade);
+        } else {
+            hud_menu_text(h, screen, e->used ? e->name : hud_text(h, "opt_empty"), 240, y, shade);
+        }
         snprintf(line, sizeof(line), "%02u:%02u:%02u", t / 3600 % 100, t / 60 % 60, t % 60);
         hud_menu_text(h, screen, line, 240, y + 18, shade);
     }
@@ -879,8 +1081,8 @@ static void draw_control_info(const Hud *h, uint32_t *screen, const char *contro
     }
 }
 
-/* 0x44fcc0 and 0x450340, ED 0x451960 and 0x451fb0. The original also has
- * the player at the right, doing it. */
+/* 0x44fcc0 and 0x450340, ED 0x451960 and 0x451fb0: at the right the
+ * player does it. */
 static void draw_controls(const Menu *m, const Hud *h, uint32_t *screen)
 {
     static const struct { const char *text, *to_screen, *info; } label[OPTION_CONTROLS] = {
@@ -897,6 +1099,7 @@ static void draw_controls(const Menu *m, const Hud *h, uint32_t *screen)
     int x = (a > b ? a : b) + 15, y0 = m->el_dorado ? 205 : 192, n = halves(m), i;
     int step = m->el_dorado || !m->second ? 24 : 21, c = control_at(m, m->item - CONTROLS_FIRST);
 
+    actor_view_draw(&view, screen);
     hud_menu_title(h, screen, "opt_controls", 80);
     draw_pair(h, screen, x, 130, hud_text(h, "opt_device"), m->item == CONTROLS_DEVICE ? HUD_RED : HUD_WHITE,
               o->joystick ? "Joystick" : hud_text(h, "opt_keyboard"), HUD_WHITE);
@@ -976,6 +1179,110 @@ static void draw_films(const Menu *m, const Hud *h, uint32_t *screen)
     hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 385, m->item == MENU_FILM_BACK ? HUD_RED : HUD_WHITE);
 }
 
+#define PROFILE_W 285
+#define PROFILE_H 240
+
+/* 0x44f3f0: the text goes away at the top and the bottom. */
+static void fade_line(uint32_t *line, int by)
+{
+    int x, k;
+
+    for (x = 0; x < PROFILE_W; x++) {
+        uint32_t c = 0;
+
+        for (k = 0; k < 24; k += 8) {
+            int v = (int)(line[x] >> k & 0xFF) - by;
+
+            c |= (uint32_t)(v > 0 ? v : 0) << k;
+        }
+        line[x] = c;
+    }
+}
+
+/* 0x44f4f0 */
+static void draw_triangle(uint32_t *screen, int x, int y, int up, int red)
+{
+    int i;
+
+    for (i = 0; i < 7; i++) {
+        int row = up ? i : 6 - i;
+
+        fill(screen, x + 7 - i, y + row, x + 8 + i, y + row + 1, red ? 0xFFCA0000u : 0xFFFEFEFEu);
+    }
+}
+
+/* 0x44e960. The text is put on a page of its own, 40 down, and what is
+ * between 28 and 212 of it is shown. */
+static void draw_profile(Menu *m, const Hud *h, uint32_t *screen)
+{
+    static const char *const who[] = { "cord", "chi", "gregor", "nagarov", "lukyan",
+                                       "keiffer", "tolstov", "alexandra", "oliakov", "spectre" };
+    static const struct { const char *label, *value; int y; } fact[] = {
+        { "prf_name", "name", 90 }, { "prf_age", "age", 110 }, { "prf_height", "height", 130 },
+        { "prf_weight", "weight", 150 }, { "prf_profile", NULL, 200 }
+    };
+    char name[48], word[64];
+    const char *text;
+    int i, wide = 0, x = 0, y = 40 - m->scrolled, k;
+
+    actor_view_draw(&view, screen);
+    for (i = 0; i < COUNT(fact); i++) {
+        int w = hud_menu_width(h, hud_text(h, fact[i].label));
+
+        wide = w > wide ? w : wide;
+    }
+    for (i = 0; i < COUNT(fact); i++) {
+        const char *label = hud_text(h, fact[i].label);
+
+        hud_menu_text(h, screen, label, wide + 20 - hud_menu_width(h, label), fact[i].y, HUD_GREY);
+        if (fact[i].value) {
+            snprintf(name, sizeof(name), "prf_%s_%s", who[m->who], fact[i].value);
+            hud_menu_text(h, screen, hud_text(h, name), wide + 30, fact[i].y, HUD_WHITE);
+        }
+    }
+    snprintf(name, sizeof(name), "prf_%s_info", who[m->who]);
+    text = hud_text(h, name);
+    memset(m->picture, 0, sizeof(m->picture));
+    m->slide_shown = 0;
+    m->text_ends = 1;
+    while (text && *text) {
+        size_t n = strcspn(text, " ");
+        int w;
+
+        snprintf(word, sizeof(word), "%.*s", (int)(n < sizeof(word) ? n : sizeof(word) - 1), text);
+        w = hud_menu_width(h, word);
+        if (x && x + w > PROFILE_W) {
+            x = 0;
+            y += 20;
+        }
+        if (y > PROFILE_H - 20) {
+            m->text_ends = 0;
+            break;
+        }
+        if (y > 0)
+            hud_menu_text(h, m->picture, word, x, y, HUD_WHITE);
+        x += w + 5;
+        text += n;
+        text += strspn(text, " ");
+    }
+    if (y >= PROFILE_H - 59)
+        m->text_ends = 0;
+    for (i = 0; i < 15; i++) {
+        k = 15 * (i ? i - 1 : 0);
+        fade_line(m->picture + (28 + i) * 640, 230 - k);
+        fade_line(m->picture + (PROFILE_H - 43 + i) * 640, 5 + k);
+    }
+    for (y = 28; y < 212; y++)
+        for (x = 0; x < PROFILE_W; x++)
+            if (m->picture[y * 640 + x] & 0xFFFFFF)
+                screen[(y + 160) * 640 + wide + 30 + x] = 0xFF000000u | m->picture[y * 640 + x];
+    if (m->scrolled)
+        draw_triangle(screen, wide + 5, 338, 1, m->g->controls[PCTRL_UP]);
+    if (!m->text_ends)
+        draw_triangle(screen, wide + 5, 350, 0, m->g->controls[PCTRL_DOWN]);
+    hud_menu_text(h, screen, hud_text(h, "opt_back"), -1, 390, HUD_RED);
+}
+
 /* 0x453470 */
 static int slide_there(const Hud *h, int i, uint32_t *at)
 {
@@ -1042,6 +1349,7 @@ void menu_draw(Menu *m, const Hud *h, uint32_t *screen)
     const Item *item;
     int n;
 
+    move_view(m);
     memcpy(screen, m->behind, sizeof(m->behind));
     if ((item = items_of(m, &n)) != NULL)
         draw_items(m, h, screen, item, n);
@@ -1061,6 +1369,12 @@ void menu_draw(Menu *m, const Hud *h, uint32_t *screen)
         break;
     case MENU_PLAY:
         hud_menu_title(h, screen, "opt_playselect", 80);
+        break;
+    case MENU_PROFILES:
+        hud_menu_title(h, screen, "opt_profiles", 80);
+        break;
+    case MENU_PROFILE:
+        draw_profile(m, h, screen);
         break;
     case MENU_AUDIO:
         draw_audio(m, h, screen);

@@ -29,17 +29,17 @@ addr	size	kind	status	name	match	src	hint
 00406380	128	game	todo				
 00406400	5	thunk	todo				
 00406410	11	game	todo				
-00406420	297	game	todo				\C\%s\%s.OFT
-00406550	227	game	todo				ChangeAnimPlaying() cannot set active animation to NULL!
-00406640	973	game	todo				ActorViewDraw() exception in drawOTList
-00406a10	1742	game	todo				L:\cpp\px\engine\actor_view_pc.cpp
-004070e0	596	game	todo				
-00407340	90	game	todo				
-004073a0	21	game	todo				
-004073c0	155	game	todo				
-00407460	362	game	todo				
-004075d0	313	game	todo				ActorView light rgb %d,%d,%d out of range (0-255)
-00407710	78	game	todo				
+00406420	297	game	reversed	ActorView_open		src/game/actor_view.c:actor_view_open	\C\%s\%s.OFT; our name
+00406550	227	game	reversed	ActorView_play		src/game/actor_view.c:actor_view_play	ChangeAnimPlaying() cannot set active animation to NULL!; our name
+00406640	973	game	reversed	ActorViewDraw		src/game/actor_view.c:actor_view_step	ActorViewDraw() exception in drawOTList
+00406a10	1742	game	reversed	ActorView_draw_frame		src/game/actor_view.c:actor_view_draw	L:\cpp\px\engine\actor_view_pc.cpp; our name
+004070e0	596	game	reversed	ActorView_camera_matrix		src/game/actor_view.c:set_camera	our name
+00407340	90	game	reversed	ActorView_set_camera		src/game/actor_view.c:set_camera	our name
+004073a0	21	game	reversed	ActorView_no_turn		src/game/actor_view.c:actor_view_draw	our name
+004073c0	155	game	reversed	ActorView_make_lamp		src/game/actor_view.c:set_lamp	our name
+00407460	362	game	reversed	ActorView_move_lamp		src/game/actor_view.c:move_lamp	our name
+004075d0	313	game	reversed	ActorView_set_lamp		src/game/actor_view.c:set_lamp	ActorView light rgb %d,%d,%d out of range (0-255); our name
+00407710	78	game	reversed	ActorView_name		src/game/actor_view.c:file_of	our name: sprintf
 00407760	24	game	reversed	op_fn_prop_animate		src/game/opcodes.c:fn_prop_animate	optable[3]@4c69d8
 00407780	24	game	reversed	op_fn_prop_set_to_last_frame		src/game/opcodes.c:fn_prop_set_to_last_frame	optable[36]@4c69d8
 004077a0	24	game	reversed	op_fn_prop_set_to_first_frame		src/game/opcodes.c:fn_prop_set_to_first_frame	optable[37]@4c69d8
@@ -1093,10 +1093,10 @@ addr	size	kind	status	name	match	src	hint
 0043ef80	257	game	reversed	decode_block		src/gfx/backdrop.c:decode_block	
 0043f090	856	game	reversed	backdrop_component_raster		src/gfx/backdrop.c:backdrop_decode	
 0043f3f0	551	game	reversed	backdrop_ycbcr_to_surface		src/gfx/backdrop.c:backdrop_decode	
-0043f620	68	game	todo				
-0043f670	13	game	todo				
-0043f680	14	game	todo				
-0043f690	85	game	todo				
+0043f620	68	game	reversed	text_push		src/platforms/macos.m	our name
+0043f670	13	game	reversed	text_clear		src/main.c:read_controls	our name
+0043f680	14	game	reversed	text_waits		src/platforms/macos.m:platform_text	our name
+0043f690	85	game	reversed	text_take		src/platforms/macos.m:platform_text	our name
 0043f6f0	2136	game	reversed			src/gfx/lights.c:lights_pick	the three strongest lamps at a point
 0043ff50	332	game	todo				
 004400a0	428	game	reversed	_line_of_sight_Initialise		src/game/sight.c:sight_init	pxwglineofsight
@@ -1229,7 +1229,7 @@ addr	size	kind	status	name	match	src	hint
 004465f0	58	game	todo				
 00446630	58	game	todo				
 00446670	11	game	reversed	game_over_death_lines_reset		src/game/mission.c:death_line	our name
-00446680	919	game	todo				crouched
+00446680	919	game	reversed	controls_acts		src/game/menu.c:acts_icb	crouched; our name
 00446a20	23	game	todo				
 00446a40	79	game	reversed	options_colours_init		src/game/hud.c:draw_option	our name
 00446a90	48	game	reversed	save_index_name		src/game/save.c:save_path	saves\ICBgame0%d.index
@@ -1276,8 +1276,8 @@ addr	size	kind	status	name	match	src	hint
 0044b5e0	268	game	reversed	options_escape		src/game/menu.c:menu_escape	our name
 0044b6f0	4480	game	reversed	options_choose		src/game/menu.c:choose	opt_loadgame
 0044c870	176	game	reversed	options_play_movie		src/game/menu.c:choose_film	our name; asks for the disc
-0044c920	12	game	todo				
-0044c930	873	game	named	options_type_name			typing a save name
+0044c920	12	game	reversed	options_has_name		src/game/menu.c:menu_type	our name
+0044c930	873	game	reversed	options_type_name		src/game/menu.c:menu_type	typing a save name
 0044cca0	393	game	reversed	save_list		src/game/save.c:save_list	Failed to open save file: %s
 0044ce30	43	game	todo				
 0044ce60	1268	game	reversed	options_draw_slots		src/game/menu.c:draw_list	opt_empty
@@ -1287,14 +1287,14 @@ addr	size	kind	status	name	match	src	hint
 0044dcb0	493	game	reversed	options_page_extras		src/game/menu.c:extras_items	opt_extras; our name; page 15
 0044dea0	53	game	named	options_clear_edges			our name: black above 67 and below 413
 0044dee0	1141	game	reversed	options_page_play		src/game/menu.c:play_items	opt_playselect; our name; page 17
-0044e360	566	game	todo				opt_profiles
-0044e5a0	948	game	todo				prf_name
-0044e960	2700	game	todo				prf_cord_
-0044f3f0	241	game	todo				
-0044f4f0	420	game	todo				
+0044e360	566	game	reversed	options_page_profiles		src/game/menu.c:profile_items	opt_profiles; our name; page 18
+0044e5a0	948	game	reversed	options_open_profile		src/game/menu.c:open_profile	prf_name; our name
+0044e960	2700	game	reversed	options_page_profile		src/game/menu.c:draw_profile	prf_cord_; our name; page 20
+0044f3f0	241	game	reversed	options_fade_line		src/game/menu.c:fade_line	our name
+0044f4f0	420	game	reversed	options_draw_triangle		src/game/menu.c:draw_triangle	our name
 0044f6a0	1324	game	reversed	options_take_control		src/game/menu.c:take_control	our name: waits for the key or button of a control
-0044fbd0	236	game	named	options_open_controls			flack_jacket; our name: the player at the right
-0044fcc0	1652	game	reversed	options_page_controls		src/game/menu.c:draw_controls	opt_controls; our name; page 7, 14; not the player at the right
+0044fbd0	236	game	reversed	options_open_controls		src/game/menu.c:open_controls	flack_jacket; our name: the player at the right
+0044fcc0	1652	game	reversed	options_page_controls		src/game/menu.c:draw_controls	opt_controls; our name; page 7, 14
 00450340	2398	game	reversed	options_draw_controls		src/game/menu.c:draw_controls	opt_forwards; our name
 00450ca0	334	game	reversed	options_page_options		src/game/menu.c:options_items	opt_options; our name; page 1, 11
 00450df0	881	game	reversed	options_page_audio		src/game/menu.c:draw_audio	opt_audiosettings; our name; page 2, 12

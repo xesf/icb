@@ -17,7 +17,8 @@
  * for both games. */
 typedef enum {
     MENU_PAUSE = 0, MENU_OPTIONS = 1, MENU_AUDIO = 2, MENU_VIDEO = 3, MENU_SAVE = 4, MENU_OVERWRITE = 5, MENU_LOAD = 6,
-    MENU_CONTROLS = 7, MENU_QUIT = 8, MENU_TITLE = 9, MENU_EXTRAS = 15, MENU_MOVIES = 16, MENU_PLAY = 17, MENU_EXIT = 19,
+    MENU_CONTROLS = 7, MENU_QUIT = 8, MENU_TITLE = 9, MENU_EXTRAS = 15, MENU_MOVIES = 16, MENU_PLAY = 17, MENU_PROFILES = 18, MENU_EXIT = 19,
+    MENU_PROFILE = 20,
     MENU_SLIDES = 24   /* ours: the original has a flag for it (+9596) */
 } MenuPage;
 
@@ -53,7 +54,12 @@ typedef struct {
     int         first;         /* the saved game in the first row */
     int         latest;
     int         slot;          /* to be written over */
-    char        name[SAVE_NAME];   /* a new save's */
+    char        name[SAVE_NAME];   /* +1200: what a new save is called at first */
+    int         naming;        /* +1224: a name is typed */
+    char        typed_name[SAVE_NAME];   /* +1176 */
+    int         fresh;         /* +1225: the first letter replaces it all */
+    int         enter;
+    int         cursor;        /* 0x9354d4: 0..13 */
     uint32_t    seconds;
     SaveHeader  header[SAVE_SLOTS];
     uint8_t     has_thumb[MENU_ROWS];
@@ -67,6 +73,13 @@ typedef struct {
     /* What was pressed since the last frame, for the controls page; set
      * by whoever runs the menu. 0, -1 and -1: nothing. */
     int         key, button, axis;
+    int         digit;         /* 1 to 4 while that key is held: another outfit */
+    uint32_t    clock;         /* in ms: the character of a page moves by it */
+    uint32_t    moved;         /* when it did last */
+    int         act;           /* +1156: which of a control's animations plays */
+    int         who;           /* +808: whose profile */
+    int         scrolled;      /* +9632, +9636: points its text is up */
+    int         text_ends;     /* +9640 */
     int         waiting;       /* +1325: for a control's new key */
     int         blink;         /* +1328: 0..9 while it waits */
     int         arrows;        /* 0x9354d8: 0..13 */
@@ -88,6 +101,10 @@ void menu_open_title(Menu *m, GameState *g, const char *root);
 void menu_open_load(Menu *m, GameState *g, const char *root, const uint32_t *screen);
 /* A frame of it. */
 MenuAnswer menu_cycle(Menu *m, GameScript *gs, GameState *g, Session *s);
+/* While Menu.naming: a character typed, 13 to save, 8 to rub one out. */
+void menu_type(Menu *m, int c);
+/* Frees what a page has open; before the menu goes for good. */
+void menu_close(Menu *m);
 /* Escape: as Back, or No. */
 void menu_escape(Menu *m);
 void menu_draw(Menu *m, const Hud *h, uint32_t *screen);
