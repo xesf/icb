@@ -82,7 +82,7 @@ addr	size	kind	status	name	match	src	hint
 0040c880	75	game	reversed			src/game/stage.c:shot	throws out a spent case at a point: mega +1326 = 1, +1310 point, +1318 vx 4, +1320 vy 16, +1322 floor, +1324 bounces 0, +1325 brightness 200
 0040c8d0	415	game	reversed			src/game/session.c:case_cycle	the spent case flies: vy -= 8, moves, dims by 8; below -floor bounces once (vy/-2, vx/2) with sound "tinkle" (lvar tinkle_sfx or cartridge_tinkle), then gone
 0040ca70	295	game	reversed	speak		src/game/look.c:speak	mega %s speaking but has no jaw bone!; our name: neck and jaw turns of the speaker
-0040cba0	375	game	named	player_recoil			our name: a shot the player takes turns bone 1 (session +133336)
+0040cba0	375	game	reversed	player_recoil		src/game/look.c:recoil	our name: a shot the player takes turns bone 1 (session +133336)
 0040cd20	1443	game	reversed	player_look		src/game/look.c:player_look	state; our name
 0040d2d0	24	game	reversed	op_fn_set_neck_bone		src/game/opcodes.c:fn_set_neck_bone	optable[335]@4c69d8
 0040d2f0	24	game	reversed	op_fn_set_neck_vector		src/game/opcodes.c:fn_set_neck_vector	optable[336]@4c69d8
@@ -313,7 +313,7 @@ addr	size	kind	status	name	match	src	hint
 00422710	24	game	reversed	op_fn_face_object		src/game/animate.c:animate_face_object	optable[15]@4c69d8
 00422730	24	game	reversed	op_fn_set_first_frame_custom_anim		src/game/animate.c:animate_set_first_frame_custom_anim	optable[104]@4c69d8
 00422750	24	game	reversed	op_fn_set_last_frame_custom_anim		src/game/animate.c:animate_set_last_frame_custom_anim	optable[105]@4c69d8
-00422770	24	game	todo				optable[124]@4c69d8
+00422770	24	game	reversed	op_fn_shoot		src/game/opcodes.c:fn_shoot	optable[124]@4c69d8; our name
 00422790	24	game	reversed	op_fn_play_generic_anim		src/game/animate.c:animate_play_generic_anim	optable[16]@4c69d8
 004227b0	24	game	reversed	op_fn_reverse_generic_anim		src/game/animate.c:animate_reverse_generic_anim	optable[181]@4c69d8
 004227d0	24	game	todo	op_fn_apply_anim_y			optable[214]@4c69d8
@@ -358,7 +358,7 @@ addr	size	kind	status	name	match	src	hint
 00425160	401	game	reversed	fn_easy_play_custom_anim		src/game/animate.c:animate_easy_play_custom_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 00425300	67	game	reversed	fn_gun_flash		src/game/opcodes.c:fn_gun_flash	op 42, our name: one cycle of white dynamic light at (0,150,100) reaching 200, and the gun flash (mega +1345)
 00425350	208	game	reversed	fn_sync_with_object		src/game/opcodes.c:fn_sync_with_object	This file is not searchable by name and was created as such (name %s); op 387, our name; logic +36 partner, +40 mark 42 waiting / 43 met
-00425420	1582	game	todo				gun_effects
+00425420	1582	game	reversed	fn_shoot		src/game/opcodes.c:fn_shoot	gun_effects; op 124, our name: the current object shoots at a character, hitting so often out of 100
 00425a50	647	game	todo	fn_apply_anim_y			fn_apply_anim_y [%s] cant find generic anim [%s]
 00425ce0	125	game	reversed	fn_add_y		src/game/opcodes.c:fn_add_y	fn_add_y cant be used on a prop - %s
 00425d60	24	game	reversed	op_fn_register_for_event		src/game/opcodes.c:fn_register_for_event	optable[21]@4c69d8
@@ -518,9 +518,9 @@ addr	size	kind	status	name	match	src	hint
 00428bf0	111	game	todo	fn_is_object_interact_object			This file is not searchable by name and was created as such (name %s)
 00428c60	113	game	reversed	fn_unregister_for_auto_interaction		src/game/opcodes.c:fn_unregister_for_auto_interaction	fn_unregister_for_auto_interaction cant unregister non registered object [%s]
 00428ce0	158	game	reversed	fn_register_for_auto_interaction		src/game/opcodes.c:fn_register_for_auto_interaction	fn_register_for_auto_interaction finds double registration of %s
-00428d80	24	game	todo				optable[287]@4c69d8
-00428da0	102	game	todo				
-00428e10	720	game	todo				Movie stream name must not exceed 8 characters in length!!!
+00428d80	24	game	reversed	op_fn_play_movie		src/game/opcodes.c:fn_play_movie	optable[287]@4c69d8; our name
+00428da0	102	game	reversed	fn_play_movie		src/game/opcodes.c:fn_play_movie	op 287, our name
+00428e10	720	game	named	register_movie		src/game/opcodes.c:fn_play_movie	Movie stream name must not exceed 8 characters in length!!!; our name: checks the name, picks the disc, opens the movie, marks it seen in the movie list and pushes stub mode 9
 004290e0	24	game	reversed	op_fn_remora_script_activate		src/game/opcodes.c:fn_remora_script_activate	optable[208]@4c69d8
 00429100	24	game	reversed	op_fn_remora_script_deactivate		src/game/opcodes.c:fn_remora_script_deactivate	optable[209]@4c69d8
 00429120	24	game	reversed	op_fn_is_remora_up		src/game/opcodes.c:fn_is_remora_up	optable[65]@4c69d8
@@ -716,7 +716,7 @@ addr	size	kind	status	name	match	src	hint
 0042bd60	24	game	reversed	op_fn_get_objects_z		src/game/opcodes.c:fn_get_objects_z	optable[237]@4c69d8
 0042bd80	24	game	reversed	op_fn_are_we_on_screen		src/game/opcodes.c:fn_are_we_on_screen	optable[239]@4c69d8
 0042bda0	24	game	reversed	op_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	optable[243]@4c69d8
-0042bdc0	24	game	todo				optable[245]@4c69d8
+0042bdc0	24	game	reversed	op_fn_end_mission		src/game/opcodes.c:fn_end_mission	optable[245]@4c69d8; our name
 0042bde0	24	game	todo	op_fn_set_anim_set			optable[250]@4c69d8
 0042be00	24	game	todo	op_fn_is_crouching			optable[251]@4c69d8
 0042be20	24	game	todo	op_fn_is_armed			optable[57]@4c69d8; ops 57 and 252
@@ -729,7 +729,7 @@ addr	size	kind	status	name	match	src	hint
 0042bf00	24	game	reversed	op_fn_is_an_object_crouching		src/game/opcodes.c:fn_is_an_object_crouching	optable[288]@4c69d8
 0042bf20	24	game	reversed	op_fn_snap_to_height		src/game/opcodes.c:fn_snap_to_height	optable[289]@4c69d8
 0042bf40	24	game	reversed	op_fn_set_bullets		src/game/opcodes.c:fn_set_bullets	optable[296]@4c69d8; op 296
-0042bf60	24	game	todo				optable[297]@4c69d8
+0042bf60	24	game	reversed	op_fn_show_health		src/game/opcodes.c:fn_show_health	optable[297]@4c69d8; our name
 0042bf80	24	game	todo	op_fn_set_player_pose			optable[298]@4c69d8
 0042bfa0	24	game	reversed	op_fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	optable[302]@4c69d8
 0042bfc0	24	game	todo	op_fn_push_coords			optable[303]@4c69d8; op 303
@@ -854,7 +854,7 @@ addr	size	kind	status	name	match	src	hint
 00431120	30	game	reversed	fn_set_object_type		src/game/opcodes.c:fn_set_object_type	op 285, our name: logic +124 = kind (5 player/chi, 3 guard, 2 mine)
 00431140	67	game	reversed	fn_do_not_disturb		src/game/opcodes.c:fn_do_not_disturb	fn_do_not_disturb( %d ) called by object %d
 00431190	229	game	reversed	_game_session_fn_is_mega_within_area		src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
-00431280	21	game	todo				
+00431280	21	game	reversed	fn_end_mission		src/game/opcodes.c:fn_end_mission	op 245, our name: silences the effects, mission +484 = 1
 004312a0	60	game	reversed	fn_am_i_player		src/game/opcodes.c:fn_am_i_player	no live player - must stop; our name: cur_id == player id
 004312e0	188	game	reversed	fn_register_conveyor		src/game/opcodes.c:fn_register_conveyor	too many conveyors!; op 268, our name; session +24324, 36 bytes x 10
 004313a0	126	game	reversed	fn_stop_conveyor		src/game/opcodes.c:fn_stop_conveyor	no conveyor @ %d,%d; op 269, our name
@@ -868,7 +868,7 @@ addr	size	kind	status	name	match	src	hint
 00431e90	18	game	todo				
 00431eb0	26	game	reversed	fn_snap_to_height		src/game/opcodes.c:fn_snap_to_height	our name
 00431ed0	26	game	reversed	fn_set_bullets		src/game/opcodes.c:fn_set_bullets	our name
-00431ef0	18	game	todo				
+00431ef0	18	game	reversed	fn_show_health		src/game/opcodes.c:fn_show_health	op 297, our name
 00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
 00431f50	56	game	reversed	fn_push_coords		src/game/opcodes.c:fn_push_coords	our name; mega +1327, +912..+920
 00431f90	21	game	reversed	fn_drop_pushed_coords		src/game/opcodes.c:fn_drop_pushed_coords	our name
@@ -891,13 +891,13 @@ addr	size	kind	status	name	match	src	hint
 00432520	129	game	todo				
 004325b0	129	game	todo				
 00432640	101	game	todo				This file is not searchable by name and was created as such (name %s)
-004326b0	15	game	todo				
-004326c0	3	game	todo				
-004326d0	187	game	todo				gamescript
-00432790	319	game	todo				Bookmark %s not found in gamescript
-004328d0	1203	game	todo				thank you for playing In Cold Blood (c) Revolution Software Ltd 1999
-00432d90	137	game	todo				
-00432e20	66	game	todo				
+004326b0	15	game	reversed	game_script_restart		src/game/mission.c:gamescript_run	our name
+004326c0	3	game	reversed	game_script_is_there		src/game/mission.c:gamescript_open	our name
+004326d0	187	game	reversed	game_script_open		src/game/mission.c:gamescript_open	gamescript; our name
+00432790	319	game	reversed	game_script_go_to_bookmark		src/game/mission.c:gamescript_seek	Bookmark %s not found in gamescript; our name: Bookmark; ours looks for the mission itself
+004328d0	1203	game	reversed	game_script_command		src/game/mission.c:gamescript_run	thank you for playing In Cold Blood (c) Revolution Software Ltd 1999; our name: one command of the game script
+00432d90	137	game	reversed	game_script_word		src/game/mission.c:word	our name
+00432e20	66	game	reversed	game_script_next_line		src/game/mission.c:next_line	our name
 00432e70	211	game	reversed	_linked_data_file_tracer_SetUpParameters		src/game/sight.c:los_map_load	
 00432f50	397	game	reversed	_tracer_Locate_cube		src/game/sight.c:los_locate	
 004330e0	661	game	reversed	_game_session_Find_interact_marker_in_anim		src/game/raj.c:raj_interact_offset	Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
@@ -981,7 +981,7 @@ addr	size	kind	status	name	match	src	hint
 00438b80	5	thunk	todo				
 00438b90	244	game	todo				
 00438c90	5	thunk	todo				
-00438ca0	118	game	todo				
+00438ca0	118	game	reversed	mission_table_init		src/game/mission.c:mission_restart	our name: the first name of each mission in 0x4b5330
 00438d20	5	thunk	todo				
 00438d30	532	game	todo				
 00438f50	5	thunk	todo				
@@ -990,8 +990,8 @@ addr	size	kind	status	name	match	src	hint
 00438f90	120	game	named				sets up the option block at 0x922350: shadows (0x922358) -1 simple, highlight (0x922371) 0, textures (0x922372) 1, ...
 00439010	683	game	reversed	Init_globals		src/script/globals.c:globals_load	found globals file - %s
 004392c0	46	game	todo				
-004392f0	113	game	todo				
-00439370	116	game	todo				
+004392f0	113	game	reversed	draw_line_across		src/game/hud.c:line	our name
+00439370	116	game	reversed	draw_line_down		src/game/hud.c:line	our name
 004393f0	161	game	todo				
 004394a0	924	game	todo				
 00439840	3180	game	reversed	draw_added_line		src/game/weather.c:add_line	our name
@@ -1009,7 +1009,7 @@ addr	size	kind	status	name	match	src	hint
 0043b7d0	37	game	reversed	_icon_list_count_at		src/game/iconmenu.c:icon_menu_open	our name
 0043b800	129	game	reversed	_icon_list_find_icon		src/game/icons.c:find_icon	our name
 0043b890	299	game	reversed	icon_menu_open		src/game/iconmenu.c:icon_menu_open	health_pack; our name
-0043b9c0	101	game	todo				
+0043b9c0	101	game	reversed	_icon_list_manager_destroy_level		src/game/mission.c:mission_close	our name: deletes the lists whose +4 is at most 2; it is always 0
 0043ba30	265	game	reversed	_icon_list_manager_AddIconToList		src/game/icons.c:icons_add	Run out of list slots adding an icon to list %s; our name; first DELETED_LIST or empty slot
 0043bb40	210	game	todo				List %s not found in _icon_list_manager::GetList()
 0043bc20	72	game	reversed	_icon_list_manager_Carrying		src/game/icons.c:icons_carrying	_icon_list_manager::Carrying(): list %s not found.
@@ -1168,13 +1168,13 @@ addr	size	kind	status	name	match	src	hint
 00441fe0	117	game	reversed	fn_set_mega_dynamic_light		src/game/opcodes.c:fn_set_mega_dynamic_light	This file is not searchable by name and was created as such (name %s); op 344, our name: a named mega's dynamic light (0x442060)
 00442060	311	game	reversed			src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255); a mega's own lamp: cycles (+1300), rgb 4096 = 1, offset, fall-off
 004421a0	223	game	reversed			src/game/stage.c:add_mega_lamp	adds a mega's own lamp (mega +1184, a one-state RLP lamp) to the list, at its feet plus the offset turned by its pan; the list is not reset between megas
-00442280	355	game	todo				no live player - must stop; per cycle, in view: counts down the mega lamp (+1300, src/game/session.c:mega_update), ...
+00442280	355	game	reversed	mega_drawing_cycle		src/game/look.c:look_cycle	no live player - must stop; per cycle, in view: counts down the mega lamp (+1300, src/game/session.c:mega_update), ...; our name; and the end of the recoil
 004423f0	34	game	todo				
 00442420	39	game	todo				
 00442450	284	game	todo				
-00442570	452	game	todo				%smovies\%s.bik
+00442570	452	game	named	start_credits		src/game/mission.c:gamescript_run	%smovies\%s.bik; our name: command T, a text over a movie
 00442740	284	game	todo				
-00442860	58	game	todo				
+00442860	58	game	reversed	stub_game_over		src/main.c:frame	our name, stub mode 17
 004428a0	17	game	todo				
 004428c0	86	game	reversed	_marker_GetMarker		src/game/world.c:markers_find	
 00442920	173	game	reversed	_marker_Initialise		src/game/world.c:markers_load	\n\n\n-------------*** Init marker file ***-------------
@@ -1190,11 +1190,11 @@ addr	size	kind	status	name	match	src	hint
 00442fd0	7	game	reversed	_mission_arrived		src/game/opcodes.c:fn_arrived_by	our name
 00442fe0	8	game	reversed	_mission_clear_arrival		src/game/start.c:game_change_session	our name
 00442ff0	4	game	reversed	_mission_arrival		src/game/opcodes.c:fn_arrived_by	our name
-00443000	379	game	todo				%sm\%s\%s.SEX
-00443180	405	game	todo				___init_mission %s %s
-00443320	88	game	todo				deleting mission
-00443380	46	game	todo				*mission destructing*
-004433b0	881	game	todo				no session
+00443000	379	game	reversed	mission_load		src/game/mission.c:mission_load	%sm\%s\%s.SEX; our name
+00443180	405	game	reversed	___init_mission		src/game/mission.c:mission_load	___init_mission %s %s
+00443320	88	game	reversed	mission_delete		src/game/mission.c:mission_close	deleting mission; our name
+00443380	46	game	reversed	mission_end		src/game/opcodes.c:fn_end_mission	*mission destructing*; mission +484 = 1; IDA cut it here: 0x44339x is a destructor; our name
+004433b0	881	game	reversed	mission_cycle		src/game/start.c:game_change_session	no session; our name: a session change first, then a frame (src/game/session.c:session_frame); counts missionelapsedtime; returns +484, the mission is over
 00443730	1162	game	reversed	_mission_Save_micro_session		src/game/micro.c:micro_save	\n\nSAVING session %s; our name; 5 slots of 15492 at mission +492, count +488
 00443bc0	524	game	reversed	_mission_Restore_micro_session_vars		src/game/micro.c:micro_restore_vars	\n\nRestore_micro_session_vars session %s
 00443dd0	548	game	reversed	_mission_Restore_micro_session_coords		src/game/micro.c:micro_restore_coords	\n\nRestore_micro_session_coords session %s
@@ -1202,9 +1202,9 @@ addr	size	kind	status	name	match	src	hint
 00444a40	801	game	todo				 %d sessions
 00444d70	1946	game	todo				\nLoad game [%s]
 00445510	773	game	todo				unknown game display mode
-00445820	320	game	todo				missionelapsedtime
-00445960	80	game	todo				Can't restart a deleted mission
-004459b0	104	game	todo				mission9
+00445820	320	game	reversed	mission_start_again		src/game/mission.c:mission_restart	missionelapsedtime; our name: mission n (1 to 10) from its first session, with new globals
+00445960	80	game	reversed	mission_restart		src/game/mission.c:mission_restart	Can't restart a deleted mission; our name
+004459b0	104	game	reversed	mission_index		src/game/mission.c:mission_restart	mission9; our name: a mission in the table 0x921b10, 9 by the global mission9
 00445a20	71	game	todo				
 00445a70	75	game	todo				
 00445ac0	83	game	todo				
@@ -1228,10 +1228,10 @@ addr	size	kind	status	name	match	src	hint
 004465a0	67	game	reversed	direction		src/game/player.c:direction_of	
 004465f0	58	game	todo				
 00446630	58	game	todo				
-00446670	11	game	todo				
+00446670	11	game	reversed	game_over_death_lines_reset		src/game/mission.c:death_line	our name
 00446680	919	game	todo				crouched
 00446a20	23	game	todo				
-00446a40	79	game	todo				
+00446a40	79	game	reversed	options_colours_init		src/game/hud.c:draw_option	our name
 00446a90	48	game	todo				saves\ICBgame0%d.index
 00446ac0	48	game	todo				saves\ICBgame0%d.thumb
 00446af0	1723	game	todo				m01intro
@@ -1245,18 +1245,18 @@ addr	size	kind	status	name	match	src	hint
 004476f0	618	game	todo	OptionsManager_MakeAllSurfii			Title screen
 00447960	242	game	todo				
 00447a60	54	game	todo				
-00447aa0	68	game	todo				no live player - must stop
-00447af0	736	game	todo	OptionsManager_StartGameOverOptions			
+00447aa0	68	game	reversed	game_over_death_line		src/game/mission.c:death_line	no live player - must stop; our name
+00447af0	736	game	reversed	game_over_open		src/game/mission.c:game_over_open	our name
 00447dd0	220	game	todo				
 00447eb0	8	game	todo				
-00447ec0	151	game	todo				
+00447ec0	151	game	reversed	game_over_cycle		src/game/mission.c:game_over_cycle	our name
 00447f60	79	game	todo				
 00447fb0	498	game	todo				%sgmovies\title.bik
 004481b0	21	game	todo				opt_newgame
 004481d0	376	game	todo				
 00448350	724	game	todo				opt_investigatemine
 00448630	355	game	todo				Thumbnail
-004487a0	331	game	todo				opt_gameover
+004487a0	331	game	named	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not
 004488f0	2368	game	todo				opt_continue
 00449230	335	game	todo				opt_exitgame
 00449380	319	game	todo				questttl
@@ -1304,17 +1304,17 @@ addr	size	kind	status	name	match	src	hint
 00451b90	1048	game	todo				
 00451fb0	1334	game	todo				
 004524f0	163	game	todo				
-004525a0	165	game	todo				
-00452650	188	game	todo				
-00452710	329	game	todo				
-00452860	224	game	todo				Missing text!
-00452940	117	game	todo				futura.pcfont
-004529c0	195	game	todo				global\global\
-00452a90	57	game	todo				
-00452ad0	91	game	todo				
-00452b30	239	game	todo				MISSING TEXT !
-00452c20	71	game	todo				
-00452c70	288	game	todo				
+004525a0	165	game	reversed	options_darken		src/game/hud.c:draw_game_over	our name: takes 255 off blue and green and 50 off red
+00452650	188	game	reversed	options_box_colour		src/game/hud.c:draw_option	our name
+00452710	329	game	reversed	options_draw_box		src/game/hud.c:draw_option	our name
+00452860	224	game	reversed	options_text		src/game/hud.c:draw_option	Missing text!; our name: a text of g/g by hash, without its number
+00452940	117	game	reversed	options_load_font		src/game/hud.c:draw_option	futura.pcfont; our name: futura.pcfont
+004529c0	195	game	reversed	options_load_text		src/game/hud.c:hud_open	global\global\; our name
+00452a90	57	game	reversed	options_letter		src/gfx/bitmap.c:text_draw_shades	our name
+00452ad0	91	game	reversed	options_text_width		src/game/hud.c:draw_option	our name
+00452b30	239	game	reversed	options_draw_text		src/game/hud.c:draw_option	MISSING TEXT !; our name
+00452c20	71	game	reversed	options_text_box		src/game/hud.c:draw_option	our name
+00452c70	288	game	reversed	options_draw_letter		src/gfx/bitmap.c:text_draw_shades	our name
 00452d90	19	game	todo				
 00452db0	120	game	todo				Movies visible
 00452e30	1242	game	todo				Extras unlocked
@@ -1330,10 +1330,10 @@ addr	size	kind	status	name	match	src	hint
 00453d90	769	game	todo				Credits file exceeds budget! (%d > %d)
 004540a0	1342	game	todo				+constructing stub+
 004545e0	13	game	todo				
-004545f0	496	game	todo				no stub mode set!
+004545f0	496	game	named	stub_cycle			no stub mode set!; our name: runs the mode on top: 0 mission, 1 game script, 9 movie, 12 title, 13 options, 16 credits, 17 game over
 004547e0	663	game	todo				c:\temp\icb%05d.bmp
-00454a80	54	game	todo				Push_stub gone too far %d MAX %d
-00454ac0	12	game	todo				
+00454a80	54	game	named	stub_push			Push_stub gone too far %d MAX %d; our name: 0x921a58 is a stack of the modes the main loop is in
+00454ac0	12	game	named	stub_pop			our name
 00454ad0	14	game	todo				
 00454ae0	5	game	todo				
 00454af0	10	game	todo				
@@ -1343,7 +1343,7 @@ addr	size	kind	status	name	match	src	hint
 004551e0	2117	game	todo				%sengine\icb.ini
 00455a30	1227	game	todo				Proccessor Check
 00455f00	145	game	todo				GetModuleFileName() failed
-00455fa0	302	game	todo				no live player - must stop
+00455fa0	302	game	reversed	stub_mission		src/main.c:frame	no live player - must stop; our name, stub mode 0: a frame, and at the end of the mission the game script or the game over screen
 004560d0	51	game	reversed	_Wait_for_frame		src/game/sound.h:FRAME_MS	our name: a frame lasts 7000 / limiter ms, 100 at first (0x921a7c, opt_framelimiter)
 00456110	24	game	reversed	op_fn_player		src/game/opcodes.c:fn_player	optable[12]@4c69d8
 00456130	24	game	reversed	op_fn_prime_player_history		src/game/opcodes.c:fn_prime_player_history	optable[187]@4c69d8
@@ -1688,8 +1688,8 @@ addr	size	kind	status	name	match	src	hint
 00471400	58	game	reversed	_sfx_Register_flat		src/game/sound.c:sound_flat	our name
 00471440	126	game	reversed	_sfx_Stop		src/game/sound.c:sound_stop	our name
 004714c0	182	game	reversed	_sfx_Stop_all		src/game/sound.c:sound_stop_all	stopping; our name
-00471580	12	game	todo				
-00471590	8	game	todo				
+00471580	12	game	reversed	sound_effects_off		src/game/opcodes.c:fn_end_mission	our name: only the menu's effects are heard (0x4c2228 = 1); ours stops them all when the session closes
+00471590	8	game	reversed	sound_effects_on		src/game/mission.c:mission_load	our name
 004715a0	43	game	reversed	_sound_logic_Reset		src/game/hearing.c:hearing_reset	
 004715d0	122	game	todo				
 00471650	42	game	reversed	_sound_logic_Suspend		src/game/hearing.c:hearing_suspend	
@@ -1717,7 +1717,7 @@ addr	size	kind	status	name	match	src	hint
 00471f20	130	game	reversed	_hearer_Hear		src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
 00471fb0	321	game	reversed	_clu_Find_file		src/game/sound.c:find_file	Failed to open cluster: %s; our name: offset and size of a file of a cluster by hash
 00472100	24	game	todo				Setting up session sfx data cluster "%s"
-00472120	24	game	todo				Setting up mission sfx data cluster "%s"
+00472120	24	game	skip				Setting up mission sfx data cluster "%s"; only logs
 00472140	423	game	reversed	_sfx_Sample_rate		src/game/sound.c:new_effect	%ssamples\pc\%s.wav; our name
 004722f0	420	game	reversed	_sfx_Channel_play		src/game/sound.c:start_recording	%sg\samples.clu; our name
 004724a0	21	game	reversed	_sfx_Channel_stop		src/game/sound.c:drop_channel	our name
@@ -1869,12 +1869,13 @@ addr	size	kind	status	name	match	src	hint
 0047dd10	155	game	reversed	text_sprite_copy_letter		src/gfx/bitmap.c:text_draw	our name
 0047ddb0	39	game	skip	text_sprite_open_font			our name: from the cache
 0047dde0	885	game	reversed	text_sprite_BuildTextSprite		src/gfx/bitmap.c:text_draw	BuildTextSprite
-0047e160	301	game	todo				
-0047e290	193	game	todo				
-0047e360	180	game	todo				
-0047e420	132	game	todo				
-0047e4b0	27	game	todo				
-0047e4d0	82	game	todo				optable[357]@4c69d8 No global variable %s which fn_activate_timer() has been told to follow!
+0047e160	301	game	reversed	timer_stroke		src/game/hud.c:stroke	our name
+0047e290	193	game	reversed	timer_digit		src/game/hud.c:digit	our name
+0047e360	180	game	reversed	timer_draw_time		src/game/hud.c:draw_timer	our name
+0047e420	132	game	reversed	timer_draw		src/game/hud.c:draw_timer	our name
+0047e4b0	27	game	reversed	timer_stop		src/game/mission.c:mission_close	our name
+0047e4c0	11	game	reversed	fn_stop_timer		src/game/opcodes.c:fn_stop_timer	optable[358]@4c69d8; not found by IDA; op 358, our name
+0047e4d0	82	game	reversed	fn_activate_timer		src/game/opcodes.c:fn_activate_timer	optable[357]@4c69d8 No global variable %s which fn_activate_timer() has been told to follow!
 0047e530	10	game	todo				
 0047e540	142	game	todo				
 0047e5d0	42	game	todo				

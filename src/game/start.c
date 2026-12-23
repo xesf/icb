@@ -15,37 +15,69 @@
 #include "../script/opnames.h"
 #include "opcodes.h"
 
-/* <game>/m/<mission>/<session>.sex -> <game>/g/g, item "globals". */
-static int load_globals(GameState *g, const char *session_path)
+char *game_global_item(const char *root, const char *name, uint32_t *size)
 {
-    char root[1024], *p;
+    char path[1024];
     const CluEntry *e;
-    uint8_t *buf;
+    char *buf = NULL;
     FILE *f;
     Clu clu;
-    int k;
 
-    snprintf(root, sizeof(root), "%s", session_path);
-    for (k = 0; k < 3 && (p = strrchr(root, '/')) != NULL; k++)
-        *p = '\0';
-    if (k < 3)
-        return 1;
-    strncat(root, "/g/g", sizeof(root) - strlen(root) - 1);
-    if ((f = fopen(root, "rb")) == NULL)
-        return 1;
-    if (clu_read(&clu, f) != CLU_OK) {
-        fclose(f);
-        return 1;
+    snprintf(path, sizeof(path), "%s/g/g", root);
+    if ((f = fopen(path, "rb")) == NULL)
+        return NULL;
+    if (clu_read(&clu, f) == CLU_OK) {
+        e = clu_find(&clu, hash_string(name));
+        if (e != NULL && (buf = malloc((size_t)e->size + 1)) != NULL) {
+            if (fseek(f, (long)e->offset, SEEK_SET) == 0 && fread(buf, 1, e->size, f) == e->size) {
+                buf[e->size] = '\0';
+                if (size)
+                    *size = e->size;
+            } else {
+                free(buf);
+                buf = NULL;
+            }
+        }
+        clu_free(&clu);
     }
-    e = clu_find(&clu, hash_string("globals"));
-    if (e != NULL && (buf = malloc(e->size ? e->size : 1)) != NULL) {
-        if (fseek(f, (long)e->offset, SEEK_SET) == 0 && fread(buf, 1, e->size, f) == e->size)
-            globals_load(&g->globals, (const char *)buf, e->size);
-        free(buf);
-    }
-    clu_free(&clu);
     fclose(f);
-    return 0;
+    return buf;
+}
+
+int game_load_globals(GameState *g, const char *root)
+{
+    uint32_t size = 0;
+    char *text = game_global_item(root, "globals", &size);
+
+    if (text == NULL)
+        return 0;
+    globals_load(&g->globals, text, size);
+    free(text);
+    return 1;
+}
+
+int game_identify(GameState *g, const Session *s)
+{
+    /* The scripts file's version tells the games apart. */
+    if (s->scripts.header.version == 800750) {
+        g->el_dorado = 1;
+        g->fn_names = ed_opnames;
+        g->fn_count = ED_OPCODE_COUNT;
+    } else {
+        g->fn_names = icb_opnames;
+        g->fn_count = ICB_OPCODE_COUNT;
+    }
+    g->fns = g->table;
+    return opcodes_build(g->table, g->fn_names, g->fn_count);
+}
+
+int game_start(GameState *g, ScriptFn *table, const char *root)
+{
+    memset(g, 0, sizeof(*g));
+    icons_init(&g->icons);
+    g->table = table;
+    sound_init(&g->sound, root);
+    return game_load_globals(g, root);
 }
 
 int game_change_session(GameState *g, Session *s)
@@ -96,6 +128,7 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
 
     memset(g, 0, sizeof(*g));
     icons_init(&g->icons);
+    g->table = table;
     if ((err = session_open(s, g, path)) != 0)
         return err;
     {
@@ -104,24 +137,14 @@ int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *pa
         /* The file's name is the hash; keep its 7 letters. */
         snprintf(g->session_key, sizeof(g->session_key), "%.7s", base ? base + 1 : path);
     }
-    /* The scripts file's version tells the games apart. */
-    if (s->scripts.header.version == 800750) {
-        g->el_dorado = 1;
-        g->fn_names = ed_opnames;
-        g->fn_count = ED_OPCODE_COUNT;
-    } else {
-        g->fn_names = icb_opnames;
-        g->fn_count = ICB_OPCODE_COUNT;
-    }
     sound_init(&g->sound, s->root);
-    n = opcodes_build(table, g->fn_names, g->fn_count);
+    n = game_identify(g, s);
     if (real)
         *real = n;
-    g->fns = table;
     s->vm.host.fns = table;
     s->vm.host.fn_count = g->fn_count;
-    n = load_globals(g, path);
+    n = game_load_globals(g, s->root);
     if (no_globals)
-        *no_globals = n;
+        *no_globals = !n;
     return 0;
 }

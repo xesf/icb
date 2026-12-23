@@ -290,7 +290,8 @@ Each phase ends with something runnable and checked against an oracle.
 
 **P4 — Audio and video**
 - Samples, speech and music through the shared mixer. Done (`docs/engine/sound.md`).
-- Bink 1 decoder for the movies.
+- Bink 1 decoder for the movies. Until then they are skipped
+  (`docs/engine/missions.md`).
 
 **P5 — ICB playable on macOS**
 - Input, player control, routing, interaction, combat, partner AI, Remora,

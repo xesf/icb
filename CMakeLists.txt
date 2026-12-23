@@ -25,6 +25,7 @@ add_library(icbcore STATIC
     src/gfx/lights.c
     src/gfx/depth.c
     src/game/start.c
+    src/game/mission.c
     src/game/stage.c
     src/core/linked.c
     src/core/random.c
@@ -101,6 +102,9 @@ add_test(NAME dice COMMAND test_dice)
 add_executable(test_sound tests/test_sound.c)
 target_link_libraries(test_sound PRIVATE icbcore)
 add_test(NAME sound COMMAND test_sound)
+add_executable(test_mission tests/test_mission.c)
+target_link_libraries(test_mission PRIVATE icbcore)
+add_test(NAME mission COMMAND test_mission)
 add_executable(test_lift tests/test_lift.c)
 target_link_libraries(test_lift PRIVATE icbcore)
 add_test(NAME lift COMMAND test_lift)

@@ -6,7 +6,11 @@
  * in their current states, the characters, the spoken lines and the icon
  * menu in a window.
  *
- *   icb <game>/m/<mission>/<session>.sex
+ *   icb <game>                               from the start
+ *   icb <game>/m/<mission>/<session>.sex     from that session
+ *
+ * When a mission is over the next one follows. After the player's death,
+ * up and down choose and Control or Return takes the choice.
  *
  * The player's keys are the original's defaults: the arrows, Z run, X
  * crouch, left Shift sidestep, Control interact, Alt arm, Space attack,
@@ -23,6 +27,7 @@
 #include <string.h>
 
 #include "game/camera.h"
+#include "game/mission.h"
 #include "game/session.h"
 #include "game/stage.h"
 #include "game/start.h"
@@ -43,6 +48,8 @@ static Hud hud;
 static char cameras[CAMERAS_MAX][600];
 static int camera_count;
 static Mixer mixer;
+static GameScript script;
+static int new_session;   /* the session or its cameras are others now */
 
 /* icb.ini's [Keyboard Mappings] as installed, in the order of PCTRL_*;
  * the Remora's, Delete, is not on every keyboard, so it is Tab here. */
@@ -124,37 +131,147 @@ static void list_cameras(const char *dir)
     qsort(cameras, (size_t)camera_count, sizeof(cameras[0]), by_name);
 }
 
+/* There is no Bink decoder yet. */
+static void skip_movie(void *user, const char *name, int loop)
+{
+    (void)user;
+    (void)loop;
+    fprintf(stderr, "movie %s.bik: skipped, movies are not done yet\n", name);
+}
+
+/* The game script goes on to the next session to play; 0 when there is
+ * none. The title screen is not done either: it stands for "new game" at
+ * the start, and for the end after that. */
+static int go_on(int new_game)
+{
+    MissionNext n = gamescript_run(&script, &game, &s, skip_movie, NULL);
+
+    if (n == MISSION_TITLE && new_game)
+        n = gamescript_run(&script, &game, &s, skip_movie, NULL);
+    if (n == MISSION_TITLE || n == MISSION_END)
+        fprintf(stderr, "the end\n");
+    return n == MISSION_PLAY;
+}
+
+/* A mission has ended: 0 to stop. */
+static int mission_ended(void)
+{
+    game.mission_over = 0;
+    if (!game.el_dorado && mission_player_state(&s) != 0) {
+        game_over_open(&game, &s);
+        return 1;
+    }
+    mission_close(&game, &s);
+    return go_on(0);
+}
+
+/* A frame of the game, or of the game over screen; 0 to stop. */
+static int frame(void)
+{
+    if (game.over.up) {
+        switch (game_over_cycle(&game)) {
+        case GAME_OVER_LOAD:
+            fprintf(stderr, "saved games are not done yet\n");
+            break;
+        case GAME_OVER_RESTART:
+            game.over.up = 0;
+            new_session = 1;
+            return mission_restart(&script, &game, &s);
+        case GAME_OVER_QUIT:
+            return 0;
+        }
+        return 1;
+    }
+    session_frame(&s);
+    if (game.movie[0]) {
+        skip_movie(NULL, game.movie, game.movie_loops);
+        game.movie[0] = '\0';
+    }
+    if (game.mission_over) {
+        new_session = 1;
+        return mission_ended();
+    }
+    switch (game_change_session(&game, &s)) {
+    case 1:
+        new_session = 1;
+        break;
+    case -1:
+        return 0;
+    }
+    return 1;
+}
+
+/* The session at `path`, or the start of the game if it is a folder. */
+static int start(const char *path)
+{
+    size_t n = strlen(path);
+    const char *base;
+    char folder[64];
+    int err;
+
+    game.seed_from_clock = 1;
+    if (n < 4 || strcmp(path + n - 4, ".sex") != 0) {
+        if (!game_start(&game, table, path) || !gamescript_open(&script, path)) {
+            fprintf(stderr, "%s: not a game's folder\n", path);
+            return 0;
+        }
+        game.seed_from_clock = 1;
+        return 1;
+    }
+    err = game_start_session(&game, &s, table, path, NULL, NULL);
+    if (err) {
+        fprintf(stderr, "%s: cannot open session (%d)\n", path, err);
+        return 0;
+    }
+    game.seed_from_clock = 1;
+    if (!gamescript_open(&script, s.root))
+        fprintf(stderr, "%s: no game script\n", s.root);
+    /* <mission>/<session>, both hashed */
+    base = strrchr(s.dir, '/');
+    if (base != NULL) {
+        const char *from = base;
+
+        while (from > s.dir && from[-1] != '/')
+            from--;
+        snprintf(folder, sizeof(folder), "%.*s", (int)(base - from), from);
+        gamescript_seek(&script, &game, folder, base + 1);
+    }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     platform_t *p;
     uint32_t next, shown = (uint32_t)-1;
-    int err, paused = 0, browse = -1;
+    int paused = 0, browse = -1, running = 1;
 
     if (argc != 2) {
-        fprintf(stderr, "usage: icb <game>/m/<mission>/<session>.sex\n");
+        fprintf(stderr, "usage: icb <game> | <game>/m/<mission>/<session>.sex\n");
         return 2;
     }
-    err = game_start_session(&game, &s, table, argv[1], NULL, NULL);
-    if (err) {
-        fprintf(stderr, "%s: cannot open session (%d)\n", argv[1], err);
+    if (!start(argv[1]))
         return 1;
-    }
-    list_cameras(s.dir);
-    hud_open(&hud, s.root);
+    /* Before the first session: its first frame can start sounds. */
+    mixer.lock = lock_audio;
+    game.sound.mixer = &mixer;
+    hud_open(&hud, script.root);
     game.hud = &hud;
+    /* Before the window, which has the game's name. */
+    if (s.game != NULL)
+        session_init_objects(&s);
+    else if (!go_on(1))
+        return 1;
+    list_cameras(s.dir);
     p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
     if (p == NULL) {
         fprintf(stderr, "cannot open a window\n");
         session_close(&s);
         return 1;
     }
-    mixer.lock = lock_audio;
-    game.sound.mixer = &mixer;
     platform_audio_set_source(fill_audio, &mixer);
     platform_audio_init();
-    session_init_objects(&s);
     next = platform_ticks(p);
-    while (platform_pump_events(p)) {
+    while (running && platform_pump_events(p)) {
         uint32_t now = platform_ticks(p);
         int step = 0;
 
@@ -178,19 +295,15 @@ int main(int argc, char **argv)
         }
         if ((!paused && (int32_t)(now - next) >= 0) || step) {
             read_keys(p);
-            session_frame(&s);
-            switch (game_change_session(&game, &s)) {
-            case 1:
+            running = frame();
+            if (new_session) {
+                new_session = 0;
                 list_cameras(s.dir);
                 browse = -1;
                 shown = s.cameras.changes - 1;
-                break;
-            case -1:
-                platform_audio_shutdown();
-                platform_shutdown(p);
-                camera_set_free(&browsed);
-                return 1;
             }
+            if (!running)
+                break;
             next += FRAME_MS;
             if ((int32_t)(now - next) > 1000)
                 next = now;   /* fell far behind: do not catch up */
@@ -212,6 +325,7 @@ int main(int argc, char **argv)
     camera_set_free(&browsed);
     hud_close(&hud);
     session_close(&s);
+    gamescript_close(&script);
     mixer_close(&mixer);
     return 0;
 }

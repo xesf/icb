@@ -776,12 +776,15 @@ static void conveyors_cycle(Session *s)
 
 void session_frame(Session *s)
 {
+    const uint32_t elapsed = hash_string("missionelapsedtime");
+
     sound_cycle(s);   /* ICB 0x4433b0 */
     player_new_frame(&s->player);
     session_cycle(s);
     if (cameras_direct(s))
         session_cycle(s);
     conveyors_cycle(s);
+    globals_set(&s->game->globals, elapsed, globals_get(&s->game->globals, elapsed, "missionelapsedtime", 0) + 1);
     if (!s->remora.up && s->map != MAP_UP) {   /* they are drawn instead of the scene */
         stage_update(s);
         weather_move(s);

@@ -43,7 +43,8 @@ voice with no place is at (20, 400), or (20, 20) in El Dorado.
 ## Health and bullets
 
 In Cold Blood only. They are drawn while the gun is out, and the health
-bar also for 12 cycles after a health pack is used (session +24928).
+bar also for 12 cycles after a health pack is used or the player is shot
+(session +24928).
 
 - **The bar** (0x43af10) is 10 pixels long for each of the player's
   `hits`, from red (0 to 2 hits) through yellow (6) to green (10). When
@@ -58,3 +59,5 @@ A health pack, a clip or a mail flashes in the bottom right corner (570,
 420; 0x43c330 and 0x43d3c0): 5 cycles on and 5 off, once for each. A mail
 flashes once every 110 cycles until `fn_clear_mail`, and the icon menu
 then has one place fewer.
+
+The timer and the game over screen are in [missions.md](missions.md).

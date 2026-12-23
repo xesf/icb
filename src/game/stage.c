@@ -197,7 +197,8 @@ void stage_update(Session *s)
             a->turn[0] = m->neck;
             a->turn[1] = m->jaw;
             a->turn[2] = m->look;
-            a->turn[3] = m->brow_r;
+            /* ICB 0x475590 */
+            a->turn[3] = !s->game->el_dorado && (int32_t)id == s->player_id ? s->recoil : m->brow_r;
             a->turn[4] = m->brow_l;
             {
                 /* The eyelids move while its "state" is 0. */

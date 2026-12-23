@@ -21,7 +21,9 @@ animation's for that bone.
 | +1798 | look: the head or the torso |
 
 The player has a fourth, for a hit's recoil (session +133336, ICB
-`0x40cba0`), not done yet. A turn of bone 1, the torso, also swings the
+`0x40cba0`): in the cycle after a shot the torso is tipped by 256 if the
+shot came from ahead, or by -256 if it came from behind, and by 32 to a
+random side; it goes back at 128 a cycle. A turn of bone 1, the torso, also swings the
 object the character holds (`render.md`).
 
 They move only while the character is in the camera's view and its
@@ -102,7 +104,3 @@ line of sight: 1 and 5 only move x, 3 and 7 only z.
 In Cold Blood keeps the asked direction where only the player's look
 reads it, so these four do nothing for other characters. In El Dorado,
 the two simple looks work for everyone.
-
-## Not done
-
-- The player's recoil.

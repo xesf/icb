@@ -289,6 +289,35 @@ static void player_look(Session *s, const ObjectLogic *L, Mega *m)
     }
 }
 
+/* ICB 0x40cba0: the player's torso is thrown forward or back, by where
+ * the shot came from, and to a random side. */
+static void recoil(Session *s)
+{
+    const ObjectLogic *L = &s->logic[s->player_id], *it;
+    BoneTurn *t = &s->recoil;
+    float pan = L->turning ? L->draw_pan : L->pan;
+    double dx, dz;
+    int32_t angle;
+    int16_t side;
+
+    if (s->hit_by < 0 || (uint32_t)s->hit_by >= s->count)
+        return;
+    it = &s->logic[s->hit_by];
+    dx = (it->mega ? (double)it->mega->x : (double)it->prop_x) - (double)L->mega->x;
+    dz = (it->mega ? (double)it->mega->z : (double)it->prop_z) - (double)L->mega->z;
+    angle = (int32_t)((direction_of((float)-dz, (float)-dx) - pan) * 4096.0);
+    if (angle > 2047)
+        angle -= 4096;
+    if (angle < -2048)
+        angle += 4096;
+    side = msvc_rand() % 100 >= 50 ? -32 : 32;
+    t->bone = BONE_TORSO;
+    t->speed = 128;
+    t->at[0] = abs(angle) >= 1024 ? -256 : 256;
+    t->at[1] = t->at[2] = side;
+    turn_to(t, 0, 0, 0);
+}
+
 void look_cycle(Session *s)
 {
     ObjectLogic *L = &s->logic[s->cur_id];
@@ -315,10 +344,16 @@ void look_cycle(Session *s)
     turn_cycle(&m->look);
     if ((int32_t)s->cur_id != s->player_id)
         return;
-    if (s->game->el_dorado)
+    if (s->game->el_dorado) {
         player_look_ed(s, L, m);
-    else
-        player_look(s, L, m);
+        return;
+    }
+    turn_cycle(&s->recoil);
+    if (s->hit == 3)
+        recoil(s);
+    if (s->hit)
+        s->hit--;
+    player_look(s, L, m);
 }
 
 static Mega *looker(Session *s, int32_t id)

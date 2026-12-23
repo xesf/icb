@@ -241,3 +241,16 @@ void text_draw(const TextBlock *t, const Bitmap *font, uint32_t *screen, int x, 
         draw_letters(t, font, screen, x - 2, y + 2, align, palette, 1);
     draw_letters(t, font, screen, x, y, align, palette, 0);
 }
+
+void text_draw_shades(const TextBlock *t, const Bitmap *font, uint32_t *screen, int x, int y, TextAlign align,
+                      const uint32_t shade[3])
+{
+    uint32_t palette[256];
+    int i;
+
+    for (i = 0; i < 256; i++)
+        palette[i] = 0xFF000000u | bitmap_colour(font, (uint32_t)i);
+    for (i = 0; i < 3; i++)
+        palette[3 + i] = 0xFF000000u | shade[i];
+    draw_letters(t, font, screen, x, y, align, palette, 0);
+}

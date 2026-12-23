@@ -532,9 +532,9 @@ addr	size	kind	status	name	match	src	hint
 004344c0	111	game	todo	fn_is_object_interact_object	~00428bf0		This file is not searchable by name and was created as such (name %s)
 00434530	113	game	reversed	fn_unregister_for_auto_interaction	00428c60	src/game/opcodes.c:fn_unregister_for_auto_interaction	fn_unregister_for_auto_interaction cant unregister non registered object [%s]
 004345b0	158	game	reversed	fn_register_for_auto_interaction	00428ce0	src/game/opcodes.c:fn_register_for_auto_interaction	fn_register_for_auto_interaction finds double registration of %s
-00434650	24	game	todo				optable[217]@4b3e88
-00434670	102	game	todo				
-004346e0	716	game	todo		~00428e10		Movie stream name must not exceed 8 characters in length!!!
+00434650	24	game	reversed	op_fn_play_movie	00428d80	src/game/opcodes.c:fn_play_movie	optable[217]@4b3e88; our name
+00434670	102	game	reversed	fn_play_movie	00428da0	src/game/opcodes.c:fn_play_movie	op 217, our name
+004346e0	716	game	named	register_movie	00428e10	src/game/opcodes.c:fn_play_movie	Movie stream name must not exceed 8 characters in length!!!; our name
 004349b0	24	game	todo	op_fn_do_nothing	~0042b540		optable[209]@4b3e88; ops 209, 255, 326
 004349d0	24	game	reversed	op_fn_object_sfx	0042a480	src/game/opcodes.c:fn_object_sfx	optable[164]@4b3e88
 004349f0	24	game	reversed	op_fn_stop_object_sfx	0042a4a0	src/game/opcodes.c:fn_stop_object_sfx	optable[165]@4b3e88
@@ -621,7 +621,7 @@ addr	size	kind	status	name	match	src	hint
 00435fb0	24	game	reversed	op_fn_get_objects_z	0042bd60	src/game/opcodes.c:fn_get_objects_z	optable[180]@4b3e88
 00435fd0	24	game	reversed	op_fn_are_we_on_screen	0042bd80	src/game/opcodes.c:fn_are_we_on_screen	optable[181]@4b3e88
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
-00436010	24	game	todo				optable[186]@4b3e88
+00436010	24	game	reversed	op_fn_end_mission	0042bdc0	src/game/opcodes.c:fn_end_mission	optable[186]@4b3e88; our name
 00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
 00436050	24	game	todo	op_fn_is_crouching	~0042be00		optable[190]@4b3e88
 00436070	24	game	todo	op_fn_am_i_player	~0042be40		optable[197]@4b3e88
@@ -746,7 +746,7 @@ addr	size	kind	status	name	match	src	hint
 00439b00	30	game	todo				
 00439b20	67	game	reversed	fn_do_not_disturb	~00431140	src/game/opcodes.c:fn_do_not_disturb	fn_do_not_disturb( %d ) called by object %d
 00439b70	229	game	reversed	_game_session_fn_is_mega_within_area	00431190	src/game/opcodes.c:fn_is_mega_within_area	This file is not searchable by name and was created as such (name %s)
-00439c60	21	game	todo				
+00439c60	21	game	reversed	fn_end_mission	00431280	src/game/opcodes.c:fn_end_mission	op 186, our name
 00439c80	60	game	reversed	fn_am_i_player	004312a0	src/game/opcodes.c:fn_am_i_player	no live player - must stop
 00439cc0	188	game	reversed	fn_register_conveyor	004312e0	src/game/opcodes.c:fn_register_conveyor	too many conveyors!; session +25444
 00439d80	126	game	reversed	fn_stop_conveyor	004313a0	src/game/opcodes.c:fn_stop_conveyor	no conveyor @ %d,%d
@@ -789,13 +789,13 @@ addr	size	kind	status	name	match	src	hint
 0043b2e0	54	game	reversed	fn_link_interact_floors		src/game/opcodes.c:fn_link_interact_floors	our name
 0043b320	57	game	reversed	fn_close_map		src/game/opcodes.c:fn_close_map	op 348, our name
 0043b360	29	game	todo				
-0043b380	15	game	todo				
-0043b390	3	game	todo				
-0043b3a0	187	game	todo		~004326d0		gamescript
-0043b460	319	game	todo		~00432790		Bookmark %s not found in gamescript
-0043b5a0	1175	game	todo				Thank you for playing Gold and Glory : The Road to El Dorado (c) Revolution Software Ltd 2
-0043ba40	137	game	todo				
-0043bad0	66	game	todo				
+0043b380	15	game	reversed	game_script_restart	004326b0	src/game/mission.c:gamescript_run	our name
+0043b390	3	game	reversed	game_script_is_there	004326c0	src/game/mission.c:gamescript_open	our name
+0043b3a0	187	game	reversed	game_script_open	004326d0	src/game/mission.c:gamescript_open	gamescript; our name
+0043b460	319	game	reversed	game_script_go_to_bookmark	00432790	src/game/mission.c:gamescript_seek	Bookmark %s not found in gamescript; our name; ours looks for the mission itself
+0043b5a0	1175	game	reversed	game_script_command	004328d0	src/game/mission.c:gamescript_run	Thank you for playing Gold and Glory : The Road to El Dorado (c) Revolution Software Ltd 2; our name
+0043ba40	137	game	reversed	game_script_word	00432d90	src/game/mission.c:word	our name
+0043bad0	66	game	reversed	game_script_next_line	00432e20	src/game/mission.c:next_line	our name
 0043bb20	211	game	reversed	_linked_data_file_tracer_SetUpParameters	00432e70	src/game/sight.c:los_map_load	
 0043bc00	397	game	reversed	_tracer_Locate_cube	00432f50	src/game/sight.c:los_locate	
 0043bd90	760	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
@@ -1015,11 +1015,11 @@ addr	size	kind	status	name	match	src	hint
 00447af0	384	game	todo	fn_mega_generic_interact	~00442cd0		interact
 00447c70	223	game	reversed	chi_interacts	00442e50	src/game/chi.c:chi_interacts	chi_interacts - object [%d] dont exist
 00447d50	102	game	todo				
-00447dc0	379	game	todo		~00443000		%sm\%s\%s.SEX
-00447f40	348	game	todo		~00443180		___init_mission %s %s
-004480a0	93	game	todo		~00443320		deleting mission
-00448100	46	game	todo		~00443380		*mission destructing*
-00448130	793	game	todo				no session
+00447dc0	379	game	reversed	mission_load	00443000	src/game/mission.c:mission_load	%sm\%s\%s.SEX; our name
+00447f40	348	game	reversed	___init_mission	00443180	src/game/mission.c:mission_load	___init_mission %s %s; srand(time(0)), unlike In Cold Blood
+004480a0	93	game	reversed	mission_delete	00443320	src/game/mission.c:mission_close	deleting mission; our name: resets the inventory and the arms
+00448100	46	game	reversed	mission_end	00443380	src/game/opcodes.c:fn_end_mission	*mission destructing*; our name: mission +432 = 1
+00448130	793	game	reversed	mission_cycle	004433b0	src/game/session.c:session_frame	no session; our name
 00448450	807	game	todo				\n\nSAVING session %s
 00448780	361	game	todo				\n\nRestore_micro_session_vars session %s
 004488f0	372	game	todo				\n\nRestore_micro_session_coords session %s
@@ -1027,7 +1027,7 @@ addr	size	kind	status	name	match	src	hint
 00449400	625	game	todo				save_restore.txt
 00449680	1876	game	todo				\nLoad game [%s]
 00449de0	415	game	todo		~00445510		unknown game display mode
-00449f80	104	game	todo		~004459b0		mission9
+00449f80	104	game	reversed	mission_index	004459b0	src/game/mission.c:mission_restart	mission9; our name
 00449ff0	71	game	todo				
 0044a040	75	game	todo				
 0044a090	83	game	todo				
@@ -1148,7 +1148,7 @@ addr	size	kind	status	name	match	src	hint
 004561a0	1803	game	todo				%sengine\eldorado.ini
 004568b0	1357	game	todo				Failed to detect MMX Technology.
 00456e00	145	game	todo		~00455f00		GetModuleFileName() failed
-00456ea0	303	game	todo				no live player - must stop
+00456ea0	303	game	reversed	stub_mission	00455fa0	src/main.c:frame	no live player - must stop; our name
 00456fd0	47	game	todo				
 00457000	19	game	todo				
 00457020	24	game	todo	op_fn_player	~00456110		optable[12]@4b3e88
@@ -1419,7 +1419,7 @@ addr	size	kind	status	name	match	src	hint
 0046b8f0	130	game	reversed	_hearer_Hear	00471f20	src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
 0046b980	321	game	reversed	_clu_Find_file	00471fb0	src/game/sound.c:find_file	Failed to open cluster: %s
 0046bad0	24	game	todo		~00472100		Setting up session sfx data cluster "%s"
-0046baf0	24	game	todo		~00472120		Setting up mission sfx data cluster "%s"
+0046baf0	24	game	skip		00472120		Setting up mission sfx data cluster "%s"; only logs
 0046bb10	423	game	reversed	_sfx_Sample_rate	00472140	src/game/sound.c:new_effect	%ssamples\pc\%s.wav
 0046bcc0	420	game	reversed	_sfx_Channel_play	004722f0	src/game/sound.c:start_recording	%sg\samples.clu
 0046be70	21	game	reversed	_sfx_Channel_stop	004724a0	src/game/sound.c:drop_channel	
@@ -1573,12 +1573,13 @@ addr	size	kind	status	name	match	src	hint
 00477aa0	39	game	skip	text_sprite_open_font	0047ddb0		our name
 00477ad0	85	game	skip				fonts\font.tdw; is the font not fonts\font.tdw? no one uses the answer
 00477b30	831	game	reversed	text_sprite_BuildTextSprite	0047dde0	src/gfx/bitmap.c:text_draw	BuildTextSprite
-00477e70	301	game	todo				
-00477fa0	193	game	todo				
-00478070	180	game	todo				
-00478130	132	game	todo				
-004781c0	27	game	todo				
-004781e0	82	game	todo		~0047e4d0		optable[273]@4b3e88 No global variable %s which fn_activate_timer() has been told to follow!
+00477e70	301	game	reversed	timer_stroke	0047e160	src/game/hud.c:stroke	our name
+00477fa0	193	game	reversed	timer_digit	0047e290	src/game/hud.c:digit	our name
+00478070	180	game	reversed	timer_draw_time	0047e360	src/game/hud.c:draw_timer	our name
+00478130	132	game	reversed	timer_draw	0047e420	src/game/hud.c:draw_timer	our name
+004781c0	27	game	reversed	timer_stop	0047e4b0	src/game/mission.c:mission_close	our name
+004781d0	11	game	reversed	fn_stop_timer	0047e4c0	src/game/opcodes.c:fn_stop_timer	optable[274]@4b3e88; not found by IDA; op 274, our name
+004781e0	82	game	reversed	fn_activate_timer	0047e4d0	src/game/opcodes.c:fn_activate_timer	optable[273]@4b3e88 No global variable %s which fn_activate_timer() has been told to follow!
 00478240	10	game	todo				
 00478250	142	game	todo				
 004782e0	42	game	todo				

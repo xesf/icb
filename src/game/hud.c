@@ -316,6 +316,119 @@ static void draw_bar(const HealthBar *b, uint32_t *screen)
             blend(screen, BAR_X + drawn + 1, BAR_X + target - 1, y, colours[hits]);
 }
 
+/* 0x4392f0, 0x439370: a line of `n` pixels, down if `down`. */
+static void line(uint32_t *screen, int x, int y, int n, int down, uint32_t c)
+{
+    for (; n > 0; n--, x += !down, y += !!down)
+        if (x >= 0 && x < BITMAP_SCREEN_W && y >= 0 && y < BITMAP_SCREEN_H)
+            screen[y * BITMAP_SCREEN_W + x] = 0xFF000000u | c;
+}
+
+/* 0x47e160: a stroke of a digit, with black along both sides. */
+static void stroke(uint32_t *screen, int x, int y, int across, int down, uint32_t c)
+{
+    int i, n = across ? across : down;
+
+    for (i = -1; i <= 1; i++)
+        line(screen, across ? x : x + i, across ? y + i : y, n, !across, i ? 0 : c);
+}
+
+/* 0x47e290: a digit of seven strokes, or the colon (-1). */
+static void digit(uint32_t *screen, int x, int y, int d, uint32_t c)
+{
+    static const uint8_t lit[10] = { 0x77, 0x24, 0x6B, 0x5B, 0x1E, 0x5D, 0x7D, 0x13, 0x7F, 0x5F };   /* 0x4a5e38 */
+    /* 0x4a5e48: top, upper left, upper right, middle, lower left, lower
+     * right, bottom */
+    static const int16_t at[7][2] = { { 1, 0 }, { 9, 1 }, { 0, 1 }, { 1, 7 }, { 9, 8 }, { 0, 8 }, { 1, 14 } };
+    int i;
+
+    if (d < 0) {
+        stroke(screen, x + 5, y + 1, 0, 5, c);
+        stroke(screen, x + 5, y + 8, 0, 5, c);
+        return;
+    }
+    if (d > 9)
+        return;   /* 100 minutes: the original reads past its table */
+    if (d == 1)
+        x += 5;
+    for (i = 0; i < 7; i++)
+        if (lit[d] >> i & 1)
+            stroke(screen, x + at[i][0], y + at[i][1], i % 3 == 0 ? 8 : 0, 6, c);
+}
+
+/* 0x47e420, 0x47e360: the timer, minutes and seconds; the colon blinks. */
+static void draw_timer(GameState *g, uint32_t *screen)
+{
+    int32_t left, per = g->timer.per_second, minutes, seconds;
+    uint32_t c;
+
+    if (!g->timer.on || per <= 0)
+        return;
+    left = globals_get(&g->globals, g->timer.global, NULL, 1);
+    c = left < g->timer.low ? 0xFF4040 : 0x40FF40;
+    minutes = left / per / 60;
+    seconds = left / per % 60;
+    if (left < 0)
+        return;
+    digit(screen, 570, 460, minutes / 10, c);
+    digit(screen, 582, 460, minutes % 10, c);
+    if (left % per < per / 2)
+        digit(screen, 594, 460, -1, c);
+    digit(screen, 606, 460, seconds / 10, c);
+    digit(screen, 618, 460, seconds % 10, c);
+}
+
+/* 0x452b30: a line of an option screen, in the middle; red when it is the
+ * one chosen. */
+static void draw_option(const Hud *h, const Bitmap *font, uint32_t *screen, const char *name, int y, int chosen,
+                        int boxed)
+{
+    static const uint32_t white[3] = { 0xFEFEFE, 0xC1C1C1, 0x646464 }, red[3] = { 0xCA0000, 0x960000, 0x640000 };
+    int32_t at = h->text.count ? linked_find_hash(&h->text, hash_string(name)) : -1;
+    const char *text = "missing text";
+    uint32_t size, fw, fh;
+    TextBlock t;
+
+    if (at >= 0)
+        text = (const char *)linked_item(&h->text, (uint32_t)at, &size);
+    text_make(&t, font, text, BITMAP_SCREEN_W, 0, 1);
+    text_draw_shades(&t, font, screen, 320 - (t.width + 1) / 2, y, TEXT_CORNER, chosen ? red : white);
+    if (boxed && bitmap_frame(font, 'W' - 32, &fw, &fh) != NULL) {   /* 0x452c20, 0x452710 */
+        const uint32_t light = 0x2E579C, dark = 0x162A4C;
+        int x = 270 - (t.width + 1) / 2, w = t.width + 1 + 100, high = (int)fh + 6;
+
+        y -= 3;
+        line(screen, x - 1, y - 1, high + 2, 1, light);
+        line(screen, x + w, y - 1, high + 2, 1, light);
+        line(screen, x, y - 1, w, 0, light);
+        line(screen, x, y + high, w, 0, light);
+        line(screen, x, y, high, 1, dark);
+        line(screen, x + w + 1, y - 1, high + 3, 1, dark);
+        line(screen, x, y, w, 0, dark);
+        line(screen, x - 1, y + high + 1, w + 2, 0, dark);
+    }
+}
+
+/* 0x4487a0, state 21: over the last picture, left in red (0x4525a0), or over
+ * black when the mission failed without a death. */
+static void draw_game_over(const Hud *h, const GameState *g, uint32_t *screen)
+{
+    Bitmap font;
+    int i;
+
+    for (i = 0; i < BITMAP_SCREEN_W * BITMAP_SCREEN_H; i++) {
+        uint32_t red = g->over.black ? 0 : screen[i] >> 16 & 0xFF;
+
+        screen[i] = 0xFF000000u | (red > 50 ? red - 50 : 0) << 16;
+    }
+    if (!hud_open_art(h, "fonts\\pc\\futura.pcfont", &font))
+        return;
+    draw_option(h, &font, screen, "opt_gameover", 80, 0, 1);
+    draw_option(h, &font, screen, "opt_loadgame", 150, g->over.item == 0, 0);
+    draw_option(h, &font, screen, "opt_restart", 170, g->over.item == 1, 0);
+    draw_option(h, &font, screen, "opt_quit", 190, g->over.item == 2, 0);
+}
+
 /* 0x43d4f0: the bullets in the gun and the spare clips, each with the
  * most there can be. */
 static void draw_gun(const Hud *h, const Session *s, uint32_t *screen)
@@ -463,6 +576,7 @@ void hud_draw(Hud *h, const Session *s, uint32_t *screen)
         draw_map(h, s, screen);
     else
         draw_line(h, s, screen);
+    draw_timer(s->game, screen);
     draw_menu(h, s, screen);
     if (s->dice.up == DICE_UP)
         draw_dice(h, &s->dice, screen);
@@ -474,4 +588,6 @@ void hud_draw(Hud *h, const Session *s, uint32_t *screen)
         if (!s->remora.shown)
             draw_pickup(h, &s->game->menu, screen);
     }
+    if (s->game->over.up)
+        draw_game_over(h, s->game, screen);
 }

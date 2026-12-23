@@ -3,6 +3,8 @@
 Code: `game_change_session` in `src/game/start.c`, and the operations in
 `src/game/opcodes.c`.
 
+What comes before and after a mission is in [missions.md](missions.md).
+
 A mission is split into sessions (one `.sex` file each). The player goes
 from one session to another through a door or a lift. The mission
 object (ICB 0x921a8c) carries what passes between them:

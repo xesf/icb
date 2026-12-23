@@ -3795,6 +3795,178 @@ static int fn_gun_flash(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
+/* A variable of an object by name, or `otherwise`; *var is its place, or
+ * -1. */
+static int32_t object_value(const ScriptObject *obj, const char *name, int32_t otherwise, int32_t *var)
+{
+    int32_t i = object_var_find(obj, name);
+
+    if (var)
+        *var = i;
+    return i < 0 ? otherwise : object_var_get(obj, i);
+}
+
+/* What a shot at the player costs, by the distance squared. */
+static int32_t shot_hits(double dist2)
+{
+    return dist2 < 40000.0 ? 4 : dist2 < 250000.0 ? 2 : 1;
+}
+
+/* ICB 0x425420 (thunk 0x422770): op 124, fn_shoot(target, percent), our
+ * name. The current object, a guard or a gun, shoots at a character: it
+ * hits that often out of 100, and always from under 300 away or when the
+ * shooter crouches; but not a target on another floor, and then there is
+ * no ricochet either. The player loses 4, 2 or 1 of its "hits" and is thrown (look.c);
+ * the target's gun_shot script does the rest. A miss is a ricochet. An
+ * evil character counts its bullets and clips in its own variables. */
+static int fn_shoot(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    Session *s = ctx;
+    ObjectLogic *L = cur_logic(ctx), *it;
+    ScriptObject *obj = &s->obj[s->cur_id];
+    int32_t id = object_id(ctx, params[0]), percent = (int32_t)params[1], roll, var, r;
+    int crouched = 0, on_floor;
+    double dx, dz, dist2;
+
+    (void)result;
+    sound_from_object(s, (int32_t)s->cur_id, L->sfx[0], "gunshot", "gunshot", NULL, 0, 127);
+    if (L->mega != NULL && object_value(obj, "gun_effects", 1, NULL) == 1) {
+        mega_lamp(s, L->mega, 1, 255, 255, 255, 0, 150, 100, 200);
+        L->mega->shot = 1;
+    }
+    if (id < 0 || s->logic[id].mega == NULL) {   /* the original does not look */
+        fprintf(stderr, "%s: fn_shoot at %s, not a character\n", cur_name(ctx), STR(params[0]));
+        return SCRIPT_FN_CONTINUE;
+    }
+    it = &s->logic[id];
+    if (L->mega != NULL) {
+        crouched = L->mega->weapon == 2 || L->mega->weapon == 3;   /* ICB 0x441790 */
+        dx = (double)L->mega->x - it->mega->x;
+        dz = (double)L->mega->z - it->mega->z;
+        on_floor = L->mega->y == it->mega->y;
+    } else {
+        dx = (double)L->prop_x - it->mega->x;
+        dz = (double)L->prop_z - it->mega->z;
+        on_floor = floors_is_height(&s->floors, it->mega->y);
+    }
+    dist2 = dx * dx + dz * dz;
+    roll = msvc_rand() % 100;
+    if (percent && (roll < percent || (float)dist2 < 90000.0f || crouched)) {
+        if (on_floor) {
+            if (id == s->player_id) {
+                int32_t hits = object_value(&s->obj[id], "hits", 0, &var), cost = shot_hits(dist2);
+
+                s->hit = 3;
+                s->hit_by = (int8_t)s->cur_id;
+                if (var >= 0)
+                    object_var_set(&s->obj[id], var, (uint32_t)hits > (uint32_t)cost ? hits - cost : 0);
+            }
+            if (!session_call_socket(s, (uint32_t)id, "gun_shot", &r))
+                fprintf(stderr, "no gun_shot for object %s\n", STR(params[0]));
+            it->conversation = SPEECH_NO_CONVERSATION;   /* ICB 0x4742e0 */
+        }
+    } else {
+        sound_from_object(s, (int32_t)s->cur_id, L->sfx[1], "ricochet", "ricochet", NULL, 0, 127);
+    }
+    if (L->mega != NULL && L->mega->evil) {
+        int32_t bullets = object_value(obj, "cur_bullets", 0, &var);
+
+        if (var >= 0 && bullets) {
+            object_var_set(obj, var, bullets - 1);
+        } else if (var >= 0) {
+            int32_t at, clips = object_value(obj, "number_of_clips", 0, &at);
+
+            if (at < 0)
+                fprintf(stderr, "object %s has no number_of_clips\n", cur_name(ctx));
+            if (clips) {
+                object_var_set(obj, at, clips - 1);
+                object_var_set(obj, var,
+                               globals_get(&s->game->globals, hash_string("bullets_per_clip"), "bullets_per_clip", 1));
+            }
+        }
+    }
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x431ef0 (thunk 0x42bf60): op 297, fn_show_health(), our name: the
+ * health bar shows for 12 cycles; the scripts call it when the player is
+ * hurt. */
+static int fn_show_health(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->show_health = 12;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x47e4d0: op 357, fn_activate_timer(global, per_second, low). Shows
+ * a global variable, which a script counts down, as minutes and seconds;
+ * it is red below `low`. Drawn in hud.c. */
+static int fn_activate_timer(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    GameState *g = ((Session *)ctx)->game;
+
+    (void)result;
+    g->timer.on = 1;
+    g->timer.global = hash_string(STR(params[0]));
+    if (globals_find(&g->globals, g->timer.global) == -1)
+        fprintf(stderr, "No global variable %s which fn_activate_timer() has been told to follow!\n", STR(params[0]));
+    g->timer.per_second = (int32_t)params[1];
+    g->timer.low = (int32_t)params[2];
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x47e4c0 (0x47e4b0): op 358, fn_stop_timer(), our name. */
+static int fn_stop_timer(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->game->timer.on = 0;
+    return SCRIPT_FN_CONTINUE;
+}
+
+/* ICB 0x428da0 (thunk 0x428d80): op 287, ED 0x434670 (thunk 0x434650): op
+ * 217, fn_play_movie(name, loop), our name. The movie, from the game's
+ * folder, is shown before the next frame; the script goes on after it. */
+static int fn_play_movie(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    ObjectLogic *L = cur_logic(ctx);
+    GameState *g = ((Session *)ctx)->game;
+    const char *p = STR(params[0]);
+
+    (void)result;
+    if (L->looping) {
+        if (g->movie[0])
+            return SCRIPT_FN_REPEAT;
+        L->looping = 0;
+        return SCRIPT_FN_CONTINUE;
+    }
+    /* ICB 0x428e10, ED 0x4346e0 */
+    if (strlen(p) > 8)
+        fprintf(stderr, "Movie stream name must not exceed 8 characters in length!!!\n");
+    for (; *p; p++)
+        if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'z'))) {
+            fprintf(stderr, "Can't register movie: %s as filename must consist of lowercase characters ONLY.\n",
+                    STR(params[0]));
+            break;
+        }
+    snprintf(g->movie, sizeof(g->movie), "%s", STR(params[0]));
+    g->movie_loops = params[1] != 0;
+    L->looping = 1;
+    return SCRIPT_FN_REPEAT;
+}
+
+/* ICB 0x431280 (thunk 0x42bdc0): op 245, ED 0x439c60 (thunk 0x436010): op
+ * 186, fn_end_mission(), our name. The mission ends with this frame, well
+ * or badly: by the player's "state" (mission.c). */
+static int fn_end_mission(void *ctx, ScriptValue *result, ScriptValue *params)
+{
+    (void)result;
+    (void)params;
+    ((Session *)ctx)->game->mission_over = 1;   /* ICB 0x443380, ED 0x448100 */
+    return SCRIPT_FN_PAUSE;
+}
+
 /* ICB 0x426be0: fn_mega_never_in_shadow(flag). The dark does not hide
  * this character. */
 static int fn_mega_never_in_shadow(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -5003,6 +5175,12 @@ static const struct {
     { "fn_set_dynamic_light", fn_set_dynamic_light },
     { "fn_set_mega_dynamic_light", fn_set_mega_dynamic_light },
     { "fn_gun_flash", fn_gun_flash },
+    { "fn_shoot", fn_shoot },
+    { "fn_show_health", fn_show_health },
+    { "fn_activate_timer", fn_activate_timer },
+    { "fn_stop_timer", fn_stop_timer },
+    { "fn_play_movie", fn_play_movie },
+    { "fn_end_mission", fn_end_mission },
     { "fn_set_smoke", fn_set_smoke },
     { "fn_do_nothing", fn_do_nothing },
     { "fn_gosub", fn_gosub },

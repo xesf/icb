@@ -19,6 +19,8 @@
  *                                     and cycles); prints where the player goes and
  *                                     what its scripts call. at=<nico>:1 puts
  *                                     the player at a prop's place first
+ *   icbtool missions <game dir> [frames]  the game script from start to end, with so many
+ *                                     frames of each mission (then it counts as done)
  *   icbtool globals <g cluster>       global variables declared in the `globals` file
  *   icbtool check <game dir>          parse every cluster under a game folder
  */
@@ -29,6 +31,7 @@
 #include "../script/opnames.h"
 #include "../script/globals.h"
 #include "../script/object.h"
+#include "../game/mission.h"
 #include "../game/motion.h"
 #include "../game/opcodes.h"
 #include "../game/session.h"
@@ -436,7 +439,7 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects, const ch
     static GameState game;
     static Session s;
     static ScriptFn table[ICB_OPCODE_COUNT];
-    unsigned i, held = 0;
+    unsigned i, held = 0, over = 0;
     int err, real, fn, no_globals;
 
     err = game_start_session(&game, &s, table, path, &real, &no_globals);
@@ -464,6 +467,9 @@ static int cmd_run(const char *path, unsigned cycles, int list_objects, const ch
 
         printf("# frame %u (cycle %u)\n", i, s.cycle);
         session_frame(&s);
+        game.movie[0] = '\0';   /* shown */
+        if (game.mission_over && !over++)   /* the trace goes on: a session started on its own can end at once */
+            printf("# the mission is over (the player's state: %d)\n", (int)mission_player_state(&s));
         if (game.change_session) {
             int r = game_change_session(&game, &s);
 
@@ -910,6 +916,7 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     session_init_objects(&s);
     for (i = 0; i < cycles; i++) {
         session_frame(&s);
+        game.movie[0] = '\0';
         if (game_change_session(&game, &s) < 0)
             return 1;
     }
@@ -1071,6 +1078,13 @@ static int cmd_play(const char *path, const char *keys, const char *out)
             session_frame(&s);
             if (wav)
                 wav_frame(wav, &mixer);
+            if (game.movie[0])
+                printf("# %u: movie %s\n", cycle, game.movie);
+            game.movie[0] = '\0';
+            if (game.mission_over) {
+                printf("# %u: the mission is over (the player's state: %d)\n", cycle, (int)mission_player_state(&s));
+                game.mission_over = 0;
+            }
             if (game.change_session)
                 printf("# %u: changed session to %s\n", cycle, game.next_session);
             if (game_change_session(&game, &s) < 0)
@@ -1114,6 +1128,59 @@ static int cmd_play(const char *path, const char *keys, const char *out)
     return 0;
 }
 
+static void tell_movie(void *user, const char *name, int loop)
+{
+    (void)user;
+    printf("movie %s%s\n", name, loop ? " (over and over)" : "");
+}
+
+/* The game script, with some frames of each session it plays. */
+static int cmd_missions(const char *root, unsigned frames)
+{
+    static GameState game;
+    static Session s;
+    static ScriptFn table[ICB_OPCODE_COUNT];
+    GameScript gs;
+    int titles = 0, bad = 0;
+
+    if (!game_start(&game, table, root) || !gamescript_open(&gs, root)) {
+        fprintf(stderr, "%s: no globals or no game script\n", root);
+        return 1;
+    }
+    for (;;) {
+        MissionNext n = gamescript_run(&gs, &game, &s, tell_movie, NULL);
+        unsigned i;
+
+        if (n == MISSION_TITLE) {
+            printf("title screen\n");
+            if (titles++)
+                break;
+            continue;
+        }
+        if (n != MISSION_PLAY) {
+            bad = n == MISSION_ERROR;
+            break;
+        }
+        printf("play %s %s: %u objects, player %s\n", gs.mission, gs.session, s.count,
+               s.player_id < 0 ? "none" : object_name(&s.obj[s.player_id]));
+        for (i = 0; i < frames && !game.mission_over; i++) {
+            session_frame(&s);
+            if (game.movie[0])
+                tell_movie(NULL, game.movie, game.movie_loops);
+            game.movie[0] = '\0';
+            if (!game.mission_over && game_change_session(&game, &s) < 0)
+                return 1;
+        }
+        if (game.mission_over)
+            printf("over after %u frames, the player's state: %d\n", i, (int)mission_player_state(&s));
+        mission_close(&game, &s);
+    }
+    gamescript_close(&gs);
+    if (s.game)
+        session_close(&s);
+    return bad;
+}
+
 static int usage(void)
 {
     fputs("usage: icbtool hash <name>...\n"
@@ -1124,6 +1191,7 @@ static int usage(void)
           "       icbtool objects <session>\n"
           "       icbtool run <session> [frames] [-o]\n"
           "       icbtool run <session> <frames> -a <door>\n"
+          "       icbtool missions <game dir> [frames]\n"
           "       icbtool globals <g cluster>\n"
           "       icbtool check <game dir>\n"
           "       icbtool backdrop <camera file> <out.png>\n"
@@ -1154,6 +1222,8 @@ int main(int argc, char **argv)
     }
     if (argc == 6 && strcmp(argv[1], "run") == 0 && strcmp(argv[4], "-a") == 0)
         return cmd_run(argv[2], (unsigned)strtoul(argv[3], NULL, 10), 0, argv[5]);
+    if ((argc == 3 || argc == 4) && strcmp(argv[1], "missions") == 0)
+        return cmd_missions(argv[2], argc == 4 ? (unsigned)strtoul(argv[3], NULL, 10) : 100);
     if (argc == 3 && strcmp(argv[1], "globals") == 0)
         return cmd_globals(argv[2]);
     if (argc == 4 && strcmp(argv[1], "backdrop") == 0)

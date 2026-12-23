@@ -13,7 +13,8 @@
 #   make play-icb  open In Cold Blood in a window (macOS for now); the
 #                  keys are listed in src/main.c
 #   make play-ed   ... El Dorado
-#                  SESSION=<path to a .sex file> picks the session.
+#                  They start at the beginning; SESSION=<path to a
+#                  .sex file> starts there.
 #   make progress  update docs/PROGRESS.md from decomp/functions/
 #   make clean     remove build/
 
@@ -37,10 +38,9 @@ define run_game
 	fi
 endef
 
-# The sessions play-icb and play-ed open: In Cold Blood at a lift (camera
-# lift_start), El Dorado in the ship's hold.
-PLAY_ICB ?= data/icb/m/1qyuoaa/1ekojwc.sex
-PLAY_ED  ?= data/eldorado/m/nla1awa/wly1f4b.sex
+# What play-icb and play-ed open: the games from their start.
+PLAY_ICB ?= data/icb
+PLAY_ED  ?= data/eldorado
 
 .PHONY: all test check run run-icb run-ed play-icb play-ed progress clean
 

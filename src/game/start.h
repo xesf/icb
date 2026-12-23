@@ -16,6 +16,17 @@
  * functions; *no_globals is set when the globals file is missing. */
 int game_start_session(GameState *g, Session *s, ScriptFn *table, const char *path, int *real, int *no_globals);
 
+/* The game without a session yet: mission_load opens the first. 0 if the
+ * globals file is missing. */
+int game_start(GameState *g, ScriptFn *table, const char *root);
+/* Which game it is, from a session's files, and its opcode table; returns
+ * the number of reversed opcode functions. */
+int game_identify(GameState *g, const Session *s);
+/* ICB 0x439010: the globals as they are at the start. 0 if there are none. */
+int game_load_globals(GameState *g, const char *root);
+/* An item of <game>/g/g with a 0 after it, to be freed; or NULL. */
+char *game_global_item(const char *root, const char *name, uint32_t *size);
+
 /* ICB 0x4433b0's start: after fn_change_session, closes the session,
  * opens the one named in the same mission and runs its init scripts,
  * during which the arrival door can be asked about. The visited

@@ -69,4 +69,9 @@ void text_place(const TextBlock *t, TextAlign align, int margin, int *x, int *y)
 void text_draw(const TextBlock *t, const Bitmap *font, uint32_t *screen, int x, int y, TextAlign align,
                const uint8_t *colour, int shadow);
 
+/* The same with the colours of palette entries 3 to 5 given (0x00RRGGBB)
+ * and nothing left out: the text of the option screens (ICB 0x452c70). */
+void text_draw_shades(const TextBlock *t, const Bitmap *font, uint32_t *screen, int x, int y, TextAlign align,
+                      const uint32_t shade[3]);
+
 #endif

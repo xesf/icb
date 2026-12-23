@@ -124,7 +124,7 @@
 121	00429260	fn_remora_back
 122	00429380	fn_remora_picture
 123	00429360	fn_clear_remora_page
-124	00422770	
+124	00422770	fn_shoot
 125	004410c0	fn_new_script
 126	0042ba40	fn_random
 127	0042ba60	fn_change_session
@@ -245,7 +245,7 @@
 242	004277a0	fn_interact_choose
 243	0042bda0	fn_is_mega_within_area
 244	00412850	fn_is_door_open
-245	0042bdc0	
+245	0042bdc0	fn_end_mission
 246	004293a0	fn_set_remora_max_zoom
 247	004293c0	fn_set_remora_min_zoom
 248	00466f10	
@@ -287,7 +287,7 @@
 284	00472550	speech_cycles_per_tick
 285	0042bec0	fn_set_object_type
 286	0042bee0	fn_register_ladder
-287	00428d80	
+287	00428d80	fn_play_movie
 288	0042bf00	fn_is_an_object_crouching
 289	0042bf20	fn_snap_to_height
 290	0042a4e0	fn_sfx_from_object
@@ -297,7 +297,7 @@
 294	00427860	fn_add_clips
 295	00427880	
 296	0042bf40	fn_set_bullets
-297	0042bf60	
+297	0042bf60	fn_show_health
 298	0042bf80	fn_set_player_pose
 299	00472b80	fn_end_conversation
 300	00441180	
@@ -357,8 +357,8 @@
 354	0040eb70	fn_chi_check_trouble
 355	004228f0	fn_load_custom_anim
 356	00408e10	fn_preload_custom_anims
-357	0047e4d0	
-358	0047e4c0	
+357	0047e4d0	fn_activate_timer
+358	0047e4c0	fn_stop_timer
 359	0042a540	fn_sfx_volume_pan
 360	0042af50	fn_set_footstep_sfx
 361	0042af70	fn_set_floor_footstep_sfx

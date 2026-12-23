@@ -118,8 +118,8 @@ typedef struct {
     int16_t to[3];   /* +12 */
 } BoneTurn;
 
-/* Neck, jaw, look and El Dorado's eyebrows, right and left; In Cold Blood
- * has a fourth, a hit's recoil, not done yet. */
+/* Neck, jaw, look and El Dorado's eyebrows, right and left; In Cold Blood's
+ * player has a fourth, a hit's recoil. */
 #define MODEL_TURNS 5
 
 #define MODEL_STRIP_STILL (-1)   /* the strip's first frame, in black */

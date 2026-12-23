@@ -123,6 +123,23 @@ Such a script then calls, for example, `fn_use_prop("push_button")`
 - **The gun** holds a clip (mission +136, the global
   `bullets_per_clip`). With none left, attack loads a spare clip (+140);
   while aiming, the inventory button does too.
+
+## Being shot
+
+A guard or a gun shoots with `fn_shoot(target, percent)` (ICB op 124,
+`0x425420`, our name). It hits that often out of 100. It never misses from
+under 300 away, or when the shooter crouches. It cannot hit a target on
+another floor. A miss is a ricochet.
+
+A hit takes 4 of the player's `hits` from under 200 away, 2 from under 500
+and 1 from farther. The player's `gun_shot` script runs then: it shows the
+health bar for 12 cycles (`fn_show_health`, op 297, our name) and starts
+the script `shot`. With no `hits` left, the script `dead` follows and ends
+the mission ([missions.md](missions.md)). The torso also jerks
+([look.md](look.md)).
+
+An evil character counts its own bullets and clips, in its variables
+`cur_bullets` and `number_of_clips`.
 - Evil characters that see the gun out or a blow run their scripts again.
 
 ## Stairs and ladders

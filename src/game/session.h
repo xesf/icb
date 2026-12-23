@@ -312,6 +312,28 @@ typedef struct {
         int32_t cycles;      /* 0x939df4 */
         uint8_t running;     /* 0x939df8 */
     } shake;
+    /* The mission is over (+484, ED +432: fn_end_mission); what happens
+     * then is up to who runs the frames (mission.h). */
+    uint8_t          mission_over;
+    char             mission_number[3];     /* "08", of m08_entering_island_base; "" if not known */
+    char             movie[16];             /* a movie to show before the next frame, or "" */
+    uint8_t          movie_loops;
+    uint8_t          seed_from_clock;       /* for whoever wants El Dorado's random numbers to differ */
+    /* The timer on the screen (ICB 0x94535c..0x945368, ops 357, 358): it
+     * shows a global that a script counts down. */
+    struct {
+        uint8_t  on;           /* 0x945368 */
+        uint32_t global;       /* 0x945360: hash of its name */
+        int32_t  per_second;   /* 0x945364 */
+        int32_t  low;          /* 0x94535c: red below this */
+    } timer;
+    /* The game over screen (mission.h). */
+    struct {
+        uint8_t up, black, held;
+        int32_t item;
+        uint8_t heard[4];      /* 0x9324a4: the lines about the player's death heard so far */
+    } over;
+    ScriptFn        *table;                 /* where the opcode table is built */
     const ScriptFn  *fns;                   /* opcode table of the game */
     const char *const *fn_names;
     int              fn_count;
@@ -380,7 +402,11 @@ struct Session {
     Player       player;                /* +132768 */
     Lifts        lifts;                 /* +24684 */
     Speech       speech;                /* +19304 */
-    int32_t      show_health;           /* +24928: cycles the health bar shows, after a pack */
+    /* A shot the player has taken: its torso jerks (look.c). */
+    BoneTurn     recoil;                /* +133336 */
+    uint8_t      hit;                   /* +133377: 3 when shot, less one each cycle */
+    int8_t       hit_by;                /* +133378: the object that shot */
+    int32_t      show_health;           /* +24928: cycles the health bar shows: after a pack, or a shot */
     Linked       text;                  /* +135112: the session's "text": lines by name */
     char         root[512];             /* the game folder: the session's, three up */
     VoxOutfits   outfits;               /* outfit clusters read so far */
