@@ -289,6 +289,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
     memcpy(proj.t, set->t, sizeof(proj.t));
     proj.focal = set->focal;
 
+    prims_begin(&prims, s->game->el_dorado != 0);
     for (i = 0; i < st->count; i++) {
         const StageActor *a = &st->actor[i];
         VoxImage *v;

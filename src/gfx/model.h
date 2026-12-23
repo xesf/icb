@@ -148,6 +148,10 @@ typedef struct {
     uint8_t  fine_clip;     /* clips as El Dorado does (raster_clip) */
     uint8_t  outline;
     uint8_t  outline_colour[3];
+    /* The nearest and farthest depth of a frame (/ 4), and how much coarser
+     * than that the buckets of the next are. */
+    int32_t  nearest, farthest;
+    uint8_t  coarse;
 } PrimList;
 
 int  rab_frame(const uint8_t *rab, uint32_t size, uint32_t frame, RabFrame *out);
@@ -181,6 +185,9 @@ void model_case(PrimList *out, const ActorPlace *a, const Projection *p, const i
  * -2..2) on its corners. */
 void model_smoke(PrimList *out, const ActorPlace *a, const Projection *p, const Smoke *smoke, const int32_t jitter[8]);
 
+/* ICB 0x435200, ED 0x47ca10: starts a frame. Its buckets are as coarse as the
+ * depths of the frame before need them, which in El Dorado is soon. */
+void prims_begin(PrimList *l, int ed);
 /* ICB 0x4351a0: draws the list, far to near, and empties it. */
 void prims_draw(PrimList *l, const RasterTarget *dst);
 

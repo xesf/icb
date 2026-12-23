@@ -574,6 +574,19 @@ static uint32_t light(const LocalLights *ll, const uint8_t *normal, const uint8_
     return out;
 }
 
+/* ICB 0x416ba0, ED 0x41f310: the bucket of a depth (/ 4) in the ordering
+ * table, kept to 5..65531. */
+static uint32_t bucket_of(PrimList *l, int32_t z)
+{
+    int32_t b = (z >> l->coarse) + 5;
+
+    if (z < l->nearest)
+        l->nearest = z;
+    if (z > l->farthest)
+        l->farthest = z;
+    return (uint32_t)(b < 5 ? 5 : b > 65531 ? 65531 : b);
+}
+
 /* ICB 0x437380 and 0x419560: a triangle into the ordering table. */
 static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3], const uint32_t colour[3],
                      const uint32_t uv[3], const RasterTexture *tex)
@@ -602,10 +615,8 @@ static void add_prim(PrimList *out, const ScreenVertex *sv, const uint32_t idx[3
         p->v[k].v = uv ? (int32_t)((uv[k] >> 16) << 8) : 0;
         p->v[k].colour = colour[k];
     }
-    /* The ordering table: bucket depth + 5, kept to 5..65531 (ICB
-     * 0x419560). */
     z = (sv[idx[0]].z + sv[idx[1]].z + sv[idx[2]].z) / 3 / 4;
-    p->bucket = (uint32_t)(z + 5 < 5 ? 5 : z + 5 > 65531 ? 65531 : z + 5);
+    p->bucket = bucket_of(out, z);
     p->z = (uint16_t)(z >> 2);
     p->order = out->count;
     out->count++;
@@ -950,7 +961,7 @@ static Prim *effect_prim(PrimList *out, int32_t d, uint32_t order)
         return NULL;
     p = &out->prim[out->count++];
     memset(p, 0, sizeof(*p));
-    p->bucket = (uint32_t)(d + 5 < 5 ? 5 : d + 5 > 65531 ? 65531 : d + 5);
+    p->bucket = bucket_of(out, d);
     p->z = (uint16_t)(d >> 2);
     p->order = order;
     return p;
@@ -1140,6 +1151,19 @@ static int far_first(const void *a, const void *b)
 }
 
 /* ICB 0x481a90 and 0x481ad0 over the table 0x435110 resets. */
+void prims_begin(PrimList *l, int ed)
+{
+    int32_t range = l->farthest - (l->nearest - 100), limit = ed ? 1000 : 32000;
+
+    /* The original also counts its buckets from the nearest depth of the
+     * frame before. What is nearer than that shares one bucket, in the wrong
+     * order; we do not copy it. */
+    for (l->coarse = 0; l->coarse < 4 && range >= limit; limit *= 2)
+        l->coarse++;
+    l->nearest = 20000;
+    l->farthest = 0;
+}
+
 void prims_draw(PrimList *l, const RasterTarget *dst)
 {
     uint32_t i;

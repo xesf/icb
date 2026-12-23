@@ -382,6 +382,27 @@ static void clipping(void)
     CHECK(raster_clip(v, 100, 100, 0, out) == 0);   /* all of it is off */
 }
 
+/* The buckets of a frame depend on the depths of the one before. */
+static void coarse_buckets(void)
+{
+    static PrimList l;
+
+    l.nearest = 500, l.farthest = 1399;
+    prims_begin(&l, 1);
+    CHECK(l.coarse == 0 && l.nearest == 20000 && l.farthest == 0);   /* 999 with the margin */
+    prims_begin(&l, 1);
+    CHECK(l.coarse == 0);   /* nothing was drawn */
+    l.nearest = 500, l.farthest = 1400;
+    prims_begin(&l, 1);
+    CHECK(l.coarse == 1);
+    l.nearest = 100, l.farthest = 8000;
+    prims_begin(&l, 1);
+    CHECK(l.coarse == 4);
+    l.nearest = 100, l.farthest = 8000;
+    prims_begin(&l, 0);
+    CHECK(l.coarse == 0);
+}
+
 /* Altivo's texture has holes (gfxlib 0x10003b70). */
 static void holes(void)
 {
@@ -424,6 +445,7 @@ int main(void)
     lines();
     clipping();
     holes();
+    coarse_buckets();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;

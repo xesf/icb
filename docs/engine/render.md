@@ -144,6 +144,9 @@ the player has chosen (`0x46b390`), but only with the option byte
 `0x922371`, which starts at 0 (`0x438f90`) and which nothing sets: it is
 always 0.
 
+In Cold Blood can also make a prop glow (`0x46b4f0`: 100 to 255 by 4 a frame,
+128 leaving it as it is). That is never on either.
+
 When any of the three lamps has a wrap or a back value, the corners are
 lit by ICB `0x41ac60`: each dot product gets the lamp's wrap,
 `(wrap << 12) / (wrap + distance)`, added (the third lamp's is added to
@@ -155,6 +158,14 @@ A triangle's bucket in the ordering table is its mean depth divided by
 mean depth divided by 16 (ICB `0x419560`). The table has 65536 buckets,
 drawn from the far end; in a bucket, the last triangle in is drawn first
 (ICB `0x481a90`, `0x481ad0`).
+
+The buckets get coarser when the frame before had a wide range of depths (ICB
+`0x435200`, ED `0x47ca10`). Each is twice as deep once the range, divided by 4,
+reaches 32000 in In Cold Blood and 1000 in El Dorado, and again at each double
+of that, up to four times. So in a deep scene of El Dorado more triangles share
+a bucket, and their order in the list decides. The original also counts its
+buckets from the nearest depth of the frame before; we do not, because what is
+nearer than that would be drawn in the wrong order for a frame.
 
 ## The fillers
 
