@@ -52,7 +52,7 @@ if(UNIX AND NOT APPLE)
   target_link_libraries(icbcore PUBLIC m)
 endif()
 
-add_executable(icbtool src/tools/icbtool.c)
+add_executable(icbtool src/tools/icbtool.c src/tools/walk.c)
 target_link_libraries(icbtool PRIVATE icbcore)
 
 # The game, with a window. The platform layer comes from ../ecstatica.

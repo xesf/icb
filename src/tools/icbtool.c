@@ -48,6 +48,8 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "walk.h"
+
 #ifdef _WIN32
 #include <direct.h>
 #define make_dir(p) _mkdir(p)
@@ -1182,6 +1184,22 @@ static int cmd_missions(const char *root, unsigned frames)
     return bad;
 }
 
+/* What the camera shows now, for walk.c. */
+static int walk_picture(Session *s, Hud *hud, const char *out)
+{
+    static uint32_t px[BACKDROP_W * BACKDROP_H];
+
+    if (!s->cameras.set.loaded || s->cameras.set.picture == NULL)
+        return 0;
+    memset(px, 0, sizeof(px));
+    backdrop_decode(s->cameras.set.picture, s->cameras.set.picture_size, px);
+    stage_draw_props(s, &s->cameras.set, px);
+    sparkles_draw(hud, s, px);
+    stage_draw_actors(s, px);
+    hud_draw(hud, s, px);
+    return write_png(out, px, BACKDROP_W, BACKDROP_H) == 0;
+}
+
 static int usage(void)
 {
     fputs("usage: icbtool hash <name>...\n"
@@ -1197,7 +1215,8 @@ static int usage(void)
           "       icbtool check <game dir>\n"
           "       icbtool backdrop <camera file> <out.png>\n"
           "       icbtool scene <session> <cycles> <out.png>\n"
-          "       icbtool play <session> <keys> [out.png | out.wav]\n", stderr);
+          "       icbtool play <session> <keys> [out.png | out.wav]\n"
+          "       icbtool walk <game dir> <mission> <steps>\n", stderr);
     return 2;
 }
 
@@ -1233,6 +1252,8 @@ int main(int argc, char **argv)
         return cmd_scene(argv[2], (unsigned)strtoul(argv[3], NULL, 10), argv[4]);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "play") == 0)
         return cmd_play(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
+    if (argc == 5 && strcmp(argv[1], "walk") == 0)
+        return walk_run(argv[2], argv[3], argv[4], walk_picture, run_trace);
     if (argc == 3 && strcmp(argv[1], "check") == 0)
         return cmd_check(argv[2]);
     return usage();

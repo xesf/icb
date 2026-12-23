@@ -1,0 +1,92 @@
+# El Dorado, m01_spain: icbtool walk <game> m01_spain walks/ed_m01_spain.walk
+quiet
+free
+use market_poster2
+free
+
+# a peso, corn, the chicken, five pesos, and the dice for the map
+give one_peso corn_seller
+until has=corn
+give corn chicken
+until has=chicken 3000
+free
+give chicken chicken_seller
+until !has=chicken 3000
+free
+give five_pesos zaragoza
+dice
+until has=spainmap
+free
+
+# the docks cost men twenty pesos; the market's guards go to them
+try 1200 goto 1600 1183
+free
+
+# the bullfighter, and the keeper of the bull (twice: about the bullfighter)
+use malezo
+free
+use bullkeeper
+free
+use bullkeeper
+free
+use malezo
+free
+use bull_gate
+free
+use malezo
+free
+use bull_gate
+free
+
+# Miguel in a barrel sends the boy away; his catapult
+use top_door
+free
+use catapult_barrel
+free
+expect player=miguel
+try 260 near brat 10
+free
+expect player=tulio
+use catapult
+free
+expect has=catapult
+
+# the dress is behind a wall: the bull and the poster
+goto -3526 -1992
+wait 40
+free
+try 1000 goto -5512 1138
+wait 40
+free
+use mantilla_poster
+free
+use mantilla_poster
+free
+give catapult bull
+free
+use top_door
+free
+goto -3526 -1992
+wait 40
+free
+try 1000 goto -5512 1138
+wait 40
+free
+give wanted_poster mantilla_poster
+free
+use mantilla
+free
+expect has=dress
+
+# past the taxman: Miguel creeps by behind him
+try 4500 near taxman 300
+until player=miguel
+free
+sneak on
+wait 20
+goto 1240 960
+goto 1560 1000
+goto 1900 1360
+sneak off
+until session=3JKQDCA
+free
