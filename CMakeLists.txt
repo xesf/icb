@@ -11,7 +11,13 @@ if(MSVC)
 else()
     # No fused multiply-add: the original's x87 code rounds every product,
     # and positions must come out the same to the last bit.
-    add_compile_options(-Wall -Wextra -Wpedantic -ffp-contract=off)
+    # char is signed, as on the original's processor; ARM's is not.
+    add_compile_options(-Wall -Wextra -Wpedantic -ffp-contract=off -fsigned-char)
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        # Names cut to the original's sizes are meant to be; "fall through" is
+        # said in a comment.
+        add_compile_options(-Wno-format-truncation -Wno-implicit-fallthrough)
+    endif()
 endif()
 
 add_library(icbcore STATIC
@@ -53,17 +59,47 @@ if(UNIX AND NOT APPLE)
   target_link_libraries(icbcore PUBLIC m)
 endif()
 
+# The game, with a window. The platform layer comes from ../ecstatica.
+if(ANDROID)
+    # platforms/android/build.sh puts the library into an APK.
+    set(GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
+    add_library(icb SHARED src/main.c src/chooser.c src/platforms/android.c src/platforms/pcm.c src/platforms/screen.c
+        src/platforms/threads.c src/platforms/touch_controls.c ${GLUE}/android_native_app_glue.c)
+    target_include_directories(icb PRIVATE ${GLUE})
+    # main() becomes icb_main, which android_main calls once there is a window.
+    set_source_files_properties(src/main.c PROPERTIES COMPILE_DEFINITIONS "main=icb_main;ICB_HANDHELD")
+    set_source_files_properties(${GLUE}/android_native_app_glue.c PROPERTIES COMPILE_OPTIONS "-w")
+    target_compile_options(icb PRIVATE -Wno-pedantic)
+    # ANativeActivity_onCreate lives in the glue and must survive --gc-sections.
+    target_link_options(icb PRIVATE -u ANativeActivity_onCreate)
+    target_link_libraries(icb PRIVATE icbcore android aaudio log)
+    set_target_properties(icbcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    return()
+endif()
+
 add_executable(icbtool src/tools/icbtool.c src/tools/walk.c)
 target_link_libraries(icbtool PRIVATE icbcore)
 
-# The game, with a window. The platform layer comes from ../ecstatica.
 if(APPLE)
     enable_language(OBJC)
-    add_executable(icb src/main.c src/platforms/macos.m)
+    add_executable(icb src/main.c src/chooser.c src/platforms/macos.m)
     set_source_files_properties(src/platforms/macos.m PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-pedantic;-Wno-deprecated-declarations")
     target_link_libraries(icb PRIVATE icbcore
         "-framework Cocoa" "-framework QuartzCore" "-framework AudioUnit" "-framework AudioToolbox"
         "-framework CoreAudio" "-framework AVFoundation" "-framework GameController")
+endif()
+
+if(WIN32)
+    add_executable(icb WIN32 src/main.c src/chooser.c src/platforms/windows.c src/platforms/pcm.c)
+    target_link_libraries(icb PRIVATE icbcore gdi32 winmm xinput9_1_0)
+elseif(UNIX AND NOT APPLE)
+    find_package(X11 REQUIRED)
+    find_package(ALSA REQUIRED)
+    find_package(Threads REQUIRED)
+    add_executable(icb src/main.c src/chooser.c src/platforms/linux.c src/platforms/pcm.c)
+    target_compile_definitions(icb PRIVATE _DEFAULT_SOURCE)
+    target_include_directories(icb PRIVATE ${X11_INCLUDE_DIR})
+    target_link_libraries(icb PRIVATE icbcore ${X11_LIBRARIES} ALSA::ALSA Threads::Threads)
 endif()
 
 enable_testing()

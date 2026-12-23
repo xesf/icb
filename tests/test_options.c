@@ -55,6 +55,15 @@ static void file(void)
     CHECK(o.pad[PCTRL_RUN] == PAD_NONE && o.pad[PCTRL_ARM] == 5);
     CHECK(o.seen[0] && !o.seen[1]);   /* m01int2, m01intro */
 
+    /* A handheld has its pad on, but the player's own file is the last word. */
+    options_handheld = 1;
+    options_read(&o, &snd, "nowhere");
+    CHECK(o.joystick && o.pad[PCTRL_UP] == AXIS_UP && o.pad[PCTRL_INTERACT] == 0 && o.pad[OPTION_PAUSE] == 9);
+    options_read(&o, &snd, ROOT);
+    CHECK(o.joystick && o.pad[PCTRL_ARM] == 5 && o.pad[PCTRL_RUN] == 1);
+    options_handheld = 0;
+    options_read(&o, &snd, ROOT);
+
     options_saw_movie(&o, 0, "m10outro");
     CHECK(o.seen[46] && o.changed);
     options_saw_movie(&o, 0, "nosuch");

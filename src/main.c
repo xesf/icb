@@ -6,6 +6,7 @@
  * in their current states, the characters, the spoken lines and the icon
  * menu in a window.
  *
+ *   icb                                      the games found here (chooser.h)
  *   icb <game>                               from the start
  *   icb <game>/m/<mission>/<session>.sex     from that session
  *
@@ -29,6 +30,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "chooser.h"
+#include "core/files.h"
 #include "core/hash.h"
 #include "game/camera.h"
 #include "game/credits.h"
@@ -108,6 +111,28 @@ static void read_pad(platform_t *p, int32_t axis[AXES], uint8_t button[PAD_BUTTO
     button[11] = g.btn_rstick;
 }
 
+static int pad_taps;   /* what went down since the last cycle: buttons, then axes */
+
+/* The buttons that went down since the last call, a bit each; none while the
+ * options have the pad off. */
+static int new_buttons(platform_t *p)
+{
+    static int before;
+    int32_t axis[AXES];
+    uint8_t button[PAD_BUTTONS];
+    int i, now = 0, was = before;
+
+    read_pad(p, axis, button);
+    for (i = 0; i < PAD_BUTTONS; i++)
+        now |= (button[i] != 0) << i;
+    for (i = 0; i < AXES; i++)
+        now |= (axis[i] > 100) << (PAD_BUTTONS + i);
+    before = now;
+    now = game.stick.on ? now & ~was : 0;
+    pad_taps |= now;
+    return now;
+}
+
 static int32_t axis_of(const int32_t axis[AXES], int control)
 {
     int half = game.options.pad[control];
@@ -122,6 +147,7 @@ static void forget_keys(platform_t *p)
 
     for (i = 1; i < 256; i++)
         platform_key_hit(p, i);
+    pad_taps = 0;
 }
 
 /* Held now, or tapped since the last cycle. In a menu the arrows, Return
@@ -139,6 +165,12 @@ static void read_controls(platform_t *p)
     if (menu.up != was_menu)
         forget_keys(p);
     was_menu = menu.up;
+    for (i = 0; i < PAD_BUTTONS; i++)
+        button[i] |= pad_taps >> i & 1;
+    for (i = 0; i < AXES; i++)
+        if (pad_taps >> (PAD_BUTTONS + i) & 1)
+            axis[i] = 127;
+    pad_taps = 0;
     while ((c = platform_text(p)) != 0)
         if (menu.up)
             menu_type(&menu, c);   /* only while it asks for a name */
@@ -251,7 +283,8 @@ static int by_name(const void *a, const void *b)
 static void list_cameras(const char *dir)
 {
     struct dirent *e;
-    DIR *d = opendir(dir);
+    char found[1024];
+    DIR *d = file_find(dir, found, sizeof(found)) ? opendir(found) : NULL;
 
     camera_count = 0;
     if (d == NULL)
@@ -274,7 +307,8 @@ static void keep_options(void)
 }
 
 /* Shows a movie to its end, or round and round while the credits last,
- * with its own small loop. Escape, Space or Return end it. */
+ * with its own small loop. Escape, Space or Return end it, or the pad's A, B
+ * or Start. */
 static void show_film(const char *name, int fade, const char *credits, int from, int loop)
 {
     const char *root = script.root[0] ? script.root : s.root;
@@ -292,7 +326,7 @@ static void show_film(const char *name, int fade, const char *credits, int from,
         CinemaState state;
 
         if (platform_key_hit(window, PKEY_ESCAPE) || platform_key_hit(window, PKEY_SPACE) ||
-            platform_key_hit(window, PKEY_RETURN))
+            platform_key_hit(window, PKEY_RETURN) || (new_buttons(window) & (1 << 0 | 1 << 1 | 1 << 9)))
             break;
         state = cinema_step(&c, platform_ticks(window), screen);
         if (state == CINEMA_END && climbing)   /* the text goes on over the last picture */
@@ -514,23 +548,53 @@ static int start(const char *path)
 
 int main(int argc, char **argv)
 {
-    platform_t *p;
+    platform_t *p = NULL;
     uint32_t next, shown = (uint32_t)-1;
     int paused = 0, browse = -1, running = 1;
+    const char *path = argc > 1 ? argv[1] : NULL;
+    Games games;
 
-    if (argc != 2) {
-        fprintf(stderr, "usage: icb <game> | <game>/m/<mission>/<session>.sex\n");
+    if (argc > 2 || (path != NULL && path[0] == '-')) {
+        fprintf(stderr, "usage: icb [<game> | <game>/m/<mission>/<session>.sex]\n");
         return 2;
     }
-    if (!start(argv[1]))
+    if (path == NULL) {
+        int n = games_find(&games, argv[0]);
+
+        if (n == 0) {
+            platform_message("No game found. Make a folder called data next to this program and copy the games' "
+                             "folders into it: In Cold Blood as data/icb, El Dorado as data/eldorado.");
+            return 1;
+        }
+        path = games.root[games.root[0][0] == '\0'];
+        if (n == 2) {
+            if ((p = platform_init("In Cold Blood / El Dorado", BACKDROP_W, BACKDROP_H, 1)) == NULL) {
+                fprintf(stderr, "cannot open a window\n");
+                return 1;
+            }
+            if ((path = games_choose(&games, p)) == NULL) {
+                platform_shutdown(p);
+                return 0;
+            }
+        }
+    }
+#ifdef ICB_HANDHELD
+    options_handheld = 1;
+#endif
+    if (!start(path)) {
+        platform_message("That is not a folder of In Cold Blood or El Dorado.");
         return 1;
+    }
     /* Before the first session: its first frame can start sounds. */
     mixer.lock = lock_audio;
     game.sound.mixer = &mixer;
     sound_volumes_changed(&game.sound);
     hud_open(&hud, script.root);
     game.hud = &hud;
-    p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
+    if (p == NULL)
+        p = platform_init(game.el_dorado ? "El Dorado" : "In Cold Blood", BACKDROP_W, BACKDROP_H, 1);
+    else
+        platform_set_title(p, game.el_dorado ? "El Dorado" : "In Cold Blood");
     if (p == NULL) {
         fprintf(stderr, "cannot open a window\n");
         session_close(&s);
@@ -549,10 +613,11 @@ int main(int argc, char **argv)
     next = platform_ticks(p);
     while (running && platform_pump_events(p)) {
         uint32_t now = platform_ticks(p);
-        int step = 0;
+        int step = 0, pressed = new_buttons(p);
 
         if (menu.up) {
-            if (!menu.waiting && platform_key_hit(p, PKEY_ESCAPE))
+            /* The second button goes back, as Escape. */
+            if (!menu.waiting && (platform_key_hit(p, PKEY_ESCAPE) || (pressed & 1 << 1)))
                 menu_escape(&menu);
         } else if (pause_hit(p) && !game.over.up) {
             mixer_pause(&mixer, 1);

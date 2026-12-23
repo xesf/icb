@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/files.h"
 #include "../core/hash.h"
 #include "save.h"
 #include "sound.h"
@@ -75,6 +76,18 @@ void options_default_pad(Options *o)
     static const uint8_t pad[OPTION_CONTROLS] = { AXIS_UP, AXIS_DOWN, AXIS_LEFT, AXIS_RIGHT, 6, 3, 4, 1, 7, 0, 2, 5, 9 };
 
     options_default_keys(o);
+    memcpy(o->pad, pad, sizeof(pad));
+}
+
+int options_handheld;
+
+void options_handheld_pad(Options *o)
+{
+    /* A interact, B run, X attack, Y inventory, the shoulders crouch and
+     * Remora, the triggers sidestep and arm. */
+    static const uint8_t pad[OPTION_CONTROLS] = { AXIS_UP, AXIS_DOWN, AXIS_LEFT, AXIS_RIGHT, 6, 1, 4, 0, 7, 2, 3, 5, 9 };
+
+    o->joystick = 1;
     memcpy(o->pad, pad, sizeof(pad));
 }
 
@@ -195,7 +208,7 @@ static void set(Options *o, Sound *snd, const char *section, const char *key, co
 static void read_ini(Options *o, Sound *snd, const char *path)
 {
     char line[256], section[64] = "";
-    FILE *f = fopen(path, "r");
+    FILE *f = file_open(path);
 
     if (f == NULL)
         return;
@@ -224,6 +237,8 @@ void options_read(Options *o, Sound *snd, const char *root)
 
     options_defaults(o);
     for (i = 0; root != NULL && i < sizeof(ini) / sizeof(ini[0]); i++) {
+        if (options_handheld && strcmp(ini[i], "saves/icb.ini") == 0)
+            options_handheld_pad(o);
         snprintf(path, sizeof(path), "%s/%s", root, ini[i]);
         read_ini(o, snd, path);
     }

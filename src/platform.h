@@ -1,9 +1,10 @@
 /**
  * platform.h
  *
- * Platform abstraction: window, framebuffer blit, input, timing, audio,
- * saves and the optional hardware-rendering context. Every backend in
- * platforms/ implements all of it.
+ * Platform abstraction: window, framebuffer blit, input, timing and audio.
+ * It comes from ../ecstatica, whose macOS backend is here whole. The other
+ * backends in platforms/ have only what the games use, which leaves out the
+ * palette blits, the PCM voices, MIDI, the save slots and the GL context.
  */
 
 #ifndef PLATFORM_H
@@ -204,6 +205,10 @@ typedef struct {
 void platform_gamepad_poll(platform_t *p, platform_gamepad_state_t *state);
 
 void platform_set_title(platform_t *p, const char *title);
+
+/* Tells the player why the game cannot start: on stderr, or in a box where
+ * a program has no console. */
+void platform_message(const char *text);
 
 /* Audio: 8-bit unsigned mono PCM mixer, 16 voices, oldest recycled. */
 

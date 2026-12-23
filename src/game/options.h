@@ -40,7 +40,12 @@ typedef struct {
 void options_defaults(Options *o);
 void options_default_keys(Options *o);     /* 0x4160a0 */
 void options_default_pad(Options *o);      /* 0x416100: the keys too */
-/* The game's own .ini, then ours in <game>/saves. */
+/* Ours, for devices that have a gamepad and no keyboard: the pad is on, with
+ * the face buttons where a pad's player looks for them. */
+void options_handheld_pad(Options *o);
+/* The game's own .ini, then ours in <game>/saves. With options_handheld set,
+ * options_handheld_pad comes between the two. */
+extern int options_handheld;
 void options_read(Options *o, struct Sound *snd, const char *root);
 /* To <game>/saves/icb.ini or eldorado.ini; 0 if it could not. */
 int  options_write(Options *o, const struct Sound *snd, const char *root, int el_dorado);

@@ -629,6 +629,10 @@ bool platform_key_hit(platform_t *p, int keycode) {
     return hit;
 }
 
+void platform_message(const char *text) {
+    fprintf(stderr, "%s\n", text);
+}
+
 int platform_text(platform_t *p) {
     if (!p || p->text_count == 0) return 0;
     int c = p->text[0];
