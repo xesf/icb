@@ -754,7 +754,7 @@ static int step(Session *s, Route *r)
     raj = anim_raj(s, s->cur_id, (uint32_t)L->anim, &frames);
     if (raj == NULL || frames < 2 || L->anim_step + 1 >= frames) {
         /* The original stops: "Illegal frame". */
-        fprintf(stderr, "[%s] route: illegal frame %u of %u\n", object_name(&s->obj[s->cur_id]),
+        fprintf(stderr, "[%s] route: anim %d, illegal frame %u of %u\n", object_name(&s->obj[s->cur_id]), (int)L->anim,
                 L->anim_step, frames);
         return 0;
     }

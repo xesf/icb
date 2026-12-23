@@ -469,7 +469,7 @@ addr	size	kind	status	name	match	src	hint
 00432af0	336	game	reversed	fn_route_to_sound	~00426f00	src/game/opcodes.c:fn_route_to_sound	op 235
 00432c40	56	game	reversed	_game_session_fn_sound_link_floors	00427050	src/game/opcodes.c:fn_sound_link_floors	fn_sound_link_floors( %s, %s )
 00432c80	89	game	reversed	op_fn_widescreen	004270a0	src/game/opcodes.c:fn_widescreen	optable[158]@4b3e88
-00432ce0	102	game	reversed	fade_cycle	00427550	src/game/fade.c:fade_cycle	state at 0x5f49f8 +72..+86
+00432ce0	102	game	reversed	fade_args	00427100	src/game/opcodes.c:fade_op	state at 0x5f49f8 +72..+86
 00432d50	38	game	reversed	op_fn_fade_to_colour	00427170	src/game/opcodes.c:fn_fade_to_colour	optable[232]@4b3e88
 00432d80	38	game	reversed	op_fn_fade_from_colour	004271a0	src/game/opcodes.c:fn_fade_from_colour	optable[233]@4b3e88
 00432db0	38	game	reversed	op_fn_fade_to_colour_1	004271d0	src/game/opcodes.c:fn_fade_to_colour_1	optable[244]@4b3e88
@@ -480,7 +480,7 @@ addr	size	kind	status	name	match	src	hint
 00432ec0	24	game	reversed	op_fn_screen_bars	~004272c0	src/game/opcodes.c:fn_screen_bars	optable[234]@4b3e88; op 234
 00432ee0	24	game	reversed	op_fn_fade	004272e0	src/game/opcodes.c:fn_fade	optable[243]@4b3e88
 00432f00	581	game	reversed	fn_screen_bars	00427300	src/game/fade.c:bars_cycle	op 234
-00433150	330	game	reversed	fn_fade		src/game/fade.c:fade_cycle	
+00433150	330	game	reversed	fade_cycle	00427550	src/game/fade.c:fade_cycle	
 004332a0	24	game	reversed	op_fn_reset_icon_list	~00427740	src/game/opcodes.c:fn_reset_icon_list	optable[182]@4b3e88
 004332c0	24	game	reversed	op_fn_add_icon_to_icon_list	~00427760	src/game/opcodes.c:fn_add_icon_to_icon_list	optable[97]@4b3e88
 004332e0	24	game	reversed	op_fn_remove_icon_from_icon_list	~00427780	src/game/opcodes.c:fn_remove_icon_from_icon_list	optable[98]@4b3e88
@@ -622,7 +622,7 @@ addr	size	kind	status	name	match	src	hint
 00435fd0	24	game	reversed	op_fn_are_we_on_screen	0042bd80	src/game/opcodes.c:fn_are_we_on_screen	optable[181]@4b3e88
 00435ff0	24	game	reversed	op_fn_is_mega_within_area	0042bda0	src/game/opcodes.c:fn_is_mega_within_area	optable[185]@4b3e88
 00436010	24	game	reversed	op_fn_end_mission	0042bdc0	src/game/opcodes.c:fn_end_mission	optable[186]@4b3e88; our name
-00436030	24	game	reversed	op_fn_set_weapon	0042b7c0	src/game/opcodes.c:fn_set_weapon	optable[189]@4b3e88
+00436030	24	game	reversed	op_fn_set_anim_set	0042bde0	src/game/opcodes.c:fn_set_anim_set	optable[189]@4b3e88
 00436050	24	game	reversed	op_fn_is_crouching	~0042be00	src/game/opcodes.c:fn_is_crouching	optable[190]@4b3e88
 00436070	24	game	reversed	op_fn_am_i_player	~0042be40	src/game/opcodes.c:fn_am_i_player	optable[197]@4b3e88
 00436090	24	game	reversed	op_fn_register_conveyor	~0042be60	src/game/opcodes.c:fn_register_conveyor	optable[199]@4b3e88; op 199
@@ -630,7 +630,7 @@ addr	size	kind	status	name	match	src	hint
 004360d0	24	game	reversed	op_fn_register_stairway	~0042bea0	src/game/opcodes.c:fn_register_stairway	optable[207]@4b3e88
 004360f0	24	game	reversed	op_fn_set_object_type	~0042bec0	src/game/opcodes.c:fn_set_object_type	optable[215]@4b3e88; op 215
 00436110	24	game	reversed	op_fn_register_ladder	~0042bee0	src/game/opcodes.c:fn_register_ladder	optable[216]@4b3e88
-00436130	24	game	reversed	op_fn_get_persons_weapon	00441060	src/game/opcodes.c:fn_get_persons_weapon	optable[218]@4b3e88
+00436130	24	game	reversed	op_fn_is_an_object_crouching	0042bf00	src/game/opcodes.c:fn_is_an_object_crouching	optable[218]@4b3e88
 00436150	24	game	reversed	op_fn_snap_to_height	~0042bf20	src/game/opcodes.c:fn_snap_to_height	optable[219]@4b3e88
 00436170	24	game	reversed	op_fn_set_player_pose	~0042bf80	src/game/opcodes.c:fn_set_player_pose	optable[222]@4b3e88; op 222
 00436190	24	game	reversed	op_fn_set_anim_speed	~0042bfa0	src/game/opcodes.c:fn_set_anim_speed	optable[226]@4b3e88
@@ -711,8 +711,8 @@ addr	size	kind	status	name	match	src	hint
 00438420	360	game	reversed	fn_set_objects_lvar_value	0042e210	src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
 00438590	245	game	skip	fn_set_ids_lvar_value	0042e370		fn_set_ids_lvar_value - [%s] [%s]; op 173; same code as ICB
 00438690	30	game	reversed	fn_is_crouching	0042e6e0	src/game/opcodes.c:fn_is_crouching	
-004386b0	155	game	reversed	_game_session_fn_get_persons_weapon	004415a0	src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
-00438750	303	game	reversed	_game_session_fn_set_weapon	0042e610	src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
+004386b0	155	game	reversed	fn_is_an_object_crouching	0042e700	src/game/opcodes.c:fn_is_an_object_crouching	This file is not searchable by name and was created as such (name %s)
+00438750	303	game	reversed	fn_set_anim_set	0042e7c0	src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]
 00438880	32	game	reversed	fn_set_texture	0042e8f0	src/game/opcodes.c:fn_set_texture	
 004388a0	32	game	skip	fn_set_palette	0042e910		op 241; same code as ICB
 004388c0	32	game	reversed	fn_set_mesh	~0042e930	src/game/opcodes.c:fn_set_mesh	op 298, our name
@@ -1358,7 +1358,7 @@ addr	size	kind	status	name	match	src	hint
 00469a90	147	game	reversed	_sfx_Session_list	004700b0	src/game/session.c:session_open	s_sfxlist
 00469b30	23	game	reversed	_sfx_Mission_record	00470150	src/game/hearing.c:hearing_find_sfx	same code as ICB
 00469b50	23	game	reversed			src/game/sound.c	
-00469b70	30	game	reversed	_sfx_Find_session	004701b0	src/game/hearing.c:hearing_find_sfx	same code as ICB
+00469b70	30	game	reversed	_sfx_Find_mission	00470190	src/game/hearing.c:hearing_find_sfx	same code as ICB
 00469b90	30	game	reversed			src/game/sound.c	
 00469bb0	38	game	reversed	_sfx_Free_channel	004701d0	src/game/sound.c:need_channel	
 00469be0	87	game	reversed	_sfx_Record	00470200	src/game/sound.h:SoundEffect	sfx is not found in session or mission

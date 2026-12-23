@@ -688,7 +688,7 @@ static int fn_set_weapon(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x42bde0 (body 0x42e7c0): op 250, fn_set_anim_set (our name)(set).
+/* ICB 0x42e7c0 (op 250), ED 0x438750 (189): fn_set_anim_set (our name)(set).
  * As fn_set_weapon, and the character's animations are remade from the
  * set's folder (0x408430: back to standing, frame 0). The player also
  * goes to the still state of the set (0x4acd28): stood, armed, crouched
@@ -753,7 +753,7 @@ static int fn_get_persons_weapon(void *ctx, ScriptValue *result, ScriptValue *pa
 {
     ObjectLogic *L = named_logic(ctx, params[0]);
 
-    *result = L && L->mega && L->mega->weapon < 4 && !L->mega->vox.ed ? weapon_armed[L->mega->weapon] : 0;
+    *result = L && L->mega && L->mega->weapon < 4 ? weapon_armed[L->mega->weapon] : 0;
     return SCRIPT_FN_CONTINUE;
 }
 
@@ -2358,7 +2358,7 @@ static int fn_stop_conveyor(void *ctx, ScriptValue *result, ScriptValue *params)
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x430760 (thunk 0x42ba60): op 127, fn_change_session(session,
+/* ICB 0x430760 (op 127), ED 0x439920 (103): fn_change_session(session,
  * door). The session to change to at the next frame (lower case), the
  * door to arrive by, and the player's "hits" to take along. Pauses. */
 static int fn_change_session(void *ctx, ScriptValue *result, ScriptValue *params)
@@ -2372,6 +2372,10 @@ static int fn_change_session(void *ctx, ScriptValue *result, ScriptValue *params
     for (i = 0; g->next_session[i]; i++)
         g->next_session[i] = (char)tolower((unsigned char)g->next_session[i]);
     g->change_session = 1;
+    if (g->el_dorado) {   /* 0x439920: only that; there is no second argument */
+        g->arrival[0] = '\0';
+        return SCRIPT_FN_PAUSE;
+    }
     snprintf(g->arrival, sizeof(g->arrival), "%s", STR(params[1]));
     g->arrived = 1;
     if (s->player_id >= 0) {
@@ -2660,12 +2664,13 @@ static int socket_force_new_logic(void *ctx, ScriptValue *result, ScriptValue *p
     return SCRIPT_FN_CONTINUE;
 }
 
-/* ICB 0x42e700 (op 288): fn_is_an_object_crouching(object). */
+/* ICB 0x42e700 (op 288), ED 0x4386b0 (218): fn_is_an_object_crouching(object). */
 static int fn_is_an_object_crouching(void *ctx, ScriptValue *result, ScriptValue *params)
 {
     const ObjectLogic *o = named_logic(ctx, params[0]);
 
-    *result = o && o->mega && !o->mega->vox.ed && (o->mega->weapon == 2 || o->mega->weapon == 3);
+    *result = o && o->mega &&
+              (o->mega->vox.ed ? o->mega->weapon == 1 : o->mega->weapon == 2 || o->mega->weapon == 3);
     return SCRIPT_FN_CONTINUE;
 }
 

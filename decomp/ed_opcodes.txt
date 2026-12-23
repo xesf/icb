@@ -189,7 +189,7 @@
 186	00436010	fn_end_mission
 187	00460560	fn_route_near
 188	0040d570	fn_stop_chi_following
-189	00436030	fn_set_weapon
+189	00436030	fn_set_anim_set
 190	00436050	fn_is_crouching
 191	00457080	fn_hold_player
 192	004570a0	fn_release_player
@@ -218,7 +218,7 @@
 215	004360f0	fn_set_object_type
 216	00436110	fn_register_ladder
 217	00434650	fn_play_movie
-218	00436130	fn_get_persons_weapon
+218	00436130	fn_is_an_object_crouching
 219	00436150	fn_snap_to_height
 220	00434a30	fn_sfx_from_object
 221	00434a50	fn_object_sfx_restart
