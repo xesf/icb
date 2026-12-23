@@ -20,6 +20,7 @@ of play takes about a second.
 | `choose <icon>` | Chooses it from the menu that is open, or opens next |
 | `swap` | El Dorado: plays the other friend |
 | `goto <x> <z>`, `near <object> [distance]` | Goes there, by stairs and ladders if it must |
+| `cross <x> <z>` | El Dorado: the same over the stepping stones |
 | `aim <object>`, `face <pan>` | Only faces it |
 | `free [frames]` | Waits until the player can be moved again |
 | `wait <frames>`, `until <what> [frames]` | Waits, or fails |
@@ -39,8 +40,8 @@ A `!` before it turns it round, and `&` between two asks for both.
 
 A step may take 6000 frames, which is 7 minutes of play.
 
-It finds its way on a grid of the floors at the player's height, 16 units a
-cell, with what is within 24 of a wall shut. The engine's own
+It finds its way on a grid of the floors at the player's height, 8 units a
+cell, with what is within 21 of a wall shut. The engine's own
 [route builder](route.md) looks only at the walls between two near points.
 
 ## What can be finished

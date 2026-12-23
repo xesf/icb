@@ -84,7 +84,7 @@ free
 sneak on
 wait 10
 goto -420 -56
-goto -700 280
+goto -755 291
 sneak off
 
 # in the bandana one of the crew: his socks, a clean cannon, a biscuit

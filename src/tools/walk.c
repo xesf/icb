@@ -191,10 +191,10 @@ static double wrap(double a)
 
 /* The floors of one height as a grid: the engine's own route builder looks
  * only at the walls near a character, which is not enough to cross a town. */
-#define CELL      16
-#define GRID      900
+#define CELL      8
+#define GRID      1200
 #define WAY_MAX   128
-#define KEEP_OFF  24.0f   /* the player stops 20 from a wall */
+#define KEEP_OFF  21.5f   /* the player stops 20 from a wall */
 #define KEEP_WIDE 48.0f   /* and is better off this far */
 
 typedef struct {
@@ -281,7 +281,8 @@ static void make_grid(float y)
     if (grid.w > GRID || grid.h > GRID)
         fprintf(stderr, "walk: the floors are too wide\n");
     grid.w = grid.w > GRID ? GRID : grid.w, grid.h = grid.h > GRID ? GRID : grid.h;
-    memset(grid.shut, 2, sizeof(grid.shut));
+    for (r = 0; r < grid.h; r++)
+        memset(grid.shut + r * GRID, 2, (size_t)grid.w);
     for (i = 0; i < w.s.floors.count; i++) {
         FloorRect f = floors_rect(&w.s.floors, i);
 
@@ -306,14 +307,14 @@ static void make_grid(float y)
         }
 }
 
-/* The nearest open cell to a point, at most 6 cells off; -1. */
+/* The nearest open cell to a point, at most 96 off; -1. */
 static int open_cell(float x, float z)
 {
     int c0 = column(x), r0 = row(z), c, r, best = -1;
     float d, least = 1e9f;
 
-    for (r = r0 - 6; r <= r0 + 6; r++)
-        for (c = c0 - 6; c <= c0 + 6; c++)
+    for (r = r0 - 96 / CELL; r <= r0 + 96 / CELL; r++)
+        for (c = c0 - 96 / CELL; c <= c0 + 96 / CELL; c++)
             if (r >= 0 && r < grid.h && c >= 0 && c < grid.w && grid.shut[r * GRID + c] < 2 &&
                 (d = hypotf((float)(r - r0), (float)(c - c0))) < least) {
                 least = d;
@@ -377,8 +378,10 @@ static int find_way(float fx, float y, float fz, float tx, float tz, Way *way)
     from = open_cell(fx, fz), to = open_cell(tx, tz);
     if (from < 0 || to < 0)
         return 0;
-    memset(grid.done, 0, sizeof(grid.done));
-    memset(grid.cost, 0x7f, sizeof(grid.cost));
+    for (i = 0; i < grid.h; i++) {
+        memset(grid.done + i * GRID, 0, (size_t)grid.w);
+        memset(grid.cost + i * GRID, 0x7f, (size_t)grid.w * sizeof(grid.cost[0]));
+    }
     grid.heap_n = 0;
     grid.cost[from] = 0;
     grid.from[from] = -1;
@@ -823,6 +826,68 @@ static int use(int32_t id, int run)
     return 0;
 }
 
+/* El Dorado's stepping stones: things called jump01 and so on, each used to
+ * jump the way it faces. Which to use first to get to (x, z); -1 when none is
+ * needed, -2 when there is no way. */
+#define JUMP_LENGTH 265.0f
+
+static int first_jump(float x, float z)
+{
+    static int from[256], queue[256];
+    static float at[256][2];
+    const Mega *m = me()->mega;
+    int head = 0, tail = 0, k = -1;
+    uint32_t i, n = w.s.count < 256 ? w.s.count : 256;
+    float px = m->x, pz = m->z;
+    Way way;
+
+    memset(from, -1, sizeof(from));
+    for (;;) {
+        if (find_way(px, m->y, pz, x, z, &way))
+            return k < 0 ? -1 : from[k];
+        for (i = 0; i < n; i++) {
+            const ObjectLogic *L = &w.s.logic[i];
+            double a = L->prop_pan * 6.283185307179586;
+
+            if (from[i] >= 0 || !L->interact || strncmp(object_name(&w.s.obj[i]), "jump", 4) != 0 ||
+                !find_way(px, m->y, pz, L->prop_x, L->prop_z, &way))
+                continue;
+            from[i] = k < 0 ? (int)i : from[k];
+            at[i][0] = L->prop_x + (float)sin(a) * JUMP_LENGTH;
+            at[i][1] = L->prop_z + (float)cos(a) * JUMP_LENGTH;
+            queue[tail++] = (int)i;
+        }
+        if (head == tail)
+            return -2;
+        k = queue[head++];
+        px = at[k][0], pz = at[k][1];
+    }
+}
+
+static int cross(float x, float z, int run)
+{
+    int32_t who = w.s.player_id;
+    int k, i;
+
+    for (k = 0; k < 40; k++) {
+        if (!wait_free(3000))
+            return 0;
+        if (w.over || w.s.player_id != who)   /* it is the friend's turn */
+            return 1;
+        w.began = w.frame;
+        i = first_jump(x, z);
+        if (i == -2)
+            return 0;
+        if (i == -1)
+            return go(x, me()->mega->y, z, 25.0f, run);
+        if (w.verbose)
+            printf("%6u over %s\n", w.frame, object_name(&w.s.obj[i]));
+        if (!use(i, run))
+            return 0;
+    }
+    return 0;
+}
+
 /* Moves the open menu's cursor to the icon and chooses it. */
 static int choose(const char *icon)
 {
@@ -959,16 +1024,16 @@ static void where(void)
     }
 }
 
-/* The walls about a point, a cell a letter: # shut, . near one. */
+/* The walls about a point, 16 a letter: # shut, . near one. */
 static void map(float x, float z)
 {
     int c, r, c0, r0;
 
     make_grid(me()->mega->y);
     c0 = column(x), r0 = row(z);
-    for (r = r0 + 24; r >= r0 - 24; r--) {
+    for (r = r0 + 48; r >= r0 - 48; r -= 2) {   /* every other cell */
         printf("       ");
-        for (c = c0 - 48; c <= c0 + 48; c++) {
+        for (c = c0 - 96; c <= c0 + 96; c += 2) {
             int k = r < 0 || c < 0 || r >= grid.h || c >= grid.w ? 2 : grid.shut[r * GRID + c];
 
             putchar(r == r0 && c == c0 ? '@' : k == 2 ? '#' : k ? '.' : ' ');
@@ -1143,6 +1208,8 @@ static int one_step(char *text)
         return holds(a[1]);
     if (strcmp(a[0], "goto") == 0 && n >= 3)
         return go((float)atof(a[1]), n >= 4 ? (float)atof(a[3]) : me()->mega->y, (float)atof(a[2]), 20.0f, run);
+    if (strcmp(a[0], "cross") == 0 && n == 3)
+        return cross((float)atof(a[1]), (float)atof(a[2]), run);
     if (strcmp(a[0], "face") == 0 && n == 2)
         return wait_free(2000) && face(atof(a[1]), 0.02);
     if (strcmp(a[0], "near") == 0 && n >= 2) {
