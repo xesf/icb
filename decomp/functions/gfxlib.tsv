@@ -20,7 +20,7 @@ addr	size	kind	status	name	match	src	hint
 100047e0	36	game	skip	?UnregisterTexture@@YAHPAVTextureHandle@@@Z			export:?UnregisterTexture@@YAHPAVTextureHandle@@@Z; frees a texture
 10004810	12	game	reversed	?SetTextureState@@YAHPAVTextureHandle@@@Z		src/gfx/raster.c:raster_texture	export:?SetTextureState@@YAHPAVTextureHandle@@@Z; the texture of the next polygons; ours is a parameter
 10004820	3	game	skip	?ClearProcessorState@@YAXXZ			export:?ClearProcessorState@@YAXXZ; leaves MMX
-10004830	6	game	skip	?GfxLibVersion@@YAHXZ			export:?GfxLibVersion@@YAHXZ; the version, 666
+10004830	6	game	skip	?GfxLibVersion@@YAHXZ			export:?GfxLibVersion@@YAHXZ; the version: 1
 10004840	320	game	reversed			src/gfx/raster.c:raster_texture	room for the levels of a texture, each side at least 4
 10004980	17	game	skip				frees a texture
 100049a0	232	game	reversed			src/gfx/raster.c:raster_texture	puts the levels into 4 x 4 tiles; ours stay in rows

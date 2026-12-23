@@ -936,10 +936,10 @@ addr	size	kind	status	name	match	src	hint
 00435d70	2269	game	reversed	draw_line_shaded		src/gfx/raster.c:raster_line	our name
 00436650	131	game	reversed	draw_lines_shaded_2		src/gfx/model.c:prims_draw	our name
 004366e0	198	game	reversed	draw_lines_shaded_3		src/gfx/model.c:prims_draw	our name
-004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipping (0x437940) not done; now clipped
+004367b0	380	game	reversed			src/gfx/model.c:prims_draw	flat triangle to gfxlib DrawFlatUnTexturedPolygon, colour top<<24|r<<16|g<<8|b; clipped first (0x437940)
 00436930	384	game	skip				flat quad 0x28: only 0x41f8a0 makes it
-00436ab0	493	game	reversed			src/gfx/model.c:prims_draw	G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipping (0x437940) not done; now clipped
-00436ca0	554	game	reversed			src/gfx/model.c:prims_draw	G4 quad: corners 0,1,3,2 fanned into triangles, each culled (0x435280), to DrawGouraudUnTexturedPolygon; clipping (0x437940) not done
+00436ab0	493	game	reversed			src/gfx/model.c:prims_draw	G3 triangle to DrawGouraudUnTexturedPolygon; unclipped ones are not culled; clipped first (0x437940)
+00436ca0	554	game	reversed			src/gfx/model.c:prims_draw	G4 quad: corners 0,1,3,2 fanned into triangles, each culled (0x435280), to DrawGouraudUnTexturedPolygon; clipped first (0x437940)
 00436ed0	567	game	skip				flat textured 0x24: only polygon types no mesh has, and the viewer unlit
 00437110	609	game	skip				0x2c: nothing makes it
 00437380	683	game	reversed			src/gfx/model.c:prims_draw	GT3 to gfxlib vertices; now clipped
@@ -1257,10 +1257,10 @@ addr	size	kind	status	name	match	src	hint
 00448350	724	game	reversed	options_open_pause		src/game/menu.c:menu_open_pause	opt_investigatemine
 00448630	355	game	reversed	thumb_make		src/game/save.c:thumb_make	Thumbnail
 004487a0	331	game	reversed	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not; 22 and 23 are pages of menu.c
-004488f0	2368	game	reversed	options_draw_pause		src/game/menu.c:menu_draw	opt_continue; the options pages are not done
+004488f0	2368	game	reversed	options_draw_pause		src/game/menu.c:menu_draw	opt_continue
 00449230	335	game	reversed	options_draw_confirm		src/game/menu.c:draw_question	opt_exitgame
 00449380	319	game	reversed	options_draw_overwrite		src/game/menu.c:draw_question	questttl
-004494c0	988	game	reversed	options_draw_title		src/game/menu.c:menu_draw	opt_newgame; the options and extras are not done
+004494c0	988	game	reversed	options_draw_title		src/game/menu.c:menu_draw	opt_newgame
 004498a0	1125	game	reversed			src/game/menu.c:menu_cycle	demo; a cycle of the title screen; the demo when nobody is there
 00449d10	70	game	reversed			src/main.c:menu_frame	game over, pause or title
 00449d60	69	game	reversed	options_sound_select		src/game/sound.c:sound_menu	our name
