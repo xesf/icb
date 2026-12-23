@@ -37,6 +37,7 @@ typedef struct {
     int32_t     state;
     int         verbose;
     uint8_t     sneak;       /* crouch all the time */
+    char        only[128];   /* the player moves only while this holds */
     int32_t     said;        /* hash of the line spoken */
     unsigned    line;        /* of the list of steps */
     const char *file;
@@ -87,11 +88,15 @@ static void trace(Session *s, int fn, int argc, const ScriptValue *params)
     }
 }
 
+static int holds(const char *what);
+
 /* One frame; 0 when the mission is over. */
 static int frame(void)
 {
     if (w.over || w.frame - w.began > w.most)
         return 0;
+    if (w.only[0] && !holds(w.only))   /* not now: stands still */
+        memset(w.game.controls, 0, sizeof(w.game.controls));
     w.s.trace = trace;
     session_frame(&w.s);
     w.frame++;
@@ -532,7 +537,7 @@ static int walk_to(float x, float z, float near, int run)
         if (hypotf(me()->mega->x - px, me()->mega->z - pz) > 25.0f) {
             px = me()->mega->x, pz = me()->mega->z;
             stuck = 0;
-        } else if (++stuck > 60) {
+        } else if ((!w.only[0] || holds(w.only)) && ++stuck > 60) {
             stuck = 0;
             back = 8;
             if (++tries > 8 || !find_way(me()->mega->x, y, me()->mega->z, x, z, &way))
@@ -930,14 +935,17 @@ static void around(void)
 }
 
 /* "object.variable=value", "global.name=value", "session=key", "free",
- * "menu", "over", "player=object", "has=icon"; a "!" before turns it round. */
+ * "menu", "over", "player=object", "has=icon"; a "!" before turns it round; "&" between two asks for both. */
 static int holds(const char *what)
 {
+    const char *and = strchr(what, '&');
     char name[128], *eq, *dot;
     int no = what[0] == '!', yes = 0;
     int32_t v, id;
 
-    snprintf(name, sizeof(name), "%s", what + no);
+    snprintf(name, sizeof(name), "%.*s", and ? (int)(and - what) - no : (int)sizeof(name) - 1, what + no);
+    if (and && !holds(and + 1))
+        return 0;
     eq = strchr(name, '=');
     if (eq)
         *eq++ = '\0';
@@ -1006,6 +1014,8 @@ static int one_step(char *text)
         return where(), 1;
     if (strcmp(a[0], "sneak") == 0 && n == 2)
         return w.sneak = strcmp(a[1], "on") == 0, release(), frame();
+    if (strcmp(a[0], "only") == 0)   /* only <what holds>; alone: always again */
+        return snprintf(w.only, sizeof(w.only), "%s", n == 2 ? a[1] : ""), 1;
     if (strcmp(a[0], "map") == 0)
         return map(n == 3 ? (float)atof(a[1]) : me()->mega->x, n == 3 ? (float)atof(a[2]) : me()->mega->z), 1;
     if (strcmp(a[0], "tell") == 0 && n == 2) {   /* where a thing is, and its variables */

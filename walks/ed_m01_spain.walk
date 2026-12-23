@@ -90,3 +90,30 @@ goto 1900 1360
 sneak off
 until session=3JKQDCA
 free
+
+# a carrot for the donkey: Miguel in a barrel, still while the guards look
+use dock_donkey
+free
+use barrel
+free
+swap
+free
+only dock_guard1.phase=1&dock_guard2.phase=1
+use carrot_barrel
+free
+expect has=carrot
+near barrel
+only
+use tulio
+free
+give carrot carrot_string
+free
+
+# the donkey drives the conveyor; the lever turns its last part round
+use lever_right01
+free
+use barrels_moving
+free
+expect player=tulio
+use barrels_moving
+until over

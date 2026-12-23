@@ -3,6 +3,7 @@
 #   make           build everything into build/
 #   make test      run the unit tests
 #   make check     parse every cluster of both games (needs data/)
+#   make walk      play the missions of walks/ to their ends (needs data/)
 #   make run       run every session of both games headless (needs data/)
 #   make run-icb   ... of In Cold Blood only
 #   make run-ed    ... of El Dorado only
@@ -42,7 +43,7 @@ endef
 PLAY_ICB ?= data/icb
 PLAY_ED  ?= data/eldorado
 
-.PHONY: all test check run run-icb run-ed play-icb play-ed progress clean
+.PHONY: all test check walk run run-icb run-ed play-icb play-ed progress clean
 
 all:
 	$(CMAKE) -S . -B $(BUILD) -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -54,6 +55,16 @@ test: all
 check: all
 	@for d in data/icb data/eldorado; do \
 		[ -d $$d ] && { echo "== $$d"; $(BUILD)/icbtool check $$d || exit 1; }; \
+	done; true
+
+# walks/<icb or ed>_<mission>.walk
+walk: all
+	@for f in walks/*.walk; do \
+		n=$$(basename $$f .walk); m=$${n#*_}; \
+		case $$n in ed_*) d=data/eldorado;; *) d=data/icb;; esac; \
+		[ -d $$d ] || continue; \
+		printf "%s: " $$n; \
+		$(BUILD)/icbtool walk $$d $$m $$f 2>/dev/null | tail -1; \
 	done; true
 
 run: run-icb run-ed
