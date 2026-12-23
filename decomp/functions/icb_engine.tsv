@@ -6,29 +6,29 @@
 addr	size	kind	status	name	match	src	hint
 00401000	1531	game	reversed	box_off_screen		src/game/camera.c:camera_box_off_screen	
 00401600	592	game	reversed	MulMatrix		src/game/camera.c:mul_matrix	
-00401850	42	game	todo				
-00401880	298	game	named				screen box: the muzzle flash (0x4022b0), the spent case (0x401e00), mega +1124 (0x401ba0); 1 when on the screen; draws via src/game/stage.c:stage_draw_actors
+00401850	42	game	skip				start-up code: sets or clears globals, or calls a constructor
+00401880	298	game	reversed			src/gfx/model.c:model_flash	screen box: the muzzle flash (0x4022b0), the spent case (0x401e00), mega +1124 (0x401ba0); 1 when on the screen; draws via src/game/stage.c:stage_draw_actors; also the case and the smoke; the box it works out is not kept
 004019b0	491	game	reversed			src/gfx/model.c:puff	a puff: 12 additive G3 (E1 0xe1000220, 0x32) of grey 2*life fanned to an ellipse with jitter; the angle steps 341/4096 radian, so it only opens to ~1 radian
 00401ba0	593	game	reversed			src/gfx/model.c:model_smoke	smoke puffs: 8 rand()%5-2 jitter per frame; 4 (mode 1) or 8 puffs with life > 0 at pos + (0, dy, dz); size (char << 7) / depth, w = 3*size>>1
 00401e00	1195	game	reversed			src/gfx/model.c:model_case	a spent case: box 2x2x4 (0x4a5020, quads 0x4a5050), 6 G4 quads (0x38), ends 255/256 and 100/256 of +1325; bucket of the last corner
 004022b0	1876	game	reversed			src/gfx/model.c:model_flash	muzzle flash: 18 points, 6 additive G3 (E1 0x20, 0x32) from the muzzle, centre (192,128,32), tips (32,16,8); bucket of the muzzle
 00402a10	9260	game	reversed			src/gfx/model.c:model_draw	ERROR Too many bones %d max %d; part: bones, held object and light matrix
 00404e40	456	game	reversed			src/gfx/model.c:mul	int matrix product, /4096 an element
-00405010	336	game	todo				
-00405160	481	game	todo				
+00405010	336	game	reversed			src/gfx/model.c:transform	
+00405160	481	game	skip				debugging
 00405350	2134	game	reversed			src/gfx/model.c:draw_polygons	ERROR Unknown animating polygon %X; a mesh's polygons and its strip; part: the bounding box not kept
-00405bb0	1434	game	todo				
+00405bb0	1434	game	skip				debugging
 00406150	445	game	reversed			src/gfx/model.c:project	
 00406310	5	thunk	todo				
-00406320	10	game	todo				
+00406320	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00406330	5	thunk	todo				
-00406340	10	game	todo				
+00406340	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00406350	5	thunk	todo				
-00406360	10	game	todo				
+00406360	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00406370	5	thunk	todo				
-00406380	128	game	todo				
+00406380	128	game	skip				start-up code: sets or clears globals, or calls a constructor
 00406400	5	thunk	todo				
-00406410	11	game	todo				
+00406410	11	game	skip				start-up code: sets or clears globals, or calls a constructor
 00406420	297	game	reversed	ActorView_open		src/game/actor_view.c:actor_view_open	\C\%s\%s.OFT; our name
 00406550	227	game	reversed	ActorView_play		src/game/actor_view.c:actor_view_play	ChangeAnimPlaying() cannot set active animation to NULL!; our name
 00406640	973	game	reversed	ActorViewDraw		src/game/actor_view.c:actor_view_step	ActorViewDraw() exception in drawOTList
@@ -57,17 +57,17 @@ addr	size	kind	status	name	match	src	hint
 004086b0	336	game	reversed	vox_init_anim		src/game/vox.c:vox_init_anim	%s%s.rab
 00408800	619	game	reversed	_vox_image_Init_custom_animation		src/game/vox.c:vox_init_custom	Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
 00408a70	73	game	reversed	vox_keep_custom		src/game/vox.c:vox_keep_custom	
-00408ac0	114	game	todo				walk
+00408ac0	114	game	reversed			src/game/animate.c:animate_interact	walk
 00408b40	186	game	reversed	_game_session_Fetch_generic_anim_type		src/game/anim.c:anim_type	Fetch_generic_anim_from_ascii cant find %s
 00408c00	145	game	reversed	_vox_image::Set_texture		src/game/opcodes.c:fn_set_texture	%s.revtex
-00408ca0	165	game	todo				_vox_image::___init mesh_name [%s] string too long
-00408d50	185	game	todo	_vox_image_Set_palette			%s.revtex
+00408ca0	165	game	reversed			src/game/vox.c:vox_init	_vox_image::___init mesh_name [%s] string too long
+00408d50	185	game	skip	_vox_image_Set_palette			%s.revtex; only fn_set_palette calls it, and no script that
 00408e10	24	game	reversed	op_fn_preload_custom_anims		src/game/opcodes.c:fn_preload_custom_anims	optable[356]@4c69d8
 00408e30	52	game	reversed	fn_preload_custom_anims		src/game/opcodes.c:fn_preload_custom_anims	op 356, our name: opens the vox image anim file (+1464, hash +1608) in the cache
 00408e70	156	game	reversed	anim_resident		src/game/opcodes.c:fn_route_to_xz	is the anim (and its .rab when drawn) in the cache
 00408f10	1860	game	skip	mega_load_anims			no live player - must stop; our name: reads the animations it may need next, a few a cycle; ours are in memory
 00409660	531	game	reversed	preload_route_anims		src/game/opcodes.c:fn_route_to_xz	logic +4 = 1; are walk/run (and turn) anims resident: always here
-00409880	2582	game	named	motion_test		src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
+00409880	2582	game	reversed	motion_test		src/game/motion.c:motion_test	Player crossed the line nBars %d nFortKnox %d : player %f %f -> %f %f bar: %f %f -> %f %f
 0040a2a0	627	game	reversed	barrier_test		src/game/motion.c:barrier_test	
 0040a520	739	game	reversed	_barrier_handler_Initialise		src/game/barriers.c:barriers_init	_barrier_handler
 0040a810	106	game	reversed	route_box_barriers		src/game/route.c:add_box_barriers	
@@ -96,7 +96,7 @@ addr	size	kind	status	name	match	src	hint
 0040d670	360	game	reversed	fn_set_object_neck_vector		src/game/look.c:look_vector	This file is not searchable by name and was created as such (name %s); op 337, our name
 0040d7e0	24	game	reversed	op_fn_set_smoke		src/game/opcodes.c:fn_set_smoke	optable[342]@4c69d8
 0040d800	100	game	reversed	fn_set_smoke		src/game/opcodes.c:fn_set_smoke	op 342, our name: mega smoke (+1124) mode (+1182: 0 off, 1 steady, 2 one breath) at x, y, z in its space
-0040d870	12	game	todo				
+0040d870	12	game	skip				start-up code: sets or clears globals, or calls a constructor
 0040d880	58	game	reversed			src/game/opcodes.c:smoke_reset	smoke reset: floor -64, life floor + 4i (mode 1) or 2i, done and finished cleared
 0040d8c0	295	game	reversed			src/game/session.c:smoke_cycle	smoke per cycle: mode 1 dz += rand%4, dy -= rand%2, size += 2, life -= 4; mode 2 +2, +6, +4, -2; respawn at 32 below the floor; breath ends after two rounds of starts (clears done[0], done[4..7] only)
 0040d9f0	24	game	reversed	op_fn_floor_and_floor_camera_linked		src/game/opcodes.c:fn_floor_and_floor_camera_linked	optable[149]@4c69d8
@@ -116,7 +116,7 @@ addr	size	kind	status	name	match	src	hint
 0040e7b0	70	game	reversed	_game_session_fn_is_current_camera		src/game/opcodes.c:fn_is_current_camera	
 0040e800	146	game	reversed	fn_is_current_location		src/game/opcodes.c:fn_is_current_location	no live player - must stop; op 404
 0040e8a0	47	game	reversed	_game_session_fn_release_manual_camera		src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
-0040e8d0	274	game	named	megas_on_camera			our name: posts "on_camera" and "off_camera"; no script of the games waits for them
+0040e8d0	274	game	skip	megas_on_camera			our name: posts "on_camera" and "off_camera"; no script of the games waits for them; no script waits for what it posts
 0040e9f0	24	game	reversed	op_fn_simple_chi		src/game/opcodes.c:fn_simple_chi	optable[140]@4c69d8
 0040ea10	24	game	reversed	op_fn_chi		src/game/opcodes.c:fn_chi	optable[141]@4c69d8
 0040ea30	24	game	reversed	op_fn_start_chi_following		src/game/opcodes.c:fn_start_chi_following	optable[189]@4c69d8
@@ -151,10 +151,10 @@ addr	size	kind	status	name	match	src	hint
 00410210	20	game	reversed	fn_chi_catch_up		src/game/opcodes.c:fn_chi_catch_up	op 230, our name
 00410230	83	game	reversed	_game_session_fn_register_chi		src/game/opcodes.c:fn_register_chi	double call to fn_register_chi
 00410290	64	game	reversed	chi_random_crumb		src/game/chi.c:step	our name: a random crumb (+23876, count +23900)
-004102d0	10	game	todo				
-004102e0	30	game	todo				
-00410300	10	game	todo				
-00410310	46	game	todo				
+004102d0	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+004102e0	30	game	skip				start-up code: sets or clears globals, or calls a constructor
+00410300	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00410310	46	game	skip				start-up code: sets or clears globals, or calls a constructor
 00410340	129	game	skip				the installer of missions from the discs (ClusterManager)
 004103d0	391	game	skip				opt_missingdisc; the installer of missions from the discs (ClusterManager)
 00410560	41	game	skip				the installer of missions from the discs (ClusterManager)
@@ -188,7 +188,7 @@ addr	size	kind	status	name	match	src	hint
 004125d0	162	game	skip				the installer of missions from the discs (ClusterManager)
 00412680	113	game	skip				the installer of missions from the discs (ClusterManager)
 00412700	187	game	skip				the installer of missions from the discs (ClusterManager)
-004127c0	4	game	todo				
+004127c0	4	game	reversed			src/game/vox.c	
 004127d0	24	game	reversed	op_fn_set_custom_simple_animator		src/game/opcodes.c:fn_set_custom_simple_animator	optable[169]@4c69d8
 004127f0	24	game	reversed	op_fn_set_custom_button_operated_door		src/game/opcodes.c:fn_set_custom_button_operated_door	optable[171]@4c69d8
 00412810	24	game	reversed	op_fn_set_custom_auto_door		src/game/opcodes.c:fn_set_custom_auto_door	optable[175]@4c69d8
@@ -202,13 +202,13 @@ addr	size	kind	status	name	match	src	hint
 004131c0	772	game	reversed	_game_session_Custom_auto_door		src/game/custom.c:auto_door	
 004134d0	81	game	reversed	fn_hold_auto_door		src/game/opcodes.c:fn_hold_auto_door	This file is not searchable by name and was created as such (name %s); op 238
 00413530	142	game	reversed	_game_session_fn_is_door_open		src/game/opcodes.c:fn_is_door_open	This file is not searchable by name and was created as such (name %s)
-004135c0	23	game	todo				
+004135c0	23	game	reversed			src/game/fade.c	
 004135e0	158	game	skip				too many debug lines wrapping to zero MAX:%d; debugging text on the screen
 00413680	1361	game	skip				%d Lamps; debugging text on the screen
 00413be0	58	game	skip				debugging text on the screen
-00413c20	134	game	todo				
-00413cb0	35	game	todo				
-00413ce0	46	game	todo				
+00413c20	134	game	skip				asks Windows for joysticks; ours is in stick.c and the platform
+00413cb0	35	game	skip				asks Windows for joysticks; ours is in stick.c and the platform
+00413ce0	46	game	skip				asks Windows for joysticks; ours is in stick.c and the platform
 00413d10	266	game	skip				DirectInput: finds and polls the joysticks
 00413e20	58	game	skip				DirectInput: finds and polls the joysticks
 00413e60	102	game	skip				Could not create IDirectInputDevice2 device; DirectInput: finds and polls the joysticks
@@ -223,36 +223,36 @@ addr	size	kind	status	name	match	src	hint
 004146e0	843	game	skip				direct input ok; DirectInput: finds and polls the joysticks
 00414a30	331	game	skip				PollNTJoystick failed; DirectInput: reads the keyboard
 00414b80	4707	game	reversed	key_name		src/game/options.c:options_key_name	Tabulation; our name; the English names
-00415df0	34	game	named	joystick_name			NT Generic Joystick; our name
+00415df0	34	game	skip	joystick_name			NT Generic Joystick; our name; asks Windows for joysticks; ours is in stick.c and the platform
 00415e20	37	game	reversed	joystick_button_name		src/game/options.c:options_button_name	our name
 00415e50	95	game	reversed	joystick_axis_name		src/game/options.c:options_axis_name	our name
 00415eb0	365	game	reversed	joystick_held		src/main.c:read_pad	our name: a button; 0xfe across, 0xfd down, 20 near the middle is nothing
-00416020	116	game	named	joystick_hit			our name
+00416020	116	game	reversed	joystick_hit		src/platforms/macos.m	our name
 004160a0	92	game	reversed	default_keys		src/game/options.c:options_default_keys	our name
 00416100	292	game	reversed	default_joystick		src/game/options.c:options_default_pad	our name; four kinds, we have the first
 00416230	68	game	reversed	no_joystick_buttons		src/game/options.c:options_defaults	our name
-00416280	36	game	named	key_held			our name
+00416280	36	game	reversed	key_held		src/platforms/macos.m	our name
 004162b0	47	game	reversed	joystick_any_button		src/main.c:read_controls	our name
 004162e0	93	game	reversed	joystick_any_axis		src/main.c:read_controls	our name
 00416340	33	game	reversed	key_any		src/main.c:read_controls	our name
-00416370	29	game	todo				
-00416390	53	game	named	key_hit			our name
+00416370	29	game	reversed			src/platforms/macos.m	
+00416390	53	game	reversed	key_hit		src/platforms/macos.m	our name
 004163d0	196	game	skip				read key fail; DirectInput: a read failed
 004164a0	1778	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x48 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
-00416ba0	77	game	todo				
+00416ba0	77	game	reversed			src/gfx/model.c:bucket_of	
 00416bf0	2064	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4c with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 00417400	2319	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x49 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 00417d10	2581	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4d with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 00418730	3317	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x08 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
-00419430	132	game	todo				
-004194c0	159	game	todo				
+00419430	132	game	reversed			src/gfx/model.c:light	
+004194c0	159	game	reversed			src/gfx/model.c:light	
 00419560	136	game	reversed			src/gfx/model.c:add_prim	ordering-table insert
 004195f0	5292	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0c with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 0041aaa0	442	game	reversed			src/gfx/model.c:light	corner lighting
 0041ac60	564	game	reversed			src/gfx/model.c:light	corner lighting with wrap and back; third wrap bug kept
 0041aea0	4584	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x09 with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
 0041c090	6259	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0d with the viewer's switches: as lines, lit or not, textured or not; ours has the lines
-0041d910	1741	game	todo				
+0041d910	1741	game	skip				the shadow when characters are drawn without texture or light, or as lines (0x92234c): not in play
 0041dfe0	499	game	skip				polygons of type 0x48, which no mesh has
 0041e1e0	567	game	reversed			src/gfx/model.c:draw_list	polygon type 0x4c
 0041e420	615	game	skip				polygons of type 0x49, which no mesh has
@@ -262,7 +262,7 @@ addr	size	kind	status	name	match	src	hint
 0041f030	1325	game	skip				polygons of type 0x09, which no mesh has
 0041f560	826	game	reversed			src/gfx/model.c:model_draw	polygon type 0x0d
 0041f8a0	4537	game	skip				a character's box in flat quads, for debugging: its switch 0x922338 is never set
-00420a60	62	game	todo				
+00420a60	62	game	reversed			src/gfx/raster.c:raster_faces_away	
 00420aa0	555	game	reversed			src/gfx/model.c:model_shadow	emits the shadow's flat triangles (code 0x22, mode 0xE1000140: subtract), both faces
 00420cd0	92	game	reversed	_event_list_IsEventInList		src/game/events.c:list_find	
 00420d30	306	game	reversed	_event_list_AddEventToList		src/game/events.c:list_add	
@@ -297,7 +297,7 @@ addr	size	kind	status	name	match	src	hint
 00421ec0	50	game	reversed	floor_by_name		src/game/opcodes.c:fn_set_floor_footstep_sfx	This file is not searchable by name and was created as such (name %s); index of a floor by name
 00421f00	224	game	reversed	_floor_world_FindFloor		src/game/world.c:floors_find	
 00421fe0	173	game	reversed	_floor_world_Holds		src/game/world.c:floors_holds	
-00422090	158	game	todo				no floor
+00422090	158	game	reversed			src/game/world.c:floors_find	no floor
 00422130	451	game	reversed	_floor_world_Set_floor_rect_flag		src/game/world.c:floors_update	[%s]still on %d
 00422300	315	game	reversed	_floor_world_Floor_of_character		src/game/camera.c:floor_of_mega	
 00422440	168	game	reversed			src/game/world.c:floors_level_below	\n\nGravitise_y %3.2f; Gravitise_y
@@ -637,7 +637,7 @@ addr	size	kind	status	name	match	src	hint
 0042aec0	60	game	reversed	fn_speak_play_music		src/game/opcodes.c:fn_speak_play_music	speak_play_music() called before speak_allocate_music()!
 0042af00	23	game	reversed	fn_speak_stop_music		src/game/opcodes.c:fn_speak_stop_music	our name
 0042af20	28	game	reversed	fn_speak_deallocate_music		src/game/opcodes.c:fn_speak_deallocate_music	our name
-0042af40	14	game	todo				Font_test not yet supported on the PC
+0042af40	14	game	skip				Font_test not yet supported on the PC; debugging
 0042af50	24	game	reversed	op_fn_set_footstep_sfx		src/game/opcodes.c:fn_set_footstep_sfx	optable[360]@4c69d8
 0042af70	24	game	reversed	op_fn_set_floor_footstep_sfx		src/game/opcodes.c:fn_set_floor_footstep_sfx	optable[361]@4c69d8
 0042af90	24	game	reversed	op_fn_set_footstep_weight		src/game/opcodes.c:fn_set_footstep_weight	optable[362]@4c69d8
@@ -691,12 +691,12 @@ addr	size	kind	status	name	match	src	hint
 0042ba40	24	game	reversed	op_fn_random		src/game/opcodes.c:fn_random	optable[126]@4c69d8
 0042ba60	24	game	reversed	op_fn_change_session		src/game/opcodes.c:fn_change_session	optable[127]@4c69d8
 0042ba80	24	game	reversed	op_fn_changed_sessions		src/game/opcodes.c:fn_changed_sessions	optable[128]@4c69d8
-0042baa0	24	game	named	op_fn_is_object_on_linked_floor			optable[150]@4c69d8; op 150
+0042baa0	24	game	skip	op_fn_is_object_on_linked_floor			optable[150]@4c69d8; op 150; no script of the games calls it
 0042bac0	24	game	reversed	op_fn_is_object_on_this_floor		src/game/opcodes.c:fn_is_object_on_this_floor	optable[151]@4c69d8
 0042bae0	24	game	reversed	op_fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	optable[152]@4c69d8
 0042bb00	24	game	reversed	op_fn_set_objects_lvar_value		src/game/opcodes.c:fn_set_objects_lvar_value	optable[154]@4c69d8
-0042bb20	24	game	named	op_fn_screen_log_on			optable[159]@4c69d8; op 159
-0042bb40	24	game	named	op_fn_screen_log_off			optable[160]@4c69d8; op 160
+0042bb20	24	game	skip	op_fn_screen_log_on			optable[159]@4c69d8; op 159; no script of the games calls it
+0042bb40	24	game	skip	op_fn_screen_log_off			optable[160]@4c69d8; op 160; no script of the games calls it
 0042bb60	24	game	reversed	op_fn_no_logic		src/game/opcodes.c:fn_no_logic	optable[167]@4c69d8
 0042bb80	24	game	reversed	op_fn_lift_platform_list		src/game/opcodes.c:fn_lift_platform_list	optable[173]@4c69d8
 0042bba0	24	game	reversed	op_fn_load_custom_anim		src/game/opcodes.c:fn_load_custom_anim	optable[179]@4c69d8; op 179, through 0x430d70
@@ -707,7 +707,7 @@ addr	size	kind	status	name	match	src	hint
 0042bc40	24	game	reversed	op_fn_set_interacting		src/game/opcodes.c:fn_set_interacting	optable[199]@4c69d8; op 199
 0042bc60	24	game	reversed	op_fn_clear_interacting		src/game/opcodes.c:fn_clear_interacting	optable[200]@4c69d8; op 200
 0042bc80	24	game	reversed	op_fn_has_nico		src/game/opcodes.c:fn_has_nico	optable[212]@4c69d8
-0042bca0	24	game	named	op_fn_set_ids_lvar_value			optable[226]@4c69d8; op 226
+0042bca0	24	game	skip	op_fn_set_ids_lvar_value			optable[226]@4c69d8; op 226; no script of the games calls it
 0042bcc0	24	game	reversed	op_fn_teleport_to_nico_y		src/game/opcodes.c:fn_teleport_to_nico_y	optable[227]@4c69d8
 0042bce0	24	game	reversed	op_fn_set_evil		src/game/opcodes.c:fn_set_evil	optable[231]@4c69d8
 0042bd00	24	game	reversed	op_fn_arrived_by		src/game/opcodes.c:fn_arrived_by	optable[234]@4c69d8; op 234
@@ -735,10 +735,10 @@ addr	size	kind	status	name	match	src	hint
 0042bfc0	24	game	reversed	op_fn_push_coords		src/game/opcodes.c:fn_push_coords	optable[303]@4c69d8; op 303
 0042bfe0	24	game	reversed	op_fn_drop_pushed_coords		src/game/opcodes.c:fn_drop_pushed_coords	optable[304]@4c69d8; op 304
 0042c000	24	game	reversed	op_fn_set_texture		src/game/opcodes.c:fn_set_texture	optable[318]@4c69d8
-0042c020	24	game	named	op_fn_set_palette			optable[319]@4c69d8; op 319
-0042c040	24	game	named	op_fn_ask_about_direct_x			optable[321]@4c69d8; op 321
+0042c020	24	game	skip	op_fn_set_palette			optable[319]@4c69d8; op 319; no script of the games calls it
+0042c040	24	game	skip	op_fn_ask_about_direct_x			optable[321]@4c69d8; op 321; no script of the games calls it
 0042c060	24	game	reversed	op_fn_is_mega_near_mega		src/game/opcodes.c:fn_is_mega_near_mega	optable[330]@4c69d8
-0042c080	24	game	named	op_fn_make_remora_beep			optable[332]@4c69d8; op 332
+0042c080	24	game	skip	op_fn_make_remora_beep			optable[332]@4c69d8; op 332; no script of the games calls it
 0042c0a0	24	game	reversed	op_fn_shadows_on		src/game/opcodes.c:fn_shadows_on	optable[333]@4c69d8
 0042c0c0	24	game	reversed	op_fn_shadows_off		src/game/opcodes.c:fn_shadows_off	optable[334]@4c69d8
 0042c0e0	24	game	reversed	op_fn_panless_teleport_to_nico		src/game/opcodes.c:fn_panless_teleport_to_nico	optable[340]@4c69d8
@@ -800,7 +800,7 @@ addr	size	kind	status	name	match	src	hint
 0042dfb0	310	game	reversed	_game_session_fn_are_we_on_screen		src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 0042e0f0	284	game	reversed	fn_get_objects_lvar_value		src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 0042e210	344	game	reversed	fn_set_objects_lvar_value		src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]; unknown variable writes index -1
-0042e370	245	game	named	fn_set_ids_lvar_value			fn_set_ids_lvar_value - [%s] [%s]; op 226
+0042e370	245	game	skip	fn_set_ids_lvar_value			fn_set_ids_lvar_value - [%s] [%s]; op 226; no script of the games calls it
 0042e470	266	game	reversed	_game_session_fn_get_object_state_flag		src/game/opcodes.c:fn_get_object_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e580	131	game	reversed	_game_session_fn_get_state_flag		src/game/opcodes.c:fn_get_state_flag	This file is not searchable by name and was created as such (name %s)
 0042e610	205	game	reversed	_game_session_fn_set_weapon		src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
@@ -809,7 +809,7 @@ addr	size	kind	status	name	match	src	hint
 0042e7a0	24	game	reversed	fn_is_armed		src/game/opcodes.c:fn_is_armed	our name
 0042e7c0	302	game	reversed	fn_set_anim_set		src/game/opcodes.c:fn_set_anim_set	fn-set-weapon [%s]; op 250, our name: weapon (+828), player still state (0x4acd28: 0 8 7 9), vox image remade
 0042e8f0	32	game	reversed	fn_set_texture		src/game/opcodes.c:fn_set_texture	op 318, our name
-0042e910	32	game	named	fn_set_palette			op 319
+0042e910	32	game	skip	fn_set_palette			op 319; no script of the games calls it
 0042e930	32	game	reversed	fn_set_mesh		src/game/opcodes.c:fn_set_mesh	op 386
 0042e950	261	game	reversed	fn_set_player_pose		src/game/opcodes.c:fn_set_player_pose	fn_set_player_pose [%s]; op 298
 0042ea60	170	game	reversed	fn_set_custom		src/game/opcodes.c:fn_set_custom	fn_set_custom [%s]; mega +884 = set, +1331 = 1
@@ -841,15 +841,15 @@ addr	size	kind	status	name	match	src	hint
 00430760	231	game	reversed	fn_change_session		src/game/opcodes.c:fn_change_session	fn_change_session changing to [%s]; op 127; mission +64 next session, +96 door, +128 hits, +77952/+77953 flags
 00430850	583	game	reversed	fn_changed_sessions		src/game/opcodes.c:fn_changed_sessions	This file is not searchable by name and was created as such (name %s); op 128; at the door nico, chi 75 ahead
 00430aa0	125	game	reversed	fn_arrived_by		src/game/opcodes.c:fn_arrived_by	our name
-00430b20	253	game	named	fn_is_object_on_linked_floor			This file is not searchable by name and was created as such (name %s); op 150
+00430b20	253	game	skip	fn_is_object_on_linked_floor			This file is not searchable by name and was created as such (name %s); op 150; no script of the games calls it
 00430c20	211	game	reversed	_game_session_fn_is_object_on_this_floor		src/game/opcodes.c:fn_is_object_on_this_floor	fn_is_object_on_this_floor [%s], [%s]
-00430d00	58	game	named	fn_screen_log_on			\n\n****** switching ON script debugging *******\n\n; op 159
-00430d40	41	game	named	fn_screen_log_off			\n\n------ switching OFF script debugging ------\n\n; op 160
+00430d00	58	game	skip	fn_screen_log_on			\n\n****** switching ON script debugging *******\n\n; op 159; no script of the games calls it
+00430d40	41	game	skip	fn_screen_log_off			\n\n------ switching OFF script debugging ------\n\n; op 160; no script of the games calls it
 00430d70	18	game	reversed	load_custom_anim_179		src/game/animate.c:animate_load_custom_anim	our name: calls 0x424c70
 00430d90	67	game	reversed	_game_session_fn_no_logic		src/game/opcodes.c:fn_no_logic	fn_no_logic freezing [%s]
 00430de0	141	game	reversed	fn_set_sleep		src/game/opcodes.c:fn_set_sleep	This file is not searchable by name and was created as such (name %s)
 00430e70	264	game	reversed	fn_use_lift		src/game/opcodes.c:fn_use_lift	This file is not searchable by name and was created as such (name %s)
-00430f80	201	game	named	fn_make_remora_beep			fn_make_remora_beep - object %s is not a person! what is this?; op 332
+00430f80	201	game	skip	fn_make_remora_beep			fn_make_remora_beep - object %s is not a person! what is this?; op 332; no script of the games calls it
 00431050	201	game	reversed	fn_set_evil		src/game/opcodes.c:fn_set_evil	fn_set_evil - object %s is not a person! what is this?
 00431120	30	game	reversed	fn_set_object_type		src/game/opcodes.c:fn_set_object_type	op 285, our name: logic +124 = kind (5 player/chi, 3 guard, 2 mine)
 00431140	67	game	reversed	fn_do_not_disturb		src/game/opcodes.c:fn_do_not_disturb	fn_do_not_disturb( %d ) called by object %d
@@ -865,14 +865,14 @@ addr	size	kind	status	name	match	src	hint
 00431670	22	game	reversed	deactivate_stair_or_ladder		src/game/opcodes.c:fn_deactivate_stair_or_ladder	our name
 00431690	85	game	reversed	_game_session_Set_state_of_stair_or_ladder		src/game/stairs.c:stairs_set_state	Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder()
 004316f0	1948	game	reversed	fn_register_stairway		src/game/stairs.c:stairs_register	%s has 0 length; 92-byte entries at session +121932, count +121928, max 32
-00431e90	18	game	todo				
+00431e90	18	game	skip				debugging
 00431eb0	26	game	reversed	fn_snap_to_height		src/game/opcodes.c:fn_snap_to_height	our name
 00431ed0	26	game	reversed	fn_set_bullets		src/game/opcodes.c:fn_set_bullets	our name
 00431ef0	18	game	reversed	fn_show_health		src/game/opcodes.c:fn_show_health	op 297, our name
 00431f10	62	game	reversed	fn_set_anim_speed		src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!
 00431f50	56	game	reversed	fn_push_coords		src/game/opcodes.c:fn_push_coords	our name; mega +1327, +912..+920
 00431f90	21	game	reversed	fn_drop_pushed_coords		src/game/opcodes.c:fn_drop_pushed_coords	our name
-00431fb0	81	game	named	fn_ask_about_direct_x			would you like to...; op 321
+00431fb0	81	game	skip	fn_ask_about_direct_x			would you like to...; op 321; no script of the games calls it
 00432010	57	game	reversed	fn_shadows_on		src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
 00432050	57	game	reversed	fn_shadows_off		src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
 00432090	99	game	reversed	fn_set_shade_percentage		src/game/opcodes.c:fn_set_shade_percentage	fn_set_shade_percentage [%s] says people only!
@@ -917,19 +917,19 @@ addr	size	kind	status	name	match	src	hint
 00434e20	190	game	reversed	motion_frame_or_next		src/game/motion.c:motion_frame_or_next	
 00434ee0	153	game	reversed	motion_reverse_or_next		src/game/chi.c:step	Play_reverse_anim; state 12
 00434f80	190	game	reversed	frame_in_place		src/game/route.c:frame_in_place	
-00435040	19	game	reversed	_game_session_Set_motion		src/game/player.c:stood	
+00435040	19	game	reversed	_game_session_Set_motion		src/game/player.c	
 00435060	13	game	reversed	mega_motion		src/game/motion.c:motion_test	
-00435070	19	game	reversed	_game_session_Set_weapon		src/game/player.c:stood	
+00435070	19	game	reversed	_game_session_Set_weapon		src/game/player.c	
 00435090	76	game	reversed	mega_remake_anims		src/game/chi.c:set_weapon	
 004350e0	5	thunk	todo				
-004350f0	25	game	todo				
+004350f0	25	game	reversed			src/gfx/model.c:prims_begin	
 00435110	133	game	reversed			src/gfx/model.c:prims_draw	ordering-table reset: buckets 5..65531
-004351a0	50	game	todo				
-004351e0	25	game	todo				
-00435200	115	game	todo				
-00435280	85	game	reversed			src/gfx/model.c:faces_away	cull test of a 16.16 triangle from the high words of the cross products
-004352e0	568	game	todo				
-00435520	304	game	todo				
+004351a0	50	game	reversed			src/gfx/model.c:prims_draw	
+004351e0	25	game	reversed			src/gfx/model.c:prims_draw	
+00435200	115	game	reversed			src/gfx/model.c:prims_begin	
+00435280	85	game	reversed			src/gfx/raster.c:raster_faces_away	cull test of a 16.16 triangle from the high words of the cross products
+004352e0	568	game	skip				nothing makes such a primitive
+00435520	304	game	skip				nothing makes such a primitive
 00435650	1556	game	reversed	draw_line_flat		src/gfx/raster.c:raster_line	our name
 00435c70	101	game	reversed	draw_lines_flat_2		src/gfx/model.c:prims_draw	our name
 00435ce0	138	game	reversed	draw_lines_flat_3		src/gfx/model.c:prims_draw	our name
@@ -949,55 +949,55 @@ addr	size	kind	status	name	match	src	hint
 00437c80	584	game	reversed			src/gfx/raster.c:clip_side	
 00437ed0	619	game	reversed			src/gfx/raster.c:clip_side	
 00438140	610	game	reversed			src/gfx/raster.c:clip_side	
-004383b0	58	game	todo				
-004383f0	58	game	todo				
-00438430	74	game	todo				
-00438480	248	game	todo				
-00438580	62	game	todo				
-004385c0	27	game	todo				
-004385e0	69	game	todo				
+004383b0	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+004383f0	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438430	74	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438480	248	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438580	62	game	skip				start-up code: sets or clears globals, or calls a constructor
+004385c0	27	game	skip				start-up code: sets or clears globals, or calls a constructor
+004385e0	69	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438630	5	thunk	todo				
-00438640	55	game	todo				
-00438680	10	game	todo				
+00438640	55	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438680	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438690	5	thunk	todo				
-004386a0	149	game	todo				
-00438740	58	game	todo				
-00438780	58	game	todo				
-004387c0	10	game	todo				
-004387d0	120	game	todo				
-00438850	58	game	todo				
-00438890	46	game	todo				
-004388c0	111	game	todo				
-00438930	10	game	todo				
+004386a0	149	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438740	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438780	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+004387c0	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+004387d0	120	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438850	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438890	46	game	skip				start-up code: sets or clears globals, or calls a constructor
+004388c0	111	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438930	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438940	94	game	reversed	_line_of_sight_constructor		src/game/sight.c:sight_init	
-004389a0	81	game	todo				Destroyed line-of-sight object
-00438a00	46	game	todo				
-00438a30	46	game	todo				
-00438a60	35	game	todo				
-00438a90	46	game	todo				
-00438ac0	98	game	todo				
-00438b30	10	game	todo				
-00438b40	62	game	named	_sound_logic_Static_init			
+004389a0	81	game	skip				Destroyed line-of-sight object; start-up code: sets or clears globals, or calls a constructor
+00438a00	46	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438a30	46	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438a60	35	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438a90	46	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438ac0	98	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438b30	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00438b40	62	game	skip	_sound_logic_Static_init			start-up code: sets or clears globals, or calls a constructor
 00438b80	5	thunk	todo				
-00438b90	244	game	todo				
+00438b90	244	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438c90	5	thunk	todo				
 00438ca0	118	game	reversed	mission_table_init		src/game/mission.c:mission_restart	our name: the first name of each mission in 0x4b5330
 00438d20	5	thunk	todo				
-00438d30	532	game	todo				
+00438d30	532	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438f50	5	thunk	todo				
-00438f60	19	game	todo				
+00438f60	19	game	skip				start-up code: sets or clears globals, or calls a constructor
 00438f80	5	thunk	todo				
-00438f90	120	game	named				sets up the option block at 0x922350: shadows (0x922358) -1 simple, highlight (0x922371) 0, textures (0x922372) 1, ...
+00438f90	120	game	reversed			src/game/session.c:session_open	sets up the option block at 0x922350: shadows (0x922358) -1 simple, highlight (0x922371) 0, textures (0x922372) 1, ...
 00439010	683	game	reversed	Init_globals		src/script/globals.c:globals_load	found globals file - %s
-004392c0	46	game	todo				
+004392c0	46	game	reversed			src/game/hud.c	
 004392f0	113	game	reversed	draw_line_across		src/game/hud.c:line	our name
 00439370	116	game	reversed	draw_line_down		src/game/hud.c:line	our name
-004393f0	161	game	todo				
-004394a0	924	game	todo				
+004393f0	161	game	skip				surfaces, windows or memory: ours are plain arrays
+004394a0	924	game	reversed			src/game/hud.c:draw_bar	a line; also the debugging pages
 00439840	3180	game	reversed	draw_added_line		src/game/weather.c:add_line	our name
 0043a4b0	453	game	reversed	draw_line_on		src/game/remora_draw.c:thin_line	our name
 0043a680	1046	game	reversed	draw_line		src/game/remora_draw.c:thin_line	our name: level lines only; our name; the mean with the picture
-0043aaa0	68	game	todo				
+0043aaa0	68	game	skip				surfaces, windows or memory: ours are plain arrays
 0043aaf0	111	game	reversed	bitmap_draw		src/gfx/bitmap.c:bitmap_draw	our name
 0043ab60	932	game	reversed	bitmap_draw_frame		src/gfx/bitmap.c:bitmap_draw	our name
 0043af10	1201	game	reversed	draw_health_bar		src/game/hud.c:draw_bar	no live player - must stop; our name
@@ -1011,7 +1011,7 @@ addr	size	kind	status	name	match	src	hint
 0043b890	299	game	reversed	icon_menu_open		src/game/iconmenu.c:icon_menu_open	health_pack; our name
 0043b9c0	101	game	reversed	_icon_list_manager_destroy_level		src/game/mission.c:mission_close	our name: deletes the lists whose +4 is at most 2; it is always 0
 0043ba30	265	game	reversed	_icon_list_manager_AddIconToList		src/game/icons.c:icons_add	Run out of list slots adding an icon to list %s; our name; first DELETED_LIST or empty slot
-0043bb40	210	game	todo				List %s not found in _icon_list_manager::GetList()
+0043bb40	210	game	skip				List %s not found in _icon_list_manager::GetList(); nothing calls it
 0043bc20	72	game	reversed	_icon_list_manager_Carrying		src/game/icons.c:icons_carrying	_icon_list_manager::Carrying(): list %s not found.
 0043bc70	72	game	reversed	_icon_list_manager_CarryingHowMany		src/game/icons.c:icons_how_many	_icon_list_manager::CarryingHowMany(): list %s not found.
 0043bcc0	35	game	reversed	icon_menu_chose		src/game/iconmenu.c:icon_menu_chose	our name
@@ -1040,12 +1040,12 @@ addr	size	kind	status	name	match	src	hint
 0043d4b0	62	game	reversed	icon_menu_got_mail		src/game/iconmenu.c:icon_menu_got_mail	mail; our name
 0043d4f0	552	game	reversed	draw_gun_counts		src/game/hud.c:draw_gun	ammo; our name
 0043d720	787	game	skip	icon_menu_make_arrows			left_arrow; our name: surfaces with the arrows
-0043da40	18	game	todo				
-0043da60	30	game	todo				fntable[0]@4a5720
-0043da80	160	game	todo				
-0043db20	372	game	todo				
-0043dca0	7	game	todo				
-0043dcb0	77	game	todo				fntable[3]@4a5720
+0043da40	18	game	skip				constructor or destructor
+0043da60	30	game	skip				fntable[0]@4a5720; constructor or destructor
+0043da80	160	game	skip				constructor or destructor
+0043db20	372	game	skip				constructor or destructor
+0043dca0	7	game	skip				constructor or destructor
+0043dcb0	77	game	skip				fntable[3]@4a5720; constructor or destructor
 0043dd00	468	game	reversed	backdrop_segment		src/gfx/backdrop.c:backdrop_decode	Read %d(%d,%d)\n
 0043dee0	117	game	reversed	backdrop_read_dht		src/gfx/backdrop.c:backdrop_decode	
 0043df60	129	game	reversed	backdrop_read_dqt		src/gfx/backdrop.c:backdrop_decode	
@@ -1060,11 +1060,11 @@ addr	size	kind	status	name	match	src	hint
 0043e440	51	game	reversed	bit		src/gfx/backdrop.c:bit	
 0043e480	5	thunk	reversed	bit_thunk		src/gfx/backdrop.c:bit	
 0043e490	40	game	reversed	get_bits		src/gfx/backdrop.c:get_bits	
-0043e4c0	9	game	todo				
+0043e4c0	9	game	skip				constructor or destructor
 0043e4d0	129	game	reversed	backdrop_huffman_read		src/gfx/backdrop.c:backdrop_decode	
 0043e560	256	game	reversed	huffman_build		src/gfx/backdrop.c:huffman_build	
 0043e660	125	game	reversed	huffman_decode		src/gfx/backdrop.c:huffman_decode	
-0043e6e0	18	game	todo				
+0043e6e0	18	game	skip				constructor or destructor
 0043e700	60	game	reversed	backdrop_quant_read		src/gfx/backdrop.c:backdrop_decode	
 0043e740	165	game	reversed	backdrop_quant_scale		src/gfx/backdrop.c:backdrop_decode	
 0043e7f0	5	thunk	todo				
@@ -1076,20 +1076,20 @@ addr	size	kind	status	name	match	src	hint
 0043e880	5	thunk	todo				
 0043e890	31	game	reversed	idct_init_c6		src/gfx/backdrop.c:backdrop_decode	
 0043e8b0	5	thunk	todo				
-0043e8c0	21	game	todo				
+0043e8c0	21	game	skip				start-up code: sets or clears globals, or calls a constructor
 0043e8e0	5	thunk	todo				
-0043e8f0	27	game	todo				
+0043e8f0	27	game	skip				start-up code: sets or clears globals, or calls a constructor
 0043e910	5	thunk	todo				
-0043e920	27	game	todo				
+0043e920	27	game	skip				start-up code: sets or clears globals, or calls a constructor
 0043e940	1108	game	reversed	idct		src/gfx/backdrop.c:idct	
-0043eda0	40	game	todo				
-0043edd0	10	game	todo				
+0043eda0	40	game	skip				constructor or destructor
+0043edd0	10	game	reversed			src/game/icons.c	
 0043ede0	214	game	reversed	backdrop_component_blocks		src/gfx/backdrop.c:backdrop_decode	
-0043eec0	9	game	todo				
-0043eed0	7	game	todo				
-0043eee0	74	game	todo				fntable[4]@4a5720
-0043ef30	44	game	todo				
-0043ef60	17	game	todo				
+0043eec0	9	game	skip				constructor or destructor
+0043eed0	7	game	skip				constructor or destructor
+0043eee0	74	game	skip				fntable[4]@4a5720; constructor or destructor
+0043ef30	44	game	skip				constructor or destructor
+0043ef60	17	game	reversed			src/game/icons.c	
 0043ef80	257	game	reversed	decode_block		src/gfx/backdrop.c:decode_block	
 0043f090	856	game	reversed	backdrop_component_raster		src/gfx/backdrop.c:backdrop_decode	
 0043f3f0	551	game	reversed	backdrop_ycbcr_to_surface		src/gfx/backdrop.c:backdrop_decode	
@@ -1110,7 +1110,7 @@ addr	size	kind	status	name	match	src	hint
 00440a50	135	game	reversed	_line_of_sight_Suspend		src/game/sight.c:sight_suspend	
 00440ae0	1028	game	reversed	_line_of_sight_WhatSeesWhat		src/game/sight.c:sight_update	no live player - must stop
 00440ef0	299	game	reversed	_line_of_sight_InFieldOfView		src/game/sight.c:in_view	
-00441020	24	game	named	op_fn_pass_flag_to_engine			optable[64]@4c69d8; op 64
+00441020	24	game	skip	op_fn_pass_flag_to_engine			optable[64]@4c69d8; op 64; no script of the games calls it
 00441040	24	game	reversed	op_fn_restart_object		src/game/opcodes.c:fn_restart_object	optable[89]@4c69d8; op 89
 00441060	24	game	reversed	op_fn_get_persons_weapon		src/game/opcodes.c:fn_get_persons_weapon	optable[101]@4c69d8
 00441080	24	game	reversed	op_fn_kill_me		src/game/opcodes.c:fn_kill_me	optable[102]@4c69d8
@@ -1129,51 +1129,51 @@ addr	size	kind	status	name	match	src	hint
 00441220	24	game	reversed	op_fn_stop_sparkle		src/game/opcodes.c:fn_stop_sparkle	optable[413]@4c69d8
 00441240	255	game	reversed	fn_set_sparkle		src/game/opcodes.c:fn_set_sparkle	Sparkle position too far away from object, sparkle %d,%d,%d object %d,%d,%d; op 412, our name: offset logic +192, on +206
 00441340	21	game	reversed	fn_stop_sparkle		src/game/opcodes.c:fn_stop_sparkle	op 413, our name
-00441360	183	game	todo				
-00441420	291	game	todo				
+00441360	183	game	reversed			src/game/session.c:session_open	
+00441420	291	game	reversed			src/game/opcodes.c:fn_create_mega	
 00441550	73	game	reversed	fn_set_to_exclusive_coords		src/game/opcodes.c:fn_set_to_exclusive_coords	terminal misuse of fn_set_to_exclusive_coords; op 229, our name: mega +1332 = 1
 004415a0	155	game	reversed	_game_session_fn_get_persons_weapon		src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
 00441640	28	game	reversed	fn_is_player_running		src/game/opcodes.c:fn_is_player_running	op 300
 00441660	29	game	reversed	fn_is_player_walking		src/game/opcodes.c:fn_is_player_walking	op 301
 00441680	46	game	reversed	_game_session_Is_armed		src/game/opcodes.c:fn_is_armed	%d not a mega but called Fetch_megas_weapon_type; our name
-004416b0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
-004416e0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
-00441710	46	game	todo				%d not a mega but called Fetch_cur_megas_custom_type
-00441740	7	game	todo				
-00441750	48	game	reversed	mega_stop_custom		src/game/opcodes.c:ask_custom	%d not a mega but called Reset_cur_megas_custom_type
+004416b0	46	game	reversed			src/game/vox.c	%d not a mega but called Fetch_megas_weapon_type
+004416e0	46	game	reversed			src/game/vox.c	%d not a mega but called Fetch_megas_weapon_type
+00441710	46	game	reversed			src/game/vox.c	%d not a mega but called Fetch_cur_megas_custom_type
+00441740	7	game	reversed			src/game/vox.c	
+00441750	48	game	reversed	mega_stop_custom		src/game/animate.c	%d not a mega but called Reset_cur_megas_custom_type
 00441780	13	game	reversed	_mega_Is_armed		src/game/player.c:armed	
 00441790	13	game	reversed	_mega_Is_crouching		src/game/player.c:crouching	
-004417a0	7	game	todo				
+004417a0	7	game	reversed			src/game/vox.c	
 004417b0	177	game	reversed	_game_session_Context_check		src/game/session.c:session_context_chosen_logic	context check
-00441870	24	game	named	op_fn_context_chosen_logic			
+00441870	24	game	reversed	op_fn_context_chosen_logic		src/game/session.c:session_context_chosen_logic	
 00441890	65	game	reversed	_game_session_fn_context_chosen_logic		src/game/session.c:session_context_chosen_logic	fn_context_chosen_logic
-004418e0	96	game	todo				**OBJECT '%s' [id=%d] has been shut down**
+004418e0	96	game	reversed			src/game/session.c:session_shut_down_object	**OBJECT '%s' [id=%d] has been shut down**
 00441940	15	game	reversed	_game_session_fn_kill_me		src/game/opcodes.c:fn_kill_me	fn_kill_me
 00441950	171	game	reversed	fn_kill_object		src/game/opcodes.c:fn_kill_object	This file is not searchable by name and was created as such (name %s); op 103
-00441a00	103	game	named	_game_session_Shut_down_object		src/game/session.c:session_shut_down_object	**OBJECT '%s' [id=%d] has been shut down** %s
+00441a00	103	game	reversed	_game_session_Shut_down_object		src/game/session.c:session_shut_down_object	**OBJECT '%s' [id=%d] has been shut down** %s
 00441a70	24	game	reversed	op_fn_kill_me		src/game/opcodes.c:fn_kill_me	optable[2]@4c69d8; op 2
-00441a90	10	game	todo				
+00441a90	10	game	reversed			src/game/session.c:session_shut_down_object	
 00441aa0	24	game	reversed	op_fn_pause		src/game/opcodes.c:fn_pause	optable[13]@4c69d8
 00441ac0	75	game	reversed	_game_session_fn_pause		src/game/opcodes.c:fn_pause	
 00441b10	60	game	reversed	fn_missing_routine		src/game/opcodes.c:fn_missing_routine	optable[414]@4c69d8 fn_missing_routine shutting down [%s]; op 414
-00441b50	37	game	named	fn_pass_flag_to_engine			never use fn_pass_flag_to_engine; op 64
+00441b50	37	game	skip	fn_pass_flag_to_engine			never use fn_pass_flag_to_engine; op 64; no script of the games calls it
 00441b80	104	game	reversed	fn_object_rerun_logic_context		src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s); logic +199 = 1
 00441bf0	38	game	reversed	fn_restart_object		src/game/opcodes.c:fn_restart_object	fn_restart_object; op 89
 00441c20	212	game	reversed	fn_new_script		src/game/opcodes.c:fn_new_script	fn_new_script - cant find script [%s] in object [%s]
 00441d00	253	game	reversed	fn_gosub		src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub; logic level 2 (+104), returns 4
 00441e00	148	game	reversed	fn_set_strike_overide		src/game/opcodes.c:fn_set_strike_overide	This file is not searchable by name and was created as such (name %s)
 00441ea0	148	game	reversed	fn_set_shoot_overide		src/game/opcodes.c:fn_set_shoot_overide	This file is not searchable by name and was created as such (name %s)
-00441f40	96	game	named				resets a mega's own lamp (+1184): 1 state, point, d2 0..10000 fade-in, 128, dir (4096,0,0)
+00441f40	96	game	reversed			src/game/session.c:session_open	resets a mega's own lamp (+1184): 1 state, point, d2 0..10000 fade-in, 128, dir (4096,0,0)
 00441fa0	54	game	reversed	fn_set_dynamic_light		src/game/opcodes.c:fn_set_dynamic_light	op 343, our name: the current mega's dynamic light (0x442060)
 00441fe0	117	game	reversed	fn_set_mega_dynamic_light		src/game/opcodes.c:fn_set_mega_dynamic_light	This file is not searchable by name and was created as such (name %s); op 344, our name: a named mega's dynamic light (0x442060)
 00442060	311	game	reversed			src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255); a mega's own lamp: cycles (+1300), rgb 4096 = 1, offset, fall-off
 004421a0	223	game	reversed			src/game/stage.c:add_mega_lamp	adds a mega's own lamp (mega +1184, a one-state RLP lamp) to the list, at its feet plus the offset turned by its pan; the list is not reset between megas
 00442280	355	game	reversed	mega_drawing_cycle		src/game/look.c:look_cycle	no live player - must stop; per cycle, in view: counts down the mega lamp (+1300, src/game/session.c:mega_update), ...; our name; and the end of the recoil
-004423f0	34	game	todo				
-00442420	39	game	todo				
-00442450	284	game	todo				
+004423f0	34	game	reversed			src/main.c	which part of the program runs
+00442420	39	game	reversed			src/main.c	which part of the program runs
+00442450	284	game	reversed			src/main.c	which part of the program runs
 00442570	452	game	reversed	start_credits		src/main.c:show_movie	%smovies\%s.bik; our name: command T, a text over a movie
-00442740	284	game	todo				
+00442740	284	game	reversed			src/main.c	which part of the program runs
 00442860	58	game	reversed	stub_game_over		src/main.c:frame	our name, stub mode 17
 004428a0	17	game	reversed	game_completed		src/game/options.c:options_complete	our name; the script's Z
 004428c0	86	game	reversed	_marker_GetMarker		src/game/world.c:markers_find	
@@ -1201,15 +1201,15 @@ addr	size	kind	status	name	match	src	hint
 00444000	2624	game	reversed	save_write		src/game/save.c:save_write	\nsaving file [%s]
 00444a40	801	game	reversed	save_read_micro_sessions		src/game/save.c:get_micro	 %d sessions
 00444d70	1946	game	reversed	save_read		src/game/save.c:save_read	\nLoad game [%s]; 1 old version, 2 globals mismatch, 3 done
-00445510	773	game	todo				unknown game display mode
+00445510	773	game	reversed			src/main.c	unknown game display mode; a frame: what to draw and in which order
 00445820	320	game	reversed	mission_start_again		src/game/mission.c:mission_restart	missionelapsedtime; our name: mission n (1 to 10) from its first session, with new globals
 00445960	80	game	reversed	mission_restart		src/game/mission.c:mission_restart	Can't restart a deleted mission; our name
 004459b0	104	game	reversed	mission_index		src/game/mission.c:mission_restart	mission9; our name: a mission in the table 0x921b10, 9 by the global mission9
-00445a20	71	game	todo				
-00445a70	75	game	todo				
-00445ac0	83	game	todo				
-00445b20	10	game	todo				
-00445b30	88	game	todo				
+00445a20	71	game	skip				debugging
+00445a70	75	game	skip				debugging
+00445ac0	83	game	skip				debugging
+00445b20	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00445b30	88	game	skip				start-up code: sets or clears globals, or calls a constructor
 00445b90	242	game	reversed	movie_open		src/movie/cinema.c:cinema_open	m01intro; our name
 00445c90	7	game	reversed	movie_is_open		src/movie/cinema.c:cinema_step	our name
 00445ca0	23	game	reversed	movie_height		src/movie/cinema.c:cinema_step	our name
@@ -1217,21 +1217,21 @@ addr	size	kind	status	name	match	src	hint
 00445ce0	23	game	reversed	movie_frames		src/movie/cinema.c:cinema_step	our name
 00445d00	23	game	reversed	movie_at		src/movie/cinema.c:cinema_step	our name
 00445d20	703	game	reversed	movie_frame		src/movie/cinema.c:cinema_step	our name; 0 a frame, 16 waits, 32 the end, 64 fades
-00445fe0	53	game	todo				
+00445fe0	53	game	reversed			src/movie/cinema.c	sound of a movie on or off
 00446020	164	game	reversed	movie_darken		src/movie/cinema.c:darken	our name
 004460d0	40	game	reversed	movie_volume		src/core/mixer.c:mixer_stream_open	our name; ours is always full
 00446100	49	game	reversed	movie_close		src/movie/cinema.c:cinema_close	our name
-00446140	54	game	todo				
+00446140	54	game	skip				surfaces, windows or memory: ours are plain arrays
 00446180	302	game	skip				new size %d out of memory alloc %d used %d\n; new and delete
 004462b0	445	game	skip				delete unknown ptr 0x%08x\n; new and delete
 00446470	289	game	reversed	world_to_film		src/game/camera.c:camera_world_to_film	
 004465a0	67	game	reversed	direction		src/game/player.c:direction_of	
-004465f0	58	game	todo				
-00446630	58	game	todo				
+004465f0	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+00446630	58	game	skip				start-up code: sets or clears globals, or calls a constructor
 00446670	11	game	reversed	game_over_death_lines_reset		src/game/mission.c:death_line	our name
 00446680	919	game	reversed	controls_acts		src/game/menu.c:acts_icb	crouched; our name
 00446a20	23	game	reversed			src/game/menu.c:menu_cycle	60 seconds again until the demo
-00446a40	79	game	reversed	options_colours_init		src/game/hud.c:draw_option	our name
+00446a40	79	game	reversed	options_colours_init		src/game/hud.c:hud_menu_text	our name
 00446a90	48	game	reversed	save_index_name		src/game/save.c:save_path	saves\ICBgame0%d.index
 00446ac0	48	game	reversed	save_thumb_name		src/game/save.c:save_path	saves\ICBgame0%d.thumb
 00446af0	1723	game	reversed	movies_list		src/game/options.c:options_movie	m01intro; our name: the names, in the order of opt_movieNN
@@ -1240,23 +1240,23 @@ addr	size	kind	status	name	match	src	hint
 00447260	208	game	reversed	SaveThumbnail		src/game/save.c:thumb_write	SaveThumbnail() failed to open a file
 00447330	224	game	reversed	LoadThumbnail		src/game/save.c:thumb_read	LoadThumbnail() failed to open a file
 00447410	411	game	reversed	movies_read_picture		src/game/menu.c:draw_films	images\pc\movie0%d.thb; our name: 100 x 56
-004475b0	293	game	todo				
+004475b0	293	game	skip				start-up code: sets or clears globals, or calls a constructor
 004476e0	5	thunk	todo				
-004476f0	618	game	todo	OptionsManager_MakeAllSurfii			Title screen
-00447960	242	game	todo				
-00447a60	54	game	todo				
+004476f0	618	game	skip	OptionsManager_MakeAllSurfii			Title screen; surfaces, windows or memory: ours are plain arrays
+00447960	242	game	skip				surfaces, windows or memory: ours are plain arrays
+00447a60	54	game	reversed			src/main.c	which part of the program runs
 00447aa0	68	game	reversed	game_over_death_line		src/game/mission.c:death_line	no live player - must stop; our name
 00447af0	736	game	reversed	game_over_open		src/game/mission.c:game_over_open	our name
 00447dd0	220	game	reversed			src/game/menu.c:menu_cycle	a cycle of the pause menu
-00447eb0	8	game	todo				
+00447eb0	8	game	reversed			src/game/menu.c:menu_draw	
 00447ec0	151	game	reversed	game_over_cycle		src/game/mission.c:game_over_cycle	our name
 00447f60	79	game	reversed	options_set_box		src/game/menu.c:frame_of	
 00447fb0	498	game	reversed	options_open_title		src/game/menu.c:menu_open_title	%sgmovies\title.bik; our name
-004481b0	21	game	todo				opt_newgame
-004481d0	376	game	todo				
+004481b0	21	game	reversed			src/game/menu.c:menu_open_title	opt_newgame
+004481d0	376	game	reversed			src/game/menu.c:menu_open_title	
 00448350	724	game	reversed	options_open_pause		src/game/menu.c:menu_open_pause	opt_investigatemine
 00448630	355	game	reversed	thumb_make		src/game/save.c:thumb_make	Thumbnail
-004487a0	331	game	named	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not
+004487a0	331	game	reversed	game_over_draw		src/game/hud.c:draw_game_over	opt_gameover; our name: state 21 is done; 22 (load a game) and 23 (really quit?) are not; 22 and 23 are pages of menu.c
 004488f0	2368	game	reversed	options_draw_pause		src/game/menu.c:menu_draw	opt_continue; the options pages are not done
 00449230	335	game	reversed	options_draw_confirm		src/game/menu.c:draw_question	opt_exitgame
 00449380	319	game	reversed	options_draw_overwrite		src/game/menu.c:draw_question	questttl
@@ -1271,7 +1271,7 @@ addr	size	kind	status	name	match	src	hint
 0044aec0	262	game	reversed	picture_grey		src/game/menu.c:draw_films	our name
 0044afd0	200	game	reversed	options_read_thumbs		src/game/menu.c:read_thumbs	
 0044b0a0	600	game	reversed	options_read_movies		src/game/menu.c:draw_films	our name
-0044b300	186	game	todo				
+0044b300	186	game	reversed			src/game/menu.c:read_thumbs	
 0044b3c0	538	game	reversed	options_read_movies_next		src/game/menu.c:draw_films	our name
 0044b5e0	268	game	reversed	options_escape		src/game/menu.c:menu_escape	our name
 0044b6f0	4480	game	reversed	options_choose		src/game/menu.c:choose	opt_loadgame
@@ -1279,13 +1279,13 @@ addr	size	kind	status	name	match	src	hint
 0044c920	12	game	reversed	options_has_name		src/game/menu.c:menu_type	our name
 0044c930	873	game	reversed	options_type_name		src/game/menu.c:menu_type	typing a save name
 0044cca0	393	game	reversed	save_list		src/game/save.c:save_list	Failed to open save file: %s
-0044ce30	43	game	todo				
+0044ce30	43	game	skip				surfaces, windows or memory: ours are plain arrays
 0044ce60	1268	game	reversed	options_draw_slots		src/game/menu.c:draw_list	opt_empty
 0044d360	1330	game	reversed	options_draw_movies		src/game/menu.c:draw_films	opt_movie0%d; our name
 0044d8a0	562	game	reversed	options_draw_load		src/game/menu.c:draw_list	opt_loadgame
 0044dae0	457	game	reversed	options_page_movies		src/game/menu.c:draw_films	opt_movies; our name; page 16, ED 15
 0044dcb0	493	game	reversed	options_page_extras		src/game/menu.c:extras_items	opt_extras; our name; page 15
-0044dea0	53	game	named	options_clear_edges			our name: black above 67 and below 413
+0044dea0	53	game	reversed	options_clear_edges		src/game/menu.c:menu_draw	our name: black above 67 and below 413
 0044dee0	1141	game	reversed	options_page_play		src/game/menu.c:play_items	opt_playselect; our name; page 17
 0044e360	566	game	reversed	options_page_profiles		src/game/menu.c:profile_items	opt_profiles; our name; page 18
 0044e5a0	948	game	reversed	options_open_profile		src/game/menu.c:open_profile	prf_name; our name
@@ -1305,15 +1305,15 @@ addr	size	kind	status	name	match	src	hint
 00451fb0	1334	game	reversed	options_open_box		src/game/menu.c:opened	the pause box grows and shrinks
 004524f0	163	game	reversed	options_darken_pause		src/game/menu.c:open_menu	80 off each colour
 004525a0	165	game	reversed	options_darken		src/game/hud.c:draw_game_over	our name: takes 255 off blue and green and 50 off red
-00452650	188	game	reversed	options_box_colour		src/game/hud.c:draw_option	our name
-00452710	329	game	reversed	options_draw_box		src/game/hud.c:draw_option	our name
-00452860	224	game	reversed	options_text		src/game/hud.c:draw_option	Missing text!; our name: a text of g/g by hash, without its number
-00452940	117	game	reversed	options_load_font		src/game/hud.c:draw_option	futura.pcfont; our name: futura.pcfont
+00452650	188	game	reversed	options_box_colour		src/game/hud.c:hud_menu_text	our name
+00452710	329	game	reversed	options_draw_box		src/game/hud.c:hud_menu_text	our name
+00452860	224	game	reversed	options_text		src/game/hud.c:hud_menu_text	Missing text!; our name: a text of g/g by hash, without its number
+00452940	117	game	reversed	options_load_font		src/game/hud.c:hud_menu_text	futura.pcfont; our name: futura.pcfont
 004529c0	195	game	reversed	options_load_text		src/game/hud.c:hud_open	global\global\; our name
 00452a90	57	game	reversed	options_letter		src/gfx/bitmap.c:text_draw_shades	our name
-00452ad0	91	game	reversed	options_text_width		src/game/hud.c:draw_option	our name
-00452b30	239	game	reversed	options_draw_text		src/game/hud.c:draw_option	MISSING TEXT !; our name
-00452c20	71	game	reversed	options_text_box		src/game/hud.c:draw_option	our name
+00452ad0	91	game	reversed	options_text_width		src/game/hud.c:hud_menu_text	our name
+00452b30	239	game	reversed	options_draw_text		src/game/hud.c:hud_menu_text	MISSING TEXT !; our name
+00452c20	71	game	reversed	options_text_box		src/game/hud.c:hud_menu_text	our name
 00452c70	288	game	reversed	options_draw_letter		src/gfx/bitmap.c:text_draw_shades	our name
 00452d90	19	game	reversed	movies_all_seen		src/game/options.c:options_complete	our name
 00452db0	120	game	reversed	options_cheat_movies		src/game/menu.c:secret_word	Movies visible; our name
@@ -1326,19 +1326,19 @@ addr	size	kind	status	name	match	src	hint
 004535c0	1663	game	reversed	options_page_slides		src/game/menu.c:draw_slides	Slideshow all confused - hit AndyB; our name
 00453c40	222	game	reversed	credits_load_logo		src/game/credits.c:draw_logo	images\pc\binklogo.thb; our name
 00453d20	51	game	reversed	credits_letter		src/game/credits.c:credits_step	our name
-00453d60	37	game	todo				
+00453d60	37	game	skip				surfaces, windows or memory: ours are plain arrays
 00453d90	769	game	reversed	credits_open		src/game/credits.c:credits_open	Credits file exceeds budget! (%d > %d); our name
 004540a0	1342	game	reversed	credits_frame		src/game/credits.c:credits_step	+constructing stub+; our name
-004545e0	13	game	todo				
-004545f0	496	game	named	stub_cycle			no stub mode set!; our name: runs the mode on top: 0 mission, 1 game script, 9 movie, 12 title, 13 options, 16 credits, 17 game over
+004545e0	13	game	reversed			src/main.c	which part of the program runs
+004545f0	496	game	reversed	stub_cycle		src/main.c	no stub mode set!; our name: runs the mode on top: 0 mission, 1 game script, 9 movie, 12 title, 13 options, 16 credits, 17 game over; which part of the program runs
 004547e0	663	game	skip				c:\temp\icb%05d.bmp; debugging: the screen to a file, and the time of a frame
-00454a80	54	game	named	stub_push			Push_stub gone too far %d MAX %d; our name: 0x921a58 is a stack of the modes the main loop is in
-00454ac0	12	game	named	stub_pop			our name
-00454ad0	14	game	todo				
-00454ae0	5	game	todo				
-00454af0	10	game	todo				
-00454b00	94	game	todo				\A\2DART
-00454b60	19	game	todo				
+00454a80	54	game	reversed	stub_push		src/main.c	Push_stub gone too far %d MAX %d; our name: 0x921a58 is a stack of the modes the main loop is in; which part of the program runs
+00454ac0	12	game	reversed	stub_pop		src/main.c	our name; which part of the program runs
+00454ad0	14	game	reversed			src/main.c	which part of the program runs
+00454ae0	5	game	skip				surfaces, windows or memory: ours are plain arrays
+00454af0	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00454b00	94	game	skip				\A\2DART; start-up code: sets or clears globals, or calls a constructor
+00454b60	19	game	skip				start-up code: sets or clears globals, or calls a constructor
 00454b80	1624	game	reversed	ini_read		src/game/options.c:options_read	%sengine\icb.ini; our name
 004551e0	2117	game	reversed	ini_write		src/game/options.c:options_write	%sengine\icb.ini; our name
 00455a30	1227	game	skip				Proccessor Check; WinMain and what it asks Windows
@@ -1402,7 +1402,7 @@ addr	size	kind	status	name	match	src	hint
 0045a650	472	game	reversed			src/game/player_icb.c:running	player_running  - just caught player in armed set!
 0045a830	1108	game	reversed			src/game/motion.c:motion_player_turn	Advance_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d
 0045ac90	1040	game	reversed			src/game/motion.c:motion_player_turn	Reverse_frame_motion_and_pan finds [%s] has illegal frame in anim [%s] %d %d %d; backwards
-0045b0a0	122	game	named	_player_Set_player_id			\nSet_player_id %d
+0045b0a0	122	game	reversed	_player_Set_player_id		src/game/player.c:player_reset	\nSet_player_id %d
 0045b120	45	game	reversed	_player_add_health_packs		src/game/opcodes.c:fn_add_health_pack	our name
 0045b150	64	game	reversed	_player_add_clips		src/game/opcodes.c:fn_add_clips	our name; capped at bullets_per_clip
 0045b190	19	game	reversed	_player_set_bullets		src/game/opcodes.c:fn_set_bullets	our name; mission +136
@@ -1410,8 +1410,8 @@ addr	size	kind	status	name	match	src	hint
 0045b1d0	12	game	reversed	_player_bullets		src/game/player_icb.c:shoot	our name
 0045b1e0	18	game	reversed			src/game/player_icb.c:reload	
 0045b200	12	game	reversed	_player_clips		src/game/player_icb.c:shoot	our name
-0045b210	18	game	todo				
-0045b230	12	game	todo				
+0045b210	18	game	reversed			src/game/player.c	the player's bullets
+0045b230	12	game	reversed			src/game/player.c	the player's bullets
 0045b240	18	game	reversed			src/game/player_icb.c:feet_quiet	
 0045b260	574	game	reversed	_player_Footsteps		src/game/player.c:player_footsteps	no live player - must stop
 0045b4a0	196	game	reversed			src/game/player_icb.c:alert	no live player - must stop
@@ -1419,13 +1419,13 @@ addr	size	kind	status	name	match	src	hint
 0045b630	74	game	reversed	fn_can_hear_players_feet		src/game/player.c:player_feet_heard	fn_can_hear_players_feet says you should never see this
 0045b680	28	game	reversed	fn_is_player_striking		src/game/opcodes.c:fn_is_player_striking	op 351, our name: player state (+8) == 21, the unarmed blow
 0045b6a0	33	game	reversed	player_forget		src/game/opcodes.c:fn_reset_player	
-0045b6d0	524	game	todo				no live player - must stop
-0045b8e0	38	game	reversed	_player_bullets_per_clip		src/game/opcodes.c:fn_add_bullets	bullets_per_clip; our name: the global bullets_per_clip
-0045b910	24	game	named	op_fn_start_player_interaction			
+0045b6d0	524	game	skip				no live player - must stop; no script of the games calls it
+0045b8e0	38	game	reversed	_player_bullets_per_clip		src/game/opcodes.c:fn_add_clips	bullets_per_clip; our name: the global bullets_per_clip
+0045b910	24	game	reversed	op_fn_start_player_interaction		src/game/session.c:session_start_player_interaction	
 0045b930	1355	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:player_find_target	no live player - must stop
 0045be80	344	game	skip	draw_target_cross			our name: debugging (0x92236b)
 0045bfe0	558	game	reversed	_player_Interact		src/game/player_icb.c:interact	Object [%s] has no interact script
-0045c210	143	game	named	_game_session_fn_start_player_interaction		src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
+0045c210	143	game	reversed	_game_session_fn_start_player_interaction		src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045c2a0	235	game	reversed	_game_session_Engine_start_interaction		src/game/session.c:session_start_interaction	Engine_start_interaction - named object dont exist
 0045c390	2666	game	reversed	_player_Update_input_state		src/game/stick.c:pm_read_ways	the joystick: stick.c
 0045ce00	1405	game	skip	player_draw_stick			our name: debugging: where the stick, the goal and the player point
@@ -1438,17 +1438,17 @@ addr	size	kind	status	name	match	src	hint
 0045dc20	272	game	reversed	extend_line		src/game/route.c:extend	pushes both ends out by the clearance
 0045dd30	575	game	reversed	lines_cross		src/game/motion.c:crosses	
 0045df70	67	game	reversed	touches_square		src/game/route.c:touches	
-0045dfc0	8	game	todo				
-0045dfd0	31	game	todo				
-0045dff0	28	game	todo				
+0045dfc0	8	game	skip				debugging
+0045dfd0	31	game	skip				debugging
+0045dff0	28	game	skip				debugging
 0045e010	5	thunk	todo				
-0045e020	11	game	todo				
+0045e020	11	game	skip				start-up code: sets or clears globals, or calls a constructor
 0045e030	5	thunk	todo				
-0045e040	11	game	todo				
+0045e040	11	game	skip				start-up code: sets or clears globals, or calls a constructor
 0045e050	5	thunk	todo				
-0045e060	11	game	todo				
+0045e060	11	game	skip				start-up code: sets or clears globals, or calls a constructor
 0045e070	5	thunk	todo				
-0045e080	11	game	todo				
+0045e080	11	game	skip				start-up code: sets or clears globals, or calls a constructor
 0045e090	318	game	skip				resourc1; the window
 0045e1d0	1612	game	skip				WM_CREATE; the window
 0045e820	455	game	skip				\A\2DART; the window
@@ -1514,8 +1514,8 @@ addr	size	kind	status	name	match	src	hint
 00463a60	1801	game	reversed	draw_triangle		src/game/remora_draw.c:triangle	our name; alpha 255 solid, below 0 added, else the mean with the picture
 00464170	712	game	reversed	clip_to_square		src/game/route.c:touches	
 00464440	60	game	reversed	outcode		src/game/route.c:outcode	
-00464480	204	game	todo				Bitmap %s has no frames.
-00464550	62	game	todo				
+00464480	204	game	skip				Bitmap %s has no frames.; surfaces, windows or memory: ours are plain arrays
+00464550	62	game	skip				start-up code: sets or clears globals, or calls a constructor
 00464590	657	game	reversed	bitmap_draw_named		src/game/remora_draw.c:picture	Incorrect versions loading [%s] (engine has %d, data has %d; our name
 00464830	61	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
 00464870	61	game	skip				the resource manager: memory for files, read as needed; ours reads them whole
@@ -1570,7 +1570,7 @@ addr	size	kind	status	name	match	src	hint
 00466f70	24	game	reversed	op_fn_spectre_route_to_mega		src/game/opcodes.c:fn_spectre_route_to_mega	optable[346]@4c69d8; op 346
 00466f90	24	game	reversed	op_fn_route_to_xz_straight		src/game/opcodes.c:fn_route_to_xz_straight	optable[388]@4c69d8
 00466fb0	24	game	reversed	op_fn_route_to_xz_in_box		src/game/opcodes.c:fn_route_to_xz_in_box	optable[409]@4c69d8; op 409
-00466fd0	14	game	todo				--new sesssion: reseting route manager service--
+00466fd0	14	game	skip				--new sesssion: reseting route manager service--; debugging
 00466fe0	88	game	reversed	route_needed		src/game/route.c:create	within 10 on both axes: put there, no route
 00467040	808	game	reversed	create_initial_route		src/game/route.c:create	create_initial_route
 00467370	192	game	reversed	route_follow		src/game/route.c:route_follow	
@@ -1593,41 +1593,41 @@ addr	size	kind	status	name	match	src	hint
 00468de0	8	game	reversed	route_new_cycle		src/game/route.c:route_new_cycle	session +19044 = 0
 00468df0	8	game	reversed	route_made		src/game/route.c:route_make	session +19044 = 1
 00468e00	20	game	reversed	route_busy		src/game/route.c:route_busy	
-00468e20	2209	game	todo	_game_session__game_session			font.pcfont
-004696d0	28	game	todo				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
-004696f0	139	game	todo				*session destructing*
+00468e20	2209	game	reversed	_game_session__game_session		src/game/session.c:session_open	font.pcfont
+004696d0	28	game	skip				WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION; debugging
+004696f0	139	game	reversed			src/game/session.c:session_open	*session destructing*
 00469780	46	game	reversed	_game_session_Load_camera		src/game/camera.c:camera_set_load	
 004697b0	136	game	reversed	_game_session_Update_props_on_camera		src/game/camera.c:camera_update_props	
 00469840	71	game	reversed	_game_session_Wake_all_doors		src/game/player_icb.c:wake_doors	
-00469890	1424	game	named	_game_session_Initialise_objects		src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
-00469e20	383	game	todo				\nPre_Initialise_objects
-00469fa0	2520	game	named	_game_session_Process_game_session		src/game/session.c:session_cycle	no live player - must stop
+00469890	1424	game	reversed	_game_session_Initialise_objects		src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
+00469e20	383	game	reversed			src/game/session.c:session_open	\nPre_Initialise_objects
+00469fa0	2520	game	reversed	_game_session_Process_game_session		src/game/session.c:session_cycle	no live player - must stop; ours keeps all animations in memory
 0046a980	324	game	reversed	_game_session_Pre_logic_event_check		src/game/session.c:pre_logic	[%s] internal request to rerun logic context
 0046aad0	344	game	reversed	_game_session_One_logic_cycle		src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
 0046ac30	379	game	reversed	camera_prop_state		src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
-0046adb0	191	game	todo				This file is not searchable by name and was created as such (name %s)
+0046adb0	191	game	skip				This file is not searchable by name and was created as such (name %s); debugging
 0046ae70	124	game	reversed	_game_session_Fetch_named_objects_id		src/game/remora.c:find_doors	Object %s not found in _game_session::Fetch_named_objects_id()
 0046aef0	256	game	reversed	_game_session_Check_on_floor		src/game/session.c:check_on_floor	no live player - must stop
 0046aff0	311	game	reversed	mega_idle		src/game/session.c:idle	idle; our name: 25 cycles of waiting, then its "idle" script
-0046b130	191	game	todo				no live player - must stop
-0046b1f0	409	game	todo				%s\data\%s%s.ttrans
+0046b130	191	game	reversed			src/game/save.c	no live player - must stop; after a game is loaded
+0046b1f0	409	game	reversed			src/game/speech.c	%s\data\%s%s.ttrans; a text from a file of its own (a developer's switch); ours reads the one in the cluster
 0046b390	64	game	reversed	highlight_actor		src/game/stage.c:glow_step	the object to highlight: the chosen one when option 0x922371 is set (never), else -1; the same as El Dorado's glow, never on
-0046b3d0	214	game	named				pulsing ambient highlight of the chosen character: +40..128 step 8, sum at most 150
+0046b3d0	214	game	skip				pulsing ambient highlight of the chosen character: +40..128 step 8, sum at most 150; never on: the highlight of a prop or character
 0046b4b0	64	game	reversed	highlight_target		src/game/stage.c:glow_step	never on
-0046b4f0	131	game	todo				
+0046b4f0	131	game	skip				never on: the highlight of a prop or character
 0046b580	82	game	reversed	is_prop_highlighted		src/gfx/props.c:level_of	This file is not searchable by name and was created as such (name %s); never on
 0046b5e0	92	game	reversed	shake_background_rects		src/game/stage.c:stage_shake	moves the background blit rects by the shake offset
 0046b640	211	game	reversed	clip_to_screen		src/gfx/props.c:clip	
-0046b720	60	game	todo				
+0046b720	60	game	reversed			src/game/session.c:session_open	
 0046b760	5	thunk	todo				
-0046b770	114	game	todo				
+0046b770	114	game	reversed			src/gfx/backdrop.c:backdrop_decode	
 0046b7f0	405	game	reversed	_set_Init		src/game/camera.c:load_set	\M\%s\%s.CAM
 0046b990	141	game	reversed	_set_Reset		src/game/camera.c:camera_set_free	None
 0046ba20	123	game	reversed	_set_DoesPropExist		src/game/camera.c:camera_set_has_prop	
-0046baa0	263	game	named	_set_Init_background			Camera %s is out of date.
+0046baa0	263	game	reversed	_set_Init_background		src/gfx/backdrop.c:backdrop_decode	Camera %s is out of date.; the camera's file and picture
 0046bbb0	2696	game	reversed	Set_Load_props		src/gfx/props.c:unpack	Set::Load_props called but there are still props using surfaces !
 0046c640	159	game	reversed	relocate_prop		src/gfx/props.c:at	
-0046c6e0	119	game	named	draw_background			
+0046c6e0	119	game	reversed	draw_background		src/gfx/props.c:props_draw	
 0046c760	2072	game	reversed	draw_props		src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
 0046cf80	120	game	reversed	relocate_prop_state		src/gfx/props.c:at	
 0046d000	315	game	reversed	_set_Init_weather		src/game/camera.c:start_weather	
@@ -1648,9 +1648,9 @@ addr	size	kind	status	name	match	src	hint
 0046fe00	6	game	reversed	_Get_speech_volume		src/game/sound.h:Sound	our name
 0046fe10	6	game	reversed	_Get_sfx_volume		src/game/sound.h:Sound	our name
 0046fe20	6	game	reversed	_Get_music_volume		src/game/sound.h:Sound	our name
-0046fe30	39	game	reversed	_Set_speech_volume		src/game/sound.c:read_settings	Speech volume must be 0-128 not %d; our name
-0046fe60	39	game	reversed	_Set_sfx_volume		src/game/sound.c:read_settings	Sfx volume must be 0-128 not %d; our name
-0046fe90	39	game	reversed	_Set_music_volume		src/game/sound.c:read_settings	Music volume must be 0-128 not %d; our name
+0046fe30	39	game	reversed	_Set_speech_volume		src/game/options.c:options_read	Speech volume must be 0-128 not %d; our name
+0046fe60	39	game	reversed	_Set_sfx_volume		src/game/options.c:options_read	Sfx volume must be 0-128 not %d; our name
+0046fe90	39	game	reversed	_Set_music_volume		src/game/options.c:options_read	Music volume must be 0-128 not %d; our name
 0046fec0	348	game	reversed	_sfx_Curve		src/game/sound.c:curve	our name: a cubic of t 0..127, scaled
 00470020	133	game	reversed	_sfx_Mission_list		src/game/session.c:session_open	No global mission sound so no special sfx!; m_sfxlist
 004700b0	147	game	reversed	_sfx_Session_list		src/game/session.c:session_open	s_sfxlist
@@ -1672,10 +1672,10 @@ addr	size	kind	status	name	match	src	hint
 004709b0	65	game	reversed	_sfx_Start_at_point		src/game/sound.c:sound_at_point	our name
 00470a00	153	game	reversed	_sfx_Follow		src/game/sound.c:follow	our name
 00470aa0	374	game	reversed	_sfx_Volume_and_pan		src/game/sound.c:place	no live player - must stop; our name
-00470c20	10	game	todo				
-00470c30	28	game	todo				
+00470c20	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00470c30	28	game	skip				start-up code: sets or clears globals, or calls a constructor
 00470c50	94	game	reversed	_sfx_Clear		src/game/sound.c:sound_init	our name
-00470cb0	23	game	todo				
+00470cb0	23	game	skip				start-up code: sets or clears globals, or calls a constructor
 00470cd0	26	game	reversed	_sfx_Tick_all		src/game/sound.c:sound_advance	our name: from the 100 ms window timer
 00470cf0	332	game	reversed	_sfx_Cycle		src/game/sound.c:sound_cycle	Can't find a free channel to play sound; our name: once a frame, before the logic
 00470e40	450	game	reversed	_sfx_Take_channel		src/game/sound.c:take_channel	replacing sound %d (channel %d) because it's too far away (dist: %g, our dist: %g); our name
@@ -1716,7 +1716,7 @@ addr	size	kind	status	name	match	src	hint
 00471f00	18	game	reversed	_hearer_Set_threshold		src/game/hearing.c:set_threshold	
 00471f20	130	game	reversed	_hearer_Hear		src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
 00471fb0	321	game	reversed	_clu_Find_file		src/game/sound.c:find_file	Failed to open cluster: %s; our name: offset and size of a file of a cluster by hash
-00472100	24	game	todo				Setting up session sfx data cluster "%s"
+00472100	24	game	skip				Setting up session sfx data cluster "%s"; debugging
 00472120	24	game	skip				Setting up mission sfx data cluster "%s"; only logs
 00472140	423	game	reversed	_sfx_Sample_rate		src/game/sound.c:new_effect	%ssamples\pc\%s.wav; our name
 004722f0	420	game	reversed	_sfx_Channel_play		src/game/sound.c:start_recording	%sg\samples.clu; our name
@@ -1776,7 +1776,7 @@ addr	size	kind	status	name	match	src	hint
 004740a0	184	game	reversed	fn_speak_end_custom		src/game/opcodes.c:fn_speak_end_custom	This file is not searchable by name and was created as such (name %s)
 00474160	185	game	reversed	fn_speak_play_custom_anim		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
 00474220	188	game	reversed	fn_speak_reverse_custom_anim		src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
-004742e0	62	game	todo				
+004742e0	62	game	reversed			src/game/opcodes.c	the text above a speaker goes
 00474320	351	game	reversed	_game_session_End_conversation		src/game/speech.c:speech_end	no live player - must stop
 00474480	41	game	reversed	fn_speak_wait_for_everyone		src/game/speech.c:speech_commands_pending	
 004744b0	126	game	reversed	fn_speak_new_menu		src/game/speech.c:speech_menu_new	too many menus MAX %d
@@ -1794,28 +1794,28 @@ addr	size	kind	status	name	match	src	hint
 004748d0	40	game	reversed	text_sprite_set_colour		src/gfx/bitmap.c:text_draw	our name
 00474900	1977	game	reversed			src/game/stage.c:stage_draw_actors	Illegal anim type [%s %s %s] for [%s]; which characters and where; clears anim_pan (+168)
 004750c0	5	thunk	todo				
-004750d0	18	game	todo				
+004750d0	18	game	skip				start-up code: sets or clears globals, or calls a constructor
 004750f0	5	thunk	todo				
-00475100	17	game	todo				
-00475120	58	game	todo				
-00475160	334	game	named				clears the depth buffers to 0xffff and the tile marks
-004752b0	71	game	named				frees the depth buffers
-00475300	72	game	todo				
-00475350	328	game	todo				Invalid revtex_API id file %s API %s in file %s
-004754a0	173	game	todo				
-00475550	62	game	todo				Cant open texture:palette %s:%s\n
-00475590	2365	game	named				Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: mesh, mesh_shadow.rap, pose, bones, then 0x402a10; sets mega +1336 in shadow (stage.c:stage_update)
-00475ed0	1219	game	named				L:\cpp\px\engine\stagedraw_pc_poly.cpp; after a shot (mega +1345), the first frame whose marker 1 is INT/INT0 throws out a case (0x40c880) and flashes the gun there (src/game/stage.c:shot); turned-bone case (vox +1798) not done; then the screen box (0x401880)
-004763a0	173	game	todo				
+00475100	17	game	skip				start-up code: sets or clears globals, or calls a constructor
+00475120	58	game	skip				start-up code: sets or clears globals, or calls a constructor
+00475160	334	game	reversed			src/game/stage.c:stage_draw_actors	clears the depth buffers to 0xffff and the tile marks
+004752b0	71	game	skip				frees the depth buffers; surfaces, windows or memory: ours are plain arrays
+00475300	72	game	skip				surfaces, windows or memory: ours are plain arrays
+00475350	328	game	reversed			src/gfx/raster.c:raster_texture	Invalid revtex_API id file %s API %s in file %s
+004754a0	173	game	skip				surfaces, windows or memory: ours are plain arrays
+00475550	62	game	skip				Cant open texture:palette %s:%s\n; surfaces, windows or memory: ours are plain arrays
+00475590	2365	game	reversed			src/game/stage.c:stage_draw_actors	Pose Invalid rap ID rap_api.h %s file:%s file:%s; draws one actor: mesh, mesh_shadow.rap, pose, bones, then 0x402a10; sets mega +1336 in shadow (stage.c:stage_update)
+00475ed0	1219	game	reversed			src/game/stage.c:shot	L:\cpp\px\engine\stagedraw_pc_poly.cpp; after a shot (mega +1345), the first frame whose marker 1 is INT/INT0 throws out a case (0x40c880) and flashes the gun there (src/game/stage.c:shot); turned-bone case (vox +1798) not done; then the screen box (0x401880); the flash and the case
+004763a0	173	game	reversed			src/game/stage.c:stage_draw_actors	
 00476450	5876	game	reversed			src/gfx/lights.c:lights_read	part: lamp and shade states, ambient; tiles and layers in src/gfx/depth.c:depth_composite
 00477b50	5	thunk	todo				
-00477b60	145	game	todo				
+00477b60	145	game	skip				start-up code: sets or clears globals, or calls a constructor
 00477c00	5	thunk	todo				
-00477c10	24	game	todo				
+00477c10	24	game	skip				start-up code: sets or clears globals, or calls a constructor
 00477c30	5	thunk	todo				
-00477c40	177	game	todo				
-00477d00	10	game	todo				
-00477d10	30	game	todo				
+00477c40	177	game	skip				start-up code: sets or clears globals, or calls a constructor
+00477d00	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+00477d10	30	game	skip				start-up code: sets or clears globals, or calls a constructor
 00477d30	162	game	skip				%s_stage_view_.bin; debugging pages
 00477de0	183	game	skip				debugging pages
 00477ea0	2969	game	skip				Actor Mode; debugging pages
@@ -1855,10 +1855,10 @@ addr	size	kind	status	name	match	src	hint
 0047cf60	880	game	skip				DDERR_UNSUPPORTED: The operation is not supported.; DirectDraw surfaces
 0047d2d0	123	game	skip	_surface_manager_DDBlit			Blt(...); DirectDraw surfaces
 0047d350	336	game	skip	_surface_manager_RecordSurface			_surface_manager::RecordSurface( "%s" ) - Failed to create the output file; DirectDraw surfaces
-0047d4a0	139	game	todo				
-0047d530	82	game	todo				
-0047d590	205	game	todo				fonts\font.tdw
-0047d660	350	game	todo				**destructing text sprite**
+0047d4a0	139	game	skip				surfaces, windows or memory: ours are plain arrays
+0047d530	82	game	skip				constructor or destructor
+0047d590	205	game	skip				fonts\font.tdw; debugging
+0047d660	350	game	skip				**destructing text sprite**; debugging
 0047d7c0	456	game	reversed	text_sprite_GetRenderCoords		src/gfx/bitmap.c:text_place	GetRenderCoords (x=%d y=%d); alignments 2 and 5 only; now 0 and 3 too
 0047d990	340	game	reversed	text_sprite_make		src/gfx/bitmap.c:text_make	\n\nmake text sprite; our name
 0047daf0	28	game	skip	text_sprite_check_font			check font [%s] %d; our name: does nothing
@@ -1876,20 +1876,20 @@ addr	size	kind	status	name	match	src	hint
 0047e4b0	27	game	reversed	timer_stop		src/game/mission.c:mission_close	our name
 0047e4c0	11	game	reversed	fn_stop_timer		src/game/opcodes.c:fn_stop_timer	optable[358]@4c69d8; not found by IDA; op 358, our name
 0047e4d0	82	game	reversed	fn_activate_timer		src/game/opcodes.c:fn_activate_timer	optable[357]@4c69d8 No global variable %s which fn_activate_timer() has been told to follow!
-0047e530	10	game	todo				
-0047e540	142	game	todo				
-0047e5d0	42	game	todo				
+0047e530	10	game	skip				start-up code: sets or clears globals, or calls a constructor
+0047e540	142	game	skip				start-up code: sets or clears globals, or calls a constructor
+0047e5d0	42	game	skip				start-up code: sets or clears globals, or calls a constructor
 0047e600	1455	game	reversed	_tracer_Trace		src/game/sight.c:trace	No barrier file in _tracer::GetBarrier()
 0047ebb0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name		src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
 0047ec10	199	game	reversed	_tracer_GetBarriers		src/game/sight.c:cell_barriers	Too many static barriers in cube (found %d)
 0047ece0	437	game	reversed	_tracer_CalculateEntryWall		src/game/sight.c:step_out	
 0047eea0	768	game	reversed	_tracer_CalculateEntryPoint		src/game/sight.c:step_out	
 0047f1a0	229	game	reversed	_tracer_CheckHeight		src/game/sight.c:height_at	
-0047f290	974	game	todo				%.1f %.1f %.1f %.1f
-0047f660	740	game	todo				
-0047f950	58	game	todo				
-0047f990	55	game	todo				
-0047f9d0	228	game	todo				error opening zipped file %s\n
+0047f290	974	game	skip				%.1f %.1f %.1f %.1f; debugging
+0047f660	740	game	skip				debugging
+0047f950	58	game	skip				surfaces, windows or memory: ours are plain arrays
+0047f990	55	game	skip				surfaces, windows or memory: ours are plain arrays
+0047f9d0	228	game	skip				error opening zipped file %s\n; surfaces, windows or memory: ours are plain arrays
 0047fac0	42	game	reversed	DataPacker_construct		src/game/save.c:put_micro	
 0047faf0	132	game	reversed	DataPacker_Open		src/game/save.c:put_micro	
 0047fb80	355	game	reversed	DataPacker_Put		src/game/save.c:pack_put	
@@ -1901,13 +1901,13 @@ addr	size	kind	status	name	match	src	hint
 00480200	15	game	reversed			src/game/look.c:turn_to	clears a turn target
 00480210	53	game	reversed			src/game/look.c:turn_cycle	
 00480250	5	thunk	todo				
-00480260	10	game	todo				
+00480260	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00480270	5	thunk	todo				
-00480280	10	game	todo				
+00480280	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 00480290	5	thunk	todo				
-004802a0	10	game	todo				
+004802a0	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 004802b0	5	thunk	todo				
-004802c0	10	game	todo				
+004802c0	10	game	skip				start-up code: sets or clears globals, or calls a constructor
 004802d0	45	game	reversed	hash_string		src/core/hash.c:hash_string	
 00480300	157	game	reversed	hash_name		src/core/hash.c:hash_name	
 004803a0	214	game	reversed	hash_encode		src/core/hash.c:hash_encode	
@@ -1927,10 +1927,10 @@ addr	size	kind	status	name	match	src	hint
 00481610	138	game	skip				the string class
 004816a0	171	game	skip				the string class
 00481750	763	game	reversed	CompMatrix		src/game/camera.c:camera_box_off_screen	
-00481a50	56	game	todo				
+00481a50	56	game	reversed			src/gfx/model.c:prims_draw	
 00481a90	57	game	reversed			src/gfx/model.c:prims_draw	draws one bucket list
 00481ad0	2548	game	reversed			src/gfx/model.c:prims_draw	Primitive %X length %d != TILE length %d\n; part: draws a primitive by type; an E1 mode word gives the pixel's top byte (0 average 0xE0, 1 add 0x40, 2 subtract 0x80, 3 alpha|0xC0)
-004824d0	184	game	todo				
+004824d0	184	game	skip				surfaces, windows or memory: ours are plain arrays
 00482590	728	game	reversed			src/gfx/model.c:rab_frame	Deltas on frame 0 typeSize %X; .rab frame decode
 00482870	456	game	skip				Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(; DirectSound buffers; ours is core/mixer.c
 00482a40	180	game	skip				DirectSound buffers; ours is core/mixer.c
@@ -1971,7 +1971,7 @@ addr	size	kind	status	name	match	src	hint
 00483bc0	76	game	reversed	_stream_Set_volume		src/game/sound.c:decibels	our name: 20 * (v - 127) hundredths of a decibel
 00483c10	811	game	skip	SpeechMangaer_OpenSpeech			SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed; DirectSound buffers; ours is core/mixer.c
 00483f40	81	game	skip				DirectSound buffers; ours is core/mixer.c
-00483fa0	2094	game	todo				
+00483fa0	2094	game	skip				C runtime
 004847d0	243	crt	todo				string != NULL
 004848d0	250	crt	todo				string != NULL
 004849d0	60	crt	todo				

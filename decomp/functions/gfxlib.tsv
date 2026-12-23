@@ -15,15 +15,15 @@ addr	size	kind	status	name	match	src	hint
 10002ec0	280	game	reversed			src/gfx/raster.c:fill	the left side of a textured polygon
 10002fe0	2959	game	reversed	?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedPolygon@@YAHPBUvertex2D@@HG@Z; part: linear texels, no tiles
 10003b70	2865	game	reversed	?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z		src/gfx/raster.c:raster_gouraud_textured	export:?DrawGouraudTexturedColourKeyedPolygon@@YAHPBUvertex2D@@HG@Z; with holes; El Dorado, for Altivo
-100046b0	67	game	todo	?SetRenderDevice@@YAHPAURevRenderDevice@@@Z			export:?SetRenderDevice@@YAHPAURevRenderDevice@@@Z
+100046b0	67	game	reversed	?SetRenderDevice@@YAHPAURevRenderDevice@@@Z		src/gfx/raster.h	export:?SetRenderDevice@@YAHPAURevRenderDevice@@@Z; the picture and the depth it draws on: RasterTarget
 10004700	221	game	reversed	?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z		src/gfx/raster.c:raster_texture	export:?RegisterTexture@@YAPAVTextureHandle@@PBURevTexture@@@Z
-100047e0	36	game	todo	?UnregisterTexture@@YAHPAVTextureHandle@@@Z			export:?UnregisterTexture@@YAHPAVTextureHandle@@@Z
-10004810	12	game	todo	?SetTextureState@@YAHPAVTextureHandle@@@Z			export:?SetTextureState@@YAHPAVTextureHandle@@@Z
-10004820	3	game	todo	?ClearProcessorState@@YAXXZ			export:?ClearProcessorState@@YAXXZ
-10004830	6	game	todo	?GfxLibVersion@@YAHXZ			export:?GfxLibVersion@@YAHXZ
-10004840	320	game	todo				
-10004980	17	game	todo				
-100049a0	232	game	todo				
+100047e0	36	game	skip	?UnregisterTexture@@YAHPAVTextureHandle@@@Z			export:?UnregisterTexture@@YAHPAVTextureHandle@@@Z; frees a texture
+10004810	12	game	reversed	?SetTextureState@@YAHPAVTextureHandle@@@Z		src/gfx/raster.c:raster_texture	export:?SetTextureState@@YAHPAVTextureHandle@@@Z; the texture of the next polygons; ours is a parameter
+10004820	3	game	skip	?ClearProcessorState@@YAXXZ			export:?ClearProcessorState@@YAXXZ; leaves MMX
+10004830	6	game	skip	?GfxLibVersion@@YAHXZ			export:?GfxLibVersion@@YAHXZ; the version, 666
+10004840	320	game	reversed			src/gfx/raster.c:raster_texture	room for the levels of a texture, each side at least 4
+10004980	17	game	skip				frees a texture
+100049a0	232	game	reversed			src/gfx/raster.c:raster_texture	puts the levels into 4 x 4 tiles; ours stay in rows
 10004a88	59	game	reversed			src/gfx/raster.c:raster_flat	flat span: colour and depth, no test
 10004ac3	203	game	reversed			src/gfx/raster.c:raster_gouraud	Gouraud span: 4 MMX lanes biased 0x8000, >> 8, packed; depth word with no test
 10004b8e	1070	crt	todo				
