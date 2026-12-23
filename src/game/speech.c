@@ -62,7 +62,26 @@ void speech_end(Session *s)
     }
     sp->keep_text = 0;
     sp->text_shown = 0;   /* "removing text bloc" */
+    if (s->dice.up != DICE_UP)
+        s->glow.actors_on = 1;
     sp->c.count = 0;
+}
+
+/* The player skips a line with interact, after 2 cycles of it. In Cold
+ * Blood sees to it in fn_converse, El Dorado in ED 0x46d740. */
+static void may_skip(Session *s)
+{
+    Speech *sp = &s->speech;
+    Player *p = &s->player;
+
+    if (++sp->line_cycles <= 2)
+        return;
+    if ((p->buttons & PLAYER_BUTTON_INTERACT) && !p->latch_interact && sp->c.state == SPEECH_LINE) {
+        p->latch_interact = 1;
+        sp->c.timer = 0;   /* the voice goes on until the next line */
+    } else if (!(p->buttons & PLAYER_BUTTON_INTERACT)) {
+        p->latch_interact = 0;
+    }
 }
 
 void speech_cycle(Session *s)
@@ -73,11 +92,15 @@ void speech_cycle(Session *s)
 
     if (!sp->active || c->state == SPEECH_WAITING)
         return;
+    if (s->game->el_dorado)
+        player_read_controls(s);
     if (c->count > c->replies) {
         /* A talker left without a word (killed, or its script moved on). */
         speech_end(s);
         return;
     }
+    if (s->game->el_dorado)
+        may_skip(s);
     c->replies = 0;
     switch (c->state) {
     case SPEECH_SCRIPT:
@@ -353,6 +376,8 @@ int speech_confirm(Session *s, int32_t *result)
     s->logic[s->cur_id].conversation = 0;
     s->logic[s->cur_id].speech_state++;
     sp->keep_text = 0;
+    if (s->dice.up != DICE_UP)
+        s->glow.actors_on = 0;
     *result = 1;
     if (s->game->el_dorado)
         return SCRIPT_FN_CONTINUE;
@@ -414,18 +439,8 @@ int speech_converse(Session *s)
     if (s->game->el_dorado && L->mega && L->mega->idle)
         idle_cycle(s);
     sp->c.replies++;
-    if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id)) {
-        Player *p = &s->player;
-
-        if (++sp->line_cycles > 2) {
-            if ((p->buttons & PLAYER_BUTTON_INTERACT) && !p->latch_interact && sp->c.state == SPEECH_LINE) {
-                p->latch_interact = 1;
-                sp->c.timer = 0;   /* the voice goes on until the next line */
-            } else if (!(p->buttons & PLAYER_BUTTON_INTERACT)) {
-                p->latch_interact = 0;
-            }
-        }
-    }
+    if (!s->game->el_dorado && is_player(s, (int32_t)s->cur_id))
+        may_skip(s);
     for (i = 0; i < SPEECH_COMMANDS; i++)
         if (sp->c.command[i].active == 1 && sp->c.command[i].id == (int32_t)s->cur_id) {
             /* It stops gesturing first. It goes on after the command only
@@ -465,8 +480,18 @@ int speech_speak(Session *s, const char *who, const char *line)
         fprintf(stderr, "unable to find object [%s]\n", who);
     if (s->text.count)
         text = (const char *)linked_find_name(&s->text, line);
-    if (text == NULL || *text == '\0')
+    if (s->game->el_dorado) {
+        /* ED 0x46d940: else a text of the game; a star is not shown. */
+        if (text == NULL && s->text.count && s->game->hud && s->game->hud->text.count)
+            text = (const char *)linked_find_name(&s->game->hud->text, line);
+        if (text == NULL)
+            text = "text line not found in local or global";
+        else if (*text == '\0')
+            text = "null terminated ascii!";
+        text += *text == '*';
+    } else if (text == NULL || *text == '\0') {
         text = "text file out of date!";
+    }
     sp->text_shown = 1;
     sp->text = text;
     m = id >= 0 ? s->logic[id].mega : NULL;

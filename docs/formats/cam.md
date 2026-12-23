@@ -33,7 +33,7 @@ Offsets are from the start of the set.
 | 12 | 4 | Offset of the props, tag `Prop`. |
 | 16 | 4 | Offset of the depth layers, tag `Layr`. |
 | 20 | 4 | Offset of the background. |
-| 24 | 4 | ED only: one more offset, not read by the code reversed so far. |
+| 24 | 4 | ED only: offset of the props that are part of the background, tag `Tack`. |
 
 ### Camera
 
@@ -113,13 +113,32 @@ state 0. Each destination rectangle is clipped to the 640 × 480 screen,
 and the source rectangle loses as much (ICB `0x46b640`). The 51,036
 pictures of both games all decode.
 
-The highlight of the prop the player can use is not drawn yet. The
-original draws that prop's foreground with a tinted palette (ICB
-`0x46b580`) instead.
+The prop the player can use glows in El Dorado
+([render.md](../engine/render.md#what-the-player-can-use)): its foreground
+is drawn with a palette that is brighter or darker. In Cold Blood has the
+same code (ICB `0x46b580`) and never turns it on.
 
 Code: `src/gfx/props.c` (`props_draw`), `camera_prop_state` in
 `src/game/camera.c`. To check a scene: `icbtool scene <session> <cycles>
 <out.png>` runs the logic and writes the background with its props.
+
+### Props in the background (`Tack`, version 2, El Dorado only)
+
+Where in the background picture the props are that have no picture of
+their own (ED `0x466180`), so that they can glow. All 99 files have the
+section; there are 41 props in them.
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | `Tack` |
+| 4 | 4 | version, 2 |
+| 8 | 4 | the address the section was saved at, 0 |
+| 12 | 4 | how many props |
+| 16 | 4·n | their addresses |
+
+A prop has its name (32 bytes), then its width, height, x and y (4 bytes
+each), then its rows. A row is a byte, how many pairs it has, and the
+pairs: how many points to skip and how many are the prop's (a byte each).
 
 ### Depth layers (`Layr`, version 1)
 

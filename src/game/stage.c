@@ -27,6 +27,7 @@
 #include "../gfx/depth.h"
 #include "../gfx/lights.h"
 #include "../gfx/model.h"
+#include "../gfx/props.h"
 #include "raj.h"
 #include "session.h"
 #include "weather.h"
@@ -145,6 +146,44 @@ static void shot(Mega *m, StageActor *a, const uint8_t *raj)
             a->smoke_jitter[k] = msvc_rand() % 5 - 2;
 }
 
+/* ED 0x464db0 (a character) and 0x464e90 (a prop): what the player can
+ * use now, and how far it is in its 24 frames of glowing. */
+static void glow_step(Session *s)
+{
+    int32_t target = s->player.has_target ? s->player.target : -1, actor = -1, prop = -1;
+
+    if (target >= 0 && (uint32_t)target < s->count) {
+        if (s->logic[target].image_type == 1)
+            actor = s->glow.actors_on ? target : -1;
+        else
+            prop = s->glow.props_on ? target : -1;
+    }
+    if (actor >= 0 || prop >= 0)
+        s->glow.phase = actor == s->glow.actor && prop == s->glow.prop ? (s->glow.phase + 1) % 24 : 0;
+    s->glow.actor = actor;
+    s->glow.prop = prop;
+}
+
+void stage_draw_props(Session *s, const CameraSet *c, uint32_t *pixels)
+{
+    /* ED 0x4aef30; 128 is added, kept to a byte (0x464f30). */
+    static const uint8_t level[24] = { 0,  21, 42, 64,  85,  106, 127, 127, 106, 85,  64,  42,
+                                       21, 255, 234, 212, 190, 169, 148, 148, 169, 190, 212, 234 };
+    uint32_t tack = c->set_size >= 28 ? rd32(c->set + 24) : 0;
+    PropGlow glow;
+
+    memset(&glow, 0, sizeof(glow));
+    if (s->game->el_dorado && s->glow.prop >= 0 && (uint32_t)s->glow.prop < s->count) {
+        glow.name = hash_string(object_name(&s->obj[s->glow.prop]));
+        glow.level = (uint8_t)(level[s->glow.phase] + 128);
+        if (tack >= 28 && tack < c->set_size) {
+            glow.tack = c->set + tack;
+            glow.tack_size = c->set_size - tack;
+        }
+    }
+    props_draw(c->props, c->props_size, camera_prop_state, s, glow.level ? &glow : NULL, pixels);
+}
+
 /* ICB 0x474900 (which characters), 0x476450 (their lights) and
  * 0x475590 (the shadow flag; ED 0x46f8e0). */
 void stage_update(Session *s)
@@ -157,6 +196,8 @@ void stage_update(Session *s)
 
     st->count = 0;
     s->game->strips++;
+    if (s->game->el_dorado)
+        glow_step(s);
     if (!set->loaded)
         return;
     if (set->set_size < 12 || rd32(set->set + 8) >= set->set_size ||
@@ -209,15 +250,18 @@ void stage_update(Session *s)
             }
             shot(m, a, raj);
             /* ICB 0x476450: the camera's ambient, plus the character's
-             * own: a highlight (ICB 0x46b3d0) behind an option that is
-             * always off (0x922371, see render.md). */
+             * own: its glow in El Dorado (0x464e50, the table 0x4aef48);
+             * In Cold Blood's option for it is always off (0x922371). */
             add_mega_lamp(&lamps, mega_lamps[st->count], m, L->pan);
             {
                 int32_t at[3] = { a->place.pos[0], a->place.pos[1], a->place.pos[2] };
+                static const uint8_t glow[24] = { 0,   10,  20,  30, 40, 50, 60, 70, 80, 90, 100, 110,
+                                                  128, 120, 110, 90, 80, 70, 60, 50, 40, 30, 20,  10 };
+                uint32_t own = (int32_t)id == s->glow.actor ? glow[s->glow.phase] : 0;
                 uint16_t ambient[3];
 
                 for (k = 0; k < 3; k++)
-                    ambient[k] = lamps.ambient[k] > 255 ? 255 : lamps.ambient[k];
+                    ambient[k] = lamps.ambient[k] + own > 255 ? 255 : (uint16_t)(lamps.ambient[k] + own);
                 brightness = lights_pick(&lamps, at, ambient, &a->lights);
             }
             /* ICB 0x475590: too dark for its shade percentage, the

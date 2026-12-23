@@ -3191,6 +3191,7 @@ static int fn_dice_game(void *ctx, ScriptValue *result, ScriptValue *params)
     (void)result;
     (void)params;
     if (!L->looping) {
+        s->glow.actors_on = 0;
         dice_open(s);
         L->looping = 1;
     }
@@ -3198,6 +3199,7 @@ static int fn_dice_game(void *ctx, ScriptValue *result, ScriptValue *params)
     dice_cycle(s, s->player.turn, s->player.buttons);
     if (s->dice.up == DICE_UP)
         return SCRIPT_FN_REPEAT;
+    s->glow.actors_on = s->glow.props_on = 1;
     L->looping = 0;
     return SCRIPT_FN_CONTINUE;
 }

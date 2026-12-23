@@ -421,3 +421,23 @@ the robots' lights. While the object's `state` variable is 0, a global
 counter of cycles (ICB `0x9354e4`, ED `0x608318`) picks the frame.
 Otherwise the first frame is drawn, in black if its colours are its own:
 a dead robot's lights are out.
+
+## What the player can use
+
+El Dorado shows it by its brightness: the player's target
+([player.md](player.md)) glows for as long as it is the target. It takes 24
+frames to grow brighter, go back, and in a prop's case darker and back.
+
+- **A prop** (ED `0x464e90`): each colour times (a table at `0x4aef30` plus
+  128, kept to a byte), over 128. So it goes from 1 to nearly 2, back to 1,
+  then down to 0.16. This is for its foreground picture, or, when it has
+  none, its points of the background (the section `Tack`,
+  [cam.md](../formats/cam.md)).
+- **A character** (ED `0x464db0`): the table at `0x4aef48`, 0 to 128, is
+  added to the ambient light on it.
+
+Characters do not glow during a conversation or the dice game.
+
+Code: `glow_step` and `stage_draw_props` in `src/game/stage.c`, and
+`src/gfx/props.c`. In Cold Blood has two options for the same (`0x922371`,
+`0x92237d`), which nothing turns on.

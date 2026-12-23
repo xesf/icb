@@ -923,7 +923,7 @@ static int cmd_scene(const char *path, unsigned cycles, const char *out)
     memset(px, 0, sizeof(px));
     if (s.cameras.set.loaded && s.cameras.set.picture != NULL) {
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
-        props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
+        stage_draw_props(&s, &s.cameras.set, px);
         sparkles_draw(&hud, &s, px);
         printf("%s: %d characters\n", s.cameras.set.path, stage_draw_actors(&s, px));
         stage_shake(&s, px);
@@ -1109,7 +1109,7 @@ static int cmd_play(const char *path, const char *keys, const char *out)
     if (out != NULL && s.cameras.set.loaded && s.cameras.set.picture != NULL) {
         memset(px, 0, sizeof(px));
         backdrop_decode(s.cameras.set.picture, s.cameras.set.picture_size, px);
-        props_draw(s.cameras.set.props, s.cameras.set.props_size, camera_prop_state, &s, px);
+        stage_draw_props(&s, &s.cameras.set, px);
         sparkles_draw(&hud, &s, px);
         stage_draw_actors(&s, px);
         hud_draw(&hud, &s, px);

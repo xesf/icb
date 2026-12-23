@@ -385,6 +385,14 @@ struct Session {
     Sight        sight;          /* a global in the original */
     Cameras      cameras;
     Stage        stage;        /* the characters to draw (stage.c) */
+    /* El Dorado shows what the player can use by its brightness (session
+     * +154872..+154880; on: 0x5f54a1, 0x5f54ad). In Cold Blood has the
+     * same, never on. */
+    struct {
+        uint8_t  actors_on, props_on;
+        int32_t  actor, prop;  /* -1 none */
+        uint32_t phase;        /* 0..23 */
+    } glow;
     Linked       sfx[2];         /* m_sfxlist (the mission's), s_sfxlist */
     uint8_t      first_cycle;    /* +135806: until the first cycle ends */
     RouteBuilder route_builder;  /* +12 */

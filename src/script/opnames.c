@@ -147,7 +147,7 @@ const char *const icb_opnames[419] = {
 
 const char *const ed_opnames[357] = {
     "fn_set_weapon", "fn_set_custom_button_operated_door", "fn_hold_auto_door",
-    "fn_is_door_open", "fn_create_mega", "fn_5",
+    "fn_is_door_open", "fn_create_mega", "fn_kill_me",
     "fn_prop_animate", "fn_set_voxel_image_path", "fn_init_from_nico_file",
     "fn_init_from_marker_file", "fn_context_chosen_logic", "fn_route_to_xz_and_stand",
     "fn_player", "fn_pause", "fn_face_coord",

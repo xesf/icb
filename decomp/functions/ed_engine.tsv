@@ -14,13 +14,13 @@ addr	size	kind	status	name	match	src	hint
 00405090	450	game	todo				
 00405260	456	game	reversed		00404e40	src/gfx/model.c:mul	
 00405430	5	thunk	todo				
-00405440	10	game	todo				
+00405440	10	game	todo		00406320		same code as ICB
 00405450	5	thunk	todo				
 00405460	10	game	todo				
 00405470	5	thunk	todo				
 00405480	10	game	todo				
 00405490	5	thunk	todo				
-004054a0	128	game	todo				
+004054a0	128	game	todo		00406380		same code as ICB
 00405520	5	thunk	todo				
 00405530	11	game	todo				
 00405540	330	game	reversed	ActorView_open	00406420	src/game/actor_view.c:actor_view_open	\C\%s\%s.OFT; our name
@@ -50,12 +50,12 @@ addr	size	kind	status	name	match	src	hint
 004075a0	678	game	reversed	_vox_image____init	~00408430	src/game/vox.c:vox_init	WARNING %s does not have a weapon type
 00407850	336	game	reversed	vox_init_anim	~004086b0	src/game/vox.c:vox_init_anim	%s%s.rab
 004079a0	619	game	reversed	_vox_image_Init_custom_animation	~00408800	src/game/vox.c:vox_init_custom	Init_custom_animation finds [%s] has upper case letters - implementor must edit the script
-00407c10	73	game	todo				
+00407c10	73	game	reversed	vox_keep_custom	00408a70	src/game/vox.c:vox_keep_custom	read against ICB: the same
 00407c60	114	game	todo				walk_left
 00407ce0	186	game	reversed	_game_session_Fetch_generic_anim_type	~00408b40	src/game/anim.c:anim_type	walk_left
 00407da0	145	game	reversed	_vox_image::Set_texture	00408c00	src/game/opcodes.c:fn_set_texture	%s.revtex
 00407e40	165	game	reversed		~00408ca0	src/game/opcodes.c:fn_set_mesh	_vox_image::___init mesh_name [%s] string too long; sets the mesh name
-00407ef0	185	game	todo	_vox_image_Set_palette	~00408d50		%s.revtex
+00407ef0	185	game	todo	_vox_image_Set_palette	00408d50		%s.revtex; same code as ICB
 00407fb0	72	game	reversed	_vox_image_Set_override_pose		src/game/opcodes.c:fn_set_held_object	%s\pose.rap
 00408000	17	game	reversed	vox_image_reset_override_pose		src/game/opcodes.c:fn_reset_held_object	
 00408020	118	game	reversed	_vox_image_Preload_file		src/game/opcodes.c:fn_preload_file	_vox_image::Preload_file [%s] string too long; waits for the resource manager; ours are in memory
@@ -110,7 +110,7 @@ addr	size	kind	status	name	match	src	hint
 0040d230	70	game	reversed	_game_session_fn_is_current_camera	0040e7b0	src/game/opcodes.c:fn_is_current_camera	
 0040d280	146	game	reversed	fn_is_current_location	~0040e800	src/game/opcodes.c:fn_is_current_location	no live player - must stop; op 316
 0040d320	47	game	reversed	_game_session_fn_release_manual_camera	0040e8a0	src/game/opcodes.c:fn_release_manual_camera	Releasing manual camera
-0040d350	274	game	todo				
+0040d350	274	game	named	megas_on_camera	0040e8d0		same code as ICB
 0040d470	24	game	reversed	op_fn_chi	~0040ea10	src/game/opcodes.c:fn_chi	optable[110]@4b3e88
 0040d490	24	game	reversed	op_fn_start_chi_following	~0040ea30	src/game/opcodes.c:fn_start_chi_following	optable[149]@4b3e88
 0040d4b0	24	game	reversed	op_fn_add_interaction_to_chi_history	~0040ea50	src/game/opcodes.c:fn_add_interaction_to_chi_history	optable[150]@4b3e88
@@ -140,18 +140,18 @@ addr	size	kind	status	name	match	src	hint
 0040e4a0	64	game	reversed	chi_random_crumb	00410290	src/game/chi.c:step_ed	
 0040e4e0	10	game	todo				
 0040e4f0	42	game	todo				
-0040e520	172	game	todo				
-0040e5d0	391	game	todo				opt_continue
-0040e760	41	game	todo				
-0040e790	48	game	todo				
-0040e7c0	25	game	todo				
+0040e520	172	game	skip				the discs (ClusterManager), as in ICB
+0040e5d0	391	game	skip		004103d0		opt_continue; same code as ICB
+0040e760	41	game	skip		00410560		same code as ICB
+0040e790	48	game	skip				the discs (ClusterManager), as in ICB
+0040e7c0	25	game	skip				the discs (ClusterManager), as in ICB
 0040e7e0	477	game	skip	ClusterManager_StartMissionInstall	~00410600		%sgmovies\loading.bik; as ICB
 0040e9c0	780	game	skip	ClusterManager_InstallMission	~004107f0		%sm\%s\%s; as ICB
-0040ecd0	241	game	todo				
+0040ecd0	241	game	skip				the discs (ClusterManager), as in ICB
 0040edd0	206	game	skip	ClusterManager_InterrogateDrives	~00410c00		ClusterManager::InterrogateDrives() GetLastError(): %s; as ICB
-0040eea0	12	game	todo				
+0040eea0	12	game	skip				the discs (ClusterManager), as in ICB
 0040eeb0	45	game	todo		~004498a0		demo
-0040eee0	372	game	todo	ClusterManager_CheckForCD			ClusterManager::CheckForCD(# %d) unknown CD number to find!
+0040eee0	372	game	skip	ClusterManager_CheckForCD			ClusterManager::CheckForCD(# %d) unknown CD number to find!; the discs (ClusterManager), as in ICB
 0040f060	35	game	skip		~00410ef0		minimum; as ICB
 0040f090	196	game	skip		~00410f20		%sm\%s\; as ICB
 0040f160	420	game	skip		~00410ff0		Couldn't delete directory: %s; as ICB
@@ -159,21 +159,21 @@ addr	size	kind	status	name	match	src	hint
 0040f600	1013	game	skip		~00411490		opt_missingdisc; as ICB
 0040fa00	531	game	skip		~00411890		%sm\%s\filelist.txt; as ICB
 0040fc20	112	game	skip		~00411ab0		Can't retrieve filelist entry without loading a filelist first!; as ICB
-0040fc90	80	game	todo				
-0040fce0	68	game	todo				
-0040fd30	152	game	todo				
-0040fdd0	58	game	todo				
+0040fc90	80	game	skip				the discs (ClusterManager), as in ICB
+0040fce0	68	game	skip				the discs (ClusterManager), as in ICB
+0040fd30	152	game	skip		00411bc0		same code as ICB
+0040fdd0	58	game	skip		00411c60		same code as ICB
 0040fe10	5	thunk	todo				
 0040fe20	716	game	skip		~00411cb0		Couldn't delete directory: %s; as ICB
 004100f0	938	game	skip		~00411ff0		%sm\FP3YNHA\; as ICB
 004104a0	37	game	todo				
 004104d0	84	game	skip		~004123a0		MissionIdToName() should never get here - smack AndyB; as ICB
 00410530	420	game	skip		~00412420		MakeDirectoryTree(): Failed to make directory: %s; as ICB
-004106e0	162	game	todo				
-00410790	113	game	todo				
-00410810	187	game	todo				
-004108d0	4	game	todo				
-004108e0	109	game	todo				
+004106e0	162	game	skip		004125d0		same code as ICB
+00410790	113	game	skip		00412680		same code as ICB
+00410810	187	game	skip		00412700		same code as ICB
+004108d0	4	game	todo		004127c0		same code as ICB
+004108e0	109	game	skip		00411f80		same code as ICB
 00410950	24	game	reversed	op_fn_set_custom_simple_animator	004127d0	src/game/opcodes.c:fn_set_custom_simple_animator	optable[133]@4b3e88
 00410970	24	game	reversed	op_fn_set_custom_auto_door	00412810	src/game/opcodes.c:fn_set_custom_auto_door	optable[137]@4b3e88
 00410990	24	game	reversed	op_fn_hold_auto_door	~00412830	src/game/opcodes.c:fn_hold_auto_door	optable[2]@4b3e88; op 2
@@ -188,15 +188,15 @@ addr	size	kind	status	name	match	src	hint
 00411720	81	game	reversed	fn_hold_auto_door	~004134d0	src/game/opcodes.c:fn_hold_auto_door	This file is not searchable by name and was created as such (name %s); op 2
 00411780	88	game	reversed	_game_session_fn_is_door_open	00413530	src/game/opcodes.c:fn_is_door_open	This file is not searchable by name and was created as such (name %s)
 004117e0	42	game	todo				
-00411810	132	game	todo				
-004118a0	355	game	todo				
-00411a10	315	game	todo				
+00411810	132	game	reversed	DataPacker_Open	0047faf0	src/game/save.c:put_micro	same code as ICB
+004118a0	355	game	reversed	DataPacker_Put	0047fb80	src/game/save.c:pack_put	same code as ICB
+00411a10	315	game	reversed	DataPacker_Get	0047fcf0	src/game/save.c:pack_get	same code as ICB
 00411b50	79	game	todo				
 00411ba0	62	game	todo				*destructing _debug_text*
-00411be0	23	game	todo				
+00411be0	23	game	todo		004135c0		same code as ICB
 00411c00	158	game	skip		~004135e0		too many debug lines wrapping to zero MAX:%d; as ICB
 00411ca0	1365	game	skip		~00413680		%d Lamps; as ICB
-00412200	58	game	todo				
+00412200	58	game	skip		00413e20		same code as ICB
 00412240	5	thunk	todo				
 00412250	878	game	reversed	dice_construct		src/game/hud.c:draw_die_icon	our name: the icons' names
 004125c0	186	game	reversed	dice_open		src/game/dice.c:dice_open	our name
@@ -210,14 +210,14 @@ addr	size	kind	status	name	match	src	hint
 00414f30	634	game	reversed	dice_load_icon		src/game/hud.c:draw_die_icon	inventory_icon\pc\; our name
 004151b0	758	game	reversed	dice_draw_icon		src/game/hud.c:draw_die_icon	our name
 004154b0	59	game	skip				frees the dice game's surfaces
-004154f0	134	game	todo				
-00415580	35	game	todo				
-004155b0	46	game	todo				
-004155e0	266	game	todo				
+004154f0	134	game	todo		00413c20		same code as ICB
+00415580	35	game	todo		00413cb0		same code as ICB
+004155b0	46	game	todo		00413ce0		same code as ICB
+004155e0	266	game	skip		00413d10		same code as ICB
 004156f0	58	game	todo				
 00415730	102	game	skip		~00413e60		Could not create IDirectInputDevice2 device; as ICB
-004157a0	45	game	todo				
-004157d0	76	game	todo				
+004157a0	45	game	skip		00413ed0		same code as ICB
+004157d0	76	game	skip		00413f00		same code as ICB
 00415820	158	game	skip		~00413f50		Failed to set game device cooperative level.\n; as ICB
 004158c0	214	game	skip		~00413ff0		Button %d; as ICB
 004159a0	583	game	skip		~004140d0		+ve Axis %d; as ICB
@@ -231,58 +231,58 @@ addr	size	kind	status	name	match	src	hint
 004176f0	37	game	reversed	joystick_button_name	00415e20	src/game/options.c:options_button_name	our name
 00417720	95	game	reversed	joystick_axis_name	00415e50	src/game/options.c:options_axis_name	our name
 00417780	365	game	reversed	joystick_held	00415eb0	src/main.c:read_pad	our name: a button; 0xfe across, 0xfd down, 20 near the middle is nothing
-004178f0	116	game	named	joystick_hit	~00416020		our name
+004178f0	116	game	named	joystick_hit	00416020		our name; same code as ICB
 00417970	71	game	reversed	default_keys	004160a0	src/game/options.c:options_default_keys	our name
 004179c0	207	game	reversed	default_joystick	00416100	src/game/options.c:options_default_pad	our name; four kinds, we have the first
 00417a90	53	game	reversed	no_joystick_buttons	00416230	src/game/options.c:options_defaults	our name
-00417ad0	36	game	named	key_held	~00416280		our name
+00417ad0	36	game	named	key_held	00416280		our name; same code as ICB
 00417b00	47	game	reversed	joystick_any_button	~004162b0	src/main.c:read_controls	our name
 00417b30	93	game	reversed	joystick_any_axis	~004162e0	src/main.c:read_controls	our name
 00417b90	33	game	reversed	key_any	~00416340	src/main.c:read_controls	our name
-00417bc0	29	game	todo				
-00417be0	53	game	named	key_hit	~00416390		our name
+00417bc0	29	game	todo		00416370		same code as ICB
+00417be0	53	game	named	key_hit	00416390		our name; same code as ICB
 00417c20	196	game	skip		~004163d0		read key fail; as ICB
-00417cf0	1802	game	todo				
-00418400	2085	game	todo				
-00418c30	2356	game	todo				
-00419570	2617	game	todo				
-00419fb0	3310	game	todo				
-0041aca0	132	game	todo				
-0041ad30	159	game	todo				
-0041add0	5390	game	todo				
+00417cf0	1802	game	reversed		004164a0	src/gfx/model.c:draw_list	as ICB
+00418400	2085	game	reversed		00416bf0	src/gfx/model.c:draw_list	as ICB
+00418c30	2356	game	reversed		00417400	src/gfx/model.c:draw_list	as ICB
+00419570	2617	game	reversed		00417d10	src/gfx/model.c:draw_list	as ICB
+00419fb0	3310	game	reversed		00418730	src/gfx/model.c:draw_list	as ICB
+0041aca0	132	game	todo		00419430		same code as ICB
+0041ad30	159	game	todo		004194c0		same code as ICB
+0041add0	5390	game	reversed		004195f0	src/gfx/model.c:draw_list	as ICB
 0041c2e0	536	game	reversed		0041ac60	src/gfx/model.c:light	
 0041c500	336	game	todo				
 0041c650	442	game	reversed		0041aaa0	src/gfx/model.c:light	
-0041c810	4618	game	todo				
-0041da20	6377	game	todo				
+0041c810	4618	game	reversed		0041aea0	src/gfx/model.c:draw_list	as ICB
+0041da20	6377	game	reversed		0041c090	src/gfx/model.c:draw_list	as ICB
 0041f310	77	game	todo				
 0041f360	146	game	todo				
-0041f400	1763	game	todo				
-0041faf0	2008	game	todo				
-004202d0	2301	game	todo				
-00420bd0	2574	game	todo				
-004215e0	3359	game	todo				
-00422300	5563	game	todo				
-004238c0	4711	game	todo				
-00424b30	6946	game	todo				
+0041f400	1763	game	skip				polygons of a type no mesh has
+0041faf0	2008	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4c on both sides, with the viewer's switches
+004202d0	2301	game	skip				polygons of a type no mesh has
+00420bd0	2574	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x4d on both sides, with the viewer's switches
+004215e0	3359	game	skip				polygons of a type no mesh has
+00422300	5563	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0c on both sides, with the viewer's switches
+004238c0	4711	game	skip				polygons of a type no mesh has
+00424b30	6946	game	reversed			src/gfx/model.c:draw_list	polygons of type 0x0d on both sides, with the viewer's switches
 00426660	1766	game	todo				
-00426d50	512	game	todo				
+00426d50	512	game	skip				polygons of a type no mesh has
 00426f50	580	game	reversed		0041e1e0	src/gfx/model.c:draw_list	
-004271a0	628	game	todo				
+004271a0	628	game	skip				polygons of a type no mesh has
 00427420	689	game	reversed		0041e690	src/gfx/model.c:draw_list	
-004276e0	1075	game	todo				
+004276e0	1075	game	skip				polygons of a type no mesh has
 00427b20	781	game	reversed		0041ed30	src/gfx/model.c:draw_list	
-00427e30	1306	game	todo				
+00427e30	1306	game	skip				polygons of a type no mesh has
 00428350	839	game	reversed		0041f560	src/gfx/model.c:draw_list	
 004286a0	4396	game	todo				
 004297d0	62	game	todo				
-00429810	601	game	todo				
+00429810	601	game	skip				polygons of a type no mesh has
 00429a70	694	game	reversed			src/gfx/model.c:draw_list	type 0x1004c: both sides
-00429d30	771	game	todo				
+00429d30	771	game	skip				polygons of a type no mesh has
 0042a040	871	game	reversed			src/gfx/model.c:draw_list	type 0x1004d
-0042a3b0	1327	game	todo				
+0042a3b0	1327	game	skip				polygons of a type no mesh has
 0042a8e0	1413	game	reversed			src/gfx/model.c:draw_list	type 0x1000c
-0042ae70	1645	game	todo				
+0042ae70	1645	game	skip				polygons of a type no mesh has
 0042b4e0	1538	game	reversed			src/gfx/model.c:draw_list	type 0x1000d
 0042baf0	568	game	todo				
 0042bd30	92	game	reversed	_event_list_IsEventInList	00420cd0	src/game/events.c:list_find	
@@ -309,8 +309,8 @@ addr	size	kind	status	name	match	src	hint
 0042c7d0	85	game	reversed	_event_manager_PostNamedEvent	00421770	src/game/events.c:events_post	
 0042c830	102	game	reversed	_event_manager_CycleEventManager	004217d0	src/game/events.c:events_cycle	
 0042c8a0	185	game	reversed	_event_manager_PostRepeatingEvent	00421840	src/game/events.c:events_post_repeating	Run out of event timer slots in _event_manager::PostRepeatingEvent()
-0042c960	115	game	todo				
-0042c9e0	303	game	todo		~00421980		Error restoring event timers from save file
+0042c960	115	game	reversed	_event_manager_Save	00421900	src/game/save.c:save_write	same code as ICB
+0042c9e0	303	game	reversed	_event_manager_Restore	00421980	src/game/save.c:apply	Error restoring event timers from save file; same code as ICB
 0042cb10	24	game	reversed	op_fn_set_as_player		src/game/opcodes.c:fn_set_as_player	optable[313]@4b3e88
 0042cb30	324	game	reversed	_game_session_fn_set_as_player		src/game/opcodes.c:fn_set_as_player	This file is not searchable by name and was created as such (name %s)
 0042cc80	709	game	reversed	_floor_world_Initialise	00421ac0	src/game/world.c:floors_init	pxwgfloors
@@ -362,12 +362,12 @@ addr	size	kind	status	name	match	src	hint
 0042e030	308	game	reversed	fn_face_object_speed	00422d50	src/game/animate.c:animate_face_object_speed	This file is not searchable by name and was created as such (name %s)
 0042e170	181	game	reversed	fn_face_coord_speed	~00422e90	src/game/opcodes.c:fn_face_coord_speed	op 229
 0042e230	263	game	reversed	fn_snap_face_object	~004231e0	src/game/opcodes.c:fn_snap_face_object	fn_snap_face_object [%s]; op 77
-0042e340	270	game	todo		~004232f0		 finished
+0042e340	270	game	reversed	animate_face_id	004232f0	src/game/animate.c:animate_face_id	 finished; read against ICB: the same
 0042e450	734	game	reversed	fn_reverse_generic_anim	~00423400	src/game/opcodes.c:fn_reverse_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]; op 141
 0042e730	970	game	reversed	fn_play_generic_anim	00423670	src/game/animate.c:animate_play_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]; waits rand()%8 cycles (mega +1336) when the file is not cached
 0042eb00	1083	game	reversed	fn_easy_play_generic_anim	~004239c0	src/game/animate.c:animate_easy_play_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]
 0042ef40	1048	game	reversed	fn_easy_play_generic_anim_with_pan	~00423d80	src/game/opcodes.c:fn_easy_play_generic_anim_with_pan	engine finds anim [%s] '%s' %X missing for object [%s]; op 167
-0042f360	631	game	todo	fn_easy_play_custom_anim_with_pan	~00424130		fn_easy_play_custom_anim_with_pan %s %s
+0042f360	631	game	reversed	fn_easy_play_custom_anim_with_pan	00424130	src/game/animate.c:animate_easy_play_custom_anim_with_pan	fn_easy_play_custom_anim_with_pan %s %s; read against ICB: the same
 0042f5e0	769	game	reversed	fn_set_last_frame_generic_anim	~00424350	src/game/opcodes.c:fn_set_last_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]; op 58
 0042f8f0	2031	game	reversed	fn_use_prop_custom		src/game/opcodes.c:fn_use_prop_custom	calc *custom* target anim [%s]; op 337
 004300e0	551	game	reversed	fn_set_first_frame_generic_anim	~004245e0	src/game/opcodes.c:fn_set_first_frame_generic_anim	engine finds anim [%s] '%s' %X missing for object [%s]; op 166
@@ -534,7 +534,7 @@ addr	size	kind	status	name	match	src	hint
 004345b0	158	game	reversed	fn_register_for_auto_interaction	00428ce0	src/game/opcodes.c:fn_register_for_auto_interaction	fn_register_for_auto_interaction finds double registration of %s
 00434650	24	game	reversed	op_fn_play_movie	00428d80	src/game/opcodes.c:fn_play_movie	optable[217]@4b3e88; our name
 00434670	102	game	reversed	fn_play_movie	00428da0	src/game/opcodes.c:fn_play_movie	op 217, our name
-004346e0	716	game	named	register_movie	00428e10	src/game/opcodes.c:fn_play_movie	Movie stream name must not exceed 8 characters in length!!!; our name
+004346e0	716	game	reversed	register_movie	00428e10	src/main.c:show_movie	Movie stream name must not exceed 8 characters in length!!!; our name; read against ICB: the same
 004349b0	24	game	reversed	op_fn_do_nothing	~0042b540	src/game/opcodes.c:fn_do_nothing	optable[209]@4b3e88; ops 209, 255, 326
 004349d0	24	game	reversed	op_fn_object_sfx	0042a480	src/game/opcodes.c:fn_object_sfx	optable[164]@4b3e88
 004349f0	24	game	reversed	op_fn_stop_object_sfx	0042a4a0	src/game/opcodes.c:fn_stop_object_sfx	optable[165]@4b3e88
@@ -563,7 +563,7 @@ addr	size	kind	status	name	match	src	hint
 004351a0	113	game	reversed	fn_play_sting		src/game/opcodes.c:fn_play_sting	fn_play_sting(%s): Invalid sting name!
 00435220	113	game	reversed	fn_preload_sting		src/game/opcodes.c:fn_preload_sting	fn_preload_sting(%s): Invalid sting name!
 004352a0	23	game	reversed	fn_stop_sting		src/game/opcodes.c:fn_speak_stop_music	our name
-004352c0	14	game	todo		~0042af40		Font_test not yet supported on the PC
+004352c0	14	game	todo		0042af40		Font_test not yet supported on the PC; same code as ICB
 004352d0	24	game	reversed	op_fn_set_footstep_sfx	0042af50	src/game/opcodes.c:fn_set_footstep_sfx	optable[276]@4b3e88
 004352f0	24	game	reversed	op_fn_set_floor_footstep_sfx	0042af70	src/game/opcodes.c:fn_set_floor_footstep_sfx	optable[277]@4b3e88
 00435310	24	game	reversed	op_fn_set_footstep_weight	0042af90	src/game/opcodes.c:fn_set_footstep_weight	optable[278]@4b3e88
@@ -709,12 +709,12 @@ addr	size	kind	status	name	match	src	hint
 004381b0	310	game	reversed	_game_session_fn_are_we_on_screen	0042dfb0	src/game/opcodes.c:fn_are_we_on_screen	fn_are_we_on_screen() - object id = %d
 004382f0	296	game	reversed	fn_get_objects_lvar_value	0042e0f0	src/game/opcodes.c:fn_get_objects_lvar_value	fn_get_objects_lvar_value - [%s] [%s]
 00438420	360	game	reversed	fn_set_objects_lvar_value	0042e210	src/game/opcodes.c:fn_set_objects_lvar_value	[%s] calls fn_set_objects_lvar_value - [%s] [%s, %d]
-00438590	245	game	named	fn_set_ids_lvar_value	~0042e370		fn_set_ids_lvar_value - [%s] [%s]; op 173
+00438590	245	game	named	fn_set_ids_lvar_value	0042e370		fn_set_ids_lvar_value - [%s] [%s]; op 173; same code as ICB
 00438690	30	game	reversed	fn_is_crouching	0042e6e0	src/game/opcodes.c:fn_is_crouching	
 004386b0	155	game	reversed	_game_session_fn_get_persons_weapon	004415a0	src/game/opcodes.c:fn_get_persons_weapon	This file is not searchable by name and was created as such (name %s)
 00438750	303	game	reversed	_game_session_fn_set_weapon	0042e610	src/game/opcodes.c:fn_set_weapon	fn-set-weapon [%s]
 00438880	32	game	reversed	fn_set_texture	0042e8f0	src/game/opcodes.c:fn_set_texture	
-004388a0	32	game	named	fn_set_palette			op 241
+004388a0	32	game	named	fn_set_palette	0042e910		op 241; same code as ICB
 004388c0	32	game	reversed	fn_set_mesh	~0042e930	src/game/opcodes.c:fn_set_mesh	op 298, our name
 004388e0	32	game	reversed	fn_set_held_object		src/game/opcodes.c:fn_set_held_object	op 330
 00438900	25	game	reversed	fn_reset_held_object		src/game/opcodes.c:fn_reset_held_object	op 331
@@ -758,10 +758,10 @@ addr	size	kind	status	name	match	src	hint
 0043a070	90	game	reversed	_game_session_Set_state_of_stair_or_ladder	00431690	src/game/stairs.c:stairs_set_state	Index %d out or range 0-%d in _game_session::Set_state_of_stair_or_ladder(); skips partner 0xff
 0043a0d0	1692	game	reversed	fn_register_stairway	004316f0	src/game/stairs.c:stairs_register	This file is not searchable by name and was created as such (name %s); partner starts at 0xff
 0043a770	26	game	reversed	fn_snap_to_height	00431eb0	src/game/opcodes.c:fn_snap_to_height	
-0043a790	62	game	todo	fn_set_anim_speed	~00431f10		fn_set_anim_speed says people only!
+0043a790	62	game	reversed	fn_set_anim_speed	00431f10	src/game/opcodes.c:fn_set_anim_speed	fn_set_anim_speed says people only!; same code as ICB
 0043a7d0	56	game	reversed	fn_push_coords	~00431f50	src/game/opcodes.c:fn_push_coords	mega +1272
 0043a810	21	game	reversed	fn_drop_pushed_coords	~00431f90	src/game/opcodes.c:fn_drop_pushed_coords	
-0043a830	81	game	named	fn_ask_about_direct_x	~00431fb0		would you like to...; op 242
+0043a830	81	game	named	fn_ask_about_direct_x	00431fb0		would you like to...; op 242; same code as ICB
 0043a890	75	game	reversed	fn_shadows_on	~00432010	src/game/opcodes.c:fn_shadows_on	fn_shadows_on says people only!
 0043a8e0	75	game	reversed	fn_shadows_off	00432050	src/game/opcodes.c:fn_shadows_off	fn_shadows_off says people only!
 0043a930	80	game	reversed	fn_set_shadows		src/game/opcodes.c:fn_set_shadows	fn_shadows_off says people only!; our name
@@ -798,26 +798,26 @@ addr	size	kind	status	name	match	src	hint
 0043bad0	66	game	reversed	game_script_next_line	00432e20	src/game/mission.c:next_line	our name
 0043bb20	211	game	reversed	_linked_data_file_tracer_SetUpParameters	00432e70	src/game/sight.c:los_map_load	
 0043bc00	397	game	reversed	_tracer_Locate_cube	00432f50	src/game/sight.c:los_locate	
-0043bd90	760	game	todo				Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation
+0043bd90	760	game	reversed	_game_session_Find_interact_marker_in_anim	004330e0	src/game/raj.c:raj_interact_offset	Find_interact_marker_in_anim finds [%s] doesnt have a [%s] animation; read against ICB: the same
 0043c090	286	game	reversed		00433380	src/game/animate.c:interact_place	no int marker found in %s
 0043c1b0	224	game	reversed		004334a0	src/game/player_moves.c:pm_snap_to_ladder	Snap:: lad %d %d ang %d
-0043c290	1211	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+0043c290	1211	game	reversed	motion_easy_frame_pan	00433580	src/game/motion.c:motion_easy_frame_pan	engine finds anim [%s] '%s' %X missing for object [%s]; read against ICB: the same
 0043c750	884	game	reversed	motion_easy_frame	~004339c0	src/game/motion.c:motion_easy_frame	engine finds anim [%s] '%s' %X missing for object [%s]
 0043cad0	235	game	reversed	motion_frame_retry	00433ce0	src/game/motion.c:motion_frame_retry	engine finds anim [%s] '%s' %X missing for object [%s]
 0043cbc0	884	game	reversed	_game_session_Core_advance	~00433dd0	src/game/motion.c:motion_frame	Core_advance finds [%s] has illegal frame in anim [%s] %d %d
-0043cf40	102	game	todo				
-0043cfb0	197	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
-0043d080	1012	game	todo				engine finds anim [%s] '%s' %X missing for object [%s]
+0043cf40	102	game	reversed	motion_wrap_frame	004340f0	src/game/motion.c:motion_wrap_frame	same code as ICB
+0043cfb0	197	game	reversed	motion_reverse_retry	00434160	src/game/motion.c:motion_reverse_retry	engine finds anim [%s] '%s' %X missing for object [%s]; same code as ICB
+0043d080	1012	game	reversed	_game_session_Core_reverse	00434230	src/game/motion.c:motion_reverse	engine finds anim [%s] '%s' %X missing for object [%s]; read against ICB: the same
 0043d480	1104	game	reversed	_game_session_Animate_turn_to_pan	~004345d0	src/game/motion.c:motion_turn	engine finds anim [%s] '%s' %X missing for object [%s]
 0043d8d0	295	game	reversed	motion_face	00434990	src/game/motion.c:motion_face	
 0043da00	153	game	reversed	step_into	00434ac0	src/game/route.c:step_into	
 0043daa0	796	game	reversed	switch_anim	00434b60	src/game/route.c:switch_anim	engine finds anim [%s] '%s' %X missing for object [%s]
-0043ddc0	190	game	todo				
+0043ddc0	190	game	reversed	motion_frame_or_next	00434e20	src/game/motion.c:motion_frame_or_next	read against ICB: the same
 0043de80	190	game	reversed	frame_in_place	00434f80	src/game/route.c:frame_in_place	
-0043df40	19	game	todo				
+0043df40	19	game	reversed	_game_session_Set_motion	00435040	src/game/player.c:stood	same code as ICB
 0043df60	13	game	reversed	mega_motion		src/game/route.c:step	mega +832, 1 = running
-0043df70	19	game	todo				
-0043df90	76	game	todo				
+0043df70	19	game	reversed	_game_session_Set_weapon	00435070	src/game/player.c:stood	same code as ICB
+0043df90	76	game	reversed	mega_remake_anims	00435090	src/game/chi.c:set_weapon	read against ICB: the same
 0043dfe0	58	game	todo				
 0043e020	58	game	todo				
 0043e060	58	game	todo				
@@ -826,17 +826,17 @@ addr	size	kind	status	name	match	src	hint
 0043e800	26	game	todo		~004389a0		Destroyed line-of-sight object
 0043e820	225	game	todo				
 0043e910	5	thunk	todo				
-0043e920	19	game	todo				
+0043e920	19	game	todo		00438f60		same code as ICB
 0043e940	5	thunk	todo				
 0043e950	120	game	todo				
 0043e9d0	683	game	reversed	Init_globals	00439010	src/script/globals.c:globals_load	found globals file - %s
-0043ec80	46	game	todo				
-0043ecb0	113	game	todo				
-0043ed30	116	game	todo				
-0043edb0	161	game	todo				
-0043ee60	926	game	todo				
+0043ec80	46	game	todo		004392c0		same code as ICB
+0043ecb0	113	game	reversed	draw_line_across	004392f0	src/game/hud.c:line	same code as ICB
+0043ed30	116	game	reversed	draw_line_down	00439370	src/game/hud.c:line	same code as ICB
+0043edb0	161	game	todo		004393f0		same code as ICB
+0043ee60	926	game	todo		004394a0		same code as ICB
 0043f200	3176	game	reversed	draw_added_line	00439840	src/game/weather.c:add_line	our name
-0043fe70	68	game	todo				
+0043fe70	68	game	todo		0043aaa0		same code as ICB
 0043fec0	111	game	reversed	bitmap_draw	0043aaf0	src/gfx/bitmap.c:bitmap_draw	our name
 0043ff30	932	game	reversed	bitmap_draw_frame	0043ab60	src/gfx/bitmap.c:bitmap_draw	our name
 004402e0	70	game	reversed	_icon_list_constructor	0043b3d0	src/game/icons.c:list_init	
@@ -847,7 +847,7 @@ addr	size	kind	status	name	match	src	hint
 00440750	33	game	todo				
 00440780	151	game	reversed	icon_menu_open	0043b890	src/game/iconmenu.c:icon_menu_open	our name
 00440820	265	game	reversed	_icon_list_manager_AddIconToList	0043ba30	src/game/icons.c:icons_add	Run out of list slots adding an icon to list %s
-00440930	210	game	todo		~0043bb40		List %s not found in _icon_list_manager::GetList()
+00440930	210	game	todo		0043bb40		List %s not found in _icon_list_manager::GetList(); same code as ICB
 00440a10	72	game	reversed	_icon_list_manager_Carrying	0043bc20	src/game/icons.c:icons_carrying	_icon_list_manager::Carrying(): list %s not found.
 00440a60	72	game	reversed	_icon_list_manager_CarryingHowMany	0043bc70	src/game/icons.c:icons_how_many	_icon_list_manager::CarryingHowMany(): list %s not found.
 00440ab0	35	game	reversed	icon_menu_chose	0043bcc0	src/game/iconmenu.c:icon_menu_chose	our name
@@ -866,68 +866,68 @@ addr	size	kind	status	name	match	src	hint
 00441290	822	game	reversed	_icon_menu_Activate	0043c5b0	src/game/iconmenu.c:icon_menu_open	Entered _icon_menu::Activate()
 004415d0	770	game	skip	icon_menu_restore_surfaces	0043c900		inventory_icon\pc\; our name
 004418e0	1150	game	reversed	_icon_menu_DrawIconMenu	0043cc00	src/game/hud.c:draw_menu	Entered _icon_menu::DrawIconMenu()
-00441d60	172	game	todo	_icon_menu_CloseDownIconMenuDisplay	~0043d0b0		Entered _icon_menu::CloseDownIconMenuDisplay()
+00441d60	172	game	skip	_icon_menu_CloseDownIconMenuDisplay	0043d0b0		Entered _icon_menu::CloseDownIconMenuDisplay(); same code as ICB
 00441e10	306	game	reversed	icon_menu_transparent_colour	0043d160	src/game/hud.c:draw_menu	\A\2DART; our name
 00441f50	787	game	todo		~0043d720		left_arrow
-00442270	18	game	todo				
-00442290	30	game	todo				fntable[0]@49a728
-004422b0	160	game	todo				
-00442350	372	game	todo				
+00442270	18	game	todo		0043da40		same code as ICB
+00442290	30	game	todo		0043da60		fntable[0]@49a728; same code as ICB
+004422b0	160	game	todo		0043da80		same code as ICB
+00442350	372	game	todo		0043db20		same code as ICB
 004424d0	77	game	todo				fntable[3]@49a728
 00442520	468	game	reversed	backdrop_segment	~0043dd00	src/gfx/backdrop.c:backdrop_decode	Read %d(%d,%d)\n
 00442700	17	game	todo				
-00442720	117	game	todo				
-004427a0	129	game	todo				
-00442830	301	game	todo				
-00442960	264	game	todo				
-00442a70	49	game	todo				
-00442ab0	67	game	todo				
-00442b00	32	game	todo				
-00442b20	145	game	todo				
-00442bc0	135	game	todo				fntable[2]@49a728
-00442c50	48	game	todo				
-00442c80	51	game	todo				
+00442720	117	game	reversed	backdrop_read_dht	0043dee0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+004427a0	129	game	reversed	backdrop_read_dqt	0043df60	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442830	301	game	reversed	backdrop_read_sof	0043dff0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442960	264	game	reversed	backdrop_read_sos	0043e120	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442a70	49	game	reversed	backdrop_mcu_count	0043e230	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442ab0	67	game	reversed	backdrop_scan	0043e270	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442b00	32	game	reversed	backdrop_reset_dc	0043e2c0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442b20	145	game	reversed	backdrop_decode	0043e2e0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442bc0	135	game	reversed	backdrop_output	0043e380	src/gfx/backdrop.c:backdrop_decode	fntable[2]@49a728; same code as ICB
+00442c50	48	game	reversed	backdrop_free	0043e410	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00442c80	51	game	reversed	bit	0043e440	src/gfx/backdrop.c:bit	same code as ICB
 00442cc0	5	thunk	todo				
-00442cd0	40	game	todo				
-00442d00	9	game	todo				
-00442d10	129	game	todo				
+00442cd0	40	game	reversed	get_bits	0043e490	src/gfx/backdrop.c:get_bits	same code as ICB
+00442d00	9	game	todo		0043e4c0		same code as ICB
+00442d10	129	game	reversed	backdrop_huffman_read	0043e4d0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 00442da0	256	game	reversed	huffman_build	~0043e560	src/gfx/backdrop.c:huffman_build	
 00442ea0	125	game	reversed	huffman_decode	~0043e660	src/gfx/backdrop.c:huffman_decode	
-00442f20	18	game	todo				
-00442f40	60	game	todo				
+00442f20	18	game	todo		0043e6e0		same code as ICB
+00442f40	60	game	reversed	backdrop_quant_read	0043e700	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 00442f80	165	game	reversed	backdrop_quant_scale	~0043e740	src/gfx/backdrop.c:backdrop_decode	
 00443030	5	thunk	todo				
-00443040	18	game	todo				
+00443040	18	game	reversed	init_pi	0043e800	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 00443060	5	thunk	todo				
-00443070	31	game	todo				
+00443070	31	game	reversed	idct_init_c4	0043e830	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 00443090	5	thunk	todo				
-004430a0	31	game	todo				
+004430a0	31	game	reversed	idct_init_c2	0043e860	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 004430c0	5	thunk	todo				
-004430d0	31	game	todo				
+004430d0	31	game	reversed	idct_init_c6	0043e890	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 004430f0	5	thunk	todo				
-00443100	21	game	todo				
+00443100	21	game	todo		0043e8c0		same code as ICB
 00443120	5	thunk	todo				
-00443130	27	game	todo				
+00443130	27	game	todo		0043e8f0		same code as ICB
 00443150	5	thunk	todo				
-00443160	27	game	todo				
+00443160	27	game	todo		0043e920		same code as ICB
 00443180	1108	game	reversed	idct	~0043e940	src/gfx/backdrop.c:idct	
-004435e0	40	game	todo				
-00443610	10	game	todo				
-00443620	214	game	todo				
-00443700	9	game	todo				
+004435e0	40	game	todo		0043eda0		same code as ICB
+00443610	10	game	todo		0043edd0		same code as ICB
+00443620	214	game	reversed	backdrop_component_blocks	0043ede0	src/gfx/backdrop.c:backdrop_decode	same code as ICB
+00443700	9	game	todo		0043eec0		same code as ICB
 00443710	7	game	todo				
 00443720	74	game	todo				fntable[4]@49a728
-00443770	44	game	todo				
-004437a0	17	game	todo				
+00443770	44	game	todo		0043ef30		same code as ICB
+004437a0	17	game	todo		0043ef60		same code as ICB
 004437c0	257	game	reversed	decode_block	~0043ef80	src/gfx/backdrop.c:decode_block	
-004438d0	856	game	todo				
+004438d0	856	game	reversed	backdrop_component_raster	0043f090	src/gfx/backdrop.c:backdrop_decode	same code as ICB
 00443c30	551	game	reversed	backdrop_ycbcr_to_surface	~0043f3f0	src/gfx/backdrop.c:backdrop_decode	
-00443e60	68	game	todo				
-00443eb0	13	game	todo				
-00443ec0	14	game	todo				
-00443ed0	85	game	todo				
-00443f30	2136	game	todo				
-00444790	332	game	todo				
+00443e60	68	game	reversed	text_push	0043f620	src/platforms/macos.m	same code as ICB
+00443eb0	13	game	reversed	text_clear	0043f670	src/main.c:read_controls	same code as ICB
+00443ec0	14	game	reversed	text_waits	0043f680	src/platforms/macos.m:platform_text	same code as ICB
+00443ed0	85	game	reversed	text_take	0043f690	src/platforms/macos.m:platform_text	same code as ICB
+00443f30	2136	game	reversed		0043f6f0	src/gfx/lights.c:lights_pick	same code as ICB
+00444790	332	game	reversed	lights_copy	0043ff50	src/gfx/lights.c:lights_pick	same code as ICB
 004448e0	428	game	reversed	_line_of_sight_Initialise	004400a0	src/game/sight.c:sight_init	pxwglineofsight
 00444a90	123	game	reversed	_line_of_sight_Cycle	00440250	src/game/sight.c:sight_cycle	Exception in line_of_sight::WhatSeesWhat()
 00444b10	100	game	reversed	_line_of_sight_Subscribe	004402d0	src/game/sight.c:sight_watch	
@@ -952,48 +952,48 @@ addr	size	kind	status	name	match	src	hint
 004459a0	24	game	reversed	op_fn_set_dynamic_light	~004411c0	src/game/opcodes.c:fn_set_dynamic_light	optable[261]@4b3e88; op 261
 004459c0	24	game	reversed	op_fn_set_mega_dynamic_light	~004411e0	src/game/opcodes.c:fn_set_mega_dynamic_light	optable[262]@4b3e88; op 262
 004459e0	24	game	reversed	op_fn_is_player_still		src/game/opcodes.c:fn_is_player_still	optable[328]@4b3e88; op 328
-00445a00	211	game	todo				
-00445ae0	290	game	todo				
+00445a00	211	game	reversed		00441360	src/game/session.c:session_open	
+00445ae0	290	game	reversed		00441420	src/game/opcodes.c	the start values of a character
 00445c10	73	game	reversed	fn_set_to_exclusive_coords	~00441550	src/game/opcodes.c:fn_set_to_exclusive_coords	terminal misuse of fn_set_to_exclusive_coords; op 176
 00445c60	56	game	reversed	fn_is_player_still		src/game/opcodes.c:fn_is_player_still	op 328
 00445ca0	28	game	reversed	fn_is_player_running	~00441640	src/game/opcodes.c:fn_is_player_running	op 224
 00445cc0	29	game	reversed	fn_is_player_walking	~00441660	src/game/opcodes.c:fn_is_player_walking	op 225
-00445ce0	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
-00445d10	46	game	todo				%d not a mega but called Fetch_megas_weapon_type
-00445d40	46	game	todo		~00441710		%d not a mega but called Fetch_cur_megas_custom_type
-00445d70	7	game	todo				
-00445d80	48	game	todo		~00441750		%d not a mega but called Reset_cur_megas_custom_type
+00445ce0	46	game	todo		004416b0		%d not a mega but called Fetch_megas_weapon_type; same code as ICB
+00445d10	46	game	todo		004416e0		%d not a mega but called Fetch_megas_weapon_type; same code as ICB
+00445d40	46	game	todo		00441710		%d not a mega but called Fetch_cur_megas_custom_type; same code as ICB
+00445d70	7	game	todo		00441740		same code as ICB
+00445d80	48	game	reversed	mega_stop_custom	00441750	src/game/opcodes.c:ask_custom	%d not a mega but called Reset_cur_megas_custom_type; same code as ICB
 00445db0	13	game	reversed	_mega_Is_crouched	00441790	src/game/sight.c:crouched	
 00445dc0	13	game	reversed	_mega_Is_crouching	00441790	src/game/player.c:crouching	table 0x4a22f8 by weapon: 0 1 (El Dorado has no armed test)
-00445dd0	7	game	todo				
+00445dd0	7	game	todo		004417a0		same code as ICB
 00445de0	177	game	reversed	_game_session_Context_check	004417b0	src/game/session.c:session_context_chosen_logic	context check
 00445ea0	24	game	named	op_fn_context_chosen_logic	00441870		
 00445ec0	65	game	reversed	_game_session_fn_context_chosen_logic	00441890	src/game/session.c:session_context_chosen_logic	fn_context_chosen_logic
-00445f10	96	game	todo		~004418e0		**OBJECT '%s' [id=%d] has been shut down**
+00445f10	96	game	todo		004418e0		**OBJECT '%s' [id=%d] has been shut down**; same code as ICB
 00445f70	15	game	reversed	_game_session_fn_kill_me	00441940	src/game/opcodes.c:fn_kill_me	fn_kill_me
 00445f80	171	game	reversed	fn_kill_object	~00441950	src/game/opcodes.c:fn_kill_object	This file is not searchable by name and was created as such (name %s); op 89
 00446030	103	game	named	_game_session_Shut_down_object	00441a00	src/game/session.c:session_shut_down_object	**OBJECT '%s' [id=%d] has been shut down** %s
-004460a0	24	game	todo				optable[5]@4b3e88
-004460c0	10	game	todo				
+004460a0	24	game	reversed	op_fn_kill_me	00441a70	src/game/opcodes.c:fn_kill_me	optable[5]@4b3e88; same code as ICB
+004460c0	10	game	todo		00441a90		same code as ICB
 004460d0	24	game	reversed	op_fn_pause	00441aa0	src/game/opcodes.c:fn_pause	optable[13]@4b3e88
 004460f0	75	game	reversed	_game_session_fn_pause	00441ac0	src/game/opcodes.c:fn_pause	
 00446140	60	game	reversed	fn_missing_routine	~00441b10	src/game/opcodes.c:fn_missing_routine	optable[352]@4b3e88 fn_missing_routine shutting down [%s]; op 352
-00446180	37	game	named	fn_pass_flag_to_engine	~00441b50		never use fn_pass_flag_to_engine; op 60
+00446180	37	game	named	fn_pass_flag_to_engine	00441b50		never use fn_pass_flag_to_engine; op 60; same code as ICB
 004461b0	104	game	reversed	fn_object_rerun_logic_context	00441b80	src/game/opcodes.c:fn_object_rerun_logic_context	This file is not searchable by name and was created as such (name %s)
 00446220	38	game	reversed	fn_restart_object	~00441bf0	src/game/opcodes.c:fn_restart_object	fn_restart_object; op 82
 00446250	238	game	reversed	fn_new_script	00441c20	src/game/opcodes.c:fn_new_script	fn_new_script - cant find script [%s] in object [%s]
 00446340	253	game	reversed	fn_gosub	00441d00	src/game/opcodes.c:fn_gosub	object [%s] has performed an illegal gosub
-00446440	96	game	todo				
+00446440	96	game	named		00441f40		same code as ICB
 004464a0	54	game	reversed	fn_set_dynamic_light	~00441fa0	src/game/opcodes.c:fn_set_dynamic_light	op 261
 004464e0	117	game	reversed	fn_set_mega_dynamic_light	~00441fe0	src/game/opcodes.c:fn_set_mega_dynamic_light	This file is not searchable by name and was created as such (name %s); op 262
 00446560	311	game	reversed		~00442060	src/game/opcodes.c:mega_lamp	Dynamic light rgb %d,%d,%d out of range (0-255)
-004466a0	225	game	todo				
+004466a0	225	game	reversed		004421a0	src/game/stage.c:add_mega_lamp	same code as ICB
 00446790	291	game	reversed		00442280	src/game/look.c:look_cycle	no live player - must stop; part: turns
 004468c0	68	game	todo				
-00446910	284	game	todo				
-00446a30	372	game	todo		~00442570		%smovies\%s.bik
+00446910	284	game	todo		00442740		same code as ICB
+00446a30	372	game	reversed	start_credits	00442570	src/main.c:show_movie	%smovies\%s.bik; the same but for the items
 00446bb0	284	game	todo				
-00446cd0	17	game	todo				\A\2DART
+00446cd0	17	game	reversed	game_completed	004428a0	src/game/options.c:options_complete	\A\2DART; same code as ICB
 00446cf0	54	game	skip				map constructor
 00446d30	12	game	reversed	_map_Close		src/game/player_ed.c:map	our name
 00446d40	112	game	reversed	_map_Cycle		src/game/player_ed.c:map	Invalid Map state; our name
@@ -1006,7 +1006,7 @@ addr	size	kind	status	name	match	src	hint
 004472e0	1048	game	reversed	_map_Load_picture		src/game/hud.c:draw_map	remora\pc\; our name
 00447700	35	game	reversed	_map_Draw		src/game/hud.c:draw_map	our name
 00447730	45	game	skip				Closing down Map ...; frees the map's surface
-00447760	139	game	todo				
+00447760	139	game	todo		0047d4a0		same code as ICB
 004477f0	24	game	reversed	op_fn_mega_interacts	~004429d0	src/game/opcodes.c:fn_mega_interacts	optable[81]@4b3e88
 00447810	24	game	reversed	op_fn_mega_generic_interact	~004429f0	src/game/opcodes.c:fn_mega_generic_interact	optable[121]@4b3e88; op 121
 00447830	24	game	reversed	op_fn_interact_with_id	~00442a10	src/game/opcodes.c:fn_interact_with_id	optable[201]@4b3e88; op 201
@@ -1014,36 +1014,36 @@ addr	size	kind	status	name	match	src	hint
 00447960	386	game	reversed	fn_mega_interacts	~00442b40	src/game/opcodes.c:fn_mega_interacts	fn_mega_interacts with object [%s], script [%s]
 00447af0	384	game	reversed	fn_mega_generic_interact	~00442cd0	src/game/opcodes.c:fn_mega_generic_interact	interact; op 121
 00447c70	223	game	reversed	chi_interacts	00442e50	src/game/chi.c:chi_interacts	chi_interacts - object [%d] dont exist
-00447d50	102	game	todo				
+00447d50	102	game	reversed	_mission_set_next_session	00442f30	src/game/opcodes.c:fn_change_session	same code as ICB
 00447dc0	379	game	reversed	mission_load	00443000	src/game/mission.c:mission_load	%sm\%s\%s.SEX; our name
 00447f40	348	game	reversed	___init_mission	00443180	src/game/mission.c:mission_load	___init_mission %s %s; srand(time(0)), unlike In Cold Blood
 004480a0	93	game	reversed	mission_delete	00443320	src/game/mission.c:mission_close	deleting mission; our name: resets the inventory and the arms
 00448100	46	game	reversed	mission_end	00443380	src/game/opcodes.c:fn_end_mission	*mission destructing*; our name: mission +432 = 1
 00448130	793	game	reversed	mission_cycle	004433b0	src/game/session.c:session_frame	no session; our name
-00448450	807	game	todo				\n\nSAVING session %s
-00448780	361	game	todo				\n\nRestore_micro_session_vars session %s
-004488f0	372	game	todo				\n\nRestore_micro_session_coords session %s
-00448a70	2435	game	todo				\nsaving file [%s]
-00449400	625	game	todo				save_restore.txt
-00449680	1876	game	todo				\nLoad game [%s]
+00448450	807	game	reversed	_mission_Save_micro_session	00443730	src/game/micro.c:micro_save	\n\nSAVING session %s; one slot, only for saved games
+00448780	361	game	reversed	_mission_Restore_micro_session_vars	00443bc0	src/game/micro.c:micro_restore_vars	\n\nRestore_micro_session_vars session %s; one slot
+004488f0	372	game	reversed	_mission_Restore_micro_session_coords	00443dd0	src/game/micro.c:micro_restore_coords	\n\nRestore_micro_session_coords session %s; one slot
+00448a70	2435	game	reversed	save_write	00444000	src/game/save.c:save_write	\nsaving file [%s]; a layout of its own; two inventories
+00449400	625	game	reversed	micro_read		src/game/save.c:get_micro	save_restore.txt; our name
+00449680	1876	game	reversed	save_read	00444d70	src/game/save.c:save_read	\nLoad game [%s]
 00449de0	415	game	todo		~00445510		unknown game display mode
 00449f80	104	game	reversed	mission_index	004459b0	src/game/mission.c:mission_restart	mission9; our name
-00449ff0	71	game	todo				
-0044a040	75	game	todo				
-0044a090	83	game	todo				
+00449ff0	71	game	todo		00445a20		same code as ICB
+0044a040	75	game	todo		00445a70		same code as ICB
+0044a090	83	game	todo		00445ac0		same code as ICB
 0044a0f0	10	game	todo				
-0044a100	85	game	todo				
+0044a100	85	game	todo		00445b30		same code as ICB
 0044a160	220	game	todo				[FILE %s]: BINK error: %s
-0044a240	7	game	todo				
-0044a250	23	game	todo				
-0044a270	22	game	todo				
-0044a290	23	game	todo				
-0044a2b0	23	game	todo				
+0044a240	7	game	reversed	movie_is_open	00445c90	src/movie/cinema.c:cinema_step	same code as ICB
+0044a250	23	game	reversed	movie_height	00445ca0	src/movie/cinema.c:cinema_step	same code as ICB
+0044a270	22	game	reversed	movie_width	00445cc0	src/movie/cinema.c:cinema_step	same code as ICB
+0044a290	23	game	reversed	movie_frames	00445ce0	src/movie/cinema.c:cinema_step	same code as ICB
+0044a2b0	23	game	reversed	movie_at	00445d00	src/movie/cinema.c:cinema_step	same code as ICB
 0044a2d0	612	game	todo				
-0044a540	164	game	todo				
+0044a540	164	game	reversed	movie_darken	00446020	src/movie/cinema.c:darken	same code as ICB
 0044a5f0	40	game	todo				
 0044a620	49	game	todo				
-0044a660	54	game	todo				
+0044a660	54	game	todo		00446140		same code as ICB
 0044a6a0	302	game	skip		~00446180		new size %d out of memory alloc %d used %d\n; as ICB
 0044a7d0	445	game	skip		~004462b0		delete unknown ptr 0x%08x\n; as ICB
 0044a990	289	game	reversed	world_to_film	00446470	src/game/camera.c:camera_world_to_film	
@@ -1052,13 +1052,13 @@ addr	size	kind	status	name	match	src	hint
 0044ab50	58	game	todo				
 0044ab90	517	game	reversed	controls_acts	00446680	src/game/menu.c:acts_icb	walk_right; our name
 0044ada0	83	game	todo				
-0044ae00	48	game	todo				saves\EDgame0%d.index
+0044ae00	48	game	reversed	save_thumb_name	00446ac0	src/game/save.c:save_path	saves\EDgame0%d.index; same code as ICB
 0044ae30	48	game	todo				saves\EDgame0%d.thumb
 0044ae60	752	game	reversed	movies_list	00446af0	src/game/options.c:options_movie	m01bull2; our name: the names, in the order of opt_movieNN
 0044b150	68	game	reversed	movies_name	004471b0	src/game/options.c:options_movie	Movies information out-of-date!; our name
 0044b1a0	91	game	reversed	movies_find	00447200	src/game/options.c:options_saw_movie	our name
-0044b200	208	game	todo		~00447260		SaveThumbnail() failed to open a file
-0044b2d0	224	game	todo		~00447330		LoadThumbnail() failed to open a file
+0044b200	208	game	reversed	SaveThumbnail	00447260	src/game/save.c:thumb_write	SaveThumbnail() failed to open a file; same code as ICB
+0044b2d0	224	game	reversed	LoadThumbnail	00447330	src/game/save.c:thumb_read	LoadThumbnail() failed to open a file; same code as ICB
 0044b3b0	411	game	reversed	movies_read_picture	00447410	src/game/menu.c:draw_films	images\pc\movie0%d.thb; our name: 100 x 56
 0044b550	279	game	todo				
 0044b670	5	thunk	todo				
@@ -1070,36 +1070,36 @@ addr	size	kind	status	name	match	src	hint
 0044bb10	104	game	reversed	options_set_box	00447f60	src/game/menu.c:draw_frame	our name
 0044bb80	791	game	todo				images\pc\title_screen.bink
 0044bea0	372	game	reversed	options_open_title	004481d0	src/game/menu.c:menu_open_title	our name; the introduction counts as seen
-0044c020	736	game	todo				opt_spain
-0044c300	346	game	todo		~00448630		Thumbnail
+0044c020	736	game	reversed	options_open_pause	00448350	src/game/menu.c:menu_open_pause	opt_spain; the same but for the items
+0044c300	346	game	reversed	thumb_make	00448630	src/game/save.c:thumb_make	Thumbnail; the same but for the items
 0044c460	2368	game	todo		~004488f0		opt_continue
-0044cda0	335	game	todo		~00449230		opt_exitgame
-0044cef0	319	game	todo		~00449380		questttl
+0044cda0	335	game	reversed	options_draw_confirm	00449230	src/game/menu.c:draw_question	opt_exitgame; the same but for the items
+0044cef0	319	game	reversed	options_draw_overwrite	00449380	src/game/menu.c:draw_question	questttl; the same but for the items
 0044d030	1016	game	reversed	options_page_title		src/game/menu.c:title_items_ed	opt_newgame; our name; page 9; no extras: movies and credits instead
 0044d430	743	game	todo				
 0044d720	107	game	todo				
 0044d790	69	game	reversed	options_sound_select	00449d60	src/game/sound.c:sound_menu	our name
 0044d7e0	69	game	reversed	options_sound_choose	00449db0	src/game/sound.c:sound_menu	our name
 0044d830	488	game	reversed	options_load_sounds	00449e00	src/game/sound.c:sound_menu	%sg\samples.clu; our name
-0044da20	1240	game	todo				stand
-0044df00	1812	game	todo				
-0044e620	262	game	todo				
+0044da20	1240	game	reversed	options_move	00449ff0	src/game/menu.c:move	stand; the same but for the items
+0044df00	1812	game	reversed	options_change	0044a760	src/game/menu.c:turn_over	the same but for the items
+0044e620	262	game	reversed	picture_grey	0044aec0	src/game/menu.c:draw_films	same code as ICB
 0044e730	200	game	todo				
-0044e800	600	game	todo				
-0044ea60	186	game	todo				
-0044eb20	538	game	todo				
+0044e800	600	game	reversed	options_read_movies	0044b0a0	src/game/menu.c:draw_films	the same but for the items
+0044ea60	186	game	reversed	options_read_thumbs	0044afd0	src/game/menu.c:read_thumbs	the same but for the items
+0044eb20	538	game	reversed	options_read_movies_next	0044b3c0	src/game/menu.c:draw_films	the same but for the items
 0044ed40	204	game	todo				
 0044ee10	4048	game	reversed	options_choose	0044b6f0	src/game/menu.c:choose	opt_loadgame; our name
 0044fde0	82	game	todo				
 0044fe40	12	game	todo				
 0044fe50	887	game	reversed	options_type_name	0044c930	src/game/menu.c:menu_type	our name; the Spanish n too
-004501d0	393	game	todo		~0044cca0		Failed to open save file: %s
-00450360	43	game	todo				
-00450390	1309	game	todo		~0044ce60		opt_empty
+004501d0	393	game	reversed	save_list	0044cca0	src/game/save.c:save_list	Failed to open save file: %s; the same but for the items
+00450360	43	game	todo		0044ce30		same code as ICB
+00450390	1309	game	reversed	options_draw_slots	0044ce60	src/game/menu.c:draw_list	opt_empty; the same but for the items
 004508b0	1406	game	reversed	options_draw_movies	0044d360	src/game/menu.c:draw_films	opt_movie0%d; our name
-00450e30	562	game	todo		~0044d8a0		opt_loadgame
+00450e30	562	game	reversed	options_draw_load	0044d8a0	src/game/menu.c:draw_list	opt_loadgame; the same but for the items
 00451070	457	game	reversed	options_page_movies	0044dae0	src/game/menu.c:draw_films	opt_movies; our name; page 16, ED 15
-00451240	53	game	todo				
+00451240	53	game	named	options_clear_edges	0044dea0		same code as ICB
 00451280	394	game	reversed	options_page_play	0044dee0	src/game/menu.c:play_items	opt_playselect; our name; page 17
 00451410	1120	game	reversed	options_take_control	0044f6a0	src/game/menu.c:take_control	our name: waits for the key or button of a control
 00451870	236	game	reversed	options_open_controls	0044fbd0	src/game/menu.c:open_controls	standard; our name: Tulio
@@ -1112,44 +1112,44 @@ addr	size	kind	status	name	match	src	hint
 00453500	143	game	todo				
 00453590	1096	game	todo				
 004539e0	1334	game	todo				
-00453f20	163	game	todo				
-00453fd0	188	game	todo				
-00454090	329	game	todo				
-004541e0	224	game	todo		~00452860		Missing text!
-004542c0	117	game	todo		~00452940		futura.pcfont
-00454340	195	game	todo		~004529c0		global\global\
-00454410	57	game	todo				
-00454450	91	game	todo				Cannot calculate width of a NULL or empty string
-004544b0	239	game	todo		~00452b30		MISSING TEXT !
-004545a0	71	game	todo				
-004545f0	288	game	todo				
+00453f20	163	game	reversed	options_darken_pause	004524f0	src/game/menu.c:open_menu	the same but for the items
+00453fd0	188	game	reversed	options_box_colour	00452650	src/game/hud.c:draw_option	the same but for the items
+00454090	329	game	reversed	options_draw_box	00452710	src/game/hud.c:draw_option	same code as ICB
+004541e0	224	game	reversed	options_text	00452860	src/game/hud.c:draw_option	Missing text!; same code as ICB
+004542c0	117	game	reversed	options_load_font	00452940	src/game/hud.c:draw_option	futura.pcfont; the same but for the items
+00454340	195	game	reversed	options_load_text	004529c0	src/game/hud.c:hud_open	global\global\; the same but for the items
+00454410	57	game	reversed	options_letter	00452a90	src/gfx/bitmap.c:text_draw_shades	the same but for the items
+00454450	91	game	reversed	options_text_width	00452ad0	src/game/hud.c:draw_option	Cannot calculate width of a NULL or empty string; the same but for the items
+004544b0	239	game	reversed	options_draw_text	00452b30	src/game/hud.c:draw_option	MISSING TEXT !; same code as ICB
+004545a0	71	game	reversed	options_text_box	00452c20	src/game/hud.c:draw_option	the same but for the items
+004545f0	288	game	reversed	options_draw_letter	00452c70	src/gfx/bitmap.c:text_draw_shades	the same but for the items
 00454710	19	game	reversed	movies_all_seen	00452d90	src/game/options.c:options_complete	our name
 00454730	120	game	reversed	options_cheat_movies	00452db0	src/game/menu.c:secret_word	Movies visible; our name
 004547b0	1010	game	todo				
-00454bb0	158	game	todo		~00453310		%sgmovies\title.bik
+00454bb0	158	game	reversed	options_page_credits	00453310	src/main.c:show_film	%sgmovies\title.bik; the same but for the items
 00454c50	121	game	reversed	options_start_credits	004533c0	src/game/credits.c:credits_open	english.crd; our name
 00454cd0	36	game	reversed	stub_credits	00453440	src/game/credits.c:credits_step	our name
-00454d00	222	game	todo		~00453c40		images\pc\binklogo.thb
-00454de0	51	game	todo				
-00454e20	769	game	todo		~00453d90		Credits file exceeds budget! (%d > %d)
-00455130	1342	game	todo		~004540a0		+constructing stub+
-00455670	13	game	todo				
+00454d00	222	game	reversed	credits_load_logo	00453c40	src/game/credits.c:draw_logo	images\pc\binklogo.thb; same code as ICB
+00454de0	51	game	reversed	credits_letter	00453d20	src/game/credits.c:credits_step	same code as ICB
+00454e20	769	game	reversed	credits_open	00453d90	src/game/credits.c:credits_open	Credits file exceeds budget! (%d > %d); same code as ICB
+00455130	1342	game	reversed	credits_frame	004540a0	src/game/credits.c:credits_step	+constructing stub+; same code as ICB
+00455670	13	game	todo		004545e0		same code as ICB
 00455680	504	game	todo				no stub mode set!
 00455880	663	game	skip		~004547e0		c:\temp\icb%05d.bmp; as ICB
-00455b20	54	game	todo		~00454a80		Push_stub gone too far %d MAX %d
-00455b60	12	game	todo				
+00455b20	54	game	named	stub_push	00454a80		Push_stub gone too far %d MAX %d; same code as ICB
+00455b60	12	game	named	stub_pop	00454ac0		same code as ICB
 00455b70	7	game	todo				
-00455b80	14	game	todo				
-00455b90	5	game	todo				
+00455b80	14	game	todo		00454ad0		same code as ICB
+00455b90	5	game	todo		00454ae0		same code as ICB
 00455ba0	10	game	todo				
-00455bb0	94	game	todo				\A\2DART
-00455c10	19	game	todo				
+00455bb0	94	game	todo		00454b00		\A\2DART; same code as ICB
+00455c10	19	game	todo		00454b60		same code as ICB
 00455c30	1379	game	reversed	ini_read	00454b80	src/game/options.c:options_read	%sengine\eldorado.ini; our name
 004561a0	1803	game	reversed	ini_write	004551e0	src/game/options.c:options_write	%sengine\eldorado.ini; our name
-004568b0	1357	game	todo				Failed to detect MMX Technology.
+004568b0	1357	game	skip				Failed to detect MMX Technology.; as in ICB: Windows, DirectX or debugging
 00456e00	145	game	skip		~00455f00		GetModuleFileName() failed; as ICB
 00456ea0	303	game	reversed	stub_mission	00455fa0	src/main.c:frame	no live player - must stop; our name
-00456fd0	47	game	todo				
+00456fd0	47	game	reversed	_Wait_for_frame	004560d0	src/game/sound.h:FRAME_MS	same code as ICB
 00457000	19	game	reversed	fn_nothing_341		src/game/opcodes.c:fn_do_nothing	op 341
 00457020	24	game	reversed	op_fn_player	~00456110	src/game/opcodes.c:fn_player	optable[12]@4b3e88
 00457040	24	game	reversed	op_fn_prime_player_history	00456130	src/game/opcodes.c:fn_prime_player_history	optable[147]@4b3e88
@@ -1196,18 +1196,18 @@ addr	size	kind	status	name	match	src	hint
 0045aa60	109	game	named	_player_Set_player_id	~0045b0a0		\nSet_player_id %d
 0045aad0	21	game	reversed	fn_can_hear_players_feet	0045b630	src/game/opcodes.c:fn_can_hear_players_feet	fn_can_hear_players_feet NOT USED
 0045aaf0	46	game	reversed	player_forget	~0045b6a0	src/game/opcodes.c:fn_reset_player	also session +158329, the camera held
-0045ab20	403	game	todo				no live player - must stop
+0045ab20	403	game	named		0045b6d0		no live player - must stop; as ICB
 0045acc0	24	game	named	op_fn_start_player_interaction	0045b910		
 0045ace0	24	game	reversed	op_fn_set_interact_distance		src/game/opcodes.c:fn_set_interact_distance	optable[318]@4b3e88
 0045ad00	1280	game	reversed	_player_Find_current_player_interact_object		src/game/player.c:find_target_ed	no live player - must stop; our name; none while crouching
-0045b200	344	game	todo				
+0045b200	344	game	skip				as in ICB: Windows, DirectX or debugging
 0045b360	501	game	reversed		0045bfe0	src/game/player_ed.c:interact	Object [%s] has no interact script
 0045b560	166	game	reversed	fn_set_interact_distance		src/game/opcodes.c:fn_set_interact_distance	This file is not searchable by name and was created as such (name %s); logic +164 = d*d, 0: 250000
 0045b610	143	game	named	_game_session_fn_start_player_interaction	0045c210	src/game/session.c:session_start_player_interaction	fn start PLAYER interaction! [%d]
 0045b6a0	74	game	reversed	_player_floors_linked		src/game/player.c:floors_linked	our name; pairs at player +0, count +80
 0045b6f0	95	game	reversed	_player_link_floors		src/game/player.c:player_link_floors	our name; at most 10
 0045b750	2631	game	reversed		0045c390	src/game/stick.c:pm_read_ways	bibo; the joystick: stick.c
-0045c1a0	1405	game	todo				
+0045c1a0	1405	game	skip	player_draw_stick	0045ce00		same code as ICB
 0045c720	11	game	reversed	route_builder_reset	0045d380	src/game/route.c:create	
 0045c730	175	game	reversed	route_builder_add_line	0045d390	src/game/route.c:add_line	extrapolate line failed on line %3.2f %3.2f  %3.2f %3.2f
 0045c7e0	125	game	reversed	route_builder_give_barriers	0045d440	src/game/route.c:create	multiple calls to Give_barrier_list
@@ -1217,54 +1217,54 @@ addr	size	kind	status	name	match	src	hint
 0045cfc0	272	game	reversed	extend_line	0045dc20	src/game/route.c:extend	
 0045d0d0	575	game	reversed	lines_cross	0045dd30	src/game/route.c:lines_cross	
 0045d310	67	game	reversed	touches_square	0045df70	src/game/route.c:touches	
-0045d360	8	game	todo				
-0045d370	31	game	todo				
-0045d390	28	game	todo				
+0045d360	8	game	todo		0045dfc0		same code as ICB
+0045d370	31	game	todo		0045dfd0		same code as ICB
+0045d390	28	game	todo		0045dff0		same code as ICB
 0045d3b0	318	game	skip		~0045e090		resourc1; as ICB
 0045d4f0	1612	game	skip		~0045e1d0		WM_CREATE; as ICB
-0045db40	188	game	todo				
-0045dc00	427	game	todo				L:\cpp\ed\engine\res_man.cpp
-0045ddb0	135	game	todo				L:\cpp\ed\engine\res_man.cpp
-0045de40	705	game	todo				\ndefrag
+0045db40	188	game	skip				as in ICB: Windows, DirectX or debugging
+0045dc00	427	game	skip				L:\cpp\ed\engine\res_man.cpp; the resource manager, as in ICB
+0045ddb0	135	game	skip				L:\cpp\ed\engine\res_man.cpp; the resource manager, as in ICB
+0045de40	705	game	skip				\ndefrag; the resource manager, as in ICB
 0045e110	132	game	skip		~00464d80		made resman - %d; as ICB
-0045e1a0	158	game	todo				
-0045e240	16	game	todo				
-0045e250	143	game	todo				
-0045e2e0	396	game	todo				
-0045e470	35	game	todo				
-0045e4a0	5	game	todo				
-0045e4b0	151	game	todo				
-0045e550	455	game	todo	res_man_Res_purge			res_man::Res_purge check_hash on url failed url:%s url_hash:%X h:%d cluster:%s cluster_has
-0045e720	84	game	todo				
-0045e780	205	game	todo				
-0045e850	118	game	todo				
-0045e8d0	26	game	todo				
-0045e8f0	67	game	todo				
-0045e940	496	game	todo	res_man_Internal_open			res_man::Internal_open check_hash on url failed url:%s url_hash:%x h:%x cluster:%s cluster
-0045eb30	159	game	todo				adj_len >= total_pool %d >= %d url:%s cluster:%s
-0045ebd0	1130	game	todo				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks
-0045f040	81	game	todo				
+0045e1a0	158	game	skip				the resource manager, as in ICB
+0045e240	16	game	skip				the resource manager, as in ICB
+0045e250	143	game	skip				the resource manager, as in ICB
+0045e2e0	396	game	skip				the resource manager, as in ICB
+0045e470	35	game	skip				the resource manager, as in ICB
+0045e4a0	5	game	skip				the resource manager, as in ICB
+0045e4b0	151	game	skip				the resource manager, as in ICB
+0045e550	455	game	skip	res_man_Res_purge			res_man::Res_purge check_hash on url failed url:%s url_hash:%X h:%d cluster:%s cluster_has; the resource manager, as in ICB
+0045e720	84	game	skip				the resource manager, as in ICB
+0045e780	205	game	skip		00465290		same code as ICB
+0045e850	118	game	skip		00465360		same code as ICB
+0045e8d0	26	game	skip				the resource manager, as in ICB
+0045e8f0	67	game	skip				the resource manager, as in ICB
+0045e940	496	game	skip	res_man_Internal_open			res_man::Internal_open check_hash on url failed url:%s url_hash:%x h:%x cluster:%s cluster; the resource manager, as in ICB
+0045eb30	159	game	skip				adj_len >= total_pool %d >= %d url:%s cluster:%s; the resource manager, as in ICB
+0045ebd0	1130	game	skip				FindMemBlock needs to shuffle or age out but resman is locked no free mblocks; the resource manager, as in ICB
+0045f040	81	game	skip				the resource manager, as in ICB
 0045f0a0	407	game	skip		~00465cd0		ASYNC: Thread active...\n; as ICB
 0045f240	85	game	skip		~00465e70		starting ASYNC; as ICB
-0045f2a0	548	game	todo				
-0045f4d0	85	game	todo				
-0045f530	45	game	todo				
-0045f560	199	game	todo				
-0045f630	149	game	todo				
-0045f6d0	307	game	todo				
+0045f2a0	548	game	skip		00465ed0		same code as ICB
+0045f4d0	85	game	skip		00466100		same code as ICB
+0045f530	45	game	skip		00466160		same code as ICB
+0045f560	199	game	skip				the discs (ClusterManager), as in ICB
+0045f630	149	game	skip		00466190		same code as ICB
+0045f6d0	307	game	skip		00466230		same code as ICB
 0045f810	44	game	skip		~00466370		ASYNC: flushing (%d items)\n; as ICB
 0045f840	373	game	skip		~004663a0		MEMORY FOUND %dMB; as ICB
-0045f9c0	76	game	todo				couldn't malloc %d in Init_memory_manager
-0045fa10	38	game	todo				
-0045fa40	192	game	todo	res_man_Fetch_size			res_man::Fetch_size check_hash on url failed url:%s url_hash:%d h:%d
-0045fb00	200	game	todo	res_man_Test_file			res_man::Test_file check_hash on url failed url:%s url_hash:%d h:%d
-0045fbd0	23	game	todo				
-0045fbf0	611	game	todo				  Read in data for file %s
+0045f9c0	76	game	skip		00466520		couldn't malloc %d in Init_memory_manager; same code as ICB
+0045fa10	38	game	skip				the resource manager, as in ICB
+0045fa40	192	game	skip	res_man_Fetch_size			res_man::Fetch_size check_hash on url failed url:%s url_hash:%d h:%d; the resource manager, as in ICB
+0045fb00	200	game	skip	res_man_Test_file			res_man::Test_file check_hash on url failed url:%s url_hash:%d h:%d; the resource manager, as in ICB
+0045fbd0	23	game	skip		00466660		same code as ICB
+0045fbf0	611	game	skip				  Read in data for file %s; the resource manager, as in ICB
 0045fe60	465	game	skip	res_man_OpenFile	00466810	src/core/clu.c:clu_read	res_man::OpenFile string len error; as ICB
 00460040	241	game	skip	res_man_GetFileHeader	004669c0	src/core/clu.c:clu_find	  Loading cluster header of %s for file %s; as ICB
 00460140	704	game	skip		~00466a90		res_man::OpenFile string len error; as ICB
-00460400	34	game	todo				
-00460430	165	game	todo				
+00460400	34	game	skip		00466d50		same code as ICB
+00460430	165	game	skip		00466de0		same code as ICB
 004604e0	24	game	reversed	op_fn_route_to_marker	~00466e90	src/game/opcodes.c:fn_route_to_marker	optable[94]@4b3e88; op 94
 00460500	24	game	reversed	op_fn_route_to_nico	~00466eb0	src/game/opcodes.c:fn_route_to_nico	optable[86]@4b3e88; op 86
 00460520	24	game	reversed	op_fn_route_to_xz_and_stand	~00466ed0	src/game/opcodes.c:fn_route_to_xz_and_stand	optable[11]@4b3e88
@@ -1299,29 +1299,29 @@ addr	size	kind	status	name	match	src	hint
 00462bf0	8	game	reversed	route_made	00468df0	src/game/route.c:route_make	
 00462c00	20	game	reversed	route_busy	00468e00	src/game/route.c:route_busy	
 00462c20	1816	game	todo	_game_session__game_session	~00468e20		font.pcfont
-00463340	28	game	todo		~004696d0		WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION
-00463360	139	game	todo		~004696f0		*session destructing*
+00463340	28	game	todo		004696d0		WARNING! SCRIPTS AND ENGINE ARE NOT SAME VERSION; same code as ICB
+00463360	139	game	todo		004696f0		*session destructing*; same code as ICB
 004633f0	46	game	reversed	_game_session_Load_camera	00469780	src/game/camera.c:camera_set_load	
 00463420	136	game	reversed	_game_session_Update_props_on_camera	004697b0	src/game/camera.c:camera_update_props	
 004634b0	1135	game	named	_game_session_Initialise_objects	00469890	src/game/session.c:session_init_objects	This file is not searchable by name and was created as such (name %s)
-00463920	376	game	todo		~00469e20		\nPre_Initialise_objects
+00463920	376	game	reversed		00469e20	src/game/session.c:session_open	\nPre_Initialise_objects
 00463aa0	2508	game	named	_game_session_Process_game_session	00469fa0	src/game/session.c:session_cycle	custom button operated door not available
 00464470	324	game	reversed	_game_session_Pre_logic_event_check	0046a980	src/game/session.c:pre_logic	[%s] internal request to rerun logic context
 004645c0	344	game	reversed	_game_session_One_logic_cycle	0046aad0	src/game/session.c:one_logic_cycle	by One_logic_cycle - logic context failed to choose
 00464720	379	game	reversed	camera_prop_state	~0046ac30	src/game/camera.c:camera_prop_state	This file is not searchable by name and was created as such (name %s)
-004648a0	191	game	todo				This file is not searchable by name and was created as such (name %s)
+004648a0	191	game	todo		0046adb0		This file is not searchable by name and was created as such (name %s); same code as ICB
 00464960	256	game	reversed	_game_session_Check_on_floor	0046aef0	src/game/session.c:check_on_floor	no live player - must stop
 00464a60	354	game	reversed	mega_idle	0046aff0	src/game/session.c:idle	no live player - must stop; our name; not the player
 00464bd0	58	game	todo				
-00464c10	409	game	todo		~0046b1f0		%s\data\%s%s.ttrans
-00464db0	160	game	todo				
-00464e50	63	game	todo				
-00464e90	160	game	todo				
-00464f30	35	game	todo				
-00464f60	82	game	todo				This file is not searchable by name and was created as such (name %s)
-00464fc0	92	game	todo				
-00465020	211	game	todo				
-00465100	60	game	todo				
+00464c10	409	game	todo		0046b1f0		%s\data\%s%s.ttrans; same code as ICB
+00464db0	160	game	reversed	glow_actor	0046b390	src/game/stage.c:glow_step	our name: the character the player can use
+00464e50	63	game	reversed	glow_actor_light		src/game/stage.c:stage_update	our name: the table 0x4aef48
+00464e90	160	game	reversed	glow_prop	0046b4b0	src/game/stage.c:glow_step	our name: the prop
+00464f30	35	game	reversed	glow_prop_level		src/game/stage.c:stage_draw_props	our name: the table 0x4aef30, plus 128
+00464f60	82	game	reversed	is_prop_highlighted	0046b580	src/gfx/props.c:level_of	This file is not searchable by name and was created as such (name %s); same code as ICB
+00464fc0	92	game	reversed	shake_background_rects	0046b5e0	src/game/stage.c:stage_shake	same code as ICB
+00465020	211	game	reversed	clip_to_screen	0046b640	src/gfx/props.c:clip	same code as ICB
+00465100	60	game	todo		0046b720		same code as ICB
 00465140	5	thunk	todo				
 00465150	114	game	todo				
 004651d0	412	game	reversed	_set_Init	0046b7f0	src/game/camera.c:load_set	\M\%s\%s.CAM
@@ -1329,25 +1329,25 @@ addr	size	kind	status	name	match	src	hint
 00465430	123	game	reversed	_set_DoesPropExist	0046ba20	src/game/camera.c:camera_set_has_prop	
 004654b0	263	game	named	_set_Init_background	0046baa0		Camera %s is out of date.
 004655c0	2696	game	reversed	Set_Load_props	~0046bbb0	src/gfx/props.c:unpack	Set::Load_props called but there are still props using surfaces !
-00466050	159	game	todo				
-004660f0	131	game	todo				
-00466180	498	game	todo				
+00466050	159	game	reversed	relocate_prop	0046c640	src/gfx/props.c:at	same code as ICB
+004660f0	131	game	reversed	_set_Draw_background		src/game/stage.c:stage_draw_props	our name: the background, and which prop glows
+00466180	498	game	reversed	_set_Draw_tack		src/gfx/props.c:glow_background	our name: the set's section "Tack"
 00466380	2072	game	reversed	draw_props	~0046c760	src/gfx/props.c:props_draw	[SET_DRAW] - Invalid prop file with schema %d, should have schema %d
-00466ba0	120	game	todo				
+00466ba0	120	game	reversed	relocate_prop_state	0046cf80	src/gfx/props.c:at	same code as ICB
 00466c20	315	game	reversed	_set_Init_weather	0046d000	src/game/camera.c:start_weather	
 00466d60	2896	game	reversed	draw_weather	0046d340	src/game/weather.c:weather_draw	our name
 004678b0	1551	game	reversed	_set_Init_projection	0046dea0	src/game/camera.c:set_projection	Illegal camera file.  SetID == %d should be %d
-00467ec0	326	game	todo				
-00468010	326	game	todo				
-00468160	865	game	todo				
+00467ec0	326	game	reversed	fades_save	0046e610	src/game/save.c:save_write	read against ICB: the same
+00468010	326	game	reversed	fades_write		src/game/save.c:save_write	our name: the bars and the fade, written
+00468160	865	game	reversed		0046e760	src/gfx/lights.c:lights_shade	same code as ICB
 004684d0	407	game	reversed		0046ead0	src/gfx/model.c:model_shadow	
 00468670	2162	game	todo				
 00468ef0	6	game	todo		~0046f500		
-00468f00	8	game	todo		~0046f510		
+00468f00	8	game	reversed		0046f510	src/game/stage.c:stage_shake	same code as ICB
 00468f10	37	game	reversed	fn_set_screen_offset	~0046f520	src/game/opcodes.c:fn_set_screen_offset	optable[267]@4b3e88
 00468f40	492	game	reversed	fn_shake_screen	~0046f550	src/game/opcodes.c:fn_shake_screen	optable[268]@4b3e88 cycles < 0 in fn_shake_screen???
 00469130	1706	game	reversed		0046f740	src/gfx/model.c:transform	
-004697e0	6	game	todo				
+004697e0	6	game	reversed	_Get_speech_volume	0046fe00	src/game/sound.h:Sound	same code as ICB
 004697f0	6	game	todo				
 00469800	6	game	todo				
 00469810	39	game	reversed	_Set_speech_volume	0046fe30	src/game/sound.c:read_settings	Speech volume must be 0-128 not %d
@@ -1356,9 +1356,9 @@ addr	size	kind	status	name	match	src	hint
 004698a0	348	game	reversed	_sfx_Curve	0046fec0	src/game/sound.c:curve	
 00469a00	133	game	reversed	_sfx_Mission_list	00470020	src/game/session.c:session_open	No global mission sound so no special sfx!
 00469a90	147	game	reversed	_sfx_Session_list	004700b0	src/game/session.c:session_open	s_sfxlist
-00469b30	23	game	todo				
+00469b30	23	game	reversed	_sfx_Mission_record	00470150	src/game/hearing.c:hearing_find_sfx	same code as ICB
 00469b50	23	game	todo				
-00469b70	30	game	todo				
+00469b70	30	game	reversed	_sfx_Find_session	004701b0	src/game/hearing.c:hearing_find_sfx	same code as ICB
 00469b90	30	game	todo				
 00469bb0	38	game	reversed	_sfx_Free_channel	004701d0	src/game/sound.c:need_channel	
 00469be0	87	game	reversed	_sfx_Record	00470200	src/game/sound.h:SoundEffect	sfx is not found in session or mission
@@ -1418,7 +1418,7 @@ addr	size	kind	status	name	match	src	hint
 0046b8d0	18	game	reversed	_hearer_Set_threshold	00471f00	src/game/hearing.c:set_threshold	
 0046b8f0	130	game	reversed	_hearer_Hear	00471f20	src/game/hearing.c:hear	Ignoring gunshot sound event for mega %d because it is the current interact object
 0046b980	321	game	reversed	_clu_Find_file	00471fb0	src/game/sound.c:find_file	Failed to open cluster: %s
-0046bad0	24	game	todo		~00472100		Setting up session sfx data cluster "%s"
+0046bad0	24	game	todo		00472100		Setting up session sfx data cluster "%s"; same code as ICB
 0046baf0	24	game	skip		00472120		Setting up mission sfx data cluster "%s"; only logs
 0046bb10	423	game	reversed	_sfx_Sample_rate	00472140	src/game/sound.c:new_effect	%ssamples\pc\%s.wav
 0046bcc0	420	game	reversed	_sfx_Channel_play	004722f0	src/game/sound.c:start_recording	%sg\samples.clu
@@ -1468,8 +1468,8 @@ addr	size	kind	status	name	match	src	hint
 0046cf00	976	game	reversed	speech_idle		src/game/speech.c:idle_cycle	gestures of a listening talker, by mood (0x4b0058)
 0046d2d0	55	game	reversed	speech_idle_settle		src/game/speech.c:speech_idle_settle	
 0046d310	1060	game	reversed	fn_converse	~00473310	src/game/speech.c:speech_converse	fn_converse [%s] - uid %d; line skipping is not in it
-0046d740	500	game	todo		~00473640		illegal instruction found in conversation
-0046d940	1351	game	named	fn_speak	~004737e0	src/game/speech.c:speech_speak	text line not found in local or global
+0046d740	500	game	reversed	_game_session_Service_speech	00473640	src/game/speech.c:speech_cycle	illegal instruction found in conversation; here the player can skip a line
+0046d940	1351	game	reversed	fn_speak	004737e0	src/game/speech.c:speech_speak	text line not found in local or global; a global text when the session has none; '*' is not shown; vo_tulio, vo_miguel
 0046de90	169	game	reversed	fn_speech_colour	~00473bc0	src/game/opcodes.c:fn_speech_colour	fn_speech_colour( %d, %d, %d ) called by object ID %d
 0046df40	37	game	reversed	fn_set_default_speech_colour	~00473c70	src/game/opcodes.c:fn_set_default_speech_colour	
 0046df70	29	game	reversed	fn_reset_default_speech_colour	~00473ca0	src/game/opcodes.c:fn_reset_default_speech_colour	
@@ -1478,10 +1478,10 @@ addr	size	kind	status	name	match	src	hint
 0046e0a0	218	game	reversed	fn_speak_face_object	~00473e40	src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
 0046e180	215	game	reversed	fn_speak_play_generic_anim	~00473f20	src/game/speech.c:speech_command	speak_play_generic_anim [%s] to face [%s]
 0046e260	158	game	reversed	fn_speak_set_custom	~00474000	src/game/opcodes.c:fn_speak_set_custom	This file is not searchable by name and was created as such (name %s)
-0046e300	184	game	todo				This file is not searchable by name and was created as such (name %s)
+0046e300	184	game	reversed	fn_speak_end_custom	004740a0	src/game/opcodes.c:fn_speak_end_custom	This file is not searchable by name and was created as such (name %s); same code as ICB
 0046e3c0	185	game	reversed	fn_speak_play_custom_anim	~00474160	src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
 0046e480	188	game	reversed	fn_speak_reverse_custom_anim	~00474220	src/game/speech.c:speech_command	This file is not searchable by name and was created as such (name %s)
-0046e540	345	game	todo		~00474320		no live player - must stop
+0046e540	345	game	reversed	_game_session_End_conversation	00474320	src/game/speech.c:speech_end	no live player - must stop; characters glow again
 0046e6a0	41	game	reversed	fn_speak_wait_for_everyone	~00474480	src/game/speech.c:speech_commands_pending	
 0046e6d0	126	game	reversed	fn_speak_new_menu	~004744b0	src/game/speech.c:speech_menu_new	too many menus MAX %d
 0046e750	21	game	reversed	fn_speak_close_menu	~00474530	src/game/speech.c:speech_menu_close	
@@ -1493,18 +1493,18 @@ addr	size	kind	status	name	match	src	hint
 0046e960	41	game	reversed	fn_speak_menu_choices_remain	~00474740	src/game/speech.c:speech_menu_choices	speak_menu_choices_remain reports %d options remain
 0046e990	12	game	reversed	fn_speak_end_conversation	~00474770	src/game/opcodes.c:fn_speak_end_conversation	
 0046e9a0	65	game	reversed	fn_speak_clear_menu	~00474780	src/game/speech.c:speech_menu_clear	
-0046e9f0	23	game	todo				
+0046e9f0	23	game	reversed	text_cycles	004747d0	src/game/hearing.c:sound_made	same code as ICB
 0046ea10	375	game	reversed	text_sprite_blit	004747f0	src/gfx/bitmap.c:text_draw	our name: with a shadow
 0046eb90	40	game	reversed	text_sprite_set_colour	004748d0	src/gfx/bitmap.c:text_draw	our name
 0046ebc0	2017	game	reversed		00474900	src/game/stage.c:stage_update	Illegal anim type [%s %s %s] for [%s]
 0046f3b0	9	game	todo				
 0046f3c0	5	thunk	todo				
-0046f3d0	18	game	todo				
+0046f3d0	18	game	todo		004750d0		same code as ICB
 0046f3f0	5	thunk	todo				
-0046f400	17	game	todo				
+0046f400	17	game	todo		00475100		same code as ICB
 0046f420	58	game	todo				
-0046f460	334	game	todo				
-0046f5b0	71	game	todo				
+0046f460	334	game	named		00475160		same code as ICB
+0046f5b0	71	game	named		004752b0		same code as ICB
 0046f600	84	game	todo				
 0046f660	337	game	reversed		00475350	src/gfx/raster.c:raster_texture	Invalid revtex_API id file %s API %s in file %s; version 2
 0046f7c0	205	game	todo				
@@ -1520,7 +1520,7 @@ addr	size	kind	status	name	match	src	hint
 00471a80	10	game	todo				
 00471a90	30	game	todo				
 00471ab0	162	game	skip		~00477d30		%s_stage_view_.bin; as ICB
-00471b60	167	game	todo				
+00471b60	167	game	skip				as in ICB: Windows, DirectX or debugging
 00471c10	2969	game	skip		~00477ea0		Actor Mode; as ICB
 004727b0	1527	game	skip		~00478a40		Prop Mode; as ICB
 00472db0	1791	game	skip		~00479040		Weather Mode; as ICB
@@ -1528,20 +1528,20 @@ addr	size	kind	status	name	match	src	hint
 00473500	77	game	skip		~00479790		Set_string length violation [%s] - max length = %d; as ICB
 00473550	154	game	skip		~004797e0		~surface:Unlock; as ICB
 004735f0	114	game	skip		~00479880		Created; as ICB
-00473670	145	game	todo				
+00473670	145	game	skip		00479900		same code as ICB
 00473710	259	game	skip		~004799a0		%c%3.1f; as ICB
-00473820	263	game	todo				
+00473820	263	game	skip				as in ICB: Windows, DirectX or debugging
 00473930	305	game	skip		~00479bc0		*SURFACE_MANAGER* Destroying Surface Manager with %d surfaces still active; as ICB
 00473a70	201	game	skip		~00479cf0		*SURFACE_MANAGER* Initalizing the Direct Draw interface; as ICB
-00473b40	91	game	todo				
+00473b40	91	game	skip				as in ICB: Windows, DirectX or debugging
 00473ba0	151	game	skip		~00479e10		SetCooperativeLevel(...); as ICB
-00473c40	566	game	todo				
+00473c40	566	game	skip		00479eb0		same code as ICB
 00473e80	1603	game	skip		~0047a0f0		CreateSurface(...); as ICB
 004744d0	489	game	skip		~0047a740		*SURFACE_MANAGER* Blit from back to primary FAILED; as ICB
-004746c0	14	game	todo				
-004746d0	635	game	todo				
+004746c0	14	game	skip		0047aa10		same code as ICB
+004746d0	635	game	skip		0047aa20		same code as ICB
 00474950	203	game	skip		~0047aca0		CreateSurface(...); as ICB
-00474a20	525	game	todo				
+00474a20	525	game	skip		0047ad70		same code as ICB
 00474c30	297	game	skip	_surface_manager_Lock_surface	~0047af80		_surface_manager::Lock_surface( %s ) - Already locked and doesn't support multiple locking; as ICB
 00474d60	419	game	skip		~0047b0b0		Restore(...); as ICB
 00474f10	629	game	skip		~0047b260		Can't get device context for a surface that is already locked (%s); as ICB
@@ -1556,12 +1556,12 @@ addr	size	kind	status	name	match	src	hint
 00476290	1533	game	reversed	draw_fade	0047c2b0	src/game/fade.c:fade_draw	Screen Fade; our name: of a still of the picture
 00476890	590	game	skip	_surface_manager_Lock_back_buffer	~0047cb20		trying to lock back buffer when already locked; as ICB
 00476ae0	493	game	skip		~0047cd70		trying to unlock back buffer when NOT locked; as ICB
-00476cd0	880	game	todo				DDERR_UNSUPPORTED: The operation is not supported.
+00476cd0	880	game	skip		0047cf60		DDERR_UNSUPPORTED: The operation is not supported.; same code as ICB
 00477040	123	game	skip	_surface_manager_DDBlit	~0047d2d0		Blt(...); as ICB
 004770c0	336	game	skip	_surface_manager_RecordSurface	~0047d350		_surface_manager::RecordSurface( "%s" ) - Failed to create the output file; as ICB
-00477210	82	game	todo				
-00477270	205	game	todo				fonts\font.tdw
-00477340	350	game	todo		~0047d660		**destructing text sprite**
+00477210	82	game	todo		0047d530		same code as ICB
+00477270	205	game	todo		0047d590		fonts\font.tdw; same code as ICB
+00477340	350	game	todo		0047d660		**destructing text sprite**; same code as ICB
 004774a0	456	game	reversed	text_sprite_GetRenderCoords	0047d7c0	src/gfx/bitmap.c:text_place	GetRenderCoords (x=%d y=%d); alignments 2 and 5 only
 00477670	340	game	reversed	text_sprite_make	0047d990	src/gfx/bitmap.c:text_make	\n\nmake text sprite; our name
 004777d0	28	game	skip	text_sprite_check_font	~0047daf0		check font [%s] %d; does nothing
@@ -1581,8 +1581,8 @@ addr	size	kind	status	name	match	src	hint
 004781d0	11	game	reversed	fn_stop_timer	0047e4c0	src/game/opcodes.c:fn_stop_timer	optable[274]@4b3e88; not found by IDA; op 274, our name
 004781e0	82	game	reversed	fn_activate_timer	0047e4d0	src/game/opcodes.c:fn_activate_timer	optable[273]@4b3e88 No global variable %s which fn_activate_timer() has been told to follow!
 00478240	10	game	todo				
-00478250	142	game	todo				
-004782e0	42	game	todo				
+00478250	142	game	todo		0047e540		same code as ICB
+004782e0	42	game	todo		0047e5d0		same code as ICB
 00478310	1455	game	reversed	_tracer_Trace	0047e600	src/game/sight.c:trace	No barrier file in _tracer::GetBarrier()
 004788c0	90	game	reversed	pxLinked_data_file_Fetch_item_by_name	0047ebb0	src/core/linked.c:linked_find_name	This file is not searchable by name and was created as such (name %s)
 00478920	199	game	reversed	_tracer_GetBarriers	0047ec10	src/game/sight.c:cell_barriers	Too many static barriers in cube (found %d)
@@ -1590,15 +1590,15 @@ addr	size	kind	status	name	match	src	hint
 00478bb0	768	game	reversed	_tracer_CalculateEntryPoint	0047eea0	src/game/sight.c:step_out	
 00478eb0	245	game	reversed	_tracer_CheckHeight	0047f1a0	src/game/sight.c:height_at	
 00478fb0	974	game	todo		~0047f290		%.1f %.1f %.1f %.1f
-00479380	740	game	todo				
-00479670	58	game	todo				
-004796b0	55	game	todo				
-004796f0	228	game	todo		~0047f9d0		error opening zipped file %s\n
+00479380	740	game	todo		0047f660		same code as ICB
+00479670	58	game	todo		0047f950		same code as ICB
+004796b0	55	game	todo		0047f990		same code as ICB
+004796f0	228	game	todo		0047f9d0		error opening zipped file %s\n; same code as ICB
 004797e0	807	game	reversed	_lines_intersect	0047fe90	src/game/sight.c:segments_cross	
-00479b10	61	game	todo				
-00479b50	53	game	todo				
+00479b10	61	game	reversed		004801c0	src/game/look.c:approach	same code as ICB
+00479b50	53	game	reversed		00480210	src/game/look.c:turn_cycle	same code as ICB
 00479b90	5	thunk	todo				
-00479ba0	10	game	todo				
+00479ba0	10	game	todo		004802a0		same code as ICB
 00479bb0	5	thunk	todo				
 00479bc0	10	game	todo				
 00479bd0	5	thunk	todo				
@@ -1624,69 +1624,69 @@ addr	size	kind	status	name	match	src	hint
 0047a0d0	86	game	reversed	pxLinked_data_file_Fetch_item_number_by_hash	00480710	src/core/linked.c:linked_find_hash	
 0047a130	106	game	todo				
 0047a1a0	2908	game	reversed	RunScript	00480790	src/script/vm.c:script_run	Internal script loop in object %s
-0047ad00	106	game	todo				
-0047ad70	97	game	todo				
-0047ade0	178	game	todo				
-0047aea0	235	game	todo				
-0047af90	92	game	todo				
-0047aff0	37	game	todo				
-0047b020	138	game	todo				
-0047b0b0	171	game	todo				
+0047ad00	106	game	skip		004812f0		same code as ICB
+0047ad70	97	game	skip		00481360		same code as ICB
+0047ade0	178	game	skip		004813d0		same code as ICB
+0047aea0	235	game	skip		00481490		same code as ICB
+0047af90	92	game	skip		00481580		same code as ICB
+0047aff0	37	game	skip		004815e0		same code as ICB
+0047b020	138	game	skip		00481610		same code as ICB
+0047b0b0	171	game	skip		004816a0		same code as ICB
 0047b160	456	game	skip		~00482870		Init_Sound_Engine::DirectSoundCreate( NULL, %p, NULL ) failed :o(; as ICB
-0047b330	180	game	todo				
-0047b3f0	75	game	todo				
-0047b440	62	game	todo				
+0047b330	180	game	skip		00482a40		same code as ICB
+0047b3f0	75	game	skip		00482b00		same code as ICB
+0047b440	62	game	skip		00482b50		same code as ICB
 0047b480	5	thunk	todo				
 0047b490	388	game	skip	FxMangaer_Poll	~00482ba0		FxMangaer::Poll - Failed to play the sound buffer %d\n; as ICB
 0047b620	155	game	skip		~00482d10		can't load "%s"; as ICB
-0047b6c0	80	game	todo				
-0047b710	37	game	todo				
-0047b740	89	game	todo				
-0047b7a0	91	game	todo				
-0047b800	73	game	todo				
-0047b850	63	game	todo				
-0047b890	32	game	todo				
-0047b8b0	125	game	todo				
+0047b6c0	80	game	skip		00482db0		same code as ICB
+0047b710	37	game	skip		00482e00		same code as ICB
+0047b740	89	game	skip		00482e30		same code as ICB
+0047b7a0	91	game	skip		00482e90		same code as ICB
+0047b800	73	game	skip		00482ef0		same code as ICB
+0047b850	63	game	skip		00482f40		same code as ICB
+0047b890	32	game	skip		00482f80		same code as ICB
+0047b8b0	125	game	skip		00482fa0		same code as ICB
 0047b930	153	game	skip		~00483020		%sg\samples.clu; as ICB
 0047b9d0	771	game	skip	FxMangaer_Load	~004830c0		%sg\samples.clu; as ICB
 0047bce0	253	game	skip	FxMangaer_CreateBuffer	~004833d0		FxMangaer::CreateBuffer - CreateSoundBuffer Failed; as ICB
-0047bde0	34	game	todo				
+0047bde0	34	game	skip		004834d0		same code as ICB
 0047be10	5	thunk	todo				
 0047be20	77	game	reversed	_music_Poll	00483500	src/game/sound.c:music_tick	
 0047be70	171	game	reversed	_music_Load	00483560	src/game/sound.c:music	takes a loop flag
 0047bf20	55	game	todo				
 0047bf60	84	game	reversed	_music_Start	00483650	src/game/sound.c:music	clears the fade (+28, +32) too
 0047bfc0	66	game	reversed	_music_Fade	00483680	src/game/sound.c:sound_fade_music	
-0047c010	94	game	todo				
-0047c070	27	game	todo				
+0047c010	94	game	skip				as in ICB: Windows, DirectX or debugging
+0047c070	27	game	skip				as in ICB: Windows, DirectX or debugging
 0047c090	53	game	reversed	_music_Is_playing	004836d0	src/game/sound.c:sound_music_playing	
 0047c0d0	76	game	reversed	_stream_Set_volume	00483bc0	src/game/sound.c:decibels	
 0047c120	61	game	reversed	_music_Turn_down	00483700	src/game/sound.c:music_tick	
-0047c160	688	game	todo				
-0047c410	51	game	todo				
-0047c450	22	game	todo				
+0047c160	688	game	skip		00483740		same code as ICB
+0047c410	51	game	skip				as in ICB: Windows, DirectX or debugging
+0047c450	22	game	skip				as in ICB: Windows, DirectX or debugging
 0047c470	5	thunk	todo				
 0047c480	48	game	todo				
 0047c4b0	164	game	skip	SpeechManager_OpenStream	~00483a50		SpeechManager::OpenStream(%s, header) failed; as ICB
-0047c560	63	game	todo				
-0047c5a0	46	game	todo				
-0047c5d0	39	game	todo				
+0047c560	63	game	skip				as in ICB: Windows, DirectX or debugging
+0047c5a0	46	game	skip				as in ICB: Windows, DirectX or debugging
+0047c5d0	39	game	skip				as in ICB: Windows, DirectX or debugging
 0047c600	701	game	skip	SpeechMangaer_OpenSpeech	~00483c10		SpeechMangaer::OpenSpeech - CreateSoundBuffer Failed; as ICB
-0047c8c0	40	game	todo				
+0047c8c0	40	game	skip				as in ICB: Windows, DirectX or debugging
 0047c8f0	5	thunk	todo				
 0047c900	25	game	todo				
-0047c920	133	game	todo				
+0047c920	133	game	reversed		00435110	src/gfx/model.c:prims_draw	same code as ICB
 0047c9b0	50	game	todo				
-0047c9f0	25	game	todo				
+0047c9f0	25	game	todo		004351e0		same code as ICB
 0047ca10	133	game	todo				
-0047caa0	568	game	todo				
-0047cce0	304	game	todo				
-0047ce10	1556	game	todo				
-0047d430	101	game	todo				
-0047d4a0	138	game	todo				
-0047d530	2269	game	todo				
-0047de10	131	game	todo				
-0047dea0	198	game	todo				
+0047caa0	568	game	todo		004352e0		same code as ICB
+0047cce0	304	game	todo		00435520		same code as ICB
+0047ce10	1556	game	reversed	draw_line_flat	00435650	src/gfx/raster.c:raster_line	same code as ICB
+0047d430	101	game	reversed	draw_lines_flat_2	00435c70	src/gfx/model.c:prims_draw	same code as ICB
+0047d4a0	138	game	reversed	draw_lines_flat_3	00435ce0	src/gfx/model.c:prims_draw	same code as ICB
+0047d530	2269	game	reversed	draw_line_shaded	00435d70	src/gfx/raster.c:raster_line	same code as ICB
+0047de10	131	game	reversed	draw_lines_shaded_2	00436650	src/gfx/model.c:prims_draw	same code as ICB
+0047dea0	198	game	reversed	draw_lines_shaded_3	004366e0	src/gfx/model.c:prims_draw	same code as ICB
 0047df70	390	game	todo				
 0047e100	399	game	todo				
 0047e290	493	game	todo				
@@ -1701,7 +1701,7 @@ addr	size	kind	status	name	match	src	hint
 0047fab0	983	game	todo				
 0047fe90	763	game	reversed	CompMatrix	00481750	src/game/camera.c:camera_box_off_screen	
 00480190	55	game	todo				
-004801d0	57	game	todo				
+004801d0	57	game	reversed		00481a90	src/gfx/model.c:prims_draw	same code as ICB
 00480210	2660	game	todo		~00481ad0		Primitive %X length %d != TILE length %d\n
 00480c80	177	game	todo				
 00480d40	712	game	reversed		00482590	src/gfx/model.c:rab_frame	schema 8

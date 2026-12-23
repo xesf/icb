@@ -27,8 +27,8 @@ void mission_close(GameState *g, Session *s)
     if (!g->el_dorado) {
         icons_init(&g->icons);
     } else {
-        icons_reset(&g->icons, icon_list_inventory);
-        icons_reset(&g->icons, icon_list_arms);
+        icons_reset(&g->icons, "miguel");
+        icons_reset(&g->icons, "tulio");
     }
     g->timer.on = 0;   /* 0x47e4b0 */
 }

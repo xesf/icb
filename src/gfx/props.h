@@ -16,8 +16,16 @@ typedef uint32_t (*PropStateFn)(void *ctx, const char *name);
 
 /* Draws every prop of a camera's "Prop" section (props_size bytes) in the
  * state state_of gives, over screen (640 x 480, 0xAARRGGBB): first the
- * background part of every prop, then the foreground part. */
+ * background part of every prop, then the foreground part. glow: NULL,
+ * or the prop that is brighter or darker than the others. */
+typedef struct {
+    uint32_t       name;        /* hash_string of it */
+    uint32_t       level;       /* 128: as it is; up to 255 */
+    const uint8_t *tack;        /* El Dorado's section "Tack": which points of the
+                                 * background are props; NULL if there is none */
+    uint32_t       tack_size;
+} PropGlow;
 void props_draw(const uint8_t *props, uint32_t props_size, PropStateFn state_of, void *ctx,
-                uint32_t *screen);
+                const PropGlow *glow, uint32_t *screen);
 
 #endif

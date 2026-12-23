@@ -71,14 +71,14 @@ int main(void)
     for (i = 0; i < BACKDROP_W * BACKDROP_H; i++)
         px[i] = 0xff000007;
     state = 0;
-    props_draw(sec, sizeof(sec), state_of, &state, px);
+    props_draw(sec, sizeof(sec), state_of, &state, NULL, px);
     for (i = 0; i < BACKDROP_W * BACKDROP_H; i++)
         if (px[i] != 0xff000007)
             break;
     CHECK(i == BACKDROP_W * BACKDROP_H);
 
     state = 1;
-    props_draw(sec, sizeof(sec), state_of, &state, px);
+    props_draw(sec, sizeof(sec), state_of, &state, NULL, px);
     CHECK(px[20 * BACKDROP_W + 10] == 0xff000007);   /* skipped: key colour */
     CHECK(px[20 * BACKDROP_W + 11] == 0xff112233);   /* top byte dropped */
     CHECK(px[20 * BACKDROP_W + 12] == 0xff000007);   /* the key colour */
@@ -86,7 +86,7 @@ int main(void)
     CHECK(px[30 * BACKDROP_W + 1] == 0xff000007);
 
     state = 2;   /* no such state */
-    props_draw(sec, sizeof(sec), state_of, &state, px);
+    props_draw(sec, sizeof(sec), state_of, &state, NULL, px);
 
     if (failures == 0)
         printf("props: ok\n");

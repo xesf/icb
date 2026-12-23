@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 
+#include "camera.h"
 #include "gfx/model.h"
 
 struct Session;
@@ -46,6 +47,10 @@ typedef struct {
  * lights them. As in the original, this changes the logic: each
  * character's "in shadow" flag, which sight reads, and its anim_pan. */
 void stage_update(struct Session *s);
+
+/* The camera's props over its background, the one the player can use
+ * glowing (El Dorado). */
+void stage_draw_props(struct Session *s, const CameraSet *c, uint32_t *pixels);
 
 /* Draws the characters stage_update picked over pixels (640 x 480,
  * 0xAARRGGBB, the background and props), behind the scenery in front of

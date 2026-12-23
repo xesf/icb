@@ -109,6 +109,33 @@ static void files(void)
     remove(bad);
 }
 
+/* El Dorado's are laid out in another way, and hold two inventories. */
+static void el_dorado(void)
+{
+    static uint8_t b[60000];
+    const char *path = "test/ed.index";
+    size_t n;
+
+    g.el_dorado = 1;
+    s.game = &g;
+    icons_add(&g.icons, "miguel", "rope");
+    icons_add(&g.icons, "miguel", "rope");
+    icons_add(&g.icons, "tulio", "dice");
+    CHECK(save_write(path, "x", 1, &gs, &g, &s));
+    n = read_all(path, b, sizeof(b));
+    /* 24 name, 4 time, 17; "m01_one", "second"; 2 globals. */
+    CHECK(n > 80 && b[28] == 17 && b[29] == 8 && b[41] == 7 && b[52] == 2);
+    CHECK(b[61] == 1 && b[62] == 5 && memcmp(b + 63, "rope", 5) == 0 && b[72] == 2);
+    CHECK(b[73] == 1 && b[74] == 5 && memcmp(b + 75, "dice", 5) == 0 && b[84] == 1);
+    /* There is no such session; what was carried is not touched. */
+    CHECK(save_read(path, &gs, &g, &s) == LOAD_NO_SESSION);
+    b[62] = 200;
+    write_all(path, b, n);
+    CHECK(save_read(path, &gs, &g, &s) == LOAD_WRONG_GAME);
+    remove(path);
+    g.el_dorado = 0;
+}
+
 static void list(void)
 {
     static SaveHeader header[SAVE_SLOTS];
@@ -227,6 +254,7 @@ int main(void)
 #endif
     setup();
     files();
+    el_dorado();
     list();
     menus();
     save_path(path, sizeof(path), "test", 0, 3, 0);

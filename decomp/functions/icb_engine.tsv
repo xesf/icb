@@ -1611,11 +1611,11 @@ addr	size	kind	status	name	match	src	hint
 0046aff0	311	game	reversed	mega_idle		src/game/session.c:idle	idle; our name: 25 cycles of waiting, then its "idle" script
 0046b130	191	game	todo				no live player - must stop
 0046b1f0	409	game	todo				%s\data\%s%s.ttrans
-0046b390	64	game	named				the object to highlight: the chosen one when option 0x922371 is set (never), else -1
+0046b390	64	game	reversed	highlight_actor		src/game/stage.c:glow_step	the object to highlight: the chosen one when option 0x922371 is set (never), else -1; the same as El Dorado's glow, never on
 0046b3d0	214	game	named				pulsing ambient highlight of the chosen character: +40..128 step 8, sum at most 150
-0046b4b0	64	game	named	highlight_target			
+0046b4b0	64	game	reversed	highlight_target		src/game/stage.c:glow_step	never on
 0046b4f0	131	game	todo				
-0046b580	82	game	named	is_prop_highlighted			This file is not searchable by name and was created as such (name %s)
+0046b580	82	game	reversed	is_prop_highlighted		src/gfx/props.c:level_of	This file is not searchable by name and was created as such (name %s); never on
 0046b5e0	92	game	reversed	shake_background_rects		src/game/stage.c:stage_shake	moves the background blit rects by the shake offset
 0046b640	211	game	reversed	clip_to_screen		src/gfx/props.c:clip	
 0046b720	60	game	todo				

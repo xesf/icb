@@ -3,7 +3,8 @@
 Written by ICB `0x444000`, read by `0x444d70` and `0x444a40`. Code:
 `src/game/save.c`. A game has 100 slots, `ICBgame00` to `ICBgame99`, each
 with an `.index` (the game) and a `.thumb` (its small picture), in the
-folder `saves` of the game. El Dorado's are named `EDgame00` and so on.
+folder `saves` of the game. El Dorado's are named `EDgame00` and so on, and
+are laid out in another way (below).
 
 A save does not hold the whole state of the session. It keeps the globals,
 what the player carries, and the micro sessions (`docs/engine/sessions.md`):
@@ -32,6 +33,24 @@ Numbers are little endian. A *name* is a u32 length that counts the closing
 | 12 | The mail that waits in the Remora, or 0. |
 | 16, 4, i32 | The bars: left, top, right, bottom; red, green, blue, alpha; mode. |
 | i32, 7 | The fade: mode; two colours; alpha. |
+
+## El Dorado's
+
+Written by ED `0x448a70`, read by `0x449680`. The same as In Cold Blood's,
+with the same version number, but:
+
+- There are two inventories, Miguel's and then Tulio's. Each is a u8, how
+  many different icons, then for each: the length of its name with the
+  closing 0 (u8), the name, its hash (u32), how many (u8).
+- There is one micro session, the one that runs. Its name and the number of
+  micro sessions are left out, and it has room for 16 characters, not 24.
+- There are no bullets, clips and health packs, and no mail.
+
+El Dorado keeps nothing of a session it leaves for another (ED `0x448130`);
+only a saved game has a micro session.
+
+Saves that this project wrote for El Dorado before it had this layout can
+still be read. They have no inventories.
 
 ## A micro session
 

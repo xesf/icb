@@ -233,7 +233,7 @@ static void draw(const CameraSet *c)
 {
     memcpy(screen, background, sizeof(screen));
     if (c->loaded)
-        props_draw(c->props, c->props_size, camera_prop_state, &s, screen);
+        stage_draw_props(&s, c, screen);
     if (c == &s.cameras.set) {
         sparkles_draw(&hud, &s, screen);
         stage_draw_actors(&s, screen);

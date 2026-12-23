@@ -116,6 +116,8 @@ int session_open(Session *s, GameState *game, const char *cluster_path)
     uint32_t i, world_size[2] = { 0, 0 };
 
     memset(s, 0, sizeof(*s));
+    s->glow.actors_on = s->glow.props_on = 1;
+    s->glow.actor = s->glow.prop = -1;
     s->game = game;
     remora_reset(&s->remora);   /* ICB 0x45e9f0, from 0x468e20 */
     camera_set_free(&s->cameras.set);

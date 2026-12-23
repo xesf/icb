@@ -27,6 +27,7 @@
 #endif
 
 #define NAME_MAX_LEN 32
+#define ED_MEGAS     16   /* characters in El Dorado's files */
 #define TIMER_SIZE   36   /* _event_timer in the file */
 /* Ours, after the original's data, which it does not read: this mark and
  * a sum of all before it, to tell a damaged file. A save without them,
@@ -136,7 +137,31 @@ static void put_name(FILE *f, const char *name)
     fwrite(name, 1, strlen(name) + 1, f);
 }
 
-static void put_micro(FILE *f, const MicroSessions *ms, int packed)
+/* El Dorado's two of an inventory (ED 0x4a9f4c, 0x4a9f50), in its order. */
+static const char *const ed_list[2] = { "miguel", "tulio" };
+
+/* How the two games' files differ: In Cold Blood counts with 32 bits. */
+static void put_icons(FILE *f, const IconList *l, int ed)
+{
+    uint32_t i;
+
+    if (ed)
+        put8(f, l ? (int32_t)l->icons : 0);
+    else
+        put32(f, l ? (int32_t)l->icons : 0);
+    for (i = 0; l && i < l->icons; i++) {
+        if (ed) {
+            put8(f, (int32_t)strlen(l->icon[i]) + 1);
+            fwrite(l->icon[i], 1, strlen(l->icon[i]) + 1, f);
+        } else {
+            put_name(f, l->icon[i]);
+        }
+        put32(f, (int32_t)l->hash[i]);
+        put8(f, l->count[i]);
+    }
+}
+
+static void put_micro(FILE *f, const MicroSessions *ms, int packed, int ed)
 {
     uint32_t i, k, v;
 
@@ -144,8 +169,9 @@ static void put_micro(FILE *f, const MicroSessions *ms, int packed)
         const MicroSession *m = &ms->slot[i];
         Packer pack = { { 0 }, 0 };
 
-        put_name(f, m->name);
-        for (k = 0; k < MICRO_MEGAS; k++)
+        if (!ed)
+            put_name(f, m->name);
+        for (k = 0; k < (ed ? ED_MEGAS : MICRO_MEGAS); k++)
             for (v = 0; v < 4; v++)
                 put32(f, m->coords[k][v]);
         put32(f, (int32_t)m->objects);
@@ -206,11 +232,12 @@ static int all_pack(const MicroSessions *ms)
 int save_write(const char *path, const char *name, uint32_t seconds, const GameScript *gs, GameState *g, Session *s)
 {
     char folder[700], part[720], fixed[SAVE_NAME] = "", *slash;
-    const IconList *l = icons_list(&g->icons, icon_list_inventory);
     uint32_t i;
-    int ok, timers = 0;
+    int ok, timers = 0, ed = g->el_dorado;
     FILE *f;
 
+    if (ed)
+        g->micro.count = 0;   /* only the one that runs (ED 0x448450) */
     micro_save(&g->micro, g->session_key, s);
     snprintf(folder, sizeof(folder), "%s", path);
     if ((slash = strrchr(folder, '/')) != NULL) {
@@ -233,14 +260,14 @@ int save_write(const char *path, const char *name, uint32_t seconds, const GameS
     put8(f, (int32_t)g->globals.count);
     for (i = 0; i < g->globals.count; i++)
         put32(f, g->globals.vars[i].value);
-    put32(f, l ? l->icons : 0);
-    for (i = 0; l && i < l->icons; i++) {
-        put_name(f, l->icon[i]);
-        put32(f, (int32_t)l->hash[i]);
-        put8(f, l->count[i]);
+    if (ed) {
+        for (i = 0; i < 2; i++)
+            put_icons(f, icons_list(&g->icons, ed_list[i]), 1);
+    } else {
+        put_icons(f, icons_list(&g->icons, icon_list_inventory), 0);
+        put32(f, (int32_t)g->micro.count);
     }
-    put32(f, (int32_t)g->micro.count);
-    put_micro(f, &g->micro, all_pack(&g->micro));
+    put_micro(f, &g->micro, all_pack(&g->micro), ed);
     /* Chi, if she is on her way after the player: at his last crumb. */
     if (s->chi_registered && s->chi.mode != CHI_STOPPED && s->chi.at != s->player.history_at) {
         put8(f, 1);
@@ -249,9 +276,11 @@ int save_write(const char *path, const char *name, uint32_t seconds, const GameS
     } else {
         put8(f, 0);
     }
-    put8(f, g->bullets);
-    put8(f, g->clips);
-    put8(f, g->health_packs);
+    if (!ed) {
+        put8(f, g->bullets);
+        put8(f, g->clips);
+        put8(f, g->health_packs);
+    }
     if (s->cameras.manual && s->cameras.shown_path) {
         char camera[256] = "";
 
@@ -280,7 +309,7 @@ int save_write(const char *path, const char *name, uint32_t seconds, const GameS
         snprintf(event, sizeof(event), "%s", t->name);
         fwrite(event, 1, sizeof(event), f);
     }
-    {
+    if (!ed) {
         char mail[12] = "";
 
         snprintf(mail, sizeof(mail), "%.11s", g->mail);
@@ -376,11 +405,11 @@ static int32_t pack_get(Packer *k, Reader *r)
     return (int32_t)v + PACK_LOW;
 }
 
-static void get_micro(Reader *r, MicroSessions *ms)
+static void get_micro(Reader *r, MicroSessions *ms, const char *only)
 {
     uint32_t i, k, v;
 
-    ms->count = (uint32_t)get32(r);
+    ms->count = only ? 1 : (uint32_t)get32(r);
     if (ms->count > MICRO_SLOTS)
         r->bad = 1;
     for (i = 0; !r->bad && i < ms->count; i++) {
@@ -388,8 +417,11 @@ static void get_micro(Reader *r, MicroSessions *ms)
         Packer pack = { { 0 }, 0 };
         int packed;
 
-        get_name(r, m->name);
-        for (k = 0; k < MICRO_MEGAS; k++)
+        if (only)
+            snprintf(m->name, sizeof(m->name), "%s", only);
+        else
+            get_name(r, m->name);
+        for (k = 0; k < (only ? ED_MEGAS : MICRO_MEGAS); k++)
             for (v = 0; v < 4; v++)
                 m->coords[k][v] = get32(r);
         m->objects = (uint32_t)get32(r);
@@ -424,8 +456,11 @@ typedef struct {
     char    mission[NAME_MAX_LEN], session[NAME_MAX_LEN];
     uint32_t globals;
     int32_t global[256];
-    uint32_t icons;
-    struct { char name[NAME_MAX_LEN]; uint8_t count; } icon[ICON_LIST_ICONS];
+    struct {
+        const char *name;
+        uint32_t    icons;
+        struct { char name[NAME_MAX_LEN]; uint8_t count; } icon[ICON_LIST_ICONS];
+    } list[2];
     MicroSessions micro;
     int     chi;
     int32_t chi_at[3];
@@ -441,7 +476,33 @@ typedef struct {
     Fade    fade;
 } Saved;
 
-static void parse(Reader *r, Saved *d)
+static void get_icons(Reader *r, Saved *d, int which, const char *name, int ed)
+{
+    uint32_t i, n;
+
+    d->list[which].name = name;
+    d->list[which].icons = ed ? get8(r) : (uint32_t)get32(r);
+    if (d->list[which].icons > ICON_LIST_ICONS)
+        r->bad = 1;
+    for (i = 0; !r->bad && i < d->list[which].icons; i++) {
+        char *out = d->list[which].icon[i].name;
+
+        if (!ed) {
+            get_name(r, out);
+        } else if ((n = get8(r)) == 0 || n > NAME_MAX_LEN) {
+            r->bad = 1;
+        } else {
+            memcpy(out, take(r, n), n);
+            if (r->bad || out[n - 1] != '\0')
+                r->bad = 1, out[0] = '\0';
+        }
+        get32(r);   /* the name's hash */
+        d->list[which].icon[i].count = get8(r);
+    }
+}
+
+/* ed: as El Dorado lays it out (ED 0x449680). */
+static void parse(Reader *r, Saved *d, int ed)
 {
     uint32_t i;
 
@@ -450,21 +511,17 @@ static void parse(Reader *r, Saved *d)
     d->globals = get8(r);
     for (i = 0; i < d->globals; i++)
         d->global[i] = get32(r);
-    d->icons = (uint32_t)get32(r);
-    if (d->icons > ICON_LIST_ICONS)
-        r->bad = 1;
-    for (i = 0; !r->bad && i < d->icons; i++) {
-        get_name(r, d->icon[i].name);
-        get32(r);   /* the name's hash */
-        d->icon[i].count = get8(r);
-    }
-    get_micro(r, &d->micro);
+    for (i = 0; i < (ed ? 2u : 1u); i++)
+        get_icons(r, d, (int)i, ed ? ed_list[i] : icon_list_inventory, ed);
+    get_micro(r, &d->micro, ed ? d->session : NULL);
     if ((d->chi = get8(r)) != 0)
         for (i = 0; i < 3; i++)
             d->chi_at[i] = get32(r);
-    d->bullets = get8(r);
-    d->clips = get8(r);
-    d->packs = get8(r);
+    if (!ed) {
+        d->bullets = get8(r);
+        d->clips = get8(r);
+        d->packs = get8(r);
+    }
     if ((d->manual = get8(r)) != 0) {
         memcpy(d->camera, take(r, 256), 256);
         d->camera_now = get32(r);
@@ -483,7 +540,8 @@ static void parse(Reader *r, Saved *d)
         t->now = (uint32_t)get32(r);
         snprintf(t->name, sizeof(t->name), "%.16s", (const char *)take(r, 16));
     }
-    memcpy(d->mail, take(r, 12), 12);
+    if (!ed)
+        memcpy(d->mail, take(r, 12), 12);
     get32(r);
     d->bars.top = get32(r);
     get32(r);
@@ -524,7 +582,7 @@ static uint8_t *read_file(const char *path, size_t *size)
 static int apply(const Saved *d, GameScript *gs, GameState *g, Session *s)
 {
     char mission_key[HASH_NAME_LEN + 1];
-    uint32_t i, k;
+    uint32_t i, k, n;
 
     /* Where the script was; and the mission's first session, for a
      * restart (the original has a table of them). */
@@ -536,9 +594,12 @@ static int apply(const Saved *d, GameScript *gs, GameState *g, Session *s)
         g->globals.vars[i].value = d->global[i];
     if (!mission_open(g, s, gs->root, d->mission, d->session))
         return 0;
-    for (i = 0; i < d->icons; i++)
-        for (k = 0; k < d->icon[i].count; k++)
-            icons_add(&g->icons, icon_list_inventory, d->icon[i].name);
+    for (n = 0; n < 2 && d->list[n].name; n++) {
+        icons_reset(&g->icons, d->list[n].name);
+        for (i = 0; i < d->list[n].icons; i++)
+            for (k = 0; k < d->list[n].icon[i].count; k++)
+                icons_add(&g->icons, d->list[n].name, d->list[n].icon[i].name);
+    }
     g->micro = d->micro;
     micro_restore_vars(&g->micro, g->session_key, s);
     session_init_objects(s);
@@ -604,7 +665,16 @@ LoadResult save_read(const char *path, GameScript *gs, GameState *g, Session *s)
         return LOAD_OLD_VERSION;
     }
     if ((d = calloc(1, sizeof(*d))) != NULL) {
-        parse(&r, d);
+        Reader start = r;
+
+        parse(&r, d, g->el_dorado);
+        if (g->el_dorado && (r.bad || (r.left && r.left < 8))) {
+            /* Ours were once laid out as In Cold Blood's, and had no
+             * inventories. */
+            memset(d, 0, sizeof(*d));
+            r = start;
+            parse(&r, d, 0);
+        }
         if (!r.bad && r.left >= 8 && le32(r.p) == SUM_MARK && le32(r.p + 4) != sum_of(b, size - r.left))
             r.bad = 1;
         if (r.bad)

@@ -5,7 +5,7 @@
 2	00410990	fn_hold_auto_door
 3	004109b0	fn_is_door_open
 4	00435a90	fn_create_mega
-5	004460a0	
+5	004460a0	fn_kill_me
 6	004068c0	fn_prop_animate
 7	00435a70	fn_set_voxel_image_path
 8	00435ab0	fn_init_from_nico_file

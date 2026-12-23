@@ -14,14 +14,13 @@
  * to the half-size ones (drawn stretched twice as large) only when it runs
  * out of video memory; we always take the high-resolution ones.
  *
- * Not done: the interact target's highlight (a tinted copy of its
- * foreground picture, ICB 0x46b580). The screen shake moves the
- * finished frame instead (stage_shake).
  */
 #include "gfx/props.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+#include "core/hash.h"
 
 #include "gfx/backdrop.h"
 
@@ -163,8 +162,64 @@ static void blit(const uint32_t *pic, int w, int h, const int32_t *src, const in
     }
 }
 
+/* A colour made brighter, or darker below 128. */
+static uint32_t lit(uint32_t c, uint32_t level)
+{
+    uint32_t out = 0;
+    int k;
+
+    for (k = 0; k < 24; k += 8) {
+        uint32_t v = (c >> k & 0xff) * level >> 7;
+
+        out |= (v > 255 ? 255 : v) << k;
+    }
+    return out;
+}
+
+/* ED 0x466180: a prop that is part of the background picture. Its points
+ * are rows of pairs, how many to skip and how many are the prop's; each
+ * row starts with how many pairs it has. */
+static void glow_background(const PropGlow *g, uint32_t *screen)
+{
+    uint32_t n, i;
+
+    if (g->tack == NULL || g->tack_size < 16 || memcmp(g->tack, "Tack", 4) != 0 || rd32(g->tack + 4) != 2)
+        return;
+    n = rd32(g->tack + 12);
+    for (i = 0; i < n && 16 + 4 * (i + 1) <= g->tack_size; i++) {
+        uint32_t at = rd32(g->tack + 16 + 4 * i) - rd32(g->tack + 8), high, row;
+        const uint8_t *p, *end = g->tack + g->tack_size;
+        int32_t x0, y;
+        char name[33];
+
+        if (at > g->tack_size || g->tack_size - at < 48)
+            continue;
+        p = g->tack + at;
+        memcpy(name, p, 32);
+        name[32] = '\0';
+        if (hash_string(name) != g->name)
+            continue;
+        high = rd32(p + 36);
+        x0 = (int32_t)rd32(p + 40);
+        y = (int32_t)rd32(p + 44);
+        for (p += 48, row = 0; row < high && p < end; row++, y++) {
+            uint32_t pairs = *p++;
+            int32_t x = x0;
+
+            for (; pairs && end - p >= 2; pairs--, p += 2) {
+                int count;
+
+                x += p[0];
+                for (count = p[1]; count > 0; count--, x++)
+                    if (x >= 0 && x < BACKDROP_W && y >= 0 && y < BACKDROP_H)
+                        screen[y * BACKDROP_W + x] = 0xff000000u | lit(screen[y * BACKDROP_W + x], g->level);
+            }
+        }
+    }
+}
+
 /* Draws one part of a prop's state. */
-static void draw_part(const Section *s, uint32_t state, int part, uint32_t *screen)
+static void draw_part(const Section *s, uint32_t state, int part, uint32_t level, uint32_t *screen)
 {
     const uint8_t *st = s->data + state;
     uint32_t first = 0, count, palette, data, i;
@@ -186,6 +241,9 @@ static void draw_part(const Section *s, uint32_t state, int part, uint32_t *scre
     for (i = 0; i < (uint32_t)(w * h); i++)
         pic[i] = COLOUR_KEY;
     if (unpack(s, data, palette, w, h, pic)) {
+        for (i = 0; level != 128 && i < (uint32_t)(w * h); i++)
+            if (pic[i] != COLOUR_KEY)
+                pic[i] = lit(pic[i], level);
         for (i = first; i < first + count; i++) {
             const uint8_t *r = st + ST_RECT0 + 32 * i;
             int32_t src[4], dst[4];
@@ -216,9 +274,21 @@ static int prop_state(const Section *s, uint32_t prop, PropStateFn state_of, voi
     return at(s, rd32(s->data + prop + 36 + 4 * k), ST_SIZE, state);
 }
 
+/* The part in front of the characters is what glows. */
+static uint32_t level_of(const Section *s, uint32_t prop, int part, const PropGlow *glow)
+{
+    char name[33];
+
+    if (glow == NULL || part != PART_HIGH_FG)
+        return 128;
+    memcpy(name, s->data + prop, 32);
+    name[32] = '\0';
+    return hash_string(name) == glow->name ? glow->level : 128;
+}
+
 /* ICB 0x46c760, ED 0x466380. */
 void props_draw(const uint8_t *props, uint32_t props_size, PropStateFn state_of, void *ctx,
-                uint32_t *screen)
+                const PropGlow *glow, uint32_t *screen)
 {
     Section s;
     uint32_t n, i, prop, state;
@@ -235,5 +305,7 @@ void props_draw(const uint8_t *props, uint32_t props_size, PropStateFn state_of,
     for (pass = PART_HIGH_BG; pass <= PART_HIGH_FG; pass++)
         for (i = 0; i < n; i++)
             if (at(&s, rd32(props + 16 + 4 * i), 36, &prop) && prop_state(&s, prop, state_of, ctx, &state))
-                draw_part(&s, state, pass, screen);
+                draw_part(&s, state, pass, level_of(&s, prop, pass, glow), screen);
+    if (glow)
+        glow_background(glow, screen);
 }
