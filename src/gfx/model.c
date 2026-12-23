@@ -1075,16 +1075,6 @@ void model_smoke(PrimList *out, const ActorPlace *a, const Projection *p, const 
     }
 }
 
-/* ICB 0x435280: a triangle of 16.16 corners whose high words of the
- * cross products say it faces away, as the clipped polygons test it. */
-static int faces_away(const RasterVertex *v)
-{
-    int32_t l = (int32_t)(((int64_t)(v[0].x - v[1].x) * (v[2].y - v[1].y)) >> 32);
-    int32_t r = (int32_t)(((int64_t)(v[2].x - v[1].x) * (v[0].y - v[1].y)) >> 32);
-
-    return l >= r;
-}
-
 /* ICB 0x401e00: a spent case, a box 2 by 2 by 4 at (x, y, z) in the
  * character's space, of 6 Gouraud quads: the end at z brightness *
  * 255/256, the other * 100/256. All take the bucket of the last
@@ -1157,20 +1147,33 @@ void prims_draw(PrimList *l, const RasterTarget *dst)
     qsort(l->prim, l->count, sizeof(Prim), far_first);
     for (i = 0; i < l->count; i++) {
         const Prim *p = &l->prim[i];
+        RasterVertex v[RASTER_CLIPPED];
+        int n, k;
 
-        if (p->cull && faces_away(p->v))
+        if (p->cull && raster_faces_away(p->v))
             continue;
         if (p->lines) {
-            int k;
-
             for (k = 0; k < 3; k++)
                 raster_line(dst, &p->v[k], &p->v[(k + 1) % 3], p->z);
-        } else if (p->flat)
-            raster_flat(dst, p->v, 3, p->z);
-        else if (p->textured)
-            raster_gouraud_textured(dst, p->v, 3, p->texture, p->z);
-        else
-            raster_gouraud(dst, p->v, 3, p->z);
+            continue;
+        }
+        n = raster_clip(p->v, dst->width, dst->height, l->fine_clip, v);
+        /* What was cut is drawn as a fan (ICB 0x437380). */
+        for (k = 2; k < n; k++) {
+            RasterVertex three[3];
+
+            three[0] = v[0];
+            three[1] = v[k - 1];
+            three[2] = v[k];
+            if (n > 3 && raster_faces_away(three))
+                continue;
+            if (p->flat)
+                raster_flat(dst, three, 3, p->z);
+            else if (p->textured)
+                raster_gouraud_textured(dst, three, 3, p->texture, p->z);
+            else
+                raster_gouraud(dst, three, 3, p->z);
+        }
     }
     l->count = 0;
 }

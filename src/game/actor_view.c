@@ -228,6 +228,7 @@ void actor_view_draw(const ActorView *v, uint32_t *screen)
     target.depth = depth;
     target.width = 640;
     target.height = 480;
+    prims.fine_clip = v->vox.ed != 0;
     prims_draw(&prims, &target);
     for (i = 0; i < 640 * 480; i++)
         if (depth[i] != 0xFFFF)

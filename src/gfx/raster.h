@@ -43,6 +43,14 @@ typedef struct {
 int raster_texture(RasterTexture *t, const uint8_t *file, uint32_t size, const uint8_t *palette_file,
                    uint32_t palette_size);
 
+/* ICB 0x437940, ED 0x47f270: what of a triangle is on the screen, into out
+ * (room for RASTER_CLIPPED corners); returns how many corners, 0 when it
+ * faces away. El Dorado (ed) works a new corner's place out more finely,
+ * and its colour, which in In Cold Blood is that of the corner before. */
+#define RASTER_CLIPPED 7
+int raster_clip(const RasterVertex v[3], int width, int height, int ed, RasterVertex out[RASTER_CLIPPED]);
+int raster_faces_away(const RasterVertex *v);
+
 /* gfxlib 0x10002fe0: DrawGouraudTexturedPolygon. */
 void raster_gouraud_textured(const RasterTarget *dst, const RasterVertex *v, int n, const RasterTexture *t,
                              uint16_t z);

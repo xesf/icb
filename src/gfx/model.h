@@ -145,6 +145,7 @@ typedef struct {
     uint32_t count;
     /* The menus' viewer can draw a mesh as lines, in one colour, lit
      * (ICB 0x922320, 0x4b56c0): set before model_draw. */
+    uint8_t  fine_clip;     /* clips as El Dorado does (raster_clip) */
     uint8_t  outline;
     uint8_t  outline_colour[3];
 } PrimList;

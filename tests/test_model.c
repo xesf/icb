@@ -350,6 +350,38 @@ static void lines(void)
     raster_line(&dst, &a, &a, 9);
 }
 
+/* What is off the screen is cut away before a triangle is filled. */
+static void clipping(void)
+{
+    RasterVertex v[3], out[RASTER_CLIPPED];
+    int k;
+
+    memset(v, 0, sizeof(v));
+    v[0].x = 10 * 65536, v[0].y = 10 * 65536;
+    v[1].x = 30 * 65536, v[1].y = 10 * 65536;
+    v[2].x = 10 * 65536, v[2].y = 30 * 65536;
+    CHECK(raster_clip(v, 100, 100, 0, out) == 3 && memcmp(out, v, sizeof(v)) == 0);
+    v[1] = out[2], v[2] = out[1];
+    CHECK(raster_clip(v, 100, 100, 0, out) == 0);   /* faces away */
+    v[0].x = -10 * 65536, v[0].y = 10 * 65536, v[0].colour = 0x000040, v[0].u = 0;
+    v[1].x = 10 * 65536, v[1].y = 10 * 65536, v[1].colour = 0x0000c0, v[1].u = 65536;
+    v[2].x = 10 * 65536, v[2].y = 30 * 65536, v[2].colour = 0x0000c0, v[2].u = 65536;
+    CHECK(raster_clip(v, 100, 100, 0, out) == 4);
+    CHECK(out[0].x == 0 && out[0].y == 10 * 65536 && out[0].u == 32768 && out[0].colour == 0x40);
+    CHECK(out[3].x == 0 && out[3].y == 20 * 65536 && out[3].colour == 0xc0);
+    CHECK(raster_clip(v, 100, 100, 1, out) == 4 && out[0].colour == 0x80 && out[3].colour == 0x80);
+    /* Over all four sides. */
+    v[0].x = -50 * 65536, v[0].y = -50 * 65536;
+    v[1].x = 200 * 65536, v[1].y = -20 * 65536;
+    v[2].x = 40 * 65536, v[2].y = 300 * 65536;
+    k = raster_clip(v, 100, 100, 1, out);
+    CHECK(k >= 3 && k <= RASTER_CLIPPED);
+    while (k--)
+        CHECK(out[k].x >= 0 && out[k].x <= 99 * 65536 && out[k].y >= 0 && out[k].y <= 99 * 65536);
+    v[0].x = -90 * 65536, v[1].x = -10 * 65536, v[2].x = -40 * 65536;
+    CHECK(raster_clip(v, 100, 100, 0, out) == 0);   /* all of it is off */
+}
+
 int main(void)
 {
     test_rab();
@@ -361,6 +393,7 @@ int main(void)
     test_lights();
     test_depth();
     lines();
+    clipping();
     if (failures)
         printf("%d failures\n", failures);
     return failures != 0;

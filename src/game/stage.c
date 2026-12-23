@@ -358,6 +358,7 @@ int stage_draw_actors(Session *s, uint32_t *pixels)
     target.depth = depth;
     target.width = 640;
     target.height = 480;
+    prims.fine_clip = s->game->el_dorado != 0;
     prims_draw(&prims, &target);
     {
         uint32_t layr = set->set_size >= 20 ? rd32(set->set + 16) : 0;

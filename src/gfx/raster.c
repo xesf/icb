@@ -35,8 +35,8 @@
  * wrapped to the level's size, but for textures of more than 32768 texels,
  * whose fraction is cut short.
  *
- * Not the same as the original yet: it clips the polygon to the screen
- * first (ICB 0x437940) where we clip each span.
+ * The engine clips a polygon to the screen before it asks for it
+ * (raster_clip).
  */
 #include "gfx/raster.h"
 
@@ -524,4 +524,91 @@ void raster_line(const RasterTarget *dst, const RasterVertex *a, const RasterVer
         for (k = 0; k < 3; k++)
             c[k] += dc[k];
     }
+}
+
+/* ICB 0x435280: a triangle of 16.16 corners whose high words of the
+ * cross products say it faces away, as the clipped polygons test it. */
+int raster_faces_away(const RasterVertex *v)
+{
+    int32_t l = (int32_t)(((int64_t)(v[0].x - v[1].x) * (v[2].y - v[1].y)) >> 32);
+    int32_t r = (int32_t)(((int64_t)(v[2].x - v[1].x) * (v[0].y - v[1].y)) >> 32);
+
+    return l >= r;
+}
+
+/* ICB 0x437c10, ED 0x47f600: the corner t / 256 of the way from a to b. */
+static RasterVertex between(const RasterVertex *a, const RasterVertex *b, int32_t t, int ed)
+{
+    RasterVertex c = *a;
+    int k;
+
+    if (!ed) {
+        c.x += t * ((b->x - a->x) >> 8);
+        c.y += t * ((b->y - a->y) >> 8);
+        c.u += t * ((b->u - a->u) >> 8);
+        c.v += t * ((b->v - a->v) >> 8);
+        return c;
+    }
+    c.x += (int32_t)((int64_t)t * (b->x - a->x) >> 8);
+    c.y += (int32_t)((int64_t)t * (b->y - a->y) >> 8);
+    c.u += (int32_t)((int64_t)t * (b->u - a->u) >> 8);
+    c.v += (int32_t)((int64_t)t * (b->v - a->v) >> 8);
+    c.colour = b->colour & 0xff000000u;
+    for (k = 0; k < 24; k += 8) {
+        int32_t from = (int32_t)(a->colour >> k & 0xff), to = (int32_t)(b->colour >> k & 0xff);
+
+        c.colour |= (uint32_t)(from + (t * (to - from) >> 8) & 0xff) << k;
+    }
+    return c;
+}
+
+/* One edge of the screen: ICB 0x437940 (left), 0x438140 (right), 0x437ed0
+ * (bottom), 0x437c80 (top). */
+static int clip_side(const RasterVertex *in, int n, RasterVertex *out, int down, int far, int32_t limit, int ed)
+{
+    int i, made = 0;
+
+    for (i = 0; i < n; i++) {
+        const RasterVertex *a = &in[i], *b = &in[(i + 1) % n];
+        int32_t pa = down ? a->y : a->x, pb = down ? b->y : b->x, t = 256, whole;
+        int here = far ? pa < limit : pa >= limit, there = far ? pb < limit : pb >= limit;
+
+        if (here && made < RASTER_CLIPPED)
+            out[made++] = *a;
+        if (here == there || made == RASTER_CLIPPED)
+            continue;
+        whole = (far ? pb - pa : pa - pb) >> 16;
+        if (whole)
+            t = (far ? (limit - pa) >> 16 : pa >> 16) * 256 / whole;
+        t = t < 0 ? 0 : t > 256 ? 256 : t;
+        out[made] = between(a, b, t, ed);
+        if (down)
+            out[made].y = limit;
+        else
+            out[made].x = limit;
+        made++;
+    }
+    return made;
+}
+
+int raster_clip(const RasterVertex v[3], int width, int height, int ed, RasterVertex out[RASTER_CLIPPED])
+{
+    RasterVertex a[RASTER_CLIPPED], b[RASTER_CLIPPED];
+    int32_t right = (width - 1) * 65536, bottom = (height - 1) * 65536;
+    int k, n;
+
+    if (raster_faces_away(v))
+        return 0;
+    for (k = 0; k < 3; k++)
+        if (v[k].x < 0 || v[k].x >= right || v[k].y < 0 || v[k].y >= bottom)
+            break;
+    if (k == 3) {
+        memcpy(out, v, 3 * sizeof(*v));
+        return 3;
+    }
+    n = clip_side(v, 3, a, 0, 0, 0, ed);
+    n = clip_side(a, n, b, 0, 1, right, ed);
+    n = clip_side(b, n, a, 1, 1, bottom, ed);
+    n = clip_side(a, n, out, 1, 0, 0, ed);
+    return n < 3 ? 0 : n;
 }
