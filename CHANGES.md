@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.0
 
 - Linux, Windows and Android, besides macOS. The Android app plays both games,
   chosen from its first page; elsewhere the program asks when it finds both.
