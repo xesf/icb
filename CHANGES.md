@@ -1,11 +1,14 @@
 # Changes
 
-## Unreleased
+## 0.1.1
 
 - The gamepad is easier to steer with. On Android, push the stick the way to go
   on the screen; when the view changes, the player goes on until you move the
   stick. The directions beside the stick are now exactly the arrow keys. Before,
   running always turned. Options, Controls has the other way.
+- Android: signed with the project's own key, so that later versions install over
+  this one. It does not install over 0.1.0. Uninstalling 0.1.0 deletes the games'
+  files and the saved games: copy them off the device first.
 
 ## 0.1.0
 
