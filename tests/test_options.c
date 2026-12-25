@@ -58,7 +58,7 @@ static void file(void)
     /* A handheld has its pad on, but the player's own file is the last word. */
     options_handheld = 1;
     options_read(&o, &snd, "nowhere");
-    CHECK(o.joystick && o.pad[PCTRL_UP] == AXIS_UP && o.pad[PCTRL_INTERACT] == 0 && o.pad[OPTION_PAUSE] == 9);
+    CHECK(o.joystick && o.screen_relative && o.pad[PCTRL_UP] == AXIS_UP && o.pad[PCTRL_INTERACT] == 0 && o.pad[OPTION_PAUSE] == 9);
     options_read(&o, &snd, ROOT);
     CHECK(o.joystick && o.pad[PCTRL_ARM] == 5 && o.pad[PCTRL_RUN] == 1);
     options_handheld = 0;
@@ -273,6 +273,28 @@ static void stick(void)
     CHECK(p->turn == PLAYER_TURN_FAST_RIGHT);
     push(0, 0);
     CHECK(p->momentum == PLAYER_STOP && p->turn == 0);
+
+    /* A cut to another camera leaves a player on the way alone, until the
+     * stick is moved. */
+    g.stick.hold_view = 1;
+    logic.pan = 0.25f;
+    s.cameras.set.facing = 0;
+    push(127, 0);
+    CHECK(p->momentum == PLAYER_FORWARD && p->turn == 0);
+    s.cameras.set.facing = 2048;
+    push(127, 10);
+    CHECK(p->momentum == PLAYER_FORWARD && p->turn == 0);
+    push(0, 0);
+    push(127, 0);
+    CHECK(p->turn != 0);
+    /* The directions of a pad are the arrow keys, also when running. */
+    g.stick.keys = 1;
+    p->state = PLAYER_RUNNING;
+    p->buttons = PLAYER_BUTTON_RUN;
+    push(0, -127);
+    CHECK(p->momentum == PLAYER_RUN && p->turn == 0);
+    p->buttons = p->state = 0;
+    g.stick.keys = g.stick.hold_view = 0;
 
     /* In the inventory it is as four keys. */
     g.stick.x = -30;

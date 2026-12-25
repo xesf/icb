@@ -59,6 +59,14 @@ fast from 682. Running, the player turns from 341 on. With the sidestep
 button the stick means a step to that side, or back when it points more
 than 1536 away. On stairs and ladders it only tells up from down.
 
+**Ours.** In the program, not in the engine by itself: a gamepad's directions
+are the arrow keys, whatever the stick is; the stick's rest is a circle; and
+when the camera changes under way, the player goes on as before until the
+stick moves a twelfth of a turn or is let go; screen relative, who stands
+turns before running, and running keeps within 113 too. With the stick actor relative,
+pushing almost straight ahead does not turn, and running takes it as four
+keys. A handheld starts screen relative.
+
 In the inventory and on the Remora the stick is like four keys. +48 keeps
 the player's choice; +44 is set from it each cycle, and conversations and
 the inventory clear it.

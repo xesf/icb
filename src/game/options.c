@@ -87,7 +87,7 @@ void options_handheld_pad(Options *o)
      * Remora, the triggers sidestep and arm. */
     static const uint8_t pad[OPTION_CONTROLS] = { AXIS_UP, AXIS_DOWN, AXIS_LEFT, AXIS_RIGHT, 6, 1, 4, 0, 7, 2, 3, 5, 9 };
 
-    o->joystick = 1;
+    o->joystick = o->screen_relative = 1;
     memcpy(o->pad, pad, sizeof(pad));
 }
 
@@ -177,6 +177,8 @@ static void set(Options *o, Sound *snd, const char *section, const char *key, co
             o->joystick = number(v, 0, 1) != 0;
         else if (strcmp(key, "Method") == 0)
             o->screen_relative = number(v, 0, 2) == 1;
+        else if (strcmp(key, "Chosen") == 0)
+            o->way_chosen = 1;
     } else if (keys || strcmp(section, "Joystick Mappings") == 0) {
         for (i = 0; i < OPTION_CONTROLS; i++) {
             int n = number(v, 0, 255);
@@ -240,7 +242,11 @@ void options_read(Options *o, Sound *snd, const char *root)
         if (options_handheld && strcmp(ini[i], "saves/icb.ini") == 0)
             options_handheld_pad(o);
         snprintf(path, sizeof(path), "%s/%s", root, ini[i]);
+        o->way_chosen = 0;
         read_ini(o, snd, path);
+        /* Version 0.1.0 wrote the other way without being asked. */
+        if (options_handheld && !o->way_chosen)
+            o->screen_relative = 1;
     }
     o->changed = 0;
 }
@@ -261,7 +267,7 @@ int options_write(Options *o, const Sound *snd, const char *root, int el_dorado)
     fprintf(f, "[Option Settings]\nMusicVolume=%d\nSpeechVolume=%d\nSfxVolume=%d\n", (int)snd->music_volume,
             (int)snd->speech_volume, (int)snd->effects_volume);
     fprintf(f, "[Video Settings]\nSubtitles=%d\nSemitransparency=%d\n", o->subtitles, o->see_through);
-    fprintf(f, "[Controller Settings]\nDevice=%d\nMethod=%d\n", o->joystick, o->screen_relative);
+    fprintf(f, "[Controller Settings]\nDevice=%d\nMethod=%d\nChosen=1\n", o->joystick, o->screen_relative);
     for (k = 0; k < 2; k++) {
         fprintf(f, k ? "[Joystick Mappings]\n" : "[Keyboard Mappings]\n");
         for (i = 0; i < OPTION_CONTROLS; i++)

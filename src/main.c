@@ -27,6 +27,7 @@
  * the floors, the objects and the state (game/debug.h).
  */
 #include <dirent.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -90,8 +91,27 @@ static void read_pad(platform_t *p, int32_t axis[AXES], uint8_t button[PAD_BUTTO
     platform_gamepad_poll(p, &g);
     game.stick.there = g.connected;
     game.stick.on = g.connected && game.options.joystick;
-    x = g.dpad_left ? -127 : g.dpad_right ? 127 : g.left_x * 127 / 32767;
-    y = g.dpad_up ? -127 : g.dpad_down ? 127 : -g.left_y * 127 / 32767;
+    game.stick.keys = g.dpad_left || g.dpad_right || g.dpad_up || g.dpad_down;
+    if (game.stick.keys) {
+        x = g.dpad_left ? -127 : g.dpad_right ? 127 : 0;
+        y = g.dpad_up ? -127 : g.dpad_down ? 127 : 0;
+    } else {
+        /* Round: the same rest in all directions, and full before the rim,
+         * which not every stick reaches. */
+        float fx = (float)g.left_x / 32767.0f, fy = (float)-g.left_y / 32767.0f, far = sqrtf(fx * fx + fy * fy);
+        float much = far < 0.2f ? 0.0f : far > 0.9f ? 1.0f : (far - 0.2f) / 0.7f;
+
+        x = far > 0.0f ? (int32_t)(fx / far * much * 127.0f) : 0;
+        y = far > 0.0f ? (int32_t)(fy / far * much * 127.0f) : 0;
+        if (!game.options.screen_relative) {
+            /* Nobody pushes quite straight: forward is not to turn. And the
+             * original always turns who runs, so there it is four keys. */
+            if (abs(x) * 5 < abs(y) * 2)
+                x = 0;
+            game.stick.keys = game.controls[PCTRL_RUN];
+        }
+    }
+    game.stick.hold_view = 1;
     axis[AXIS_RIGHT] = x;
     axis[AXIS_LEFT] = -x;
     axis[AXIS_DOWN] = y;

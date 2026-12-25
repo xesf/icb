@@ -41,6 +41,24 @@ static int32_t way(int32_t from, int32_t to)
     return d > TURN / 2 ? d - TURN : d < -TURN / 2 ? d + TURN : d;
 }
 
+/* Which way the camera is taken to look. Ours when hold_view is set: a cut to
+ * another camera does not turn a player who is on the way, until the stick
+ * moves a twelfth of a turn or is let go. */
+static int32_t view(Session *s, int32_t angle)
+{
+    int32_t facing = s->cameras.set.facing;
+    GameState *g = s->game;
+
+    if (!g->stick.hold_view)
+        return facing;
+    if (!g->stick.held || facing == g->stick.held_facing || abs(way(g->stick.held_angle, angle)) > TURN / 12) {
+        g->stick.held = 1;
+        g->stick.held_angle = angle;
+        g->stick.held_facing = facing;
+    }
+    return g->stick.held_facing;
+}
+
 /* Towards where the stick points on the screen. */
 static void by_screen(Session *s, StickWhere w)
 {
@@ -56,6 +74,7 @@ static void by_screen(Session *s, StickWhere w)
     else if ((p->buttons & PLAYER_BUTTON_SIDESTEP) && state)
         p->momentum = PLAYER_STOP;
     if (!pushed) {
+        s->game->stick.held = 0;
         if (w == STICK_LADDER && run)
             p->momentum = PLAYER_RUN;
         return;
@@ -63,8 +82,13 @@ static void by_screen(Session *s, StickWhere w)
     pan = rounded((double)(w == STICK_LADDER ? pm_stair(s)->pan : pm_logic(s)->pan) * TURN);
     if (pan < 0)
         pan += TURN;
-    d = way(pan, (stick_angle(x, y) - s->cameras.set.facing) & (TURN - 1));
+    d = way(pan, (stick_angle(x, y) - view(s, stick_angle(x, y))) & (TURN - 1));
     far = abs(d);
+    if (run && !state && w == STICK_FLOOR && far > 341 && s->game->stick.hold_view) {
+        /* Ours: who stands turns first, and does not run into the wall. */
+        run = 0;
+        p->momentum = PLAYER_STOP;
+    }
     if (run || (p->buttons & PLAYER_BUTTON_SIDESTEP)) {
         if (w == STICK_LADDER)
             p->momentum = PLAYER_RUN;
@@ -72,7 +96,7 @@ static void by_screen(Session *s, StickWhere w)
             if (far < 796)
                 p->momentum = w == STICK_STAIR_STOOD ? PLAYER_FORWARD : PLAYER_RUN;
         } else if (run) {
-            if (far > 341)
+            if (far > (s->game->stick.hold_view ? 113 : 341))   /* ours: as close as walking */
                 p->turn = d > 0 ? PLAYER_TURN_LEFT : PLAYER_TURN_RIGHT;
         } else if (far <= 1536) {
             p->turn = d > 0 ? PLAYER_TURN_LEFT : PLAYER_TURN_RIGHT;
@@ -145,7 +169,7 @@ void pm_read_ways(Session *s, StickWhere w, int listing)
     int up = g->controls[PCTRL_UP], down = g->controls[PCTRL_DOWN];
     int left = g->controls[PCTRL_LEFT], right = g->controls[PCTRL_RIGHT];
 
-    if (g->stick.on && !listing) {
+    if (g->stick.on && !listing && !g->stick.keys) {
         if (!p->by_screen)
             by_actor(s, w);
         else if (s->cameras.set.loaded)

@@ -29,6 +29,7 @@ typedef struct {
     uint8_t completed;       /* 0x92237e: the extras are open */
     uint8_t play_mission;    /* ED 0x608304: on the title screen, by a typed word; not kept */
     uint8_t joystick;        /* 0x4df7b4: the device, 0 the keyboard */
+    uint8_t way_chosen;      /* ours: the file is from after 0.1.0, screen_relative is the player's */
     uint8_t screen_relative; /* player +48: the stick points where to go on the screen */
     uint8_t key[OPTION_CONTROLS];   /* scan codes; 0: none (0x935728..0x935760) */
     uint8_t pad[OPTION_CONTROLS];   /* an AXIS_ for the first four, else a button (0x4affdc..) */

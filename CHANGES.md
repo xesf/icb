@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- The gamepad is easier to steer with. On Android, push the stick the way to go
+  on the screen; when the view changes, the player goes on until you move the
+  stick. The directions beside the stick are now exactly the arrow keys. Before,
+  running always turned. Options, Controls has the other way.
+
 ## 0.1.0
 
 - Linux, Windows and Android, besides macOS. The Android app plays both games,

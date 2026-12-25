@@ -294,6 +294,11 @@ typedef struct {
         uint8_t there;
         uint8_t on;          /* it is there, and the options say to use it */
         int32_t x, y;
+        /* Ours. keys: x and y are to be taken as four keys (the directions
+         * of a gamepad). hold_view: when the camera changes under way, the
+         * player goes on as before until the stick is moved. */
+        uint8_t keys, hold_view, held;
+        int32_t held_angle, held_facing;
     } stick;
     Options          options;
     /* The mission (ICB 0x921a8c): a session to change to at the start of

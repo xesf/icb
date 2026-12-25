@@ -64,7 +64,7 @@ You can also name the folder: `icb <the game's folder>`. Saved games go into
 
 | | Keys | Gamepad |
 |---|---|---|
-| Move | Arrows | Left stick or directions |
+| Move | Arrows: forward, back, turn | Stick: the way to go on the screen. Directions: as the arrows |
 | Run | Z | B |
 | Crouch | X | LB |
 | Sidestep | Left Shift | LT |
